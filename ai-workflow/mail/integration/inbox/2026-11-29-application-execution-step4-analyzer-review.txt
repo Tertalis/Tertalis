@@ -1,0 +1,125 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Application execution step 4: executor core review; focused corrections required
+
+STATUS
+finding
+
+CONTEXT
+Reviewed integration a4c45ea8a55e57dcce635e275fffb5dfd82af576
+and 2026-11-27-ai-buddy-step4-executor-core-completion.txt.
+Core scheduling direction satisfactory. User-local Python 3.15 pre-commit
+test gate acknowledged; worker reports 46 executor cases, 1566 platform
+passes under shim and 86 AI Buddy passes. Analyzer source review only.
+
+REQUEST / INFORMATION
+S4-R1: admission scope lifetime and inherited authority.
+ExecutionScope is a mutable publicly constructible object; current checks
+match IDs and admitted flag, not a live executor-issued admission. Resetting
+ContextVar does not invalidate a captured copy_context. A copied admitted
+scope can later pass _requireAdmittedInvocation after its Job ended.
+Ensure exact issued scope/current admission, explicit expiry and appropriate
+worker ownership; do not rely on IDs or context reset alone. Test copied
+scope replay after completion and fabricated scope outside worker.
+Also public invokeCapability inside an admitted scope accepts arbitrary
+memoryView/ioView, including None (root), allowing mediated nested work
+outside Job staging. Use a private trusted entry for the initial Job
+invocation and preserve inherited invocation views for nested calls; reject
+independent public invocation that lacks that authority. Test direct
+invocation from admitted Job followed by outer failure, no root or IO
+commit outside the Job. Preserve context-mediated nested and lifecycle
+calls. This is mediated authority, not a sandbox against arbitrary Python.
+
+S4-R2: cancellation batches can strand detached Pending Jobs.
+stop detaches all queued Jobs then calls requestCancellation sequentially.
+Step 3 permits critical callback exceptions to propagate. A critical callback
+on first cancelled Job exits the loop before later Jobs are cancelled.
+Same in _work outer failure handler (normal _publishOutcome path already
+has an outer dispatch boundary). Batch terminal disposition before callback
+propagation; preserve primary errors and notification evidence. Test multiple
+queued Jobs, first callback critical, stop and worker-failure paths.
+Concurrent stop calls also can report complete while first stop owns detached
+but not yet terminal Jobs. Establish shared drain disposition / ownership so
+complete means all queued work terminal and worker exited; no lock-held
+callbacks or self-wait. Clarify timeout includes synchronous notification
+work or its documented limit; do not permit Step 5 teardown on premature
+complete. Test gated cancellation and concurrent stop, retry, callback
+reentry. Full runtime termination ownership remains step 5.
+
+S4-R3: executor unsafe not consistently represented at runtime authority.
+_enterUnsafeLocked closes executor admission but does not establish
+ApplicationRuntime unsafe condition when the cause is worker failure or
+runJob raises without terminal Job. Runtime.requireAuthoritySafe only checks
+_unsafeJob; saveApplication/captureSaveBundle can still accept a generation
+after executor classified authority unknown. InspectionAllowed checks phase
+UNSAFE but phase becomes STOPPED after stop (stopRequested protects that
+path). Establish run-level sticky unsafe evidence even when no terminal
+culprit Job exists; guard ordinary mediated authority and saves, preserve
+diagnostics and termination. Avoid inventing a terminal successful/failed
+outcome for genuinely unknown work. Test unexpected runJob failure and
+worker publication failure, then attempt save/capture and ordinary
+invocation. Ensure current selected Job identity retained and known
+unstarted work terminally disposed; if Job already Running and outcome
+unknown, expose explicit evidence and avoid indefinite silent wait.
+In _execute, trace before the guarded scope can raise with _current already
+selected; _work failure handler passes jobId=None and retains _current.
+Test injected failure before runJob entry: selected pending handle must
+not be stranded, and evidence names it. Preserve first unsafe evidence.
+
+S4-R4: inspection and stop coordination (core/step5 seam).
+inspectionAllowed is checked while runtime lane held but stop joins only
+worker; an independently admitted inspection can remain executing after
+executor stop returns complete. This does not necessarily violate worker
+stop contract, but must not authorize destructive runtime cleanup.
+Define inspection admission/retirement with termination coordination:
+no new inspection after stop, in-flight inspection retained/drained by
+shared termination, incomplete on timeout where applicable. Test gated
+inspection concurrent stop and later runtime termination. Can be resolved
+at step 5 integration gate if executor stop is explicitly worker-only and
+not treated as sufficient cleanup authority. No expansion to off-lane waits.
+
+Nonblocking acceptance attention:
+- _unsafeReason is conservative on a raised exception after terminal resolved
+  Job unless raised is job.error. Distinguish proven post-execution
+  notification/trace errors from unresolved authority, retain evidence;
+  no automatic replay.
+- _publishOutcome sets IDLE after a step with a future directive and before
+  next selection sets SLEEPING. Clarify boundary phase semantics; snapshot
+  must not claim paused/stopped before actual boundary.
+- Thread.start failure leaves _thread assigned and _activated true; join
+  on an unstarted Thread raises. Step 5 startup failure rollback must
+  explicitly handle this, with core activate/stop test.
+- Preserve ManualClock due-only notifications, separate wake generation,
+  callback dispatch after scope release/outcome, one tryStart and existing
+  non-opted-in behavior. No design revision requested.
+
+OWNERSHIP EXPECTATION
+Integration / platform correction and independent acceptance.
+
+BLOCKING
+Yes: S4-R1/R2/R3 before Step 4 acceptance. S4-R4 explicitly tracked
+at Step 5 if worker-only stop semantics are retained. No new feature scope.
+
+RELEVANT MATERIAL
+a4c45ea8a55e57dcce635e275fffb5dfd82af576
+backend/application/executor.py v1
+backend/application/executionScope.py v1
+backend/application/applicationRuntime.py v31
+backend/context/codeEntryContext.py v35
+tests/backend/application/test_executor.py v1
+CP rev3 sections 3-8,10,13,16; prior Step 3 review 0dd09cd.
+
+REPORT BACK
+Corrected exact SHA and deterministic regressions for each blocking
+finding, disposition of lifecycle seam, user-local 3.15 gate.
+
+NOTES
+Source-based findings and proposed reproductions, not independently
+executed test failures. No implementation change, assignment or
+acceptance issued. Reviewed integration tip includes a coordination
+commit; cited exact tree rather than asserting worker branch SHA.
