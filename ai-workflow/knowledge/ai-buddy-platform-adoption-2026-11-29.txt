@@ -1,0 +1,84 @@
+AI BUDDY PLATFORM SOURCE ADOPTION - 2026-11-29
+==============================================
+Authority: user requested updating AI Buddy to the latest Tertalis proper
+platform. Both working repositories use integration branches.
+
+ACCEPTED COMBINATION
+---------------------
+Application: 35c23158f3fef2a77e48b3c65fcafd4aba0119b1
+  Parent: 33d5a2a161676fd5a6594f9ffe3aca1e50e27c18.
+Platform: 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba
+  Latest fetched origin/integration at task start; local platform integration
+  fast-forwarded from a3813e0b. The intervening commit contains the step-5
+  acceptance-recommendation review; executable source matches a3813e0b.
+Previous accepted platform: f26210af0d179dc29ecc0543cbbb035efa7ebc5d.
+No push performed by this update; new Application adoption commit is local.
+
+SCOPE AND PROJECTION
+---------------------
+Before mutation, all 282 shared paths matched the previous exact platform
+baseline and the Application working tree was clean. Target has 291 paths:
+nine added, 15 existing paths modified, none removed. Imported the complete
+shared tree through Git objects of the explicit selected SHA. No complete
+platform branch merge, no mixed executable source snapshot.
+
+New platform source includes G8 transaction cleanup containment and terminal
+Job evidence, Job wait/callbacks and dispatch boundaries, system/manual clocks,
+optional AppPack step declarations, executor admission/inspection controls,
+and executor/host lifecycle and retryable termination. Existing AppPack does
+not declare an application step, so its current caller-driven loop remains.
+
+All 44 previously Application-owned paths preserved, except root README
+updated to record the exact platform revision, verified counts and scope.
+Source, tests, local configuration, routing and saves were not adapted.
+Root platform docs/, design/ and operational ai-workflow/ excluded. Both staged
+and final committed Application trees contain only ai-workflow/index.txt
+under ai-workflow/, no root docs/ or design/ paths. All 291 shared blob hashes
+and modes equal the target exactly, with no extra shared paths.
+
+The Tertalis checkout already contained a staged step6-adoption-completion
+message describing a separate executor-driven delivery. It is preserved as
+supplied and is outside this adoption commit/review. No executor Application
+branch or delivery was merged, implemented, or accepted in this task.
+
+ACTUAL CHECKS
+--------------
+Windows, repository embedded Python 3.15.0b4, Node available,
+Chromium 152.0.7977.65; native Ruff 0.17.4 and ty 0.0.99.
+In AI Buddy checkout:
+  python-embedded/python.exe -X frozen_modules=off -m pytest tests -q
+    Before: 1901 passed in 30.84s, zero skips/failures.
+    After: 2109 passed in 33.24s, zero skips/failures.
+    Includes imported platform tests and unchanged Application tests.
+  python-embedded/python.exe -X frozen_modules=off scripts/verify_tools.py
+    PASS native versions and isolated sample recipes; no repository-wide
+    static typing claim.
+  Launcher run.py --help: PASS exit 0.
+  Launcher run.py --list --saves <temporary empty directory>: PASS exit 0,
+    existing saves untouched, no model request.
+  Headless Chromium with actual AI Buddy AppPack, frontend host/kit and
+    managed adapter; process/readiness/HTTP simulated below the adapter:
+    PASS models A/B, selecting B replaces simulated A process, browser
+    inference uses B, record details show B, selection survives refresh,
+    early Stop confirmation can be declined without sending interrupt,
+    no page errors. Uses the previously exercised temporary review helper.
+  Exact staged and committed tree verification: PASS, 291 shared paths;
+    all existing non-README Application-owned hashes/modes unchanged;
+    routing/docs/design invariants pass.
+
+Git diff whitespace check reports eight inherited formatting issues in the
+selected upstream target: blank EOF in executor.py and seven trailing-space
+lines in streamingRuntime.py. Those source bytes are intentionally preserved
+for exact projection, not silently fixed in the consumer. Root README
+whitespace check passes. This is a formatting qualification, no observed
+behavioral test failure.
+
+LIMITS AND CONTINUATION
+-----------------------
+No real llama-server/model request or physical resource/cancellation behavior
+was tested. Existing managed UNKNOWN/cancellation limitation remains. Current
+Application source behavior is retained; source availability does not imply
+adoption of the executor-driven Application design. That separate delivery
+requires its own review and exact accepted refs. Temporary helpers/output live
+outside tracked source and are not durable screenshot artifacts. The embedded
+Python home warning appeared but all listed checks completed successfully.

@@ -21,7 +21,9 @@ Purpose: AI Buddy application and independent Tertalis design/implementation
          application.
 Owner: AI Buddy thread (user-directed).
 Working repository and branch/ref: Tertalis/Tertalis-AI-Buddy, branch integration.
-  Current accepted HEAD: 33d5a2a161676fd5a6594f9ffe3aca1e50e27c18 (2026-11-27).
+  Current accepted HEAD: 35c23158f3fef2a77e48b3c65fcafd4aba0119b1 (2026-11-29).
+    Platform-only adoption; Application code unchanged from checkpoint H.
+  Previous accepted HEAD: 33d5a2a161676fd5a6594f9ffe3aca1e50e27c18.
     Checkpoint H managed llama.cpp and model selection; prior history,
     record viewer, refresh and checkpoint G features are included.
   Prior accepted platform-adoption HEAD: 3b5fac2af441f14ceb070c38d495c35e0dada5e0.
@@ -30,15 +32,23 @@ Working repository and branch/ref: Tertalis/Tertalis-AI-Buddy, branch integratio
 Parent/base relationship: Application repository consuming a pinned Tertalis
   platform snapshot (protocol 12.12).
 Last accepted Tertalis platform commit:
-  f26210af0d179dc29ecc0543cbbb035efa7ebc5d (integration, 2026-11-27).
-  User-authorized review of both checkouts accepted the shared frontend/backend
-  changes first, then AI Buddy's exact 282-path adoption and application changes.
-  Previous accepted platform: 82772a2ff6cc48a9fb8e776654b2a14bb119b6d7.
-  Review: knowledge/ai-buddy-history-refresh-review-2026-11-27.txt.
+  9cb9b39e431dcfbf6848e57ead820ba84aabc6ba (integration, 2026-11-29).
+  Complete 291-path shared source projection; exact byte/mode equality.
+  Previous platform: f26210af0d179dc29ecc0543cbbb035efa7ebc5d.
+  This update preserves the caller-driven AI Buddy implementation. Separate
+  executor-driven Application adoption is not included or accepted here.
+  Evidence: knowledge/ai-buddy-platform-adoption-2026-11-29.txt.
 
 CURRENT POSITION
 ----------------
 Implementation status:
+- Platform-only adoption accepted 2026-11-29 at the pair above: 2109 combined
+  tests pass on Windows/Python 3.15, zero skips. Baseline was 1901 tests.
+  Native tool/launcher checks and the simulated-provider Chromium model
+  selection/inference/detail/refresh checks pass. No real llama-server run.
+  All existing Application source/tests and local routing retained unchanged;
+  only root README metadata was updated. Historical checks below keep their
+  original source scope.
 - Initial materialization (requirements Stages 1-6, one scope, checkpoints A-F)
   is implemented and user-verified. Record:
   ai-workflow/knowledge/ai-buddy-materialization-checkpoints-a-f.txt.
@@ -171,7 +181,11 @@ CURRENT OBJECTIVE
    2026-11-27-ai-buddy-application-execution-review-disposition.txt and
    ...-review-r2-disposition.txt. Gates: G8 (plan step 2) may proceed;
    R10 before Job callbacks, R8/R9 before executor core, R11/R12 before
-   lifecycle integration. Nothing materialized.
+   lifecycle integration. Platform steps 2-5 are now implemented through
+   a3813e0b (the executable projection of accepted 9cb9b39e). This Application
+   has adopted the platform source but has not declared a step capability.
+   The separately supplied step-6 completion message remains pending its own
+   review; this update does not accept its executor-driven Application code.
 5. Stage 7 behavioural experimentation on the running system (outside the
    materialization scope).
 
