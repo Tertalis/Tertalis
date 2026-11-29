@@ -5,8 +5,12 @@ Current Tertalis working-design location:
     design/working/processing-pipeline-checkpoint-01.txt
 
 Status:
-    NON-AUTHORITATIVE WORKING CHECKPOINT, revision 3 (2026-11-29).
-    Revision 3 adds the retention classes (6.16, D07 decided).
+    NON-AUTHORITATIVE WORKING CHECKPOINT, revision 4 (2026-11-29).
+    Revision 4 answers the analyzer review of revision 3 (PP-R01-PP-R04,
+    relayed by the design owner 2026-11-29): section 12 records the
+    resolutions and the transaction-scope guidance; 6.01, 6.02, 6.09,
+    6.10, 6.14 and 8.03 are aligned with them. PP-R04 stays open.
+    Revision 3 added the retention classes (6.16, D07 decided).
     Revision 2 records the design owner's decisions on D01-D10 (section
     10), replaces declaration-derived ordering by ordered hook queues
     (6.04), makes rendering a Pack hook (6.06), adds retention by content
@@ -262,8 +266,9 @@ R10 (E10, 2.07). A run may create child runs and keep results on its parent
 context; the parent is an Application-defined reference (DA-31 03.12).
 
 R11 (E11). External effects (speech, messages, exports, notifications)
-happen only after the run's results committed, with exact evidence of that
-commit; they are never derived from absence of failure.
+that depend on acceptance happen only after that acceptance is known, with
+exact evidence; they are never derived from absence of failure. Effects
+independent of the surrounding work are PP-R04 (12.04).
 
 R12 (E12). The provider call does not hold the ApplicationRun lane and is
 not inside a committed-state transaction.
@@ -285,18 +290,25 @@ there with the same rules as durable boundaries.
 6.01. Three segments around the processor call
 ----------------------------------------------
 Segment A (preparation), in a transaction: prepare input, contribute items,
-cull, render, estimate. Ends at durable boundary PREPARED: the run, its
-accepted items (by reference) and the exact query commit.
+cull, render, estimate. Ends at durable boundary PREPARED: the run's
+continuity (its accepted items by reference and the exact query) is
+preserved.
 
 Segment B (processor call), without the run lane and without a committed
-state transaction: provider call, stream participants. Ends at durable
-boundary GENERATED when the response and stream evidence commit in a short
-transaction of their own; a cancelled call ends at PREPARED again (or at a
-recorded INTERRUPTED outcome, by policy).
+state transaction: provider call, stream participants. A processor attempt
+has its own identity, recorded before the call (12.01). Ends at durable
+boundary GENERATED when the response and stream evidence are preserved; a
+cancelled call ends at PREPARED again (or at a recorded INTERRUPTED
+outcome, by policy).
 
 Segment C (acting), in a transaction: revalidate (R05), parse into results,
-result participants, finalize, commit. Ends at COMPLETED. External effects
-follow in a post-commit stage (6.10).
+result participants, finalize. Ends at COMPLETED: the run's transaction is
+accepted into its parent. External effects: see 6.10.
+
+Durable boundaries preserve processing continuity and recovery evidence;
+they do not make domain mutations authoritative. A segment's transaction
+commits into its parent; only the root transaction's commit makes anything
+authoritative (12.02).
 
 This is AI Buddy's prepare / execute / process split, made a platform
 property. It also removes G-b and G-c for every Application that uses it.
@@ -315,11 +327,12 @@ property. It also removes G-b and G-c for every Application that uses it.
     B3 receive-response    (whole message; also for non-streamed calls)
        == GENERATED (durable) ==
     C1 revalidate
-    C2 parse               (response -> result items)
-    C3 act                 (extract, validate, veto, stage mutations)
+    C2 parse               (response -> candidate result items)
+    C3 act                 (extract, validate, reject, veto, stage
+                            mutations; see 6.09 for the invariant)
     C4 finalize            (keep data on the parent, create child runs)
-       == COMPLETED (commit) ==
-    D1 post-commit effects (outbox delivery, notifications, exports)
+       == COMPLETED (accepted into the parent) ==
+    D1 effects             (open, PP-R04; 6.10)
 
 Non-LLM processors reuse segments A-D with their own stage names
 (DA-31 16.08).
@@ -415,17 +428,29 @@ recognized results is not actionable.
 
 6.09. Acting
 ------------
-C3 participants extract, validate and veto results, and stage mutations
-through granted operations into the segment C transaction. A veto is
-recorded with its reason. Per-run policy (R09) filters which result kinds
-may take effect.
+C3 participants extract, validate and act on results, and stage mutations
+through granted operations into the segment C transaction. Per-run policy
+(R09) filters which result kinds may take effect.
 
-6.10. Post-commit effects
--------------------------
-D1 runs only after COMPLETED is committed, with exact commit evidence for
-this run (R11). Effects are idempotent or acknowledged (outbox pattern;
-memory-value-system-flow-checkpoint-11 section 121 confirmed processing).
-After a restart, unacknowledged effects are offered again.
+Veto (decided, 12.03): a veto ends the run. Everything the run staged is
+discarded, no later hook gets its turn, and the owner receives a vetoed
+outcome naming who vetoed and why.
+
+Rejecting a single result (proposed, 12.03): the candidate is removed from
+further processing while the run continues. Required invariant: a rejected
+result never leaves an authoritative domain mutation attributable to it.
+Separating validation from mutation (for example parse, validate, accept,
+act, finalize) is one way to satisfy it; the stage arrangement is not
+mandated.
+
+6.10. Effects (open, PP-R04)
+----------------------------
+Reconciliation of external effects follows checkpoint #11 (confirmed
+processing, section 121; known intent is not known outcome). An effect
+that depends on acceptance happens only after the relevant acceptance is
+known with exact evidence (R11). Whether, and how, a creator may also
+request an effect that is independent of the surrounding work, and how
+outcome-dependent reactions are expressed, is PP-R04 (12.04).
 
 6.11. Children and parent
 -------------------------
@@ -484,7 +509,9 @@ Each segment runs as (part of) a Job admitted by the ApplicationExecutor.
 Segment B is a long external wait off the lane (application-execution
 checkpoint 1.02 "G1e"). Cancellation of segment B returns the run to
 PREPARED unless policy records INTERRUPTED. A run is resumable at its last
-durable boundary after restart.
+durable boundary after restart, except that an attempt with unknown
+outcome is resolved first (12.01): restoring PREPARED never by itself
+authorizes another attempt.
 
 
 6.15. Provider request properties (llama.cpp, D08)
@@ -632,7 +659,10 @@ interventions allowed); response parsing and result items are added; run
 records reference instead of copy; post-commit effects are explicit.
 
 8.03. Compatibility: runProcessing can remain as the "one segment, no
-participants" profile for simple callers until migrated.
+participants, no durable boundaries" profile for simple callers until
+migrated. A pipeline that needs durable boundaries but cannot provide them
+inside the caller's transaction reports that incompatibility; it never
+silently changes the caller's guarantees (12.02).
 
 
 9. DA-31 OPEN QUESTIONS ADDRESSED
@@ -652,8 +682,8 @@ order (6.04); syntax open.
 (6.03, 6.12); schema open.
 
 
-10. DESIGN CHOICES (DECIDED IN REVISION 2)
-==========================================
+10. DESIGN CHOICES (DECIDED IN REVISIONS 2 AND 3)
+=================================================
 
 D01. Segment split (6.01): DECIDED, three segments A/B/C with durable
 PREPARED and GENERATED for the LLM default.
@@ -705,11 +735,126 @@ renderer, not the pipeline's model.
 11.03. Moving AI Buddy onto the pipeline as part of this design.
 
 
-12. NEXT STEPS
+12. REVIEW OF REVISION 3 (PP-R01-PP-R04)
+========================================
+
+Analyzer review of revision 3, relayed by the design owner on 2026-11-29,
+with the design owner's answers and the analyzer's follow-up.
+
+12.01. PP-R01: restoration is not permission to repeat generation.
+RESOLVED.
+  - A ProcessingRun and each processor attempt have distinct identities.
+    Attempt intent is recorded as recovery evidence before the call.
+  - After a crash between PREPARED and GENERATED three facts stay
+    distinct: the attempt is known not to have executed; it may have
+    executed but repeating is authorized; its outcome must be
+    established before proceeding. Repeating is never inferred; it is an
+    explicitly authorized recovery policy of the processing contract
+    (checkpoint #11: known intent is not known outcome).
+  - Until the attempt's state is known the run does not restart. It
+    enters a visible state that needs attention and survives restarts,
+    with the reason (design owner: an explicit point at which the user is
+    informed, with an indicator leading back to it and saying why it
+    matters).
+  - An outcome obtained from the provider is evidence; a person
+    authorizing another attempt is a decision. They are recorded
+    differently, and not every resolution is a debugger intervention.
+
+12.02. PP-R02: segment commits do not commit the owning orchestration.
+RESOLVED.
+  - Transactions nest. A child's commit makes its work part of its parent,
+    not persistent authority; until the root commits, any transaction and
+    its children can be discarded and never become authoritative.
+    Non-authoritative work can be reconstructed after a crash (from the
+    active Window, once that division exists) and continued.
+  - Processing continuity and recovery evidence are distinct from the
+    caller's domain mutations; durable processing boundaries never promote
+    unrelated staged mutations.
+  - Discarding a transaction does not necessarily discard the evidence
+    that it existed or that processing happened in it. Continuity,
+    historical evidence and authoritative domain memory have different
+    purposes.
+  - Transaction scope (design owner, 2026-11-29):
+      * Long-running work does not imply long-running transactions. An
+        undertaking may last days while each accepted step becomes
+        authoritative when it is done and later work builds on it.
+      * The expected design is compact units: the smallest semantically
+        coherent unit that can be accepted on its own. Accepted work is
+        not held back.
+      * A transaction open for hours is a rare exception, legitimate
+        mainly while a required external participant has disappeared and
+        the work waits for it to return, or after interrupted execution.
+        Otherwise it signals poor design: work that should already be
+        authoritative kept speculative, at risk of being discarded hours
+        later.
+      * No mandatory transaction timeout: duration alone does not decide
+        correctness. Diagnostics should make long-open transactions
+        visible together with the reason they are open (for example which
+        participant is awaited).
+
+12.03. PP-R03: validation and veto can occur too late. RESOLVED.
+  - Veto ends the run and discards its transaction; later hooks do not
+    run; the owner is told (design owner decision; 6.09).
+  - Rejecting a single result is a separate, useful addition with its own
+    invariant (6.09). The C stage arrangement that achieves it is a
+    reasonable default, not mandated.
+
+12.04. PP-R04: how participants learn and react to outcomes. OPEN.
+  - Reconciliation of external effects: resolved by inheriting checkpoint
+    #11 principles.
+  - Outcome-dependent participation: a hook in the finalize stage proves
+    only that nothing failed before it. A participant cannot otherwise see
+    failure, cancellation, errors, or whether its contribution was later
+    accepted or discarded. Different outcomes (hook finished, run
+    completed, run accepted into its parent, changes authoritative,
+    watched work discarded) mean different things even when they happen
+    milliseconds apart; all may be legitimate conditions.
+  - Candidate direction (design owner's idea: a memory value that holds a
+    call instead of content), with the analyzer's distinctions:
+      * call description: which operation could be performed (capability,
+        arguments, invocation properties);
+      * execution intention: when and under which circumstances it
+        should be performed (condition, lifetime, owner, policy);
+      * execution attempt: what actually happened (attempt identity,
+        admission, observed result, uncertainty).
+    A value can describe a call without authorizing its execution;
+    storing, comparing, presenting, passing to another Pack for approval
+    or executing a description several times are all legitimate.
+    Execution is a separate, mediated request naming its condition and
+    lifetime; an intention may itself be a value. The executor alone
+    admits and executes work; outcome knowledge and recovery follow
+    checkpoint #11. Storing an intention never grants additional
+    authority; a participant cannot write into an ancestor transaction,
+    and a registration watching a transaction is not discarded with it
+    unless that is intended. An owning orchestration may also receive a
+    run's intended operations and decide which to execute, defer or
+    reject.
+  - Not decided: a mandatory core value type for calls; automatic
+    execution of a stored call; delivery guarantees beyond checkpoint #11;
+    cancellation semantics of pending intentions; ordering guarantees;
+    whether reactions run as separate Jobs or as continuing parent work;
+    a condition language (existing scheduling, event, transaction and
+    orchestration mechanisms may already express what is needed). An
+    immediate effect is recorded as having happened only when evidence
+    establishes it.
+  - Considered alternatives (designer, 2026-11-29), not adopted:
+    supervision of outcomes by the owner, participant votes on commit
+    (two-phase commit), owner-decided effect handlers, rules over
+    committed state, an append-only run log as the outcome source,
+    durable workflows by replay, branches instead of transactions,
+    tentative user-facing effects. They remain inputs: a trace or run log
+    must never become execution authority, and tentative effects may
+    return as a presentation option.
+
+
+13. NEXT STEPS
 ==============
 
-12.01. Done in revisions 2 and 3: design owner decisions D01-D10.
-12.02. Independent analyzer review of revision 3.
-12.03. After decisions: an implementation plan (like
+13.01. Done in revisions 2 and 3: design owner decisions D01-D10.
+13.02. Done in revision 4: analyzer review of revision 3 answered; PP-R01
+to PP-R03 resolved (12).
+13.03. Open: PP-R04, the call description / execution intention /
+execution attempt direction (12.04).
+13.04. After decisions: an implementation plan (like
 application-execution-implementation-plan-01.txt), beginning with the
 segment split and durable boundaries, since they also resolve G-b/G-c.
