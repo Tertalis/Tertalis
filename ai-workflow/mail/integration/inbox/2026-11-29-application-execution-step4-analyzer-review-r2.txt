@@ -1,0 +1,99 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Step 4 correction review: three localized follow-up findings
+
+STATUS
+finding
+
+CONTEXT
+Reviewed integration f1f01b55aab4ca83da6e5a3e43b025c246c20437
+and 2026-11-29-ai-buddy-step4-review-corrections.txt. Live admission
+identity/expiry, public invocation refusal, cancellation batch dispatch,
+run-level unsafe guard, and thread-start failure are satisfactory.
+S4-R4 worker-only stop disposition accepted for step 5. User-local 3.15
+pre-commit gate acknowledged. 62 executor cases reported.
+
+REQUEST / INFORMATION
+S4-R1a: LLM helper IO authority remains outside inherited Job staging.
+ApplicationRuntime's LlmProcessingPipeline capabilityInvoker passes
+memoryView and helperCancellation but not ioView to _invokeTrustedCapability.
+streamingRuntime._invokeStage passes only the processing transaction.
+_LlmFacade.prepareProcessing/runProcessing supplies its memory view but
+not its IO view. Consequently a mediated LLM helper gets runtime.io
+rather than the owning Job's staged IO, and its write can survive outer
+Job failure. Appears inherited, not newly introduced, but CP-3.02 and
+the correction's claimed inherited authority include LLM helpers.
+Propagate the actual owning invocation IO view, preserving existing
+memory nesting/cancellation and LLM scope restrictions. Test real
+processing helper writing IO followed by outer Job failure; no file
+publication or memory acceptance outside Job. Also test successful Job.
+Do not redesign LLM pipeline or expand into external effect rollback.
+
+S4-R2a: cancel(jobId) removes a queued work item under _cond but does
+not increment _disposing; it then calls requestCancellation outside
+the lock. Concurrent stop can see empty queue, join worker, see zero
+_disposing and report complete while the removed Job is still Pending.
+Use same detach/disposal accounting for explicit queued cancellation.
+Deterministic gate between removal and requestCancellation; concurrent
+stop must report incomplete until disposition. Preserve running Job
+cancellation and callback reentry semantics. No need to wait for
+non-worker notification callbacks after terminal disposal under the
+documented worker-only stop contract.
+
+S4-R3a: unknown selected Job evidence still has a gap.
+_publishOutcome clears self._current at entry, before classifying the
+Job or publishing unsafe evidence. A runJob that starts the Job and
+then raises without terminal outcome leaves unsafeEvidence naming the
+Job, but snapshot current becomes None and _awaitStop returns ordinary
+"stopped" instead of explicit unknown-outcome reason. This contradicts
+the completion report's assertion that Running unknown stays current.
+Also an exception during actual outcome publication after clearing
+_current but before recording evidence loses the selected identity
+in _work's outer failure handler. Existing publication-failure test
+replaces the entire method, before _current is cleared, so misses this.
+Preserve the selected work until outcome/evidence is coherently
+published (or carry explicit work evidence through exceptional exit).
+Test runJob raising after tryStart with nonterminal Running handle;
+unsafe snapshot/evidence and stop reason must expose unknown outcome,
+no fabricated terminal result. Test exception inside actual publication
+after entering it, with selected identity retained.
+Additionally ensure deferred Job callback eligibility does not flush
+on publication failure before unsafe/control state is published: the
+current outer jobDispatchBoundary exits on error before _work catches
+it. Handle failure within the dispatch boundary, then release callbacks
+after sticky unsafe evidence. Test callback observing unsafe and closed
+admission on publication failure. No replay.
+
+Preserve all prior corrections. No further scheduling design work.
+S4-R4 worker-only stop remains explicitly tracked in step 5:
+drain in-flight inspection and coordinate full termination before cleanup.
+Step 5 also needs post-publication activation rollback, including start
+failure, and existing lifecycle/cleanup authority requirements.
+
+OWNERSHIP EXPECTATION
+Integration / platform correction and independent acceptance.
+
+BLOCKING
+Yes: S4-R1a/R2a/R3a before step 4 acceptance. S4-R4 remains step 5.
+
+RELEVANT MATERIAL
+f1f01b55aab4ca83da6e5a3e43b025c246c20437
+backend/application/applicationRuntime.py v32 (pipeline invoker)
+backend/application/executor.py v2 (cancel, _dispose, _publishOutcome,
+_work, _execute, _awaitStop)
+backend/llm/streamingRuntime.py (_invokeStage)
+backend/context/codeEntryContext.py (_LlmFacade)
+tests/backend/application/test_executor.py v2
+Prior review 4955d71.
+
+REPORT BACK
+Corrected exact SHA and targeted regressions. No design revision requested.
+
+NOTES
+Source review only; proposed regressions not independently executed.
+No implementation changes or formal acceptance issued.
