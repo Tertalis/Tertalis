@@ -1,0 +1,715 @@
+TERTALIS PROCESSING PIPELINE (PARTICIPATION MODEL) DESIGN CHECKPOINT #1
+=======================================================================
+
+Current Tertalis working-design location:
+    design/working/processing-pipeline-checkpoint-01.txt
+
+Status:
+    NON-AUTHORITATIVE WORKING CHECKPOINT, revision 3 (2026-11-29).
+    Revision 3 adds the retention classes (6.16, D07 decided).
+    Revision 2 records the design owner's decisions on D01-D10 (section
+    10), replaces declaration-derived ordering by ordered hook queues
+    (6.04), makes rendering a Pack hook (6.06), adds retention by content
+    identity (6.13) and the llama.cpp request properties (6.15).
+    Nothing else here is decided unless listed under "Decided inputs".
+
+Builds on:
+    docs/design/DA-31_PROCESSINGPIPELINE__PROCESSINGRUN_AND_HOOK_SEMANTICS.txt
+    (authority home; its open questions 17.01-17.09 are addressed in 9)
+    docs/design/DA-03 (tracing) with design/area/tracing.txt,
+    tracing-records.txt, tracing-retention.txt, tracing-tooling.txt
+    docs/design/DA-05 (Chunk, ChunkId, ValueRef, payload sharing)
+    docs/design/DA-04 (commit model), DA-18 (stage breakpoints, 03.02),
+    DA-19 (Jobs, cancellation), DA-24 (OrchestrationUnits), DA-30
+    (ModCallContext)
+    docs/design/rewrite_recommendations/ANCHOR-06_checkpoint.txt,
+    LLMPIPELINE (intended stage list, pending audit)
+    design/working/memory-value-system-flow-checkpoint-11.txt sections
+    121 (confirmed domain processing) and 150-155
+    design/working/application-execution-checkpoint-01.txt (executor, step)
+    Current implementation: backend/llm/streamingRuntime.py
+    (LlmProcessingPipeline), backend/processing/runtime.py (QueryItem,
+    ProcessingRun, ProcessingStage), backend/llm/structuredMessages.py
+    Evidence: Tertalis-AI-Buddy first-party/applications/aiBuddy
+    (pack/codeEntry.py v13, host/buddyLoop.py v14,
+    ai-buddy-implementation-design.txt v1.4), application-execution step 6
+    and its review (S6-R1..R3)
+
+Purpose:
+    Analyze what a real Application does around LLM inference and derive a
+    general, Pack-participatory processing pipeline from it. AI Buddy is the
+    evidence, not the target: it does by hand most of what the pipeline is
+    meant to offer Packs, and it met the problems a general design must
+    solve. The result should be usable by any Application and any Pack that
+    wants to prepare, observe, transform or act on LLM (and other processor)
+    communication at a defined stage.
+
+Decided inputs (design owner, 2026-11-29):
+    - Goal: expand the platform by analyzing what Applications do and making
+      it generally usable. Not: push QueryItem onto AI Buddy.
+    - Original intent of the pipeline (section 2) is the starting point; the
+      design is not bound to it.
+    - D01-D10 as recorded in section 10 (revisions 2 and 3).
+
+
+1. SCOPE
+========
+
+1.01. In scope: the participation model of an LLM-oriented
+ProcessingPipeline; its stages, the material that flows through them
+(items, query, stream, response, results), who may participate and how,
+ordering and concurrency of participants, durability and resumption of a
+ProcessingRun, its relation to transactions, the executor and external
+effects, debugging and interventions, evidence retention.
+
+1.02. Processor-neutral where it costs nothing: stage segments, items,
+participants and durability are written so that non-LLM processors can use
+them (DA-31 16.07). LLM-specific parts are marked as such.
+
+1.03. Not in scope: provider protocols, model selection policy, concrete
+registration syntax, UI. Retrieval algorithms stay Application or Pack
+concerns; the pipeline only hosts them.
+
+
+2. ORIGINAL INTENT (DESIGN OWNER)
+=================================
+
+2.01. Packs get their own chance to act or observe around an LLM call:
+stages before the call, the call, stages after it.
+
+2.02. Before the call, Packs run sequentially, or concurrently where a
+dependency graph shows no clash. Earlier Packs prepare data, load from
+memory and so on; later Packs use that data, act on it, or add their own.
+
+2.03. Culling then fits the material to the prompt and reply budget.
+
+2.04. The inference call follows.
+
+2.05. The streamed response arrives piece by piece. Participants may filter
+it, gather it into sentences, and so on.
+
+2.06. The whole message arrives, as it would for a non-streamed call.
+
+2.07. A final chance for Packs to act on the response: extract, cooperate
+with other Packs, keep data on the parent, finalize.
+
+2.08. Anybody interested can hook in and see the actual state at a
+particular stage of the LLM communication.
+
+
+3. CURRENT IMPLEMENTATION (FACTS, 2026-11-29)
+=============================================
+
+3.01. LlmProcessingPipeline.runProcessing runs, in ONE transaction:
+build items (capability) -> optional filter (capability; result must be a
+subset) -> build query (capability -> LlmQuery) -> provider stream ->
+completion (capability, same transaction) -> commit.
+
+3.02. Stage helpers are capabilities of the calling Application, not
+participating Packs. There is no Hook registration; ProcessingStage names
+PARSE_RESPONSE and UPDATE_QUERY_ITEMS exist but run no participant
+("update" only rewrites the current item index).
+
+3.03. Reusable QueryItems are stored per memoryKey under
+processing/<key>/items/<sha256(itemId)>; the next run receives them as
+previousQueryItems. Every run record (processing/<key>/runs/<id>) stores
+all accepted item snapshots, the exact query, the raw response, execution
+and timing evidence. Nothing is pruned.
+
+3.04. prepareProcessing performs build/filter/query without the provider
+call and commits reusable items. Its preview binding is in-memory only;
+runPreview executes exactly that query, creates no run record and runs no
+completion.
+
+3.05. The provider call runs inside the Job's transaction and holds the
+ApplicationRun lane for the whole inference (pressure G-b, G-c from
+step 6: inspections and saves wait for the inference).
+
+3.06. Queries: text/plain goes to llama.cpp as ONE user message through the
+model's chat template; tertalis.llm.messages@1 carries ordered user and
+assistant messages (no system role). Per-request options: temperature,
+maxTokens, sampling, seed, timeout, reasoning controls. No per-request stop
+sequences or grammars.
+
+3.07. No Application uses runProcessing or prepareProcessing yet
+(Experiment Runner EX-06 explicitly does not); only platform tests do.
+AI Buddy uses ctx.llm.run with its own staging.
+
+
+4. EVIDENCE FROM AI BUDDY
+=========================
+
+Each item names what AI Buddy needed and where it lives, so requirements in
+5 can be traced. "codeEntry" means AI Buddy pack/codeEntry.py v13.
+
+E01. Preparation by several independent contributors. One prepare phase
+gathers: personality, current time and time pressure, the selected
+undertaking and its working steps, recent experiences, automatically
+retrieved memories with scores and explicit absence, Important and relevant
+State information, scoped rules, the Minesweeper board and moves, notices
+(restart, activation), the allowed actions (codeEntry prepareCycle,
+buildPrompt). In a participatory pipeline each is a natural participant.
+
+E02. Culling is policy over items, not over text: recent window size,
+retrieval limit, exclusion of the input messages, of the undertaking's own
+output and of items already shown as recent; rule scope selection; step
+count in prompt. It is recorded per inference (inputs.automaticRetrieval,
+ruleIds, stepCount).
+
+E03. One renderer must own the prompt. The echo incident (experience
+e000049, 2026-11-27): the model reproduced prompt structure inside <say>;
+the text was stored as a communication, retrieved later and rendered as if
+it were prompt structure, a self-reinforcing loop. A tag inside the echoed
+action list also closed <say>, so echoed text could act. Contributors must
+never inject raw text into the prompt; untrusted content (user text, model
+output) must be rendered as quoted data.
+
+E04. Durable boundaries with developer interventions. AI Buddy commits after
+prepare ("prepared"), after the call ("generated") and after acting
+("completed"); breakpoints pause at the first two; the developer may replace
+the prompt or the raw output, recorded as interventions with hashes
+(codeEntry replacePrompt, replaceOutput). Either boundary survives a
+restart: a prepared inference is executed, a generated one processed
+without asking the model again.
+
+E05. Inputs can change between preparing and acting. A new user message
+supersedes a prepared inference of the same undertaking (receiveInput); a
+developer abandon or suspend makes a pause stale. Acting on a stale
+preparation must be detected, not assumed away.
+
+E06. Streaming observers. Partial output streams to the UI while running;
+it survives a cancelled call and becomes an "interrupted" step under the
+cancel input policy (recordInterrupted). A streaming participant could also
+have stopped the echo early by cancelling once output copies the prompt.
+
+E07. Cancellation semantics. Cancelling the call leaves the run resumable
+(prepared) or records the partial output as evidence; bookkeeping must never
+be cancelled (S6-R3: queue dependent work before cancelling exactly the
+streaming Job).
+
+E08. The response is parsed into typed results before anything acts:
+speech, memories, recalls, continuation, intentions, rule changes, game
+moves, lifecycle changes, passive reflections (interpretResult,
+processInference). Some results are validated and rejected (protected rules,
+illegal moves, passive runs ignoring active actions).
+
+E09. Restricted runs. Passive runs (memory reflection, salient subjects) use
+the same machinery with a restricted result set: they never speak, wake or
+consume notices (_processPassive). This is a per-run participation policy.
+
+E10. Continuations are new runs. <recall> or <continue> keeps the
+undertaking going with a fresh prompt: a child run linked to its parent, not
+a loop inside one run. Results are kept on the parent (the undertaking's
+steps and working information).
+
+E11. External effects only after commit. Speech is delivered from a
+committed outbox and acknowledged afterwards; step 6 review S6-R1 showed that
+acting on a returned but uncommitted step can speak something that never
+happened. AI Buddy now needs commit evidence per batch.
+
+E12. The inference must not block the Application. Inspections and saves
+wait for the run lane during inference (G-b, G-c); AI Buddy works around it
+by carrying everything the host shows in its own batches.
+
+E13. Evidence size. AI Buddy stores the built, submitted and current prompt
+in every inference record; the platform pipeline would additionally store
+all item snapshots per run. Both grow saved state without bound (G7).
+
+E14. Budget needs token counts. Context fit is currently implicit (limits
+by item count). The provider has an input-token estimator; culling needs it
+per item and for the rendered query.
+
+
+5. REQUIREMENTS
+===============
+
+R01 (E01, 2.02). Several Packs may contribute material to one run before
+the call, each through its own ModCallContext (DA-31 08.04-08.06), seeing
+what earlier stages produced.
+
+R02 (E02, 2.03). Culling is a stage with recorded decisions: what was
+dropped, why, by whom; absence is recordable ("no further memories").
+
+R03 (E03). Contributors produce items, never prompt text. One full renderer
+(a Pack hook, 6.06) produces the provider query from accepted items; later
+edits of the rendered query are recorded. Untrusted content is rendered as
+delimited, escaped data; it can never become structure or actions.
+
+R04 (E04). A run declares durable boundaries. At a durable boundary the
+run's state is committed and the run can pause (breakpoint), survive a
+restart, be inspected, or be changed by a recorded intervention, then
+resume from that boundary.
+
+R05 (E05). After any boundary at which time can pass, the run revalidates
+the inputs it was built from before it acts; a stale run is superseded,
+rebuilt or stopped by explicit policy, never silently continued.
+
+R06 (E06, 2.05). Stream participants observe, transform or cancel the
+stream; their view is the stream so far. Partial output is evidence that
+survives cancellation.
+
+R07 (E07). Cancellation of the call is distinct from cancellation of the
+run; the pipeline defines which boundary a cancelled call returns to.
+
+R08 (E08, 2.06-2.07). The whole response is parsed into typed result items.
+Later participants extract from, act on, validate or veto results; a veto is
+recorded.
+
+R09 (E09). Per-run participation policy restricts who participates and
+which result kinds may take effect (DA-31 10, Cooperative/Isolated).
+
+R10 (E10, 2.07). A run may create child runs and keep results on its parent
+context; the parent is an Application-defined reference (DA-31 03.12).
+
+R11 (E11). External effects (speech, messages, exports, notifications)
+happen only after the run's results committed, with exact evidence of that
+commit; they are never derived from absence of failure.
+
+R12 (E12). The provider call does not hold the ApplicationRun lane and is
+not inside a committed-state transaction.
+
+R13 (E13). Evidence is retained by reference and by policy; a run record
+names items and versions instead of copying them.
+
+R14 (E14). Items carry token estimates; the rendered query is estimated
+before the call; culling can target a budget.
+
+R15 (2.08, DA-18 03.02). Every stage boundary is a debugging target: the
+current material is inspectable there, and stage breakpoints can pause
+there with the same rules as durable boundaries.
+
+
+6. PROPOSED SHAPE
+=================
+
+6.01. Three segments around the processor call
+----------------------------------------------
+Segment A (preparation), in a transaction: prepare input, contribute items,
+cull, render, estimate. Ends at durable boundary PREPARED: the run, its
+accepted items (by reference) and the exact query commit.
+
+Segment B (processor call), without the run lane and without a committed
+state transaction: provider call, stream participants. Ends at durable
+boundary GENERATED when the response and stream evidence commit in a short
+transaction of their own; a cancelled call ends at PREPARED again (or at a
+recorded INTERRUPTED outcome, by policy).
+
+Segment C (acting), in a transaction: revalidate (R05), parse into results,
+result participants, finalize, commit. Ends at COMPLETED. External effects
+follow in a post-commit stage (6.10).
+
+This is AI Buddy's prepare / execute / process split, made a platform
+property. It also removes G-b and G-c for every Application that uses it.
+
+6.02. Default LLM stage set (answers DA-31 17.01; each stage is an
+      ordered hook queue, 6.04)
+-------------------------------------------------
+    A1 prepare-input
+    A2 contribute          (participants add and annotate items)
+    A3 cull                (budget and policy; decisions recorded)
+    A4 render              (single renderer -> query)
+    A5 estimate            (provider token count of the query)
+       == PREPARED (durable) ==
+    B1 call
+    B2 stream              (observe / transform / cancel)
+    B3 receive-response    (whole message; also for non-streamed calls)
+       == GENERATED (durable) ==
+    C1 revalidate
+    C2 parse               (response -> result items)
+    C3 act                 (extract, validate, veto, stage mutations)
+    C4 finalize            (keep data on the parent, create child runs)
+       == COMPLETED (commit) ==
+    D1 post-commit effects (outbox delivery, notifications, exports)
+
+Non-LLM processors reuse segments A-D with their own stage names
+(DA-31 16.08).
+
+6.03. Items
+-----------
+Item fields beyond today's QueryItem (itemId, kind, content, metadata):
+  - owner: the contributing Pack (and participant id)
+  - trust: instruction | authoritative-data | untrusted-content
+  - role in the query: which message/section it belongs to (renderer hint)
+  - priority or budget weight, and whether it is required
+  - token estimate (filled at A3/A5)
+  - lifetime: per-run or reusable (with version for reuse by reference)
+  - source reference: the committed value it was derived from, with its
+    revision, so C1 can revalidate (R05) and evidence can reference it
+Items are immutable; a participant that changes an item produces a new
+version with a provenance link (who changed it, at which stage).
+
+6.04. Participants and ordering (decided, D04)
+----------------------------------------------
+Every stage is an ordered queue of hooks. A hook is registered by a Pack
+with an integer order; the stage runs its hooks sequentially in ascending
+order. Equal orders keep a deterministic but unspecified order; creators
+are expected not to depend on it. Ordering never derives from Pack
+registration order (DA-31 09.01).
+
+Tertalis provides default Packs for the hooks a stage needs (for example
+the renderer, 6.06) at order 0. A creator replaces a default by selecting
+another Pack through PackManager and activation; today that is the
+activation plan file, with the Pack placed in the intended position.
+
+Negative orders run before the default (prepare, adjust the material the
+default works on); positive orders run after it (adjust its result). Large
+magnitudes (for example -1000, 1000) are the convention for "first" and
+"last" participation. Tertalis trusts creators: it does not police how many
+Packs hook a stage or at which order.
+
+Illustration only (not a decided debugger design): a debugger hook at the
+maximum order pauses the run's timeline after every other participant of
+that stage; nobody is expected to register after it.
+
+Concurrency: none for now. Hooks run sequentially; PackManager does not yet
+build a dependency graph. Hooks may later declare what they read and write
+(item kinds, result kinds, operations) so that a graph can run disjoint
+hooks concurrently; a hook that must never run concurrently (such as the
+debugger illustration) would then say so. Until then declarations are
+optional documentation.
+
+Scope (decided, D03): hooks see only runs of their own Application. Packs
+are owned by the Application; several Application instances of the same
+AppPack each have their own private space. The LLM is a shared service, but
+every Application uses it privately: no data of one Application's runs is
+visible to another. A shared space with explicit data sharing is a planned
+future feature, outside this checkpoint.
+
+6.05. Culling and budget
+------------------------
+A3 receives all contributed items with priorities and token estimates and a
+budget (context window minus reply reservation). Cull participants drop or
+shorten items (a shortened item is a new version). Decisions, including
+"required item dropped" failures, are run evidence.
+
+6.06. Rendering (decided, D04)
+------------------------------
+Rendering is a stage with a hook queue like any other. Tertalis provides an
+absolutely generic default renderer Pack at order 0; it maps accepted items
+to the query format (text/plain or messages) by role and renders untrusted
+content only as quoted, escaped data. A creator who needs another rendering
+selects a custom renderer Pack instead of the default. Exactly one full
+renderer per run is expected but not enforced.
+
+Hooks at negative orders act on the QueryItems selected for rendering, just
+before rendering. Hooks at positive orders may edit the rendered query just
+after it: a last resort, discouraged, not prevented. Every change after the
+full renderer is recorded run evidence, so the exact query that was sent
+remains explainable.
+
+6.07. Stream
+------------
+B2 participants receive fragments in order with the text so far; they may
+observe or request cancellation. Transformation of the observable stream
+is intended (decided, D05: for example replacing filtered content with
+"[Censored]" for later participants and the UI) but may come later; the
+raw stream evidence is never transformed. Raw stream evidence is retained
+by policy; partial output survives cancellation (R06).
+
+6.08. Parse and results
+-----------------------
+C2 is owned by the run's response contract (the Application's format, e.g.
+AI Buddy's tag contract). Results are typed items (speech, memory, action,
+...), each with provenance into the response span it came from. Text outside
+recognized results is not actionable.
+
+6.09. Acting
+------------
+C3 participants extract, validate and veto results, and stage mutations
+through granted operations into the segment C transaction. A veto is
+recorded with its reason. Per-run policy (R09) filters which result kinds
+may take effect.
+
+6.10. Post-commit effects
+-------------------------
+D1 runs only after COMPLETED is committed, with exact commit evidence for
+this run (R11). Effects are idempotent or acknowledged (outbox pattern;
+memory-value-system-flow-checkpoint-11 section 121 confirmed processing).
+After a restart, unacknowledged effects are offered again.
+
+6.11. Children and parent
+-------------------------
+C4 may request child runs (continuations) and attach results to the parent
+context reference. A child run is a new ProcessingRun with a parent link;
+its scheduling belongs to the owning orchestration (executor step), not to
+the pipeline.
+
+6.12. Debugging and interventions
+---------------------------------
+Every stage boundary is inspectable; durable boundaries are also pausable
+and resumable across restarts. Interventions (replace query at PREPARED,
+replace response at GENERATED, drop or add an item at A3) are recorded with
+actor and hashes, and C1 treats an intervention as a new input version.
+
+6.13. Evidence retention: store once, link afterwards (D07)
+----------------------------------------------------------
+What the existing design already provides:
+  - DA-05: committed values are ValueRefs; payloads of ChunkValueRefs are
+    immutable, content-addressed Chunks (ChunkId derived from payload and
+    identity-relevant metadata, stable across export/import and storage).
+    The same ChunkId may be referenced from state roots, Windows, traces,
+    journals, exports and SaveBundle manifests (11.01-11.02); garbage
+    collection keeps everything reachable from retained roots (11.07-11.08).
+    Implemented: backend/values/payload.py (Chunk, ChunkValueRef; values
+    above 1024 bytes become Chunks).
+  - DA-03 and design/area/tracing*.txt: tracing records evidence and
+    producer-emitted explicit causal references; it defines no generic
+    relatedTo relationship (tracing.txt 08.07). Tooling reconstructs and
+    interprets relationships later (live or offline) and keeps derived
+    relationships distinguishable from emitted ones (tracing-tooling.txt).
+    Storage may preserve knowledge of removed evidence without the record,
+    and a relationship to collected evidence stays navigable to a
+    "known removed" state (tracing-retention.txt 02.06, tooling 03.07).
+
+Consequence for the pipeline:
+  - Each item version is its own committed value; a large one is one Chunk.
+    A run record, trace event or artifact names items by id and version (or
+    ChunkId), never by an embedded copy. Today's run record embeds all item
+    snapshots in one value, so the same item is stored again in every run's
+    Chunk; that is what to change.
+  - The query, response and stream evidence are Chunks too, referenced from
+    the run record and from trace events.
+  - The pipeline emits trace events with explicit references (run, stage,
+    participant, item versions, decision) and nothing more. Relating them
+    (which memory influenced which answer, retrieval-style linking, RAG
+    over history) is work for tools built later on the trace and Chunk
+    graph; the pipeline does not build those links.
+  - Retention classes (6.16) decide which roots keep which Chunks;
+    removal leaves known-removed knowledge rather than silent gaps
+    (DA-31 17.06).
+
+6.14. Execution
+---------------
+Each segment runs as (part of) a Job admitted by the ApplicationExecutor.
+Segment B is a long external wait off the lane (application-execution
+checkpoint 1.02 "G1e"). Cancellation of segment B returns the run to
+PREPARED unless policy records INTERRUPTED. A run is resumable at its last
+durable boundary after restart.
+
+
+6.15. Provider request properties (llama.cpp, D08)
+-------------------------------------------------
+The query format and provider options are where stage participants reach
+the model. Today the first-party llama.cpp provider accepts per request:
+temperature, maxTokens, topP, topK, minP, repeatPenalty, seed,
+timeoutSeconds, reasoningEffort, reasoningFormat, chatTemplateKwargs; and
+query formats text/plain (one user message) and tertalis.llm.messages@1
+(user and assistant only).
+
+llama-server request fields not yet exposed (checked against the server
+README on master, 2026-11-29; each must be re-verified against the server
+version Tertalis pins, and some apply to /v1/chat/completions only in
+part):
+
+Output constraints (renderer, response contract, stream participants):
+  stop                    stop strings, excluded from the output
+  grammar                 GBNF grammar for constrained sampling
+  json_schema             JSON schema converted to a grammar
+  response_format         OpenAI-style JSON / JSON-schema output
+  (grammar and json_schema are mutually exclusive)
+Query format:
+  system role in tertalis.llm.messages@1 (the server accepts it; the
+  shared format does not yet); assistant prefill is a related option
+Sampling:
+  typical_p, repeat_last_n, presence_penalty, frequency_penalty,
+  dry_multiplier, dry_base, dry_allowed_length, dry_penalty_last_n,
+  dry_sequence_breakers, xtc_probability, xtc_threshold, top_n_sigma,
+  mirostat, mirostat_tau, mirostat_eta, dynatemp_range, dynatemp_exponent,
+  min_keep, samplers (order), logit_bias, ignore_eos
+Limits:
+  t_max_predict_ms        time limit for the generation phase
+  n_indent                minimum indentation of generated lines
+Evidence for stream participants and tracing:
+  n_probs, post_sampling_probs, return_tokens, timings_per_token,
+  return_progress (prompt processing progress while streaming)
+Reasoning:
+  reasoning_control       end reasoning early through the control endpoint
+Multiple outputs:
+  n_cmpl                  several completions for one prompt
+Tools:
+  tools, tool_choice, parallel_tool_calls (function calling with --jinja)
+Resource and cache control (platform-owned, not Application options):
+  cache_prompt, id_slot, n_keep, n_cache_reuse, lora. These interact with
+  the execution-resource domain (slot residency, managed server, adapter
+  trust); exposing them to Applications needs that domain's design, and
+  lora additionally needs a grant model like model files.
+
+Proposed split: constraints, sampling, limits and evidence become
+provider-neutral where a neutral meaning exists (stop, output schema, time
+limit, token probabilities) and llama.cpp options otherwise; the system role
+is added to the shared messages format; resource and cache control stays
+with the execution-resource domain.
+
+
+6.16. Retention classes (decided, D07)
+--------------------------------------
+A retention class states which root keeps material reachable and for how
+long. Nothing is deleted by command: material no root reaches any more is
+collectible under DA-05 11.07-11.08.
+
+Classes:
+  resume   What an open run needs to continue: at PREPARED the exact query
+           and the accepted item references, at GENERATED the raw
+           response. Reachable from the run's committed state until
+           COMPLETED (or superseded, abandoned); always part of the
+           SaveBundle. Cannot be lowered: restart safety depends on it. At
+           COMPLETED this material moves to payload.
+  record   The compact explanation of a run: item ids and versions,
+           per-stage decisions with hook and order, query and response
+           hashes, interventions as hashes, timings, outcome, parent and
+           child links. Kept as long as the run record; in saves by
+           default.
+  payload  The large content: full query, response, reasoning text,
+           intervention texts, token probabilities when requested. Kept
+           within a bound per Application (last N runs and a size budget;
+           oldest unpinned first). Dropped payload leaves its hashes in the
+           record and a known-removed marker.
+  live     Stream fragments, prompt progress, per-token timing: for live
+           hooks, the UI and trace tooling only, never committed. An
+           Application may promote such material to payload (AI Buddy's
+           partial output under the cancel policy).
+
+Modifiers:
+  pinned     A developer, the Application, a Window or an audit bundle pins
+             a run; it becomes a retained root and its payload survives
+             the bound.
+  hash-only  Only identity and hash are retained, never content, even as
+             payload. A hook may set it on what it contributes; the
+             Application may set it for a run.
+
+Rules:
+  - Trace references do not keep payload alive. A trace event naming
+    collected payload shows it as known removed (tracing-retention.txt
+    02.06, tracing-tooling.txt 03.07); trace storage keeps its own
+    retention. Pinning is the deliberate way to keep content longer.
+  - Application-owned sources are referenced, never copied into pipeline
+    retention. If the Application removes a source, the reference shows it
+    as known removed.
+  - The pipeline defines the default class per material kind; the
+    Application may override per run within limits (never below resume);
+    a hook may only make its own contributions stricter.
+
+Defaults to settle at implementation (proposals):
+  - payload bound: N and size budget per Application (AI Buddy's UI keeps
+    200 inference summaries; a similar N is a reasonable start);
+  - reasoning text: payload, marked private so it is not exported by
+    default (the llama.cpp driver already treats it as private provider
+    output).
+
+AI Buddy effect: three prompt copies per inference become one record plus
+bounded payload, which addresses state growth (G7).
+
+
+7. HOW AI BUDDY WOULD MAP (ILLUSTRATION, NOT A PLAN)
+====================================================
+
+7.01. Contributors: personality, time and pressure, undertaking and steps,
+recent experiences, retrieval, State information, rules, game, notices.
+Cull: recent window, retrieval limit, exclusions, rule scope. Renderer: AI
+Buddy's prompt, with memories as quoted data. PREPARED = today's
+"prepared" inference; GENERATED = "generated"; C2 = interpretResult;
+C3 = processInference's actions; D1 = outbox delivery and acknowledgement;
+continuations = child runs. Passive activities = restricted policy.
+Breakpoints become platform stage breakpoints at PREPARED and GENERATED.
+
+7.02. Other Packs could then, without AI Buddy code: add an item kind (a
+calendar or weather Pack), observe the stream (a speech synthesizer by
+sentence), validate results (an echo or safety check that vetoes speech), or
+keep their own data on the parent.
+
+
+8. RELATION TO THE CURRENT IMPLEMENTATION
+=========================================
+
+8.01. Keeps: QueryItem as the item unit (extended, 6.03), build/filter/query
+as A2/A3/A4, reusable items by identity, exact query evidence, the
+completion idea (becomes C3/C4), provider-neutral queries.
+
+8.02. Changes: one transaction split into segments A, B, C (6.01); helper
+capabilities become registered participants; filter becomes a recorded cull
+stage; preview becomes the durable PREPARED boundary (restart-safe,
+interventions allowed); response parsing and result items are added; run
+records reference instead of copy; post-commit effects are explicit.
+
+8.03. Compatibility: runProcessing can remain as the "one segment, no
+participants" profile for simple callers until migrated.
+
+
+9. DA-31 OPEN QUESTIONS ADDRESSED
+=================================
+
+17.01 default LLM stage set: 6.02.
+17.02 streaming stage set: B2 in 6.02/6.07.
+17.03 Hook registration API: a Pack hook with a stage and an integer
+order (6.04); syntax open.
+17.04 pipeline registration API: open; 6.02 is the default pipeline.
+17.05 Cooperative/Isolated policy schema: R09, 6.09 (schema open).
+17.06 raw material retention: 6.13 (classes proposed).
+17.07 relation to Window artifacts: open.
+17.08 explicit Hook before/after constraints: integer order within a stage
+(6.04); dependency declarations later, for concurrency.
+17.09 Hook trace schema: participant id, stage, decision, item versions
+(6.03, 6.12); schema open.
+
+
+10. DESIGN CHOICES (DECIDED IN REVISION 2)
+==========================================
+
+D01. Segment split (6.01): DECIDED, three segments A/B/C with durable
+PREPARED and GENERATED for the LLM default.
+
+D02. Revalidation (R05): DECIDED, both: source references and revisions on
+items, and an Application-supplied validity check.
+
+D03. Participant scope: DECIDED, own Application only (6.04). Packs are
+Application-owned; instances of the same AppPack have private spaces; the
+shared LLM is used privately by each Application. Cross-Application
+participation and a shared space with explicit data sharing are planned
+for later.
+
+D04. Renderer: DECIDED, a Pack hook (6.04, 6.06). Default generic renderer
+Pack from Tertalis at order 0, replaceable through Pack selection;
+negative orders before it, positive orders after it as a last resort; one
+full renderer expected, not enforced.
+
+D05. Stream transformation: DECIDED in principle (alteration such as
+"[Censored]" for later participants and the UI); not required in the
+first implementation.
+
+D06. Result typing: DECIDED, Application-defined result kinds with
+namespaces.
+
+D07. Evidence: DECIDED, store once and link (6.13): items, query, response
+and stream evidence as content-addressed Chunks referenced from run records
+and trace events; relationship building is left to later tools. Retention
+classes resume, record, payload, live with modifiers pinned and hash-only
+(6.16); numeric defaults are settled at implementation.
+
+D08. Query formats and provider options: DECIDED, add the system role to
+tertalis.llm.messages@1 and expose further llama.cpp request properties
+(6.15), including per-request stop strings and grammars.
+
+D09. Child runs: DECIDED, requested from the owning orchestration; the
+executor schedules them.
+
+D10. Interventions as an API for Packs at durable boundaries, under
+policy: DECIDED, yes.
+
+
+11. NON-GOALS
+=============
+
+11.01. Retrieval algorithms, prompt wording and model behaviour.
+11.02. A chat-transcript execution model; transcripts are one possible
+renderer, not the pipeline's model.
+11.03. Moving AI Buddy onto the pipeline as part of this design.
+
+
+12. NEXT STEPS
+==============
+
+12.01. Done in revisions 2 and 3: design owner decisions D01-D10.
+12.02. Independent analyzer review of revision 3.
+12.03. After decisions: an implementation plan (like
+application-execution-implementation-plan-01.txt), beginning with the
+segment split and durable boundaries, since they also resolve G-b/G-c.
