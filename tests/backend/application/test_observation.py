@@ -1,4 +1,4 @@
-# file: tests/backend/application/test_observation.py ; version: 3
+# file: tests/backend/application/test_observation.py ; version: 4
 """Architectural observation tests through real contexts, Jobs, runtimes and hosts."""
 from __future__ import annotations
 
@@ -663,5 +663,59 @@ def test_real_subscription_failure_does_not_leak_or_change_job(environment, monk
         assert evidence[0].hardwareUnavailableReason == "OSError"
         assert evidence[0].stream.characterCount == 5
         assert not telemetry._subscriptions
+    finally:
+        runtime.close()
+
+
+@pytest.mark.parametrize("mode", ["success", "completion-fail", "outer-fail"])
+def test_processing_helper_io_stays_in_the_owning_job_staging(environment, tmp_path, mode):
+    """S4-R1a: a pipeline helper writes through the Job's staged IO, not runtime IO."""
+    clock, _hardware, telemetry, service = environment
+    runtime, initial, scope = runtimeWithContext(service)
+    initial.invalidate()
+    registerProvider(runtime, scope, Provider(clock, telemetry, mode="success"))
+    helperFile = tmp_path / "helper.json"
+    seen = {}
+
+    def items(ctx, _payload):
+        """Helper stage with both memory and IO effects."""
+        seen["helperIoIsJobTransaction"] = type(ctx.io._io).__name__
+        ctx.io.writeJsonAtomic(helperFile, {"helper": True})
+        assert not helperFile.exists()  # staged, not published
+        tx = ctx.memory.openTransaction()
+        tx.set("test/helper", "staged")
+        tx.commit()
+        return [QueryItem(itemId="one", kind="test", content="question")]
+
+    def query(_ctx, _payload):
+        return QUERY
+
+    def complete(_ctx, _payload):
+        if mode == "completion-fail":
+            raise ValueError("completion failed")
+
+    def handler(ctx, _payload):
+        result = ctx.llm.runProcessing(
+            memoryKey="helperio", inputValue={}, buildQueryItemsCapabilityId="items@1",
+            buildQueryCapabilityId="query@1", completionCapabilityId="complete@1", providerName="test",
+        )
+        if mode == "outer-fail":
+            raise RuntimeError("outer Job failure after processing")
+        return result
+
+    for name, handlerValue in (("items", items), ("query", query), ("complete", complete), ("job", handler)):
+        runtime.capabilities.register(scope, ownerId="test-entry", capabilityId=name + "@1", handler=handlerValue)
+    scope.publish()
+    try:
+        job = runtime.runJob("job@1")
+        assert seen["helperIoIsJobTransaction"] == "ManagedIoTransaction"
+        if mode == "success":
+            assert job.state is JobState.SUCCEEDED
+            assert helperFile.exists()
+            assert runtime.applicationRun.application.committedState.load("test/helper") == "staged"
+        else:
+            assert job.state is JobState.FAILED
+            assert not helperFile.exists()
+            assert runtime.applicationRun.application.committedState.load("test/helper") is MISSING
     finally:
         runtime.close()

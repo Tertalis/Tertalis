@@ -1,4 +1,4 @@
-# file: backend/application/applicationRuntime.py ; version: 32
+# file: backend/application/applicationRuntime.py ; version: 33
 from __future__ import annotations
 
 from contextlib import suppress
@@ -183,10 +183,11 @@ class ApplicationRuntime:
         self.llmPipeline = LlmProcessingPipeline(
             providers=self.llmProviders,
             state=self.applicationRun.application.committedState,
-            capabilityInvoker=lambda capabilityId, payload=None, memoryView=None: self._invokeTrustedCapability(
+            # Helpers run with the owning invocation's memory and IO views (S4-R1a).
+            capabilityInvoker=lambda capabilityId, payload=None, memoryView=None, ioView=None: self._invokeTrustedCapability(
                 capabilityId,
                 payload,
-                memoryView=memoryView, cancellationSignal=helperCancellation(),
+                memoryView=memoryView, ioView=ioView, cancellationSignal=helperCancellation(),
             ),
             trace=lambda reason, attributes: self.trace(reason, attributes=attributes),
         )

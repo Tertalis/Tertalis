@@ -1,4 +1,4 @@
-# file: tests/backend/application/test_executor.py ; version: 2
+# file: tests/backend/application/test_executor.py ; version: 4
 """
 ApplicationExecutor core (application-execution checkpoint rev 3 sections 3-8,
 10, 11; plan step 4). The fixture AppPack's step is scripted by the test and
@@ -648,7 +648,7 @@ def test_partial_acceptance_makes_executor_unsafe(rig, tmp_path):
     assert notified.wait(TIMEOUT)
     assert queued.state is JobState.CANCELLED and calls == [queued]
     evidence = r.executor.unsafeEvidence
-    assert evidence["job"] is partial and evidence["kind"].startswith("authority-")
+    assert evidence["job"].jobId == partial.jobId and evidence["kind"].startswith("authority-")
     for request in (lambda: r.executor.submit("test.work@1"), r.executor.wake, r.executor.resume, r.executor.pause):
         with pytest.raises(ExecutorUnsafe):
             request()
@@ -1063,7 +1063,7 @@ def test_r2_concurrent_stop_is_incomplete_while_disposal_is_in_progress(rig):
     gated = jobs[-1]
 
     def gatedCancel(self):
-        if self is gated:
+        if self.jobId == gated.jobId:
             blocked.set()
             assert unblock.wait(TIMEOUT)
         return original(self)
@@ -1224,3 +1224,223 @@ def test_thread_start_failure_leaves_executor_inactive_and_stoppable(rig):
     assert r.executor.stop(TIMEOUT).complete
     r.executor.activate()
     assert r.executor._thread is None and r.executor.phase is ExecutorPhase.STOPPED
+
+
+# ---------------------------------------------------------------------------
+# Review r2 corrections S4-R2a, S4-R3a (S4-R1a is in test_observation.py)
+# ---------------------------------------------------------------------------
+
+
+def test_r2a_explicit_queued_cancel_is_counted_until_terminal(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    r.executor.pause()
+    job = r.executor.submit("test.work@1", {"name": "cancelled"})
+    blocked, unblock = threading.Event(), threading.Event()
+    original = Job.requestCancellation
+
+    def gatedCancel(self):
+        if self.jobId == job.jobId:
+            blocked.set()
+            assert unblock.wait(TIMEOUT)
+        return original(self)
+
+    results = {}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Job, "requestCancellation", gatedCancel)
+        canceller = threading.Thread(target=lambda: results.setdefault("cancel", r.executor.cancel(job.jobId)))
+        canceller.start()
+        assert blocked.wait(TIMEOUT)
+        assert job.state is JobState.PENDING
+        early = r.executor.stop(0.05)
+        assert early.complete is False and "disposal" in early.reason
+        unblock.set()
+        canceller.join(TIMEOUT)
+    assert results["cancel"] is True and job.state is JobState.CANCELLED
+    assert r.executor.stop(TIMEOUT).complete
+
+
+def test_r3a_running_job_with_unknown_outcome_stays_named(rig):
+    """runJob raises after tryStart: no fabricated result; snapshot, evidence and stop expose it."""
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    boom = RuntimeError("raised after start")
+
+    def startedThenRaise(self, capabilityId, payload, *, job):
+        assert job.tryStart()
+        raise boom
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ApplicationRuntime, "_runJob", startedThenRaise)
+        job = r.executor.submit("test.work@1", {"name": "unknown"})
+        r.waitPhase(ExecutorPhase.UNSAFE, settled=False)
+    assert job.state is JobState.RUNNING  # nothing fabricated
+    snapshot = r.executor.snapshot()
+    assert snapshot["current"]["jobId"] == job.jobId and snapshot["unsafe"] is True
+    evidence = r.executor.unsafeEvidence
+    assert evidence["jobId"] == job.jobId and evidence["jobState"] == "Running" and evidence["error"] is boom
+    outcome = r.executor.stop(TIMEOUT)
+    assert outcome.complete and job.jobId in outcome.reason and "unknown" in outcome.reason
+    assert job.state is JobState.RUNNING
+
+
+def test_r3a_failure_inside_publication_keeps_selected_identity(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    boom = RuntimeError("inside publication")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ApplicationExecutor, "_unsafeReason", lambda self, job, raised: (_ for _ in ()).throw(boom))
+        job = r.executor.submit("test.work@1", {"name": "ran"})
+        assert job.wait(TIMEOUT)
+        r.executor._thread.join(TIMEOUT)
+    evidence = r.executor.unsafeEvidence
+    assert evidence["kind"] == "worker-failed" and evidence["jobId"] == job.jobId and evidence["error"] is boom
+    assert job.state is JobState.SUCCEEDED and r.executor.snapshot()["current"] is None
+    _assertRunRefusesAuthority(r)
+
+
+def test_r3a_callbacks_observe_published_unsafe_state_on_publication_failure(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    observed = []
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ApplicationExecutor, "_unsafeReason",
+                      lambda self, job, raised: (_ for _ in ()).throw(RuntimeError("publication")))
+        job = r.executor.submit("test.work@1", {"name": "ran"})
+        job.addDoneCallback(lambda j: observed.append((
+            r.executor.snapshot()["phase"], r.executor.snapshot()["admission"], r.runtime.authorityUnsafe,
+            threading.current_thread() is r.executor._thread)))
+        r.executor._thread.join(TIMEOUT)
+    assert observed == [("unsafe", "closed", True, True)]
+
+
+# ---------------------------------------------------------------------------
+# Self-review gap fixes
+# ---------------------------------------------------------------------------
+
+from backend.application.executor import SubmittedJob  # noqa: E402
+
+
+def test_submitted_handle_exposes_no_lifecycle_transitions(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    r.executor.pause()
+    handle = r.executor.submit("test.work@1", {"name": "h"})
+    assert isinstance(handle, SubmittedJob)
+    for name in ("tryStart", "start", "succeed", "fail", "cancel", "beginExecution", "endExecution"):
+        assert not hasattr(handle, name), name
+    seen = []
+    handle.addDoneCallback(seen.append)
+    r.executor.resume()
+    assert handle.wait(TIMEOUT) and handle.state is JobState.SUCCEEDED and handle.result == "h"
+    r.waitSteps(2)
+    assert seen == [handle] and handle.authority is JobAuthority.RESOLVED
+    assert r.executor.snapshot()["unsafe"] is False
+
+
+def test_refused_before_admission_is_not_unsafe(rig):
+    """The runtime stopped under the executor: requests are refused, nothing ran, run stays safe."""
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    r.executor.pause()
+    handle = r.executor.submit("test.work@1", {"name": "refused"})
+    r.runtime.stop()
+    r.executor.resume()
+    r.waitPhase(ExecutorPhase.FAULTED)
+    assert handle.state is JobState.CANCELLED and ("work", "refused") not in r.order
+    snapshot = r.executor.snapshot()
+    assert snapshot["unsafe"] is False and snapshot["lastFault"]["kind"] == "step-refused"
+    assert r.runtime.authorityUnsafe is False
+    assert len(r.steps) == 1  # only the start step ran, before the runtime stopped
+    assert r.executor.stop(TIMEOUT).complete
+
+
+def test_refusal_on_an_unsafe_run_stays_unsafe(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    r.runtime.markAuthorityUnknown({"kind": "injected"})
+    handle = r.executor.submit("test.work@1", {"name": "never"})
+    r.waitPhase(ExecutorPhase.UNSAFE, settled=False)
+    assert handle.wait(TIMEOUT) and handle.state is JobState.CANCELLED
+    assert r.executor.unsafeEvidence["kind"] == "run-unsafe"
+
+
+def test_resume_before_activation_keeps_starting(rig):
+    r = rig()
+    r.executor.pause()
+    assert r.executor.phase is ExecutorPhase.PAUSED
+    r.executor.resume()
+    assert r.executor.phase is ExecutorPhase.STARTING
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    assert [p["reason"] for p in r.steps] == ["start"]
+
+
+def test_executor_traces_are_emitted_outside_its_lock(rig, monkeypatch):
+    r = rig()
+    emitted = []
+    original = type(r.runtime).trace
+
+    def recordingTrace(runtime, reason, *, message="", attributes=None, level="info"):
+        if reason.startswith("executor-"):
+            emitted.append((reason, r.executor._cond._is_owned()))
+        return original(runtime, reason, message=message, attributes=attributes, level=level)
+
+    monkeypatch.setattr(type(r.runtime), "trace", recordingTrace)
+    r.script = [lambda c, p: (_ for _ in ()).throw(ValueError("fault"))]
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.FAULTED)
+    queued = r.executor.submit("test.work@1", {"name": "q"})
+    blocked, unblock = threading.Event(), threading.Event()
+    originalCancel = Job.requestCancellation
+
+    def gatedCancel(self):
+        if self.jobId == queued.jobId:
+            blocked.set()
+            assert unblock.wait(TIMEOUT)
+        return originalCancel(self)
+
+    monkeypatch.setattr(Job, "requestCancellation", gatedCancel)
+    canceller = threading.Thread(target=lambda: r.executor.cancel(queued.jobId))
+    canceller.start()
+    assert blocked.wait(TIMEOUT)
+    early = r.executor.stop(0.05)  # worker exits; disposal still pending
+    assert early.complete is False and "disposal" in early.reason
+    unblock.set()
+    canceller.join(TIMEOUT)
+    monkeypatch.setattr(Job, "requestCancellation", originalCancel)
+    assert r.executor.stop(TIMEOUT).complete
+    names = {reason for reason, _owned in emitted}
+    assert {"executor-fault", "executor-stop-incomplete", "executor-stopped"} <= names
+    assert all(owned is False for _reason, owned in emitted), emitted
+
+
+def test_fault_and_unsafe_traces_carry_error_type_not_message(rig, monkeypatch):
+    r = rig()
+    emitted = []
+    original = type(r.runtime).trace
+
+    def recordingTrace(runtime, reason, *, message="", attributes=None, level="info"):
+        if reason.startswith("executor-"):
+            emitted.append((reason, dict(attributes or {})))
+        return original(runtime, reason, message=message, attributes=attributes, level=level)
+
+    monkeypatch.setattr(type(r.runtime), "trace", recordingTrace)
+
+    def leaky(ctx, payload):
+        raise ValueError("secret-payload-text")
+
+    r.script = [leaky]
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.FAULTED)
+    assert "secret-payload-text" in r.executor.snapshot()["lastFault"]["reason"]  # host-facing evidence kept
+    faults = [attributes for reason, attributes in emitted if reason == "executor-fault"]
+    assert faults and faults[0]["errorType"] == "ValueError"
+    assert not any("secret-payload-text" in str(attributes) for _reason, attributes in emitted)

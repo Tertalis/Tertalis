@@ -1,4 +1,4 @@
-# file: backend/context/codeEntryContext.py ; version: 35
+# file: backend/context/codeEntryContext.py ; version: 36
 from __future__ import annotations
 
 from copy import deepcopy
@@ -390,7 +390,7 @@ class _CancellationFacade:
 class _LlmFacade:
     """Invocation-scoped gateway to registered LLM providers and processing."""
 
-    def __init__(self, *, ownerId: str, registry: LlmProviderRegistry, scope: RegistrationScope, pipeline: LlmProcessingPipeline, memory: CommittedValueLayer | CommittedValueTransaction, requireValid: Callable[[], None], allowRegistration: bool, cancellationSignal: CancellationSignal | None = None, observationOwner: ObservationOwner | None = None, executionAccess=None) -> None:
+    def __init__(self, *, ownerId: str, registry: LlmProviderRegistry, scope: RegistrationScope, pipeline: LlmProcessingPipeline, memory: CommittedValueLayer | CommittedValueTransaction, requireValid: Callable[[], None], allowRegistration: bool, cancellationSignal: CancellationSignal | None = None, observationOwner: ObservationOwner | None = None, executionAccess=None, io: ManagedIo | ManagedIoTransaction | None = None) -> None:
         """Binds LLM authority to one CodeEntry invocation and memory view."""
         self._ownerId = ownerId
         self._registry = registry
@@ -402,6 +402,7 @@ class _LlmFacade:
         self._cancellationSignal = cancellationSignal
         self._observationOwner = observationOwner
         self._executionAccess = executionAccess
+        self._io = io
 
     def registerProvider(self, name: str, provider: LlmStreamProvider) -> None:
         """Registers an LLM provider when this invocation permits registration."""
@@ -458,7 +459,7 @@ class _LlmFacade:
     def prepareProcessing(self, *, memoryKey: str, inputValue: object, buildQueryItemsCapabilityId: str, buildQueryCapabilityId: str, providerName: str, model: str | None = None, providerOptions: Mapping[str, ImmutableValue] | None = None, filterQueryItemsCapabilityId: str | None = None, session=None, context=None) -> LlmProcessingPreview:
         """Prepares the exact model-facing query without provider inference."""
         self._requireValid()
-        return self._pipeline.prepareProcessing(memoryKey=memoryKey, inputValue=inputValue, buildQueryItemsCapabilityId=buildQueryItemsCapabilityId, buildQueryCapabilityId=buildQueryCapabilityId, filterQueryItemsCapabilityId=filterQueryItemsCapabilityId, providerName=providerName, model=model, providerOptions=providerOptions, memoryView=self._memory, cancellationSignal=self._cancellationSignal, executionAccess=self._executionAccess, session=session, context=context)
+        return self._pipeline.prepareProcessing(memoryKey=memoryKey, inputValue=inputValue, buildQueryItemsCapabilityId=buildQueryItemsCapabilityId, buildQueryCapabilityId=buildQueryCapabilityId, filterQueryItemsCapabilityId=filterQueryItemsCapabilityId, providerName=providerName, model=model, providerOptions=providerOptions, memoryView=self._memory, cancellationSignal=self._cancellationSignal, executionAccess=self._executionAccess, session=session, context=context, ioView=self._io)
 
     def runProcessing(self, *, memoryKey: str, inputValue: object, buildQueryItemsCapabilityId: str, buildQueryCapabilityId: str, providerName: str, model: str | None = None, providerOptions: Mapping[str, ImmutableValue] | None = None, filterQueryItemsCapabilityId: str | None = None, completionCapabilityId: str | None = None, completionInput: object | None = None, streamObserver: Callable[[LlmStreamEvent], None] | None = None, observation: ObservationSession | None = None, session=None, context=None) -> LlmProcessingResult:
         """Runs transactional processing with optional same-application observation.
@@ -470,7 +471,7 @@ class _LlmFacade:
         self._requireValid()
         streamObservation = None if observation is None else observation.forExecution(self._observationOwner)
         try:
-            return self._pipeline.runProcessing(memoryKey=memoryKey, inputValue=inputValue, buildQueryItemsCapabilityId=buildQueryItemsCapabilityId, buildQueryCapabilityId=buildQueryCapabilityId, filterQueryItemsCapabilityId=filterQueryItemsCapabilityId, completionCapabilityId=completionCapabilityId, completionInput=completionInput, providerName=providerName, model=model, providerOptions=providerOptions, streamObserver=streamObserver, memoryView=self._memory, cancellationSignal=self._cancellationSignal, executionAccess=self._executionAccess, session=session, context=context, streamObservation=streamObservation)
+            return self._pipeline.runProcessing(memoryKey=memoryKey, inputValue=inputValue, buildQueryItemsCapabilityId=buildQueryItemsCapabilityId, buildQueryCapabilityId=buildQueryCapabilityId, filterQueryItemsCapabilityId=filterQueryItemsCapabilityId, completionCapabilityId=completionCapabilityId, completionInput=completionInput, providerName=providerName, model=model, providerOptions=providerOptions, streamObserver=streamObserver, memoryView=self._memory, cancellationSignal=self._cancellationSignal, executionAccess=self._executionAccess, session=session, context=context, streamObservation=streamObservation, ioView=self._io)
         finally:
             if observation is not None:
                 observation.finishExecution()
@@ -547,7 +548,7 @@ class CodeEntryContext:
         if inspection:
             self.llm = _InspectionLlmFacade(requireValid=self.requireValid)
         else:
-            self.llm = _LlmFacade(ownerId=identity.codeEntryInstanceId, registry=llmProviders, scope=registrationScope, pipeline=llmPipeline, memory=memory, requireValid=self.requireExecution, allowRegistration=allowRegistration, cancellationSignal=cancellationSignal, observationOwner=observationOwner, executionAccess=executionAccess)
+            self.llm = _LlmFacade(ownerId=identity.codeEntryInstanceId, registry=llmProviders, scope=registrationScope, pipeline=llmPipeline, memory=memory, requireValid=self.requireExecution, allowRegistration=allowRegistration, cancellationSignal=cancellationSignal, observationOwner=observationOwner, executionAccess=executionAccess, io=io)
 
     def requireExecution(self):
         """Compose sticky process quarantine with existing invocation/LLM authority."""

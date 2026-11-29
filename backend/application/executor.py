@@ -1,4 +1,4 @@
-# file: backend/application/executor.py ; version: 2
+# file: backend/application/executor.py ; version: 4
 """
 ApplicationExecutor: one worker per opted-in ApplicationRun
 (application-execution checkpoint rev 3, sections 3, 4, 6, 7, 8, 10, 11).
@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "ApplicationExecutor",
+    "SubmittedJob",
     "ExecutorAdmissionClosed",
     "ExecutorFault",
     "ExecutorPhase",
@@ -120,6 +121,78 @@ def parseStepDirective(value: object) -> StepDirective:
     raise ValueError(f"Unknown step directive {kind!r}; expected 'now', 'at' or 'idle'.")
 
 
+class SubmittedJob:
+    """
+    Host handle for a submitted Job: observe, wait, register done callbacks,
+    request cancellation. The lifecycle transitions (start, finish, execution
+    ownership) belong to the executor and are not exposed, so a host cannot
+    put the Job into a state the executor did not produce.
+
+    wait() returns at the Job's terminal publication; the executor publishes
+    its own consequences (snapshot, next step opportunity) a moment later. A
+    done callback runs after that publication, so use addDoneCallback when
+    executor state must be observed consistently (CP-10.02).
+    """
+
+    __slots__ = ("_job",)
+
+    def __init__(self, job: Job) -> None:
+        self._job = job
+
+    @property
+    def jobId(self) -> str:
+        return self._job.jobId
+
+    @property
+    def state(self) -> JobState:
+        return self._job.state
+
+    @property
+    def terminal(self) -> bool:
+        return self._job.terminal
+
+    @property
+    def result(self) -> object | None:
+        return self._job.result
+
+    @property
+    def error(self) -> BaseException | None:
+        return self._job.error
+
+    @property
+    def authority(self) -> JobAuthority | None:
+        return self._job.authority
+
+    @property
+    def authoritativeStateAccepted(self) -> bool:
+        return self._job.authoritativeStateAccepted
+
+    @property
+    def cleanupErrors(self) -> tuple[BaseException, ...]:
+        return self._job.cleanupErrors
+
+    @property
+    def cancellationRequested(self) -> bool:
+        return self._job.cancellationRequested
+
+    def wait(self, timeout: float | None = None) -> bool:
+        """Blocks until terminal publication; returns False on timeout."""
+        return self._job.wait(timeout)
+
+    def requestCancellation(self) -> bool:
+        """Cancels while queued, or requests cancellation while running (CP-4.07)."""
+        return self._job.requestCancellation()
+
+    def addDoneCallback(self, callback) -> None:
+        """callback(handle) runs exactly once, after the executor published the outcome."""
+        if not callable(callback):
+            raise TypeError("Job done callback must be callable.")
+        self._job.addDoneCallback(lambda _job: callback(self))
+
+    def __repr__(self) -> str:
+        return f"SubmittedJob(jobId={self.jobId!r}, state={self.state!s})"
+
+
 @dataclass(slots=True)
 class _Work:
     job: Job
@@ -205,8 +278,12 @@ class ApplicationExecutor:
             return (scope is self._liveScope and scope.live
                     and self._thread is not None and threading.current_thread() is self._thread)
 
-    def submit(self, capabilityId: str, payload: object | None = None) -> Job:
-        """Queues one input Job for an own-AppPack capability; returns its handle."""
+    def submit(self, capabilityId: str, payload: object | None = None) -> SubmittedJob:
+        """
+        Queues one input Job for an own-AppPack capability and returns its host
+        handle (see SubmittedJob for what the handle allows and for observing
+        executor state consistently).
+        """
         capabilityId = requireCapabilityId(capabilityId)
         if capabilityId == self.stepCapabilityId:
             raise ValueError("The step capability is run by the executor itself; use wake().")
@@ -221,7 +298,7 @@ class ApplicationExecutor:
             self._queue.append(work)
             self._cond.notify_all()
         self._trace("executor-job-submitted", jobId=work.job.jobId, capabilityId=capabilityId)
-        return work.job
+        return SubmittedJob(work.job)
 
     def wake(self) -> None:
         """Requests a step opportunity; never lost (CP-4.04)."""
@@ -245,14 +322,23 @@ class ApplicationExecutor:
             self._cond.notify_all()
 
     def resume(self) -> None:
-        """Restarts after pause or a recoverable fault, with one step opportunity."""
+        """
+        Restarts after pause or a recoverable fault, with one step opportunity
+        (CP-4.04: resume always counts as a wake, also when a requested pause
+        is withdrawn before the boundary was reached).
+        """
         with self._cond:
             self._requireAdmissionLocked()
             if not (self._pauseRequested or self._phase in (ExecutorPhase.PAUSED, ExecutorPhase.FAULTED)):
                 return
             self._pauseRequested = False
             if self._phase in (ExecutorPhase.PAUSED, ExecutorPhase.FAULTED):
-                self._phase = ExecutorPhase.RUNNING if self._current is not None else ExecutorPhase.IDLE
+                if self._current is not None:
+                    self._phase = ExecutorPhase.RUNNING
+                elif not self._activated:
+                    self._phase = ExecutorPhase.STARTING  # no worker yet
+                else:
+                    self._phase = ExecutorPhase.IDLE
             self._wakeGeneration += 1
             self._stepPending = True
             self._reasons.add("resume")
@@ -261,18 +347,28 @@ class ApplicationExecutor:
     def cancel(self, jobId: str) -> bool:
         """Cancels a queued Job, or requests cancellation of the running one (CP-4.07)."""
         target = None
+        queued = False
         with self._cond:
             for work in self._queue:
                 if work.job.jobId == jobId:
                     self._queue.remove(work)
                     target = work.job
+                    queued = True
+                    # Same detach accounting as stop: a concurrent stop cannot
+                    # report complete while this Job is still Pending (S4-R2a).
+                    self._disposing += 1
                     break
             else:
                 if self._current is not None and self._current.job.jobId == jobId:
                     target = self._current.job
         if target is None:
             return False
-        target.requestCancellation()
+        if queued:
+            critical = self._dispose([target])
+            if critical is not None:
+                raise critical
+        else:
+            target.requestCancellation()
         return True
 
     def snapshot(self) -> dict[str, object]:
@@ -357,13 +453,15 @@ class ApplicationExecutor:
                 self._trace("executor-stop-incomplete", jobId=running)
                 return StopOutcome(False, running, "timeout")
         with self._cond:
-            if not self._cond.wait_for(lambda: self._disposing == 0, max(0.0, deadline - time.monotonic())):
-                self._trace("executor-stop-incomplete", reason="queued work disposal in progress")
-                return StopOutcome(False, None, "queued work disposal in progress")
-            self._phase = ExecutorPhase.STOPPED
+            drained = self._cond.wait_for(lambda: self._disposing == 0, max(0.0, deadline - time.monotonic()))
+            if drained:
+                self._phase = ExecutorPhase.STOPPED
             unknown = None
             if self._current is not None and not self._current.job.terminal:
                 unknown = self._current.job.jobId
+        if not drained:
+            self._trace("executor-stop-incomplete", reason="queued work disposal in progress")
+            return StopOutcome(False, None, "queued work disposal in progress")
         self._trace("executor-stopped", unknownJobId=unknown)
         if unknown is not None:
             return StopOutcome(True, None, f"stopped; run unsafe, outcome of Job {unknown} unknown")
@@ -399,7 +497,7 @@ class ApplicationExecutor:
         except BaseException as error:  # noqa: BLE001 - raised by done callbacks after all were terminal.
             with self._cond:
                 self._notificationFailures += 1
-            self._trace("executor-notification-failed", reason=f"{type(error).__name__}: {error}")
+            self._trace("executor-notification-failed", errorType=type(error).__name__)
             if not isinstance(error, Exception):
                 return error
         return None
@@ -421,27 +519,40 @@ class ApplicationExecutor:
                 work = self._select()
                 if work is None:
                     return
-                self._execute(work)
+                if not self._execute(work):
+                    return
         except BaseException as error:  # noqa: BLE001 - the worker boundary records everything.
-            with self._cond:
-                current = self._current
-                jobs: list[Job] = []
-                if self._unsafe is None:
-                    jobs = self._enterUnsafeLocked("worker-failed", error, None if current is None else current.job)
-                if current is not None and current.job.state is JobState.PENDING:
-                    # Selected but never started: dispose of it terminally too (S4-R3).
-                    jobs.append(current.job)
-                    self._disposing += 1
-                    self._current = None
-            critical = self._dispose(jobs)
-            self._trace("executor-unsafe", kind="worker-failed", reason=f"{type(error).__name__}: {error}",
-                        jobId=None if current is None else current.job.jobId)
+            critical = self._enterWorkerFailure(error)
             if critical is not None:
                 with self._cond:
                     self._unsafe.setdefault("notificationErrors", []).append(critical)
         finally:
             with self._cond:
                 self._cond.notify_all()
+
+    def _enterWorkerFailure(self, error: BaseException) -> BaseException | None:
+        """
+        Unsafe because the worker itself failed. The selected Job stays named:
+        disposed of if it never started, kept as current when it is Running with
+        an unknown outcome (no fabricated terminal result), released when it
+        is already terminal.
+        """
+        with self._cond:
+            current = self._current
+            jobs: list[Job] = []
+            if self._unsafe is None:
+                jobs = self._enterUnsafeLocked("worker-failed", error, None if current is None else current.job)
+            if current is not None:
+                if current.job.state is JobState.PENDING:
+                    jobs.append(current.job)
+                    self._disposing += 1
+                    self._current = None
+                elif current.job.terminal:
+                    self._current = None
+        critical = self._dispose(jobs)
+        self._trace("executor-unsafe", kind="worker-failed", errorType=type(error).__name__,
+                    jobId=None if current is None else current.job.jobId)
+        return critical
 
     def _wakeNeeded(self) -> bool:
         return bool(
@@ -501,61 +612,81 @@ class ApplicationExecutor:
         self._cond.notify_all()
         return work
 
-    def _execute(self, work: _Work) -> None:
+    def _execute(self, work: _Work) -> bool:
         """
         Runs one admitted Job inside its live scope and the worker's outer
-        dispatch boundary. Anything escaping before publication is a worker
-        failure (unsafe, evidence names the selected Job); anything escaping
-        after it is a done-callback notification failure.
+        dispatch boundary. A failure before or during publication is handled
+        inside the boundary (unsafe evidence, closed admission, disposal), so
+        deferred callbacks become eligible only after that is published
+        (S4-R3a); anything escaping the boundary afterwards is a done-callback
+        notification failure. Returns False when the worker must stop.
         """
-        published = False
+        failed = False
         try:
             with jobDispatchBoundary():
-                self._trace("executor-job-admitted", jobId=work.job.jobId, capabilityId=work.capabilityId,
-                            kind=work.kind, reason=work.reason)
-                scope = ExecutionScope(applicationRunId=self.applicationRunId, jobId=work.job.jobId)
-                raised: BaseException | None = None
-                with self._cond:
-                    self._liveScope = scope
                 try:
-                    with executionScope(scope):
-                        try:
-                            self.runtime.runJob(work.capabilityId, work.payload, job=work.job)
-                        except BaseException as error:  # noqa: BLE001 - classified at publication.
-                            raised = error
-                finally:
+                    self._trace("executor-job-admitted", jobId=work.job.jobId, capabilityId=work.capabilityId,
+                                kind=work.kind, reason=work.reason)
+                    scope = ExecutionScope(applicationRunId=self.applicationRunId, jobId=work.job.jobId)
+                    raised: BaseException | None = None
                     with self._cond:
-                        scope.expire()
-                        self._liveScope = None
-                # Scope expired; publish before any callback becomes eligible.
-                self._publishOutcome(work, scope, raised)
-                published = True
-        except BaseException as error:  # noqa: BLE001
-            if not published:
-                raise
-            # Publication already happened: the Job, its directive and authority
-            # stand; the worker continues.
+                        self._liveScope = scope
+                    try:
+                        with executionScope(scope):
+                            try:
+                                self.runtime.runJob(work.capabilityId, work.payload, job=work.job)
+                            except BaseException as error:  # noqa: BLE001 - classified at publication.
+                                raised = error
+                    finally:
+                        with self._cond:
+                            scope.expire()
+                            self._liveScope = None
+                    # Scope expired; publish before any callback becomes eligible.
+                    self._publishOutcome(work, scope, raised)
+                except BaseException as error:  # noqa: BLE001 - worker failure, published before callbacks.
+                    failed = True
+                    self._enterWorkerFailure(error)
+        except BaseException as error:  # noqa: BLE001 - raised by deferred done callbacks.
             with self._cond:
                 self._notificationFailures += 1
-            self._trace("executor-notification-failed", jobId=work.job.jobId,
-                        reason=f"{type(error).__name__}: {error}")
+                if self._unsafe is not None and not isinstance(error, Exception):
+                    self._unsafe.setdefault("notificationErrors", []).append(error)
+            self._trace("executor-notification-failed", jobId=work.job.jobId, errorType=type(error).__name__)
+        return not failed
 
     def _publishOutcome(self, work: _Work, scope: ExecutionScope, raised: BaseException | None) -> None:
         job = work.job
         cancelled: list[Job] = []
         events: list[tuple[str, dict[str, object]]] = []
         with self._cond:
-            self._current = None
-            unsafe = self._unsafeReason(job, raised)
-            if unsafe is not None:
+            # The selected work stays current until its outcome or evidence is
+            # published (S4-R3a).
+            refused = (raised is not None and not scope.admitted and job.state is JobState.PENDING
+                       and not self.runtime.authorityUnsafe)
+            unsafe = None if refused else self._unsafeReason(job, raised)
+            if refused:
+                # runJob refused the request before admission (runtime stopping or
+                # closed, admission refused): nothing ran, authority is untouched.
+                # The Job is disposed of; a refused step is a recoverable fault.
+                cancelled.append(job)
+                self._disposing += 1
+                events.append(("executor-job-refused", {"jobId": job.jobId, "kind": work.kind,
+                                                        "errorType": type(raised).__name__}))
+                if work.kind == "step":
+                    self._faultLocked("step-refused", f"{type(raised).__name__}: {raised}", job.jobId, events,
+                                      errorType=type(raised).__name__)
+            elif unsafe is not None:
                 kind, error = unsafe
                 cancelled = self._enterUnsafeLocked(kind, error, job)
                 if job.state is JobState.PENDING:
                     # runJob raised before the single tryStart: never stranded (S4-R3).
                     cancelled.append(job)
                     self._disposing += 1
+                if job.state is JobState.PENDING or job.terminal:
+                    self._current = None
+                # A Running Job with unknown outcome stays current: no fabricated result.
                 events.append(("executor-unsafe", {"kind": kind, "jobId": job.jobId,
-                                                   "reason": f"{type(error).__name__}: {error}" if error else kind}))
+                                                   "errorType": None if error is None else type(error).__name__}))
             elif work.kind == "submitted":
                 if scope.started:
                     # A submitted Job that reached execution is an event for the step (CP-4.03).
@@ -564,6 +695,8 @@ class ApplicationExecutor:
                     self._reasons.add("event")
             else:
                 self._applyStepOutcomeLocked(work, events)
+            if unsafe is None:
+                self._current = None
             if self._phase is ExecutorPhase.RUNNING:
                 self._phase = self._boundaryPhaseLocked()
             self._cond.notify_all()
@@ -588,14 +721,18 @@ class ApplicationExecutor:
 
     def _unsafeReason(self, job: Job, raised: BaseException | None) -> tuple[str, BaseException | None] | None:
         """Outcome d (CP-6.03): no terminal Job or authority possibly unresolved."""
+        if self.runtime.authorityUnsafe and raised is not None and not job.terminal:
+            culprit = self.runtime.unsafeAuthority
+            return ("run-unsafe", raised if culprit is None else culprit.error)
         if raised is not None and not (job.terminal and job.authority is JobAuthority.RESOLVED and raised is job.error):
             return ("execution-raised", raised)
         if not job.terminal:
             return ("no-terminal-job", raised)
         if job.authority is not JobAuthority.RESOLVED:
             return (f"authority-{job.authority}", job.error)
-        if self.runtime.unsafeAuthority is not None:
-            return ("run-unsafe", self.runtime.unsafeAuthority.error)
+        if self.runtime.authorityUnsafe:
+            culprit = self.runtime.unsafeAuthority
+            return ("run-unsafe", None if culprit is None else culprit.error)
         return None
 
     def _applyStepOutcomeLocked(self, work: _Work, events: list) -> None:
@@ -607,13 +744,14 @@ class ApplicationExecutor:
                 self._reasons.add("continue")
             return
         if job.state is not JobState.SUCCEEDED:
-            self._faultLocked("step-failed", f"{type(job.error).__name__}: {job.error}", job.jobId, events)
+            self._faultLocked("step-failed", f"{type(job.error).__name__}: {job.error}", job.jobId, events,
+                              errorType=type(job.error).__name__)
             return
         try:
             directive = parseStepDirective(job.result)
         except ValueError as err:
             # Outcome b: committed state stays committed (CP-6.03).
-            self._faultLocked("invalid-directive", str(err), job.jobId, events)
+            self._faultLocked("invalid-directive", str(err), job.jobId, events, errorType="ValueError")
             return
         if directive.next == "now":
             self._stepPending = True
@@ -626,11 +764,14 @@ class ApplicationExecutor:
             # A wake or event arrived while the step ran: no sleep (CP-4.04).
             self._stepPending = True
 
-    def _faultLocked(self, kind: str, reason: str, jobId: str | None, events: list) -> None:
+    def _faultLocked(self, kind: str, reason: str, jobId: str | None, events: list,
+                     errorType: str | None = None) -> None:
         self._lastFault = ExecutorFault(kind=kind, reason=reason, jobId=jobId)
         self._pauseRequested = False
         self._phase = ExecutorPhase.FAULTED
-        events.append(("executor-fault", {"kind": kind, "reason": reason, "jobId": jobId}))
+        # Traces carry no payload-derived text: the error type only (the full
+        # reason stays in snapshot()["lastFault"]).
+        events.append(("executor-fault", {"kind": kind, "jobId": jobId, "errorType": errorType}))
 
     def _enterUnsafeLocked(self, kind: str, error: BaseException | None, job: Job | None) -> list[Job]:
         """

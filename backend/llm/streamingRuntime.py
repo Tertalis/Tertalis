@@ -1,4 +1,4 @@
-# file: backend/llm/streamingRuntime.py ; version: 13
+# file: backend/llm/streamingRuntime.py ; version: 14
 from __future__ import annotations
 
 import base64
@@ -219,6 +219,7 @@ class LlmProcessingPipeline:
         executionAccess=None,
         session=None,
         context=None,
+        ioView=None,
     ) -> LlmProcessingPreview:
         """Prepares the exact model-facing query without invoking the provider stream.
 
@@ -259,7 +260,7 @@ class LlmProcessingPipeline:
                 memoryKey=memoryKey,
                 currentItemsAddress=currentItemsAddress,
             )
-            built = self._invokeStage(
+            built = self._invokeStageWithIo(ioView, 
                 buildQueryItemsCapabilityId,
                 {
                     "input": inputValue,
@@ -274,7 +275,7 @@ class LlmProcessingPipeline:
 
             acceptedItems = reusableItems
             if filterQueryItemsCapabilityId is not None:
-                filtered = self._invokeStage(
+                filtered = self._invokeStageWithIo(ioView, 
                     filterQueryItemsCapabilityId,
                     {
                         "input": inputValue,
@@ -287,7 +288,7 @@ class LlmProcessingPipeline:
                 acceptedItems = self._requireQueryItems(filtered, stage="FILTER_QUERY_ITEMS")
                 self._requireFilteredSubset(reusableItems, acceptedItems)
 
-            builtQuery = self._invokeStage(
+            builtQuery = self._invokeStageWithIo(ioView, 
                 buildQueryCapabilityId,
                 {
                     "input": inputValue,
@@ -355,6 +356,7 @@ class LlmProcessingPipeline:
         executionAccess=None,
         session=None,
         context=None,
+        ioView=None,
     ) -> LlmProcessingResult:
         """Runs and transactionally persists one complete LLM ProcessingRun.
 
@@ -397,7 +399,7 @@ class LlmProcessingPipeline:
             )
 
             run.enterStage(ProcessingStage.BUILD_QUERY_ITEMS)
-            built = self._invokeStage(
+            built = self._invokeStageWithIo(ioView, 
                 buildQueryItemsCapabilityId,
                 {
                     "input": inputValue,
@@ -413,7 +415,7 @@ class LlmProcessingPipeline:
             acceptedItems = reusableItems
             if filterQueryItemsCapabilityId is not None:
                 run.enterStage(ProcessingStage.FILTER_QUERY_ITEMS)
-                filtered = self._invokeStage(
+                filtered = self._invokeStageWithIo(ioView, 
                     filterQueryItemsCapabilityId,
                     {
                         "input": inputValue,
@@ -428,7 +430,7 @@ class LlmProcessingPipeline:
             run.queryItems = acceptedItems
 
             run.enterStage(ProcessingStage.BUILD_QUERY)
-            builtQuery = self._invokeStage(
+            builtQuery = self._invokeStageWithIo(ioView, 
                 buildQueryCapabilityId,
                 {
                     "input": inputValue,
@@ -484,7 +486,7 @@ class LlmProcessingPipeline:
             completionResult = None
             if completionCapabilityId is not None:
                 self._raiseIfCancelled(cancellationSignal)
-                completionResult = self._invokeStage(
+                completionResult = self._invokeStageWithIo(ioView, 
                     completionCapabilityId,
                     self._completionPayload(
                         run=run,
@@ -524,6 +526,21 @@ class LlmProcessingPipeline:
                     transaction.abort()
             self._emitTrace("processing-run-failed", run, {})
             raise
+
+    def _invokeStageWithIo(self, ioView, capabilityId, payload, transaction):
+        """
+        Invokes one stage helper with the owning invocation's IO view, so helper
+        writes stay in that invocation's staged IO (a Job's IO transaction) and
+        are discarded with it (S4-R1a). Without a view the invoker keeps its
+        historical three-argument form.
+        """
+        if ioView is None:
+            return self._invokeStage(capabilityId, payload, transaction)
+        from backend.llm.executionSessions import _boundary
+        calls = _boundary.get()
+        signal = calls[-1].access.cancellationSignal if calls else pipelineCancellation()
+        with helperScope(signal):
+            return self._capabilityInvoker(capabilityId, payload, transaction, ioView=ioView)
 
     def _invokeStage(self, capabilityId, payload, transaction):
         """Propagates only scoped estimation/cancellation through the runtime bridge."""

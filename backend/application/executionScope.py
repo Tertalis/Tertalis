@@ -1,14 +1,16 @@
-# file: backend/application/executionScope.py ; version: 2
+# file: backend/application/executionScope.py ; version: 3
 """
 Exact admission scope for opted-in ApplicationRuns (application-execution
 checkpoint CP-3).
 
 The executor sets one ExecutionScope (applicationRunId, jobId) around each
-Job it admits. On an opted-in run, runJob requires such a scope for that run
-and that Job, with no top-level Job already admitted in it; top-level
-invokeCapability requires being inside an admitted Job. Capability calls made
-from inside the Job (ctx.capabilities.call, LLM pipeline helpers) carry the
-same context and are recognized by it, not by thread identity or a flag.
+Job it admits. On an opted-in run, runJob accepts only the identical, live
+scope the bound executor currently holds, used on the executor's worker, for
+that run and that Job, with no top-level Job already admitted in it. The
+public invokeCapability is refused on opted-in runs, inside Jobs too; work
+inside a Job reaches other capabilities through its invocation context
+(ctx.capabilities.call, LLM pipeline helpers), which keeps the Job's own
+staging views, and hosts use the executor or invokeInspection.
 """
 from __future__ import annotations
 

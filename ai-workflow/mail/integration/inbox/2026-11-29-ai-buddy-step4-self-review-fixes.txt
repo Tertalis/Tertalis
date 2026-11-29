@@ -1,0 +1,113 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution step 4: implementer self-review gaps and fixes
+
+STATUS
+completion
+
+CONTEXT
+After the S4-R1a..R3a corrections (0164f29, not yet integrated), the user
+asked for an extra gap review of step 4. Probes confirmed three of the
+gaps. This change sits on top of 0164f29, on branch step4-executor-core;
+the two can be reviewed together.
+
+REQUEST / INFORMATION
+Fixed:
+ 1. Host handle misuse could poison the run (confirmed). submit() returned
+    the raw Job, and a host calling job.tryStart() on a queued handle made
+    the executor unsafe permanently.
+    - submit() now returns the NEW SubmittedJob handle (executor.py v4). It
+      exposes jobId, state, terminal, result, error, authority,
+      authoritativeStateAccepted, cleanupErrors, cancellationRequested,
+      wait(), requestCancellation() and addDoneCallback().
+    - Done callbacks receive the handle.
+    - The lifecycle transitions (tryStart, start, succeed, fail, cancel,
+      beginExecution, endExecution) are not exposed.
+ 2. A refusal before admission was classified unsafe (confirmed). With the
+    runtime stopped under an active executor, every refused request became
+    "execution-raised" and marked authority unknown, although nothing had
+    run.
+    - Now runJob raising before admission, with the Job still Pending, on a
+      run that is not unsafe, counts as "refused": the Job is disposed of
+      (Cancelled), nothing is marked unsafe, and a refused submitted Job
+      creates no opportunity.
+    - A refused step is the recoverable fault "step-refused" (FAULTED), so
+      there is no spin.
+    - On an unsafe run a refusal stays unsafe (kind "run-unsafe"). The
+      run-unsafe check now uses authorityUnsafe, including evidence without
+      a culprit Job.
+    - A raise after admission (for example from tryStart) is still
+      "execution-raised"; the reviewed S4-R3 behaviour is kept.
+ 3. Stale docstring. executionScope.py (v3) now describes identity-based
+    live admission and the refusal of the public invokeCapability.
+ 4. Trace under the executor lock. stop()'s incomplete-disposal trace is
+    now emitted after the lock is released.
+ 5. Phase after resume() on a never-activated executor: it now stays
+    "starting" instead of "idle".
+ 6. Message text in traces. Executor traces carry errorType only. The full
+    reason stays in host-facing snapshot()["lastFault"] and in
+    unsafeEvidence.
+
+Documented, not changed:
+ 7. job.wait() returns at terminal publication, before the executor
+    publishes its consequences. This is by design (CP-10.02); in 7 of 200
+    probe runs snapshot() still showed the Job as current. The
+    SubmittedJob docstring tells hosts to use addDoneCallback when they
+    need consistent executor state.
+ 8. resume() withdrawing a not-yet-reached pause still adds one "resume"
+    opportunity (CP-4.04). This is now stated in its docstring.
+
+For step 5 / step 6:
+ 9. The worker is a daemon thread: a host exiting without stop() kills the
+    worker mid-Job, while a non-daemon worker would hang exit instead. The
+    termination contract should decide this.
+10. Host access on opted-in runs. The AI Buddy launcher and browser bridge
+    call runtime.invokeCapability, including for frontend.host.channel@1
+    and connection@1, which belong to the frontendHost ModPack. submit()
+    accepts own-AppPack capabilities only, so ModPack service capabilities
+    are reachable only through invokeInspection. That works but stretches
+    what inspection is for. Step 6 (or a step 5 decision) needs an explicit
+    host path for service capabilities.
+11. S4-R4 in-flight inspection versus stop: unchanged and tracked.
+
+Tests: tests/backend/application/test_executor.py v4, 72 tests (66 + 6
+new):
+  - handle exposes no transitions; callbacks receive the handle;
+  - refused before admission is not unsafe; the step is refused once and
+    the executor is FAULTED;
+  - a refusal on an unsafe run stays unsafe;
+  - resume before activation keeps "starting";
+  - every executor trace is emitted with the executor lock free, including
+    the incomplete-disposal stop;
+  - fault traces carry errorType and no message text, while the reason
+    stays in lastFault.
+  Mutation checks: each of fixes 1, 2, 4, 5 and 6 reverted fails its test.
+  The executor, Job-completion and G8 tests ran 30 times 6-way parallel
+  with no failures.
+
+OWNERSHIP EXPECTATION
+Tertalis platform (Integration acceptance).
+
+BLOCKING
+Part of step 4 acceptance.
+
+RELEVANT MATERIAL
+Changed:
+  backend/application/executor.py v4
+  backend/application/executionScope.py v3
+  tests/backend/application/test_executor.py v4
+
+REPORT BACK
+Acceptance together with 0164f29 after the user's local Python 3.15 run,
+or findings.
+
+NOTES
+Development evidence (Python 3.13 shim): full tests/ shows no new failures
+against the baseline; 1595 passed. AI Buddy 33d5a2a: 86 tests pass.
+API change: submit() returns SubmittedJob, not Job. Tests that compared a
+handle with internal evidence now compare jobId.
