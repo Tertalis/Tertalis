@@ -1,4 +1,4 @@
-# file: backend/context/codeEntryContext.py ; version: 34
+# file: backend/context/codeEntryContext.py ; version: 35
 from __future__ import annotations
 
 from copy import deepcopy
@@ -38,16 +38,26 @@ if TYPE_CHECKING:
     from backend.registration import RegistrationScope
     from backend.values.committed import CommittedValueLayer, CommittedValueTransaction
 
-__all__ = ["CodeEntryContext", "CodeEntryIdentity"]
+__all__ = ["CodeEntryContext", "CodeEntryIdentity", "InspectionRefused"]
+
+
+class InspectionRefused(RuntimeError):
+    """A mutating or executing facility was used from an inspection context (CP-5.01)."""
 
 
 class _IoFacade:
     """Invocation-bound facade over Tertalis-mediated filesystem I/O."""
 
-    def __init__(self, *, io: ManagedIo | ManagedIoTransaction, requireValid: Callable[[], None]) -> None:
+    def __init__(self, *, io: ManagedIo | ManagedIoTransaction, requireValid: Callable[[], None], readOnly: bool = False) -> None:
         """Binds one managed-I/O view to the owning invocation lifetime."""
         self._io = io
         self._requireValid = requireValid
+        self._readOnly = readOnly
+
+    def _requireWritable(self) -> None:
+        self._requireValid()
+        if self._readOnly:
+            raise InspectionRefused("ctx.io is read-only in an inspection context.")
 
     def observeFile(self, path: str | Path, *, contentHash: bool = False) -> dict[str, object]:
         """Returns JSON-compatible Tertalis source-observation evidence."""
@@ -89,12 +99,12 @@ class _IoFacade:
 
     def writeTextAtomic(self, path: str | Path, text: str) -> None:
         """Requests an atomic text write through the managed-I/O view."""
-        self._requireValid()
+        self._requireWritable()
         self._io.writeTextAtomic(path, text)
 
     def writeJsonAtomic(self, path: str | Path, value: object) -> None:
         """Requests an atomic JSON write through the managed-I/O view."""
-        self._requireValid()
+        self._requireWritable()
         self._io.writeJsonAtomic(path, value)
 
 
@@ -195,14 +205,15 @@ class _MemoryTransactionFacade:
 class _MemoryFacade:
     """Invocation-scoped gateway to Application authoritative memory."""
 
-    __slots__ = ("_openedTransactions", "_producer", "_state", "_requireValid")
+    __slots__ = ("_inspection", "_openedTransactions", "_producer", "_state", "_requireValid")
 
-    def __init__(self, *, state: CommittedValueLayer | CommittedValueTransaction, requireValid: Callable[[], None], producer: dict[str, object]) -> None:
+    def __init__(self, *, state: CommittedValueLayer | CommittedValueTransaction, requireValid: Callable[[], None], producer: dict[str, object], inspection: bool = False) -> None:
         """Binds one visible Value System view to an invocation and producer."""
         self._state = state
         self._requireValid = requireValid
         self._producer = deepcopy(producer)
         self._openedTransactions: list[_MemoryTransactionFacade] = []
+        self._inspection = inspection
 
     def load(self, address: str) -> object:
         """Loads the value currently visible at an address."""
@@ -253,6 +264,8 @@ class _MemoryFacade:
     def openTransaction(self) -> _MemoryTransactionFacade:
         """Opens a nested speculative transaction owned by this invocation."""
         self._requireValid()
+        if self._inspection:
+            raise InspectionRefused("ctx.memory cannot open transactions in an inspection context.")
         facade = _MemoryTransactionFacade(transaction=self._state.openTransaction(), requireValid=self._requireValid, register=self._openedTransactions.append, producer=self._producer)
         self._openedTransactions.append(facade)
         return facade
@@ -327,6 +340,25 @@ class _ClockFacade:
         """Returns the host's monotonic seconds."""
         self._requireValid()
         return self._clock.monotonic()
+
+
+class _InspectionLlmFacade:
+    """ctx.llm of an inspection context: every LLM facility is refused (CP-5.01)."""
+
+    __slots__ = ("_requireValid",)
+
+    def __init__(self, *, requireValid: Callable[[], None]) -> None:
+        self._requireValid = requireValid
+
+    def __getattr__(self, name: str):
+        if name.startswith("__"):
+            raise AttributeError(name)
+
+        def refused(*_args, **_kwargs):
+            self._requireValid()
+            raise InspectionRefused(f"ctx.llm.{name} is not available in an inspection context.")
+
+        return refused
 
 
 class _CancellationFacade:
@@ -482,32 +514,40 @@ class CodeEntryIdentity:
 class CodeEntryContext:
     """Fresh invocation-scoped gateway supplied to Pack CodeEntry code."""
 
-    def __init__(self, *, identity: CodeEntryIdentity, packRoot: Path, io: ManagedIo | ManagedIoTransaction, capabilities: CapabilityRegistry, llmProviders: LlmProviderRegistry, llmPipeline: LlmProcessingPipeline, memory: CommittedValueLayer | CommittedValueTransaction, registrationScope: RegistrationScope, config: dict[str, object], capabilityInvoker: Callable[[str, object | None], object], process: ProcessFacade | None = None, workspace: EphemeralWorkspace | None = None, allowRegistration: bool = False, cancellationSignal: CancellationSignal | None = None, observationOwner: ObservationOwner | None = None, executionAccess=None, declaredEntries: Callable[[str], tuple[DeclaredSourceEntry, ...]] | None = None, clock: Clock | None = None) -> None:
+    def __init__(self, *, identity: CodeEntryIdentity, packRoot: Path, io: ManagedIo | ManagedIoTransaction, capabilities: CapabilityRegistry, llmProviders: LlmProviderRegistry, llmPipeline: LlmProcessingPipeline, memory: CommittedValueLayer | CommittedValueTransaction, registrationScope: RegistrationScope, config: dict[str, object], capabilityInvoker: Callable[[str, object | None], object], process: ProcessFacade | None = None, workspace: EphemeralWorkspace | None = None, allowRegistration: bool = False, cancellationSignal: CancellationSignal | None = None, observationOwner: ObservationOwner | None = None, executionAccess=None, declaredEntries: Callable[[str], tuple[DeclaredSourceEntry, ...]] | None = None, clock: Clock | None = None, inspection: bool = False) -> None:
         """Creates one call-specific authority context from runtime-owned facilities.
 
         Production ApplicationRuntime construction supplies process authority and
         an invocation-owned ephemeral workspace explicitly. Low-level direct
         construction defaults to deny-all process authority and still receives a
         private workspace so no ambient filesystem write authority is implied.
+
+        An inspection context (CP-5.01) can load and describe memory but not open
+        transactions, has read-only IO and no LLM facilities; the caller supplies
+        deny-all process authority, no execution access and no registration.
         """
+        self.inspection = inspection
         self.identity = identity
         self.packRoot = packRoot
         self.config = deepcopy(config)
         self._valid = True
         self._executionAccess = executionAccess
         self._workspace = workspace or EphemeralWorkspace()
-        self.io = _IoFacade(io=io, requireValid=self.requireValid)
+        self.io = _IoFacade(io=io, requireValid=self.requireValid, readOnly=inspection)
         self.workspace = WorkspaceFacade(workspace=self._workspace, requireValid=self.requireValid)
         self.process = process or ProcessFacade(runner=ProcessRunner(ProcessToolRegistry()), requireValid=self.requireValid)
         self._processInvocation = ProcessInvocation(identity, cancellationSignal, self._workspace)
         self.process._bind(self._processInvocation)
-        self.memory = _MemoryFacade(state=memory, requireValid=self.requireValid, producer=identity.producerSnapshot())
+        self.memory = _MemoryFacade(state=memory, requireValid=self.requireValid, producer=identity.producerSnapshot(), inspection=inspection)
         self.cancellation = _CancellationFacade(signal=cancellationSignal, requireValid=self.requireValid)
         self.capabilities = _CapabilityFacade(ownerId=identity.codeEntryInstanceId, registry=capabilities, scope=registrationScope, invoker=capabilityInvoker, requireValid=self.requireValid, allowRegistration=allowRegistration)
         self.observations = ObservationFacade(observationOwner, self.requireValid)
         self.packs = _PacksFacade(declaredEntries=declaredEntries, requireValid=self.requireValid)
         self.clock = _ClockFacade(clock=SystemClock() if clock is None else clock, requireValid=self.requireValid)
-        self.llm = _LlmFacade(ownerId=identity.codeEntryInstanceId, registry=llmProviders, scope=registrationScope, pipeline=llmPipeline, memory=memory, requireValid=self.requireExecution, allowRegistration=allowRegistration, cancellationSignal=cancellationSignal, observationOwner=observationOwner, executionAccess=executionAccess)
+        if inspection:
+            self.llm = _InspectionLlmFacade(requireValid=self.requireValid)
+        else:
+            self.llm = _LlmFacade(ownerId=identity.codeEntryInstanceId, registry=llmProviders, scope=registrationScope, pipeline=llmPipeline, memory=memory, requireValid=self.requireExecution, allowRegistration=allowRegistration, cancellationSignal=cancellationSignal, observationOwner=observationOwner, executionAccess=executionAccess)
 
     def requireExecution(self):
         """Compose sticky process quarantine with existing invocation/LLM authority."""

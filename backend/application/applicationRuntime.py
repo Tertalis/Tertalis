@@ -1,4 +1,4 @@
-# file: backend/application/applicationRuntime.py ; version: 30
+# file: backend/application/applicationRuntime.py ; version: 31
 from __future__ import annotations
 
 from contextlib import suppress
@@ -8,7 +8,8 @@ from typing import TYPE_CHECKING
 
 from backend.application.runtime import Application, ApplicationRun, ApplicationRunState
 from backend.capabilities.runtime import CapabilityRegistry
-from backend.context.codeEntryContext import CodeEntryContext, CodeEntryIdentity
+from backend.application.executionScope import ExecutionAdmissionRefused, currentExecutionScope
+from backend.context.codeEntryContext import CodeEntryContext, CodeEntryIdentity, InspectionRefused
 from backend.io.managedIo import ManagedIo, ManagedIoTransaction
 from backend.llm.executionSessions import helperCancellation, lifetimeBoundary, jobExecutionBoundary, noteJobMutation
 from backend.llm.providerComposition import (invocationBoundary, requireNoPendingComposition,
@@ -166,11 +167,12 @@ class ApplicationRuntime:
         self._closed = False
         self._unsafeJob: Job | None = None
         self._lastJob: Job | None = None
+        self._executor = None
         self.tracer = tracer or Tracer(origin="tertalis.runtime", destinations=(TraceSinkDestination(),))
         self.llmPipeline = LlmProcessingPipeline(
             providers=self.llmProviders,
             state=self.applicationRun.application.committedState,
-            capabilityInvoker=lambda capabilityId, payload=None, memoryView=None: self.invokeCapability(
+            capabilityInvoker=lambda capabilityId, payload=None, memoryView=None: self._invokeNestedCapability(
                 capabilityId,
                 payload,
                 memoryView=memoryView, cancellationSignal=helperCancellation(),
@@ -499,6 +501,35 @@ class ApplicationRuntime:
         return self._unsafeJob
 
     @property
+    def executor(self):
+        """The ApplicationExecutor of an opted-in run, or None (caller-driven run)."""
+        return self._executor
+
+    def bindExecutor(self, executor) -> None:
+        """
+        Opts this run in (CP-2.03, CP-3): from now on only the executor admits
+        top-level Jobs and only invokeInspection reaches capabilities from outside
+        an admitted Job. Binding happens once.
+        """
+        with self._lane:
+            if self._executor is not None:
+                raise RuntimeError("ApplicationRuntime already has an executor.")
+            if getattr(executor, "runtime", None) is not self:
+                raise ValueError("executor must belong to this ApplicationRuntime.")
+            self._executor = executor
+
+    def _requireAdmittedInvocation(self) -> None:
+        """On an opted-in run, a top-level invocation must come from inside an admitted Job."""
+        if self._executor is None:
+            return
+        scope = currentExecutionScope()
+        if scope is None or scope.applicationRunId != self.applicationRun.applicationRunId or not scope.admitted:
+            raise ExecutionAdmissionRefused(
+                "This ApplicationRun is executor-driven: submit work through its executor "
+                "or read through invokeInspection().",
+            )
+
+    @property
     def lastJob(self) -> Job | None:
         """The most recently admitted Job, terminal once runJob has exited in any way."""
         return self._lastJob
@@ -529,9 +560,15 @@ class ApplicationRuntime:
         ioView: ManagedIo | ManagedIoTransaction | None = None,
         cancellationSignal: CancellationSignal | None = None,
         allowExecution: bool = False,
+        inspection: bool = False,
     ) -> CodeEntryContext:
         """Creates one fresh call-specific CodeEntryContext with explicit facilities."""
         self.requireOperational()
+        if inspection:
+            allowExecution = False
+            allowRegistration = False
+            memoryView = self.applicationRun.application.committedState
+            ioView = self.io
         contextReference: CodeEntryContext | None = None
 
         def requireContextValid() -> None:
@@ -541,9 +578,22 @@ class ApplicationRuntime:
             contextReference.requireValid()
 
         process = ProcessFacade(
-            runner=self.processRunner,
+            # Inspection gets deny-all process authority (CP-5.01).
+            runner=ProcessRunner(ProcessToolRegistry()) if inspection else self.processRunner,
             requireValid=requireContextValid,
         )
+        if inspection:
+            def capabilityInvoker(capabilityId, payload=None):
+                return self.invokeInspection(capabilityId, payload)
+        else:
+            def capabilityInvoker(capabilityId, payload=None):
+                return self._invokeNestedCapability(
+                    capabilityId,
+                    payload,
+                    memoryView=self.applicationRun.application.committedState if memoryView is None else memoryView,
+                    ioView=self.io if ioView is None else ioView,
+                    cancellationSignal=cancellationSignal,
+                )
         context = CodeEntryContext(
             identity=identity,
             packRoot=packRoot,
@@ -557,17 +607,12 @@ class ApplicationRuntime:
             memory=self.applicationRun.application.committedState if memoryView is None else memoryView,
             registrationScope=registrationScope,
             config=self._config,
-            capabilityInvoker=lambda capabilityId, payload=None: self.invokeCapability(
-                capabilityId,
-                payload,
-                memoryView=self.applicationRun.application.committedState if memoryView is None else memoryView,
-                ioView=self.io if ioView is None else ioView,
-                cancellationSignal=cancellationSignal,
-            ),
+            capabilityInvoker=capabilityInvoker,
             allowRegistration=allowRegistration,
             cancellationSignal=cancellationSignal,
             declaredEntries=self.packLoader.declaredEntries,
             clock=self.clock,
+            inspection=inspection,
         )
         contextReference = context
         return context
@@ -612,54 +657,113 @@ class ApplicationRuntime:
             # Every mediated invocation, whatever view the caller supplies:
             # a view is not evidence of running inside the admitted Job.
             self.requireAuthoritySafe()
-            registration = self.capabilities.resolve(capabilityId)
-            try:
-                identity, packRoot = self._codeEntries[registration.ownerId]
-            except KeyError as err:
-                raise RuntimeError(f"Capability owner is not an active CodeEntry: {registration.ownerId}.") from err
+            self._requireAdmittedInvocation()
+            return self._invokeLocked(capabilityId, payload, memoryView=memoryView, ioView=ioView,
+                                      cancellationSignal=cancellationSignal)
+
+    @dispatchBoundary
+    @invocationBoundary
+    @lifetimeBoundary
+    def _invokeNestedCapability(
+        self,
+        capabilityId: str,
+        payload: object | None = None,
+        *,
+        memoryView: CommittedValueLayer | CommittedValueTransaction | None = None,
+        ioView: ManagedIo | ManagedIoTransaction | None = None,
+        cancellationSignal: CancellationSignal | None = None,
+    ) -> object:
+        """
+        A capability call made from inside an invocation context (ctx.capabilities,
+        LLM pipeline helpers). It runs within its caller's authority, so the
+        top-level admission check does not apply; unsafe containment does.
+        """
+        with self._lane:
+            requireInvocationEntry(self)
+            self.requireOperational()
+            self.requireAuthoritySafe()
+            return self._invokeLocked(capabilityId, payload, memoryView=memoryView, ioView=ioView,
+                                      cancellationSignal=cancellationSignal)
+
+    @dispatchBoundary
+    @invocationBoundary
+    @lifetimeBoundary
+    def invokeInspection(self, capabilityId: str, payload: object | None = None) -> object:
+        """
+        Narrow read path for hosts (CP-5). The capability runs with an inspection
+        context: memory loads but no transactions, read-only IO, no LLM or process
+        execution, no registration; nested calls are inspections too. Refused while
+        the run is unsafe, stopping or torn down. Serialized by the run lane.
+        """
+        with self._lane:
+            requireInvocationEntry(self)
+            self.requireOperational()
+            self.requireAuthoritySafe()
+            executor = self._executor
+            if executor is not None and not executor.inspectionAllowed():
+                raise InspectionRefused(f"Inspection is refused while the executor is {executor.phase}.")
+            return self._invokeLocked(capabilityId, payload, inspection=True)
+
+    def _invokeLocked(
+        self,
+        capabilityId: str,
+        payload: object | None,
+        *,
+        memoryView: CommittedValueLayer | CommittedValueTransaction | None = None,
+        ioView: ManagedIo | ManagedIoTransaction | None = None,
+        cancellationSignal: CancellationSignal | None = None,
+        inspection: bool = False,
+    ) -> object:
+        """Resolves and invokes one capability; the caller holds the lane and did the checks."""
+        registration = self.capabilities.resolve(capabilityId)
+        try:
+            identity, packRoot = self._codeEntries[registration.ownerId]
+        except KeyError as err:
+            raise RuntimeError(f"Capability owner is not an active CodeEntry: {registration.ownerId}.") from err
+        self.trace(
+            "capability-invocation-started",
+            attributes={
+                "capabilityId": capabilityId,
+                "ownerId": registration.ownerId,
+                "codeEntryInstanceId": identity.codeEntryInstanceId,
+            },
+        )
+        scope = RegistrationScope()
+        context = self.createContext(
+            identity=identity,
+            packRoot=packRoot,
+            registrationScope=scope,
+            memoryView=memoryView,
+            ioView=ioView,
+            cancellationSignal=cancellationSignal, allowExecution=not inspection,
+            inspection=inspection,
+        )
+        try:
+            result = self.capabilities.invokeResolved(registration, context=context, payload=payload)
+            self.processRunner.requireReady()
+        except ExecutionCancelled:
             self.trace(
-                "capability-invocation-started",
-                attributes={
-                    "capabilityId": capabilityId,
-                    "ownerId": registration.ownerId,
-                    "codeEntryInstanceId": identity.codeEntryInstanceId,
-                },
+                "capability-invocation-cancelled",
+                attributes={"capabilityId": capabilityId, "ownerId": registration.ownerId},
             )
-            scope = RegistrationScope()
-            context = self.createContext(
-                identity=identity,
-                packRoot=packRoot,
-                registrationScope=scope,
-                memoryView=memoryView,
-                ioView=ioView,
-                cancellationSignal=cancellationSignal, allowExecution=True,
+            raise
+        except Exception as err:
+            self.trace(
+                "capability-invocation-failed",
+                message=str(err),
+                attributes={"capabilityId": capabilityId, "ownerId": registration.ownerId},
+                level="error",
             )
-            try:
-                result = self.capabilities.invokeResolved(registration, context=context, payload=payload)
-                self.processRunner.requireReady()
-            except ExecutionCancelled:
-                self.trace(
-                    "capability-invocation-cancelled",
-                    attributes={"capabilityId": capabilityId, "ownerId": registration.ownerId},
-                )
-                raise
-            except Exception as err:
-                self.trace(
-                    "capability-invocation-failed",
-                    message=str(err),
-                    attributes={"capabilityId": capabilityId, "ownerId": registration.ownerId},
-                    level="error",
-                )
-                raise
-            else:
-                self.trace(
-                    "capability-invocation-completed",
-                    attributes={"capabilityId": capabilityId, "ownerId": registration.ownerId},
-                )
-                return result
-            finally:
-                context.invalidate()
-                scope.withdraw()
+            raise
+        else:
+            self.trace(
+                "capability-invocation-completed",
+                attributes={"capabilityId": capabilityId, "ownerId": registration.ownerId},
+            )
+            return result
+        finally:
+            context.invalidate()
+            scope.withdraw()
 
     def runJob(
         self,
@@ -711,7 +815,19 @@ class ApplicationRuntime:
             self.requireActive()
             self.requireAuthoritySafe()
             activeJob = job
+            scope = None
+            if self._executor is not None:
+                # CP-3.01/3.02: exactly the executor's admission for this run and Job.
+                scope = currentExecutionScope()
+                if (scope is None or scope.applicationRunId != self.applicationRun.applicationRunId
+                        or scope.jobId != activeJob.jobId or scope.admitted):
+                    raise ExecutionAdmissionRefused(
+                        "This ApplicationRun is executor-driven: only its executor admits top-level Jobs.",
+                    )
+                scope.admitted = True
             started = activeJob.tryStart()
+            if scope is not None:
+                scope.started = started
             self._lastJob = activeJob
             noteJobMutation(activeJob)
             if not started:

@@ -1,0 +1,227 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution plan step 4: executor core, admission scope and inspection ready for review
+
+STATUS
+completion
+
+CONTEXT
+Step 3 was concluded at 0dd09cd, with executor implementation recommended.
+The user authorized continuing. This change is on branch step4-executor-core,
+based on 0dd09cd. Lifecycle and host integration (activation, termination,
+host stop) remain step 5.
+
+REQUEST / INFORMATION
+1. NEW backend/application/executionScope.py (v1).
+   - ExecutionScope(applicationRunId, jobId, admitted, started).
+   - executionScope() is a context manager; it always clears the scope on
+     exit.
+   - currentExecutionScope().
+   - ExecutionAdmissionRefused.
+
+2. backend/application/applicationRuntime.py (v31).
+   - bindExecutor() is called once; the run is then opted in. The executor
+     property exposes the bound executor.
+   - runJob on an opted-in run requires the current scope to match this run
+     and this Job, with no top-level Job already admitted in it (CP-3.01,
+     CP-3.02). The scope then records admitted, and started from the single
+     tryStart. A nested top-level runJob inside an admitted Job is refused.
+   - Top-level invokeCapability on an opted-in run must be inside an
+     admitted Job (CP-3.03).
+   - Capability calls made from inside a context (ctx.capabilities.call and
+     the LLM pipeline invoker) now go through a new _invokeNestedCapability.
+     It keeps unsafe containment but not the top-level admission check, so
+     calls inside Jobs and existing lifecycle or cleanup hooks keep their
+     authority (CP-3.02).
+   - NEW invokeInspection(capabilityId, payload) (CP-5):
+     - it is dispatch-bounded and serialized by the run lane;
+     - it is refused when the run is unsafe and when the executor is
+       stopping, stopped or unsafe;
+     - its inspection context loads memory but cannot open transactions,
+       has read-only IO, no ctx.llm facilities, deny-all process authority,
+       no execution access and no registration;
+     - nested calls are inspections too.
+   - The shared invocation body moved to _invokeLocked; the public
+     signatures are unchanged.
+
+3. backend/context/codeEntryContext.py (v35) and backend/context/__init__.py
+   (v2).
+   - NEW InspectionRefused.
+   - _IoFacade(readOnly) refuses writes.
+   - _MemoryFacade(inspection) refuses openTransaction.
+   - _InspectionLlmFacade refuses every ctx.llm facility.
+   - CodeEntryContext(inspection=False) and ctx.inspection.
+
+4. NEW backend/application/executor.py (v1): ApplicationExecutor(runtime,
+   stepCapabilityId).
+   - Created inactive and bound at construction. activate() starts one
+     worker; it is a no-op after stop.
+   - submit(capabilityId, payload) -> Job:
+     - only capabilities owned by the defining AppPack;
+     - the step capability itself is refused (use wake());
+     - the payload is detached.
+   - wake / pause / resume / cancel(jobId) / snapshot() / stop(timeout) /
+     unsafeEvidence. Also inspectionAllowed() and phase.
+   - Selection (CP-4.02): the oldest submitted Job, then the step. The step
+     payload is {"reason", "now"}, where reason is the first of
+     start/event/due/wake/resume/continue that applies.
+   - Coalesced opportunities (CP-4.03): a submitted Job that reached
+     execution (scope.started) adds an event opportunity. A Job cancelled
+     before start, from the queue or through its handle, adds none.
+   - Wakes (CP-4.04) are never lost: a pending flag set under the lock,
+     plus the wake-generation check when "idle"/"at" is applied.
+   - Clock notifications (CP-4.04a) only re-check the due predicate. Waits
+     use Clock.waitFor with a monotonic deadline; SystemClock reconciles
+     every 60 s at most.
+   - Phases: starting/running/sleeping/idle/paused/faulted/stopping/
+     stopped/unsafe. pauseRequested is visible while a Job runs.
+   - Directives are validated with parseStepDirective (an aware "at"; an
+     "at" in the past is due at once). Outcomes (CP-6.03):
+     - failed step: fault, then FAULTED;
+     - invalid directive after commit: fault, state kept;
+     - cancelled step: exactly one fresh opportunity, unless pausing or
+       stopping;
+     - raised without a terminal Job, unresolved or partially accepted
+       authority, or a run made unsafe: UNSAFE.
+     Nothing is retried. resume() clears pause and faults with one "resume"
+     opportunity.
+   - Unsafe (CP-8.03):
+     - admission is closed;
+     - queued Jobs are cancelled observably;
+     - submit, wake, pause and resume raise ExecutorUnsafe;
+     - inspection is refused;
+     - the worker exits;
+     - evidence (kind, Job, error, cleanupErrors) is kept.
+   - stop(timeout) (CP-7.01/7.02):
+     - it closes admission and cancels queued Jobs outside the lock;
+     - it does not cancel the running Job;
+     - it joins the worker; an expired wait is StopOutcome(complete=False,
+       runningJobId);
+     - it is idempotent and retryable.
+     Called from the worker (a callback), it returns incomplete with a
+     reason instead of joining itself.
+   - Worker execution:
+     - the worker's outer jobDispatchBoundary covers runJob, the release of
+       the execution scope and the outcome publication under the executor
+       lock;
+     - callbacks therefore see a coherent executor, with the runtime lane
+       free and no scope;
+     - an exception escaping that boundary is a notification failure
+       (counted and traced); the Job, directive and authority stand and the
+       worker continues;
+     - a failure of the worker loop itself marks the executor unsafe; it
+       never dies silently.
+   - Tracing covers admissions, submissions, outcomes, faults, unsafe and
+     stop, without payloads.
+   - backend/application/__init__.py (v3) exports the executor, StopOutcome,
+     ExecutorPhase, ExecutionAdmissionRefused and ApplicationRunUnsafe.
+
+5. Tests: NEW tests/backend/application/test_executor.py (v1, 46 tests).
+   - Directive validation.
+   - Start, step chaining, and sleeping:
+     - an inactive executor until activate, and the start step with the
+       clock's now;
+     - "now" chaining;
+     - "at" sleeping and becoming due under ManualClock;
+     - a past "at";
+     - clock advances while idle never create a step;
+     - no step over a one-day sleep in 143 advances;
+     - an advance during a step is reconciled;
+     - a SystemClock wall jump is reconciled.
+   - Submission, wakes and coalescing:
+     - idle until submit, then an event step;
+     - FIFO before the step, and coalescing;
+     - a Job cancelled before start creates no opportunity, whether
+       cancelled through the queue or through its handle;
+     - wakes during a step are not lost and coalesce;
+     - submit rules.
+   - Cancellation and pause:
+     - a cancelled step gets one fresh opportunity;
+     - with pause requested it gets none, and the resume step follows;
+     - pause holds submissions;
+     - cancelling a running submitted Job.
+   - Admission and inspection:
+     - direct runJob and invokeCapability are refused while running and
+       while paused;
+     - a nested call inside the step is allowed and a nested top-level Job
+       is refused;
+     - inspection while paused refuses transaction, IO write, ctx.llm, a
+       nested mutation and registration;
+     - inspection is refused after stop.
+   - Faults and unsafe:
+     - invalid directive after commit;
+     - failed step, which is not retried;
+     - partial acceptance makes the executor unsafe, with queued Jobs
+       cancelled and requests and inspection refused;
+     - an unexpected runJob exception is unsafe with evidence.
+   - Stop:
+     - stop cancels queued Jobs and closes admission;
+     - an incomplete stop times out and is retried after cancellation;
+     - stop before activation.
+   - Worker callbacks:
+     - callbacks run after scope release and a coherent publication, with
+       a cross-thread lane probe;
+     - a critical callback does not lose the worker;
+     - a callback requesting stop from the worker.
+   - Independence: two runs with two executors on a shared ManualClock; one
+     executor per runtime.
+
+   Mutation checks:
+     - no fresh opportunity: fails the cancelled-step test;
+     - step before queue: fails 2 tests;
+     - a pre-start cancel creating an opportunity: fails the handle-cancel
+       test;
+     - both wake mechanisms removed: fails 2 tests (removing either one
+       alone is caught by the other);
+     - no admitted marking: 28 fail;
+     - writable inspection IO: fails the inspection test.
+   The executor, Job-completion and clock tests ran 40 times sequentially
+   and 30 times 6-way parallel with no failures.
+
+OWNERSHIP EXPECTATION
+Tertalis platform (Integration acceptance).
+
+BLOCKING
+Yes: step 5 (lifecycle and host integration) builds on accepted step 4.
+
+RELEVANT MATERIAL
+Changed files:
+  backend/application/applicationRuntime.py v31
+  backend/application/__init__.py v3
+  backend/context/codeEntryContext.py v35
+  backend/context/__init__.py v2
+New files:
+  backend/application/executionScope.py v1
+  backend/application/executor.py v1
+  tests/backend/application/test_executor.py v1
+Design: CP rev 3 sections 3-8, 10, 11; plan section 3; step 3 review r2
+attention items.
+
+REPORT BACK
+Acceptance with exact SHA, or findings.
+
+NOTES
+Development evidence (Python 3.13 shim): full tests/ shows no new failures
+against the baseline; 1566 passed. AI Buddy 33d5a2a: 86 tests pass, since
+caller-driven runs are unchanged. The target-runtime gate is the user's
+local Python 3.15 run.
+
+Left for step 5, deliberately:
+  - binding and activation at Application activation (CP-2.02, CP-13);
+  - the termination contract (CP-16);
+  - executor stop before runtime/host teardown.
+  Today a test must stop the executor before runtime.close().
+
+For review:
+  - On an opted-in run, onUnload's ctx.capabilities.call works (nested
+    path), but a host's direct invokeCapability does not.
+  - FAULTED is a distinct phase that, like PAUSED, starts no Jobs.
+  - After stop, an unsafe executor reports phase stopped; unsafe=true and
+    its evidence stay in the snapshot.
+  - Executor-specific host controls (submit while host stopping, etc.) are
+    step 5.
