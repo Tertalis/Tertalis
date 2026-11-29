@@ -1,0 +1,163 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution step 5: corrections for S5-R1 .. S5-R4
+
+STATUS
+completion
+
+CONTEXT
+This answers 2026-11-29-application-execution-step5-analyzer-review.txt
+(review of 240e834, recorded at 695780c). It is a focused correction on
+695780c, on branch step5-lifecycle. The design is unchanged.
+
+REQUEST / INFORMATION
+S5-R1 (self-wait) - FIXED.
+  - NEW ApplicationRuntime.terminationParticipation() reports whether the
+    caller participates in this run. A caller participates if it is:
+      - the run's executor worker;
+      - inside one of the run's in-flight inspections (per-run ContextVar);
+      - inside the run's own termination or cleanup (NEW per-run
+        _terminating ContextVar, set for the owner's whole execution phase
+        and cleanup, so done callbacks dispatched there see it);
+      - the termination or cleanup owner thread itself.
+  - terminateExecution checks participation first, before waiting on any
+    owner, and returns incomplete at once with no side effect (inspection
+    admission stays open). A drained outcome is still returned as drained.
+  - _ownedCleanup refuses re-entry by its own owner.
+  - Host stop checks participation for each run on the calling thread
+    before handing runs to helper threads. A run the caller takes part in
+    is reported incomplete at once and never handed to a helper that would
+    wait for the caller. The other runs still terminate.
+
+S5-R2 (full cleanup ownership) - FIXED.
+  - NEW single cleanup owner (_ownedCleanup). stop, close and terminate run
+    their whole cleanup, including LLM preflight, as that owner.
+    Concurrent callers wait within their own deadline, or get incomplete
+    ("another caller is still cleaning up this run"). A close after a stop
+    still performs the close upgrade.
+  - NEW isIncompleteCleanup(error) separates incomplete, retryable cleanup
+    (LlmExecutionCleanupError, ResourceCleanupError,
+    ProcessCleanupPendingError, ApplicationRunTerminationIncomplete, also
+    inside exception groups) from a completed teardown that reports
+    ordinary hook errors.
+  - _closeApplicationRun now closes the runtime first. Only a completed
+    cleanup removes the registry entries and unbinds shared services; an
+    incomplete one keeps both and raises the cleanup errors, so a retry
+    works.
+  - _stopHost keeps runs whose cleanup is incomplete registered and bound.
+    It then skips closing observations and shared services and leaves the
+    host ACTIVE, with admission closed, for a stop() retry.
+  - Hosted close and host stop serialize through the host lane and the
+    runtime cleanup owner; a test shows exactly one destructive Pack
+    cleanup.
+
+S5-R3 (notification across retries) - FIXED.
+  - The first notificationError seen in any execution-phase attempt,
+    complete or incomplete, is kept on the runtime (_pendingNotification)
+    until it is reported.
+  - takeTerminationNotification() claims it once. NEW
+    restoreTerminationNotification() gives it back.
+  - Runtime cleanup reports it after a completed cleanup, ordinary errors
+    included, and keeps it pending after an incomplete one.
+  - Host close and host stop claim it before their teardown, raise it after
+    a completed teardown, and restore it after an incomplete one.
+  - The incomplete disposition and the primary cleanup error are kept, as
+    note and cause.
+
+S5-R4 (pending initialization, publication seam) - FIXED or verified.
+  - After _register, _initialize only clears its pending markers inside the
+    pre-publication try block. Trace attributes, trace and activation run
+    in a separate post-publication block. Any failure there goes through
+    NEW _cleanUpAfterStartFailure, never the abort path, so a published run
+    is never left registered.
+  - _cleanUpAfterStartFailure makes the owner explicit:
+    - if a host stop has already closed admission, that stop owns the run
+      (it was registered before the stop's snapshot) and the primary error
+      says so;
+    - otherwise it runs closeApplicationRun;
+    - if that is refused or incomplete, the note names who owns the run
+      now.
+  - Pending initialization: host stop's snapshot covers registered runs
+    only. A pending attempt stays owned by its composition. The existing
+    hostClosePreflight raises LlmExecutionCleanupError while a composition
+    is live, before any teardown, and shared services and bindings stay
+    intact. When the initializer resumes, the closed host admission refuses
+    it, its abort cleans it up, and a retried host stop completes. The
+    composition and ER-01 quarantine paths are unchanged.
+
+Non-blocking items:
+  - Timeouts: docstrings now state that the timeout bounds the execution
+    phase only (executor stop and inspection drain), not the legacy cleanup
+    or a blocking callback.
+  - Real-exit subprocess test: no host stop is called. The interpreter
+    exits with code 0 after the running step finished; it is neither
+    killed nor hung.
+
+Tests: tests/backend/application/test_executorLifecycle.py v3, 41 tests
+(26 + 15 new). Each correction has a regression; elapsed-time assertions
+show participant calls return well before the normal timeout.
+  R1:
+    - a worker-callback self-close while another owner is terminating;
+    - an inspection self-close while another owner is draining;
+    - a multi-run host stop from the worker and from an inspection: the
+      participant run is incomplete, the other run is terminated;
+    - a callback re-entering host stop on a termination helper.
+  R2:
+    - concurrent standalone stop and close: the second is incomplete while
+      the first cleans up, then the close upgrade runs;
+    - hosted close versus host stop: one destructive Pack cleanup, both
+      succeed;
+    - an injected ProcessCleanupPendingError, for both closeApplicationRun
+      and host stop: registration, binding and an ACTIVE host are kept, and
+      the retry completes.
+  R3: a queued critical callback with a gated running Job. The first close
+    is incomplete; a retried close or host stop reports the notification
+    once after the teardown, and a repeated close is quiet.
+  R4:
+    - pending initialization versus host stop;
+    - a failure after publication before activation closes the run;
+    - an activation failure concurrent with host stop, owned by the host
+      stop.
+  Also: the normal interpreter-exit subprocess test.
+  One existing test was changed: a worker self-call now leaves inspection
+  admitted, since participants are refused before any side effect.
+  Mutation checks:
+    - no participation precheck: 3 fail;
+    - participant runs handed to helpers: 3 fail;
+    - no cleanup ownership: 1 fails;
+    - registration dropped on incomplete cleanup: 1 per path;
+    - notification kept only from complete outcomes: 2 fail;
+    - post-publication failure not cleaned up: 1 fails.
+  The lifecycle, executor, Job-completion and G8 tests ran 48 times 6-way
+  parallel and all passed. One run showed a single pytest warning that 60
+  further runs did not reproduce.
+
+OWNERSHIP EXPECTATION
+Tertalis platform (Integration acceptance).
+
+BLOCKING
+Yes: step 5 acceptance, then step 6.
+
+RELEVANT MATERIAL
+Changed:
+  backend/application/applicationRuntime.py v36
+  backend/runtime/runtimeHost.py v19
+  tests/backend/application/test_executorLifecycle.py v3
+
+REPORT BACK
+Corrected SHA acceptance after the user's local Python 3.15 run, or
+findings.
+
+NOTES
+Development evidence (Python 3.13 shim):
+  - Full tests/ shows no new failures against the baseline; 1636 passed.
+  - AI Buddy 33d5a2a: 86 tests pass.
+  - Experiment Runner dd8e5cd: the failure set is unchanged (72 shim
+    failures, 384 passed).
+API change: takeTerminationNotification() no longer takes an outcome
+argument.

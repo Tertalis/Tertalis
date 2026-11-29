@@ -1,4 +1,4 @@
-# file: backend/runtime/runtimeHost.py ; version: 18
+# file: backend/runtime/runtimeHost.py ; version: 19
 from __future__ import annotations
 
 import threading
@@ -17,7 +17,7 @@ from backend.observation import ObservationService
 from backend.packs.runtime import ManualActivationPlan, PackResolver
 from backend.orchestration.runtime import dispatchBoundary
 from backend.application.applicationRuntime import (DEFAULT_TERMINATION_TIMEOUT,
-    ApplicationRunTerminationIncomplete)
+    ApplicationRunTerminationIncomplete, TerminationOutcome, isIncompleteCleanup)
 from backend.runtime.clock import Clock, SystemClock
 from backend.runtime.executionResources import ExecutionResourceService
 from backend.runtime.sharedServices import (
@@ -30,6 +30,10 @@ from backend.telemetry import TelemetryService
 from backend.tracing import Tracer, TraceSinkDestination
 
 __all__ = ["RuntimeHost", "RuntimeHostState", "RuntimeHostStopIncomplete"]
+
+
+class _RetainedRuns(Exception):
+    """Internal: some runs kept their registration because their cleanup is incomplete."""
 
 
 class RuntimeHostStopIncomplete(RuntimeError):
@@ -199,12 +203,10 @@ class RuntimeHost:
                 attempt.requireCurrent()
                 ApplicationLifecycle.resume(attempt)
                 self._register(runtime)
+                # Published: nothing below may fail into the pre-publication
+                # abort path, which does not remove host table entries (S5-R4).
                 self._pendingInitializations.pop(runId, None)
                 self._initializingApplicationIds.discard(appId)
-                attributes = self._runtimeIdentity(runtime)
-                if loaded is not None:
-                    attributes.update(loadedGeneration=loaded.bundle.generation, durableGeneration=loaded.durableGeneration)
-                self.trace("application-runtime-created" if loaded is None else "application-runtime-loaded", attributes=attributes)
                 published = runtime
         except Exception as primary:
             if runtime is not None:
@@ -217,19 +219,45 @@ class RuntimeHost:
                             self._initializingApplicationIds.discard(runtime.applicationRun.application.applicationId)
                             unbindApplicationRunSharedServices(runtime.applicationRun.applicationRunId)
             raise
-        # CP-13.04: start the executor only after host registration and outside
-        # the host lane. A start failure is a published-run failure (CP-13.03).
-        executor = published.executor
-        if executor is not None:
-            try:
+        # Every failure from here on is a published-run failure (CP-13.03): the
+        # run is closed through the shared contract, never left registered.
+        try:
+            attributes = self._runtimeIdentity(published)
+            if loaded is not None:
+                attributes.update(loadedGeneration=loaded.bundle.generation, durableGeneration=loaded.durableGeneration)
+            self.trace("application-runtime-created" if loaded is None else "application-runtime-loaded",
+                       attributes=attributes)
+            # CP-13.04: start the executor only after host registration and
+            # outside the host lane.
+            executor = published.executor
+            if executor is not None:
                 executor.activate()
-            except BaseException as primary:
-                try:
-                    self.closeApplicationRun(published.applicationRun.applicationRunId)
-                except BaseException as cleanup:  # noqa: BLE001 - keep the start failure primary.
-                    primary.add_note(f"Closing the run after the failed executor start also failed: {cleanup!r}")
-                raise
+        except BaseException as primary:
+            self._cleanUpAfterStartFailure(published, primary)
+            raise
         return published
+
+    def _cleanUpAfterStartFailure(self, runtime: ApplicationRuntime, primary: BaseException) -> None:
+        """
+        A published run that failed before or while its worker started is closed
+        through the shared contract. When a host stop already closed host admission, that
+        stop owns the run: it was registered before the stop's snapshot, so the
+        stop terminates and unregisters it; the evidence names the owner.
+        """
+        runId = runtime.applicationRun.applicationRunId
+        with self._lane:
+            stopping = self._stopping or self.state is RuntimeHostState.STOPPED
+        if stopping:
+            primary.add_note(f"Host stop owns the cleanup of run {runId} (admission was already closed).")
+            return
+        try:
+            self.closeApplicationRun(runId)
+        except BaseException as cleanup:  # noqa: BLE001 - keep the start failure primary.
+            with self._lane:
+                stopping = self._stopping or self.state is RuntimeHostState.STOPPED
+            owner = "host stop now owns it" if stopping else "a later closeApplicationRun can retry"
+            primary.add_note(f"Closing run {runId} after the failed executor start did not complete ({cleanup!r}); "
+                             f"{owner}.")
 
     def applicationRuntime(self, applicationRunId: str) -> ApplicationRuntime:
         """Returns one active ApplicationRuntime by its ApplicationRun identity."""
@@ -249,7 +277,10 @@ class RuntimeHost:
         run's execution phase is terminated first, outside the host lane: the
         executor is stopped and inspections drained. If that is incomplete, the
         run stays registered with all its resources and
-        ApplicationRunTerminationIncomplete is raised; a later call retries.
+        ApplicationRunTerminationIncomplete is raised; a later call retries. If
+        the run's cleanup is incomplete (pending LLM, resource or process
+        cleanup), the run likewise stays registered and bound for a retry
+        (S5-R2). The timeout bounds the execution phase only.
         """
         if type(applicationRunId) is not str or not applicationRunId:
             raise ValueError("applicationRunId must be a non-empty string.")
@@ -266,12 +297,16 @@ class RuntimeHost:
             self.trace("application-runtime-close-incomplete",
                        attributes={**self._runtimeIdentity(runtime), "reason": outcome.reason})
             raise ApplicationRunTerminationIncomplete(outcome)
-        # Claimed now, raised only after the whole legacy close completed.
-        notification = runtime.takeTerminationNotification(outcome)
+        # Claimed now; raised after a completed close, given back after an
+        # incomplete one (S5-R3).
+        notification = runtime.takeTerminationNotification()
         try:
             self._closeApplicationRun(applicationRunId)
         except BaseException as error:
             if notification is None:
+                raise
+            if isIncompleteCleanup(error):
+                runtime.restoreTerminationNotification(notification)
                 raise
             notification.add_note(f"The run's close also reported: {error!r}")
             raise notification from error
@@ -283,21 +318,30 @@ class RuntimeHost:
     @lifetimeBoundary
     @hostClosePreflight
     def _closeApplicationRun(self, applicationRunId: str) -> None:
-        """Legacy close and unregistration, after the execution phase completed."""
+        """
+        Legacy close and unregistration, after the execution phase completed.
+        The run is unregistered and its shared services unbound only when its
+        cleanup completed (ordinary hook errors are still reported); an
+        incomplete cleanup keeps both for a retry.
+        """
         if type(applicationRunId) is not str or not applicationRunId:
             raise ValueError("applicationRunId must be a non-empty string.")
         with self._lane:
             self.requireActive()
             try:
-                runtime = self._runtimesByRunId.pop(applicationRunId)
+                runtime = self._runtimesByRunId[applicationRunId]
             except KeyError as err:
                 raise LookupError(
                     f"ApplicationRun is not active in this RuntimeHost: {applicationRunId}.",
                 ) from err
-
+            errors = self._closeRuntime(runtime)
+            if any(isIncompleteCleanup(error) for error in errors):
+                self.trace("application-runtime-close-incomplete",
+                           attributes={**self._runtimeIdentity(runtime), "reason": "cleanup incomplete"})
+                raise ExceptionGroup("ApplicationRuntime cleanup is incomplete; the run stays registered.", errors)
+            self._runtimesByRunId.pop(applicationRunId, None)
             applicationId = runtime.applicationRun.application.applicationId
             self._runIdByApplicationId.pop(applicationId, None)
-            errors = self._closeRuntime(runtime)
             unbindApplicationRunSharedServices(applicationRunId)
             self.trace(
                 "application-runtime-closed",
@@ -317,7 +361,14 @@ class RuntimeHost:
         If any is incomplete, nothing destructive happens: every run stays
         registered, shared services and execution resources stay open, and
         RuntimeHostStopIncomplete names the incomplete runs; stop() can be
-        retried. Otherwise the existing host teardown runs.
+        retried. Otherwise the existing host teardown runs; a run whose cleanup
+        is incomplete stays registered and keeps the host's shared services
+        open, and stop() can be retried. The timeout bounds the execution phase
+        only.
+
+        A caller that participates in a run's execution (its executor worker,
+        one of its inspections, or its own termination) cannot wait for that
+        run: it is reported incomplete at once (S5-R1).
         """
         with self._lane:
             if self.state is not RuntimeHostState.STOPPED:
@@ -330,13 +381,18 @@ class RuntimeHost:
         if incomplete:
             self.trace("runtime-host-stop-incomplete", attributes={"applicationRunIds": [runId for runId, _ in incomplete]})
             raise RuntimeHostStopIncomplete(incomplete)
-        # Claimed before the teardown, raised after it, so a critical callback
-        # failure never leaves the host half-stopped.
-        notifications = [error for runtime, outcome in zip(runtimes, outcomes)
-                         if (error := runtime.takeTerminationNotification(outcome)) is not None]
+        # Claimed before the teardown and raised after it, so a critical callback
+        # failure never leaves the host half-stopped; given back if the teardown
+        # is incomplete.
+        claimed = [(runtime, runtime.takeTerminationNotification()) for runtime in runtimes]
+        notifications = [error for _runtime, error in claimed if error is not None]
         try:
             self._stopHost()
         except BaseException as error:
+            if isIncompleteCleanup(error):
+                for runtime, notification in claimed:
+                    runtime.restoreTerminationNotification(notification)
+                raise
             if not notifications:
                 raise
             notifications[0].add_note(f"Host teardown also reported: {error!r}")
@@ -351,11 +407,23 @@ class RuntimeHost:
     def _terminateConcurrently(runtimes, budget: float):
         """
         Runs every run's execution phase at the same time under one budget, so
-        one slow run does not consume the others' wait.
+        one slow run does not consume the others' wait. Participation is
+        checked on the calling thread first: a run the caller takes part in is
+        reported incomplete at once and never handed to a helper that would
+        wait for the caller (S5-R1).
         """
-        if len(runtimes) <= 1:
-            return [runtime.terminateExecution(budget) for runtime in runtimes]
         results: list = [None] * len(runtimes)
+        pending = []
+        for index, runtime in enumerate(runtimes):
+            participation = runtime.terminationParticipation()
+            if participation is not None:
+                results[index] = TerminationOutcome(False, participation)
+            else:
+                pending.append((index, runtime))
+        if len(pending) <= 1:
+            for index, runtime in pending:
+                results[index] = runtime.terminateExecution(budget)
+            return results
         failures: list[BaseException] = []
 
         def terminate(index, runtime):
@@ -365,7 +433,7 @@ class RuntimeHost:
                 failures.append(error)
 
         threads = [threading.Thread(target=terminate, args=(index, runtime), name="tertalis-host-terminate")
-                   for index, runtime in enumerate(runtimes)]
+                   for index, runtime in pending]
         for thread in threads:
             thread.start()
         for thread in threads:
@@ -390,12 +458,23 @@ class RuntimeHost:
             self.executionResources.close()
             if self.state is not RuntimeHostState.STOPPED:
                 try:
+                    retained = []
                     for applicationRunId in tuple(self._runtimesByRunId):
-                        runtime = self._runtimesByRunId.pop(applicationRunId)
+                        runtime = self._runtimesByRunId[applicationRunId]
+                        runErrors = self._closeRuntime(runtime)
+                        errors.extend(runErrors)
+                        if any(isIncompleteCleanup(error) for error in runErrors):
+                            # Cleanup incomplete: keep the run registered and bound,
+                            # and the shared services it needs open (S5-R2).
+                            retained.append(applicationRunId)
+                            continue
+                        self._runtimesByRunId.pop(applicationRunId, None)
                         applicationId = runtime.applicationRun.application.applicationId
                         self._runIdByApplicationId.pop(applicationId, None)
-                        errors.extend(self._closeRuntime(runtime))
                         unbindApplicationRunSharedServices(applicationRunId)
+                    if retained:
+                        self.trace("runtime-host-stop-incomplete", attributes={"applicationRunIds": retained})
+                        raise _RetainedRuns(retained)
 
                     self._observations.close()
                     try:
@@ -407,6 +486,8 @@ class RuntimeHost:
                     if self._ownsTracer:
                         with suppress(Exception):
                             self.tracer.close()
+                except _RetainedRuns:
+                    pass  # reported through the incomplete cleanup errors already collected
                 except Exception as err:  # noqa: BLE001 - new cleanup must also run on legacy failure.
                     errors.append(err)
 

@@ -1,4 +1,4 @@
-# file: tests/backend/application/test_executorLifecycle.py ; version: 2
+# file: tests/backend/application/test_executorLifecycle.py ; version: 3
 """
 Executor lifecycle and host integration (application-execution checkpoint rev 3
 sections 2.02, 7, 13, 16; plan step 5). Real AppPacks on disk, real hosts;
@@ -33,6 +33,7 @@ def onLoad(ctx):
     ctx.capabilities.register("test.step@1", lambda c, p: probe.step(c, p))
     ctx.capabilities.register("test.work@1", lambda c, p: probe.work(c, p))
     ctx.capabilities.register("test.inspect@1", lambda c, p: probe.inspect(c, p))
+    ctx.capabilities.register("test.block@1", lambda c, p: probe.block(c, p))
 """
 
 
@@ -45,6 +46,9 @@ class Probe(types.ModuleType):
         self.inspectGate = None
         self.inspectEntered = threading.Event()
         self.observe = None       # callable(ctx, payload) run inside each step
+        self.afterInspect = None  # callable() run inside test.inspect@1 after its gate
+        self.blockGate = threading.Event()
+        self.blockEntered = threading.Event()
 
     def step(self, ctx, payload):
         if self.observe is not None:
@@ -64,7 +68,14 @@ class Probe(types.ModuleType):
         self.inspectEntered.set()
         if self.inspectGate is not None:
             assert self.inspectGate.wait(TIMEOUT)
+        if self.afterInspect is not None:
+            self.afterInspect()
         return "inspected"
+
+    def block(self, ctx, payload):
+        self.blockEntered.set()
+        assert self.blockGate.wait(TIMEOUT)
+        return "unblocked"
 
     def waitSteps(self, count):
         with self.changed:
@@ -78,7 +89,7 @@ def probe():
     try:
         yield module
     finally:
-        for gate in (module.gate, module.inspectGate):
+        for gate in (module.gate, module.inspectGate, module.blockGate):
             if gate is not None:
                 gate.set()
         sys.modules.pop(PROBE, None)
@@ -399,14 +410,15 @@ def test_termination_from_the_worker_or_an_inspection_does_not_wait_on_itself(tm
     fromWorker = []
     runtime.executor.pause()  # register before the Job can finish
     handle = runtime.executor.submit("test.work@1", {"n": 1})
-    handle.addDoneCallback(lambda h: fromWorker.append(runtime.terminateExecution(TIMEOUT)))
+    called = threading.Event()
+    handle.addDoneCallback(lambda h: (fromWorker.append(runtime.terminateExecution(TIMEOUT)), called.set()))
     runtime.executor.resume()
-    assert handle.wait(TIMEOUT)
-    runtime.executor._thread.join(TIMEOUT)
+    assert handle.wait(TIMEOUT) and called.wait(TIMEOUT)
     assert fromWorker and fromWorker[0].complete is False and "worker" in fromWorker[0].reason
+    assert runtime.executor._thread.is_alive()  # refused without side effects: the worker keeps running
     assert not runtime._closed
-    with pytest.raises(InspectionRefused):
-        runtime.invokeInspection("test.inspect@1")  # admission already closed by the attempt above
+    # A participating caller is refused before any side effect: inspection stays admitted.
+    assert runtime.invokeInspection("test.inspect@1") == "inspected"
     host.closeApplicationRun(runtime.applicationRun.applicationRunId)
     assert runtime._closed
 
@@ -625,3 +637,379 @@ def test_cleanup_error_does_not_lose_a_critical_notification(tmp_path, probe, mo
         runtime.close()
     assert any("Cleanup after termination also reported" in note for note in caught.value.__notes__)
     assert isinstance(caught.value.__cause__, ExceptionGroup)
+
+
+# ---------------------------------------------------------------------------
+# Review corrections S5-R1 .. S5-R4
+# ---------------------------------------------------------------------------
+
+import subprocess  # noqa: E402
+import time  # noqa: E402
+
+from backend.application.applicationRuntime import TerminationOutcome  # noqa: E402
+from backend.packs.runtime import PackLoader  # noqa: E402
+from backend.process.capture import ProcessCleanupPendingError  # noqa: E402
+
+
+def _secondApp(tmp_path, host):
+    packs = tmp_path / "packs2"
+    packs.mkdir()
+    writeAppPack(packs, application={"step": "test.step@1"}, packId="test.other")
+    host._packResolver = PackResolver(roots=(tmp_path / "packs", packs))
+    return host.createApplication(appPackId="test.other", plan=ManualActivationPlan(packIds=("test.other",)))
+
+
+def test_r1_worker_callback_self_close_while_another_owner_terminates(tmp_path, probe, hosts):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    runtime = host.createApplication(appPackId="test.app", plan=PLAN)
+    probe.waitSteps(1)
+    runtime.executor.pause()
+    handle = runtime.executor.submit("test.block@1")
+    seen = []
+    handle.addDoneCallback(lambda h: seen.append((
+        _attempt(lambda: runtime.close(timeout=TIMEOUT)), runtime._terminationState)))
+    runtime.executor.resume()
+    assert probe.blockEntered.wait(TIMEOUT)
+    owner = threading.Thread(target=lambda: runtime.terminateExecution(TIMEOUT))
+    owner.start()
+    with runtime._termination:
+        assert runtime._termination.wait_for(lambda: runtime._terminationState == "terminating", TIMEOUT)
+    started = time.monotonic()
+    probe.blockGate.set()
+    owner.join(TIMEOUT)
+    assert not owner.is_alive() and time.monotonic() - started < TIMEOUT / 2  # no mutual wait
+    (error, stateAtCall), = seen
+    assert isinstance(error, ApplicationRunTerminationIncomplete) and "worker" in error.outcome.reason
+    assert stateAtCall == "terminating"  # refused while the other owner was still live
+
+
+def _attempt(call):
+    try:
+        call()
+    except BaseException as error:  # noqa: BLE001 - returned for assertions
+        return error
+    return None
+
+
+def test_r1_inspection_self_close_while_another_owner_drains(tmp_path, probe, hosts):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    runtime = host.createApplication(appPackId="test.app", plan=PLAN)
+    probe.waitSteps(1)
+    probe.inspectGate = threading.Event()
+    seen = []
+    probe.afterInspect = lambda: seen.append(_attempt(lambda: runtime.close(timeout=TIMEOUT)))
+    inspector = threading.Thread(target=lambda: runtime.invokeInspection("test.inspect@1"))
+    inspector.start()
+    assert probe.inspectEntered.wait(TIMEOUT)
+    outcomes = []
+    owner = threading.Thread(target=lambda: outcomes.append(runtime.terminateExecution(TIMEOUT)))
+    owner.start()
+    with runtime._inspections:
+        assert runtime._inspections.wait_for(lambda: not runtime._inspectionsOpen, TIMEOUT)
+    started = time.monotonic()
+    probe.inspectGate.set()
+    inspector.join(TIMEOUT)
+    owner.join(TIMEOUT)
+    assert time.monotonic() - started < TIMEOUT / 2
+    assert isinstance(seen[0], ApplicationRunTerminationIncomplete) and "inspection" in seen[0].outcome.reason
+    assert outcomes[0].complete
+
+
+@pytest.mark.parametrize("caller", ["worker", "inspection"])
+def test_r1_multi_run_host_stop_from_a_participant_returns_at_once(tmp_path, probe, hosts, caller):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    first = host.createApplication(appPackId="test.app", plan=PLAN)
+    second = _secondApp(tmp_path, host)
+    probe.waitSteps(2)
+    seen, done = [], threading.Event()
+
+    def stopFromInside(*_args):
+        started = time.monotonic()
+        seen.append((_attempt(lambda: host.stop(timeout=TIMEOUT)), time.monotonic() - started))
+        done.set()
+
+    if caller == "worker":
+        first.executor.pause()
+        handle = first.executor.submit("test.work@1", {"n": 1})
+        handle.addDoneCallback(stopFromInside)
+        first.executor.resume()
+    else:
+        probe.afterInspect = stopFromInside
+        threading.Thread(target=lambda: first.invokeInspection("test.inspect@1")).start()
+    assert done.wait(TIMEOUT)
+    error, elapsed = seen[0]
+    assert isinstance(error, RuntimeHostStopIncomplete) and elapsed < TIMEOUT / 2
+    assert [runId for runId, _ in error.incomplete] == [first.applicationRun.applicationRunId]
+    assert caller in error.incomplete[0][1].reason
+    assert second.executor.phase is ExecutorPhase.STOPPED  # the other run was terminated
+    probe.afterInspect = None
+    host.stop()
+    assert host.state is RuntimeHostState.STOPPED
+
+
+def test_r1_callback_reentering_host_stop_during_host_termination(tmp_path, probe, hosts):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    first = host.createApplication(appPackId="test.app", plan=PLAN)
+    _secondApp(tmp_path, host)
+    probe.waitSteps(2)
+    first.executor.pause()
+    handle = first.executor.submit("test.work@1", {"n": 1})
+    seen = []
+    handle.addDoneCallback(lambda h: seen.append((threading.current_thread().name, _attempt(lambda: host.stop()))))
+    started = time.monotonic()
+    host.stop()
+    assert time.monotonic() - started < TIMEOUT / 2
+    assert host.state is RuntimeHostState.STOPPED
+    (threadName, error), = seen
+    assert threadName == "tertalis-host-terminate"
+    assert isinstance(error, RuntimeHostStopIncomplete)
+    assert any("own termination" in outcome.reason for _runId, outcome in error.incomplete)
+
+
+def _blockFirstPackClose(monkeypatch):
+    entered, release, calls = threading.Event(), threading.Event(), []
+    original = PackLoader.close
+
+    def gatedClose(loader):
+        calls.append(loader)
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(TIMEOUT)
+        return original(loader)
+
+    monkeypatch.setattr(PackLoader, "close", gatedClose)
+    return entered, release, calls
+
+
+def test_r2_concurrent_standalone_stop_and_close_share_cleanup_ownership(tmp_path, probe, monkeypatch):
+    packs = tmp_path / "packs"
+    packs.mkdir()
+    writeAppPack(packs, application=None)
+    runtime = ApplicationRuntime(appPackId="test.app", packResolver=PackResolver(roots=(packs,)),
+                                 applicationStore=ApplicationStore(tmp_path / "saves"))
+    ApplicationLifecycle.create(runtime=runtime, plan=PLAN)
+    entered, release, calls = _blockFirstPackClose(monkeypatch)
+    stopper = threading.Thread(target=runtime.stop)
+    stopper.start()
+    assert entered.wait(TIMEOUT)
+    with pytest.raises(ApplicationRunTerminationIncomplete) as caught:
+        runtime.close(timeout=0.05)
+    assert "cleaning up" in caught.value.outcome.reason and not runtime._closed
+    release.set()
+    stopper.join(TIMEOUT)
+    assert not runtime.applicationRun.active and not runtime._closed  # stopped, not yet closed
+    runtime.close()  # upgrade
+    assert runtime._closed and len(calls) == 2
+
+
+def test_r2_hosted_close_versus_host_stop(tmp_path, probe, hosts, monkeypatch):
+    host = makeHost(tmp_path, application=None)
+    hosts.append(host)
+    runtime = host.createApplication(appPackId="test.app", plan=PLAN)
+    entered, release, calls = _blockFirstPackClose(monkeypatch)
+    results = {}
+    closer = threading.Thread(target=lambda: results.setdefault(
+        "close", _attempt(lambda: host.closeApplicationRun(runtime.applicationRun.applicationRunId))))
+    closer.start()
+    assert entered.wait(TIMEOUT)
+    stopper = threading.Thread(target=lambda: results.setdefault("stop", _attempt(host.stop)))
+    stopper.start()
+    release.set()
+    closer.join(TIMEOUT)
+    stopper.join(TIMEOUT)
+    assert results == {"close": None, "stop": None}
+    assert host.state is RuntimeHostState.STOPPED and runtime._closed
+    assert len(calls) == 1  # exactly one destructive Pack cleanup
+
+
+@pytest.mark.parametrize("path", ["closeApplicationRun", "hostStop"])
+def test_r2_incomplete_cleanup_keeps_registration_bindings_and_services(tmp_path, probe, hosts, monkeypatch, path):
+    from backend.runtime import sharedServices
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    runtime = host.createApplication(appPackId="test.app", plan=PLAN)
+    probe.waitSteps(1)
+    runId = runtime.applicationRun.applicationRunId
+    failures = [ProcessCleanupPendingError()]
+    original = type(runtime.processRunner).requireDrained
+
+    def pendingOnce(runner):
+        if failures and runner is runtime.processRunner:
+            raise failures.pop()
+        return original(runner)
+
+    monkeypatch.setattr(type(runtime.processRunner), "requireDrained", pendingOnce)
+    attempt = (lambda: host.closeApplicationRun(runId)) if path == "closeApplicationRun" else host.stop
+    with pytest.raises(BaseExceptionGroup) as caught:
+        attempt()
+    def flat(group):
+        for error in group.exceptions:
+            yield from (flat(error) if isinstance(error, BaseExceptionGroup) else (error,))
+
+    assert any(isinstance(error, ProcessCleanupPendingError) for error in flat(caught.value))
+    assert host.applicationRuntime(runId) is runtime
+    assert runId in sharedServices._servicesByApplicationRunId
+    assert host.state is RuntimeHostState.ACTIVE
+    attempt()  # retry completes
+    assert runId not in sharedServices._servicesByApplicationRunId
+    if path == "hostStop":
+        assert host.state is RuntimeHostState.STOPPED
+    else:
+        assert host.activeApplicationRuntimes == ()
+
+
+def _queuedCriticalAndBlocked(runtime, probe):
+    runtime.executor.pause()
+    blocked = runtime.executor.submit("test.block@1")
+    queued = runtime.executor.submit("test.work@1", {"n": 1})
+    queued.addDoneCallback(lambda h: (_ for _ in ()).throw(KeyboardInterrupt()))
+    runtime.executor.resume()
+    assert probe.blockEntered.wait(TIMEOUT)
+    return blocked, queued
+
+
+@pytest.mark.parametrize("finalPath", ["closeApplicationRun", "hostStop"])
+def test_r3_notification_survives_incomplete_attempts_and_is_reported_once(tmp_path, probe, hosts, finalPath):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    runtime = host.createApplication(appPackId="test.app", plan=PLAN)
+    probe.waitSteps(1)
+    blocked, queued = _queuedCriticalAndBlocked(runtime, probe)
+    runId = runtime.applicationRun.applicationRunId
+    with pytest.raises(ApplicationRunTerminationIncomplete):
+        host.closeApplicationRun(runId, timeout=0.05)  # queued Job cancelled here, worker still busy
+    assert queued.state is JobState.CANCELLED
+    probe.blockGate.set()
+    assert blocked.wait(TIMEOUT)
+    final = (lambda: host.closeApplicationRun(runId)) if finalPath == "closeApplicationRun" else host.stop
+    with pytest.raises(KeyboardInterrupt):
+        final()
+    assert runtime._closed and runId not in [r.applicationRun.applicationRunId for r in host.activeApplicationRuntimes]
+    runtime.close()  # reported once: a repeated close is quiet
+
+
+def test_r4_pending_initialization_versus_host_stop(tmp_path, probe, hosts, monkeypatch):
+    from backend.llm.providerComposition import ActivationAttempt
+    from backend.runtime import sharedServices
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    entered, release = threading.Event(), threading.Event()
+    original = ActivationAttempt.compose
+
+    def gatedCompose(attempt):
+        entered.set()
+        assert release.wait(TIMEOUT)
+        return original(attempt)
+
+    monkeypatch.setattr(ActivationAttempt, "compose", gatedCompose)
+    results = {}
+    initializer = threading.Thread(target=lambda: results.setdefault(
+        "init", _attempt(lambda: host.createApplication(appPackId="test.app", plan=PLAN))))
+    initializer.start()
+    assert entered.wait(TIMEOUT)
+    pending = next(iter(host._pendingInitializations.values()))
+    runId = pending.applicationRun.applicationRunId
+    first = _attempt(host.stop)  # composition still owns the pending run
+    assert first is not None and host.state is RuntimeHostState.ACTIVE
+    assert runId in sharedServices._servicesByApplicationRunId  # nothing destroyed under the live owner
+    release.set()
+    initializer.join(TIMEOUT)
+    assert isinstance(results["init"], BaseException)  # admission closed: never published
+    host.stop()
+    assert host.state is RuntimeHostState.STOPPED and host.activeApplicationRuntimes == ()
+    assert runId not in sharedServices._servicesByApplicationRunId and not workers()
+
+
+def test_r4_failure_after_publication_before_activation_closes_the_run(tmp_path, probe, hosts, monkeypatch):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    original = RuntimeHost._runtimeIdentity
+    failures = [RuntimeError("after publication")]
+    captured = []
+
+    def failingOnce(runtime):
+        captured.append(runtime)
+        if failures:
+            raise failures.pop()
+        return original(runtime)
+
+    monkeypatch.setattr(RuntimeHost, "_runtimeIdentity", staticmethod(failingOnce))
+    with pytest.raises(RuntimeError, match="after publication"):
+        host.createApplication(appPackId="test.app", plan=PLAN)
+    runtime = captured[0]
+    assert host.activeApplicationRuntimes == () and runtime._closed and not workers() and probe.steps == []
+
+
+def test_r4_activation_failure_concurrent_with_host_stop(tmp_path, probe, hosts, monkeypatch):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    stopped = {}
+
+    admissionClosed = threading.Event()
+    originalTerminate = RuntimeHost._terminateConcurrently
+
+    def signallingTerminate(runtimes, budget):
+        admissionClosed.set()  # host stop has closed admission and taken its snapshot
+        return originalTerminate(runtimes, budget)
+
+    monkeypatch.setattr(RuntimeHost, "_terminateConcurrently", staticmethod(signallingTerminate))
+
+    def failingActivate(executor):
+        def stopHost():
+            stopped["result"] = _attempt(host.stop)
+
+        thread = threading.Thread(target=stopHost)
+        thread.start()
+        assert admissionClosed.wait(TIMEOUT)
+        stopped["thread"] = thread
+        raise RuntimeError("cannot start worker")
+
+    monkeypatch.setattr(ApplicationExecutor, "activate", failingActivate)
+    with pytest.raises(RuntimeError, match="cannot start worker") as caught:
+        host.createApplication(appPackId="test.app", plan=PLAN)
+    stopped["thread"].join(TIMEOUT)
+    assert stopped["result"] is None and host.state is RuntimeHostState.STOPPED
+    assert host.activeApplicationRuntimes == () and not workers()
+    assert any("Host stop owns" in note or "host stop now owns" in note for note in caught.value.__notes__)
+
+
+def test_normal_interpreter_exit_lets_the_running_job_finish(tmp_path):
+    """Subprocess: no host stop called; exit must neither kill the Job nor hang."""
+    marker = tmp_path / "finished.txt"
+    script = tmp_path / "exitProbe.py"
+    packs = tmp_path / "packs"
+    packs.mkdir()
+    writeAppPack(packs, application={"step": "test.step@1"}, code=(
+        "import time\n"
+        "def onLoad(ctx):\n"
+        "    def step(c, p):\n"
+        f"        time.sleep(0.3)\n"
+        f"        open({str(marker)!r}, 'w').write('done')\n"
+        "        return {'next': 'idle'}\n"
+        "    ctx.capabilities.register('test.step@1', step)\n"))
+    script.write_text(
+        "import threading\n"
+        "from pathlib import Path\n"
+        "from backend.application import ApplicationLifecycle, ApplicationRuntime\n"
+        "from backend.packs.runtime import ManualActivationPlan, PackResolver\n"
+        "from backend.save import ApplicationStore\n"
+        f"runtime = ApplicationRuntime(appPackId='test.app', packResolver=PackResolver(roots=(Path({str(packs)!r}),)),\n"
+        f"    applicationStore=ApplicationStore(Path({str(tmp_path / 'saves')!r})))\n"
+        "ApplicationLifecycle.create(runtime=runtime, plan=ManualActivationPlan(packIds=('test.app',)))\n"
+        "import time\n"
+        "while runtime.executor.snapshot()['current'] is None and runtime.executor.phase.value != 'idle':\n"
+        "    time.sleep(0.01)\n"
+        "print('exiting main with', runtime.executor.phase.value)\n",
+        encoding="utf-8", newline="\n")
+    import os
+    env = dict(os.environ)
+    root = str(Path(__file__).resolve().parents[3])
+    env["PYTHONPATH"] = os.pathsep.join(filter(None, [env.get("PYTHONPATH"), root]))
+    completed = subprocess.run([sys.executable, str(script)], env=env, cwd=root, timeout=60,
+                               capture_output=True, text=True)
+    assert completed.returncode == 0, completed.stderr
+    assert marker.read_text() == "done"  # the running step finished: not killed

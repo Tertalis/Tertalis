@@ -1,4 +1,4 @@
-# file: backend/application/applicationRuntime.py ; version: 35
+# file: backend/application/applicationRuntime.py ; version: 36
 from __future__ import annotations
 
 from contextlib import suppress
@@ -41,12 +41,29 @@ if TYPE_CHECKING:
     from backend.values.committed import CommittedValueLayer, CommittedValueTransaction
 
 __all__ = ["ApplicationRunTerminationIncomplete", "ApplicationRunUnsafe", "ApplicationRuntime",
-           "DEFAULT_TERMINATION_TIMEOUT", "TerminationOutcome"]
+           "DEFAULT_TERMINATION_TIMEOUT", "TerminationOutcome", "isIncompleteCleanup"]
 
 DEFAULT_TERMINATION_TIMEOUT = 30.0
 # The runtimes whose inspection is in flight in this context (nested inspections
 # of the same runtime belong to the outer one; other runtimes are unaffected).
 _inInspection: ContextVar[frozenset] = ContextVar("tertalis.application.inInspection", default=frozenset())
+# The runtimes whose termination or cleanup this context owns (S5-R1).
+_terminating: ContextVar[frozenset] = ContextVar("tertalis.application.terminating", default=frozenset())
+
+
+def isIncompleteCleanup(error: BaseException) -> bool:
+    """
+    Whether a cleanup error means teardown is incomplete and must stay
+    retryable (pending LLM/resource/process cleanup, incomplete termination),
+    as opposed to a completed teardown that reports ordinary hook errors.
+    """
+    from backend.llm.errors import LlmExecutionCleanupError
+    from backend.process.capture import ProcessCleanupPendingError
+    from backend.runtime.executionResources import ResourceCleanupError
+    if isinstance(error, BaseExceptionGroup):
+        return any(isIncompleteCleanup(inner) for inner in error.exceptions)
+    return isinstance(error, (LlmExecutionCleanupError, ProcessCleanupPendingError, ResourceCleanupError,
+                              ApplicationRunTerminationIncomplete))
 
 
 @dataclass(frozen=True, slots=True)
@@ -217,6 +234,8 @@ class ApplicationRuntime:
         self._terminationOwner: int | None = None
         self._terminationOutcome: TerminationOutcome | None = None
         self._notificationReported = False
+        self._pendingNotification: BaseException | None = None
+        self._cleanupOwner: int | None = None
         # Inspection admission and draining (S4-R4).
         self._inspections = threading.Condition()
         self._inspectionsOpen = True
@@ -428,6 +447,28 @@ class ApplicationRuntime:
                 },
             )
 
+    def terminationParticipation(self) -> str | None:
+        """
+        Why the current caller cannot wait for this run's termination, if it
+        cannot (S5-R1): it is this run's executor worker, it is inside an
+        in-flight inspection of this run, or it is (inside) this run's own
+        termination or cleanup owner. Such callers get an incomplete outcome
+        at once instead of waiting on themselves.
+        """
+        if id(self) in _inInspection.get():
+            return "called from an in-flight inspection of this run"
+        if id(self) in _terminating.get():
+            return "called from inside this run's own termination"
+        executor = self._executor
+        thread = None if executor is None else executor._thread
+        if thread is not None and thread is threading.current_thread():
+            return "called from this run's executor worker"
+        me = threading.get_ident()
+        with self._termination:
+            if me in (self._terminationOwner, self._cleanupOwner):
+                return "called by this run's own termination owner"
+        return None
+
     def terminateExecution(self, timeout: float | None = None) -> TerminationOutcome:
         """
         The termination contract's execution phase (CP-16.02/16.03). Exactly one
@@ -435,12 +476,21 @@ class ApplicationRuntime:
         executor (if any) and drains in-flight inspections; concurrent callers
         wait for that outcome within their own timeout. A complete outcome is
         sticky; after an incomplete one the next caller becomes the owner and
-        retries. Nothing destructive happens here. Must not be called from the
-        executor worker or from an in-flight inspection (that returns
-        incomplete instead of waiting on itself).
+        retries. Nothing destructive happens here. A caller that participates
+        in this run's execution (see terminationParticipation) gets an
+        incomplete outcome at once.
+
+        The timeout bounds this phase only; the cleanup that follows in
+        stop/close/terminate takes the run lane as it always did.
         """
         timeout = DEFAULT_TERMINATION_TIMEOUT if timeout is None else max(0.0, float(timeout))
         deadline = time.monotonic() + timeout
+        participation = self.terminationParticipation()
+        if participation is not None:
+            with self._termination:
+                if self._terminationState == "drained":
+                    return self._terminationOutcome
+            return TerminationOutcome(False, participation)
         me = threading.get_ident()
         with self._termination:
             while True:
@@ -448,8 +498,6 @@ class ApplicationRuntime:
                     return self._terminationOutcome
                 if self._terminationState != "terminating":
                     break
-                if self._terminationOwner == me:
-                    return TerminationOutcome(False, "termination re-entered by its own owner")
                 remaining = deadline - time.monotonic()
                 if remaining <= 0 or not self._termination.wait(remaining):
                     if self._terminationState == "terminating":
@@ -457,10 +505,16 @@ class ApplicationRuntime:
             self._terminationState = "terminating"
             self._terminationOwner = me
         outcome: TerminationOutcome | None = None
+        token = _terminating.set(_terminating.get() | {id(self)})
         try:
             outcome = self._drainExecution(deadline)
         finally:
+            _terminating.reset(token)
             with self._termination:
+                notification = None if outcome is None else getattr(outcome.executorOutcome, "notificationError", None)
+                if notification is not None and self._pendingNotification is None and not self._notificationReported:
+                    # Kept across incomplete attempts until reported (S5-R3).
+                    self._pendingNotification = notification
                 if outcome is not None and outcome.complete:
                     self._terminationState = "drained"
                     self._terminationOutcome = outcome
@@ -474,8 +528,6 @@ class ApplicationRuntime:
         return outcome
 
     def _drainExecution(self, deadline: float) -> TerminationOutcome:
-        if id(self) in _inInspection.get():
-            return TerminationOutcome(False, "called from an in-flight inspection of this run")
         with self._inspections:
             self._inspectionsOpen = False
         executorOutcome = None
@@ -497,47 +549,86 @@ class ApplicationRuntime:
             raise ApplicationRunTerminationIncomplete(outcome)
         return outcome
 
-    def takeTerminationNotification(self, outcome: TerminationOutcome) -> BaseException | None:
+    def takeTerminationNotification(self) -> BaseException | None:
         """
         Claims, once, the critical done-callback failure recorded while the
-        executor stopped. A host that owns a larger teardown claims it before
-        that teardown and raises it after the teardown completed, so the
-        failure never interrupts cleanup half-way.
+        executor stopped (in any attempt, complete or not). A host that owns a
+        larger teardown claims it before that teardown and either raises it
+        after the teardown completed or gives it back with
+        restoreTerminationNotification when the teardown is incomplete.
         """
-        error = getattr(outcome.executorOutcome, "notificationError", None)
-        if error is None:
-            return None
         with self._termination:
-            if self._notificationReported:
+            error = self._pendingNotification
+            if error is None or self._notificationReported:
                 return None
             self._notificationReported = True
-        return error
+            self._pendingNotification = None
+            return error
 
-    def _cleanupThenNotify(self, outcome: TerminationOutcome, cleanup) -> None:
+    def restoreTerminationNotification(self, error: BaseException | None) -> None:
+        """Returns a claimed, unreported notification after an incomplete teardown."""
+        if error is None:
+            return
+        with self._termination:
+            self._notificationReported = False
+            self._pendingNotification = error
+
+    def _ownedCleanup(self, deadline: float, cleanup) -> None:
         """
-        Runs this call's cleanup, then raises a claimed critical notification
-        failure; cleanup errors are attached to it rather than losing it.
+        Runs one cleanup (stop or close) as the run's single cleanup owner
+        (S5-R2): concurrent stop/close/terminate callers are serialized, including
+        their LLM preflight, within their own deadline; a later close after a
+        stop still performs the close upgrade. A cleanup that is incomplete
+        (retryable) keeps the notification pending; a completed one (also with
+        ordinary hook errors) reports it once, after the cleanup.
         """
-        error = self.takeTerminationNotification(outcome)
+        me = threading.get_ident()
+        with self._termination:
+            while self._cleanupOwner is not None:
+                if self._cleanupOwner == me:
+                    raise ApplicationRunTerminationIncomplete(
+                        TerminationOutcome(False, "cleanup re-entered by its own owner"))
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not self._termination.wait(remaining):
+                    if self._cleanupOwner is not None:
+                        raise ApplicationRunTerminationIncomplete(
+                            TerminationOutcome(False, "another caller is still cleaning up this run"))
+            self._cleanupOwner = me
+        token = _terminating.set(_terminating.get() | {id(self)})
         try:
-            cleanup()
-        except BaseException as cleanupError:
-            if error is None:
-                raise
-            error.add_note(f"Cleanup after termination also reported: {cleanupError!r}")
-            raise error from cleanupError
-        if error is not None:
-            error.add_note("Raised by a done callback while the executor stopped; termination completed.")
-            raise error
+            try:
+                cleanup()
+            except BaseException as cleanupError:
+                if isIncompleteCleanup(cleanupError):
+                    raise
+                error = self.takeTerminationNotification()
+                if error is None:
+                    raise
+                error.add_note(f"Cleanup after termination also reported: {cleanupError!r}")
+                raise error from cleanupError
+            error = self.takeTerminationNotification()
+            if error is not None:
+                error.add_note("Raised by a done callback while the executor stopped; termination completed.")
+                raise error
+        finally:
+            _terminating.reset(token)
+            with self._termination:
+                self._cleanupOwner = None
+                self._termination.notify_all()
+
+    def _deadline(self, timeout: float | None) -> float:
+        return time.monotonic() + (DEFAULT_TERMINATION_TIMEOUT if timeout is None else max(0.0, float(timeout)))
 
     def terminate(self, timeout: float | None = None) -> TerminationOutcome:
         """
         Full termination (CP-16.01): the execution phase, then the existing close
-        cleanup. Raises ApplicationRunTerminationIncomplete, with nothing
-        destructive done, when the execution phase is incomplete.
+        cleanup under the single cleanup owner. Raises
+        ApplicationRunTerminationIncomplete, with nothing destructive done, when
+        the execution phase is incomplete.
         """
+        deadline = self._deadline(timeout)
         outcome = self._requireTermination(timeout)
-        self._cleanupThenNotify(outcome, self._closeRun)
+        self._ownedCleanup(deadline, self._closeRun)
         return outcome
 
     def stop(self, *, timeout: float | None = None, _deferLlmClose=False) -> None:
@@ -546,16 +637,18 @@ class ApplicationRuntime:
         termination contract first: the executor (if any) is stopped and
         inspections drained before any Pack cleanup (CP-16.03).
         """
-        outcome = self._requireTermination(timeout)
-        self._cleanupThenNotify(outcome, lambda: self._stopRun(_deferLlmClose=_deferLlmClose))
+        deadline = self._deadline(timeout)
+        self._requireTermination(timeout)
+        self._ownedCleanup(deadline, lambda: self._stopRun(_deferLlmClose=_deferLlmClose))
 
     def close(self, *, timeout: float | None = None, _deferLlmClose=False) -> None:
         """
         Closes Pack/runtime resources and the internally owned tracer once, after
         the termination contract's execution phase (CP-16.03).
         """
-        outcome = self._requireTermination(timeout)
-        self._cleanupThenNotify(outcome, lambda: self._closeRun(_deferLlmClose=_deferLlmClose))
+        deadline = self._deadline(timeout)
+        self._requireTermination(timeout)
+        self._ownedCleanup(deadline, lambda: self._closeRun(_deferLlmClose=_deferLlmClose))
 
     @dispatchBoundary
     @lifetimeBoundary
