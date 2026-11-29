@@ -1,0 +1,123 @@
+AI BUDDY EXECUTOR MIGRATION - INDEPENDENT REVIEW
+==============================================
+Date: 2026-11-29
+Scope: user-requested second-eyes review; no implementation fixes or acceptance.
+
+REVIEWED TREE
+Application: W:\Projects\Tertalis\Tertalis-AI-Buddy, integration.
+HEAD: 35c23158f3fef2a77e48b3c65fcafd4aba0119b1 plus the uncommitted
+executor migration (11 modified tracked files and new test_execution.py).
+The completion mail's separate-branch commit names are not treated as the
+identity of this working tree. Accepted platform pin remains
+9cb9b39e431dcfbf6848e57ead820ba84aabc6ba. No shared platform files changed.
+The previously accepted Application/platform pair is not replaced by this review.
+
+FINDINGS
+1. P2: Startup model override is applied after automatic execution starts.
+   first-party/applications/aiBuddy/run.py:329-331
+   loadApplication/createApplication already activate the executor. The
+   managed --model override is only submitted after synchronous inspections,
+   adapter construction and driver.start. Saved prepared/continuing work can
+   therefore run using the old/default model, although the startup message
+   says the requested model is selected and loads on first use.
+   Reproduction: use the checkpoint-H fake server with catalog default A;
+   save an instance paused before its first inference; launch it without
+   --break, with --model B. Deschedule the launcher for 100 ms just after
+   loadApplication returns to make the race deterministic. The reply is
+   produced and the fake process is started with A; B is recorded afterward.
+   Launcher exits 0. No physical model/server is involved.
+   Resolve the initial selection before automatic work can execute, while
+   preserving the normal stored selection when no override is provided.
+
+2. P2: Automatic saves block the sole event mirror behind later inference.
+   first-party/applications/aiBuddy/host/buddyLoop.py:675-679
+   _save calls runtime.saveApplication synchronously on the mirror thread.
+   If the executor has acquired the run lane for the next inference, all
+   later delivery, inference-finished events and adapter-owned Job Future
+   completions wait for that inference. This affects presentation, beyond
+   the documented later durability boundary in design section 20.08(c).
+   Reproduction: Harness responses are
+     <say>first answer</say><continue>more</continue>
+     {"block": true}
+   Temporarily gate the received callback until the provider has started
+   its second request, then release it. After another 150 ms there are two
+   provider calls, zero delivered speech and zero finished notifications;
+   the input-done mirror is waiting in its automatic save. When the stub's
+   five-second inference ends, first answer and both finished events arrive.
+   With normal provider latency the delay can last for its timeout.
+   Keep save waiting off the event-mirroring path; preserve serial saves
+   and orderly final shutdown.
+
+VALIDATION
+Windows embedded Python 3.15; repository-local runtime and actual executor.
+Application tests: 99 passed (14.68 s).
+Full suite: python-embedded/python.exe -X frozen_modules=off -m pytest -q
+  2167 passed, 10 skipped (40.86 s).
+git diff --check: passed.
+Targeted temporary probes reproduced both findings; test harness provider
+and managed process/readiness/HTTP were simulated. No real llama-server or
+manual browser validation is claimed. Existing tests do not cover these
+startup/delivery schedules.
+
+RESULT
+Request changes for the two findings before accepting this migration.
+Application implementation, existing tests and staged completion mail were
+left unchanged. No commit or push was made by this review.
+
+USER-AUTHORIZED FIX FOLLOW-UP - 2026-11-29
+-----------------------------------------
+The user subsequently authorized fixing both findings. Both are now fixed
+in the same uncommitted Application integration tree based on 35c23158.
+This supersedes the request-changes result above for these two findings;
+it does not advance the accepted immutable Application/platform pair.
+
+- run.py passes the managed --model override as aiBuddy.modelAtStart.
+  The onApplicationRun hook records that selection without loading the
+  model, before executor activation. No override preserves saved selection.
+- buddyLoop.py submits saves to a separate serial worker. Requests while a
+  save runs coalesce into one follow-up. Completion/error callbacks return
+  to the mirror, and pending saves count toward waitQuiet. The launcher
+  skips the final save and reports unsuccessful shutdown if adapter work
+  did not drain. Neither waiting saves nor their errors stop reply delivery.
+- Application README and implementation design describe the new ordering.
+- Seven regression cases cover startup override and saved selection,
+  delivery during the following inference, save coalescing with/without
+  failure, and final-save refusal/success according to adapter drain.
+  Before fixes, the startup-override and delivery tests failed as expected.
+
+Final validation:
+  python-embedded/python.exe -X frozen_modules=off -m pytest tests -q
+  2129 passed, zero skips, 40.79 s (includes all 106 Application cases).
+  Ruff on the five changed Python source/test files: passed.
+  git diff --check: passed.
+The earlier bare pytest command also collected embedded dependency tests;
+the final command explicitly scopes the repository tests as AGENTS requests.
+No real llama-server or manual browser validation is claimed.
+
+Changed Application implementation files for this fix:
+  first-party/applications/aiBuddy/run.py (v13)
+  first-party/applications/aiBuddy/pack/codeEntry.py (v12)
+  first-party/applications/aiBuddy/host/buddyLoop.py (v13)
+Changed tests: test_checkpointH.py (v2) and test_execution.py (v2).
+Runtime source SHA-256 at final validation:
+  run.py: 99B55F017FB33923420AD4047172302490778D65ED9398CD2C3CB9C4E7750C7B
+  codeEntry.py: 27877246645A59D400B0B0467832F23F778BEEC0DB3FB523DBE5AFB1D966CCFC
+  buddyLoop.py: 5E4A62C3B5ACD72B797AA16DE70A056D6EDD5893E6A5270C32522F09979A071A
+Existing uncommitted migration and staged canonical completion mail retained.
+No shared platform source changes, commit or push made during this follow-up.
+
+PUBLICATION AND ACCEPTANCE - 2026-11-29
+-------------------------------------
+The user confirmed the result works and authorized commit and push.
+Application commit c92e59b173a6b6da3f4634badc45fb6860535568:
+  feat(ai-buddy): adopt executor-driven application lifecycle
+Contains the migration plus both review fixes and the seven regression cases.
+Pushed to Tertalis/Tertalis-AI-Buddy integration; origin/integration equality
+verified. Runtime file hashes still match those recorded above. This is the
+accepted Application commit with platform 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba.
+The uncommitted/no-acceptance statements above describe their earlier phases.
+User confirmation is additional evidence; no particular real-server or browser
+steps are inferred from that confirmation. Shared source remains unchanged.
+Canonical STATE/HANDOFF now identify this pair. Original implementer completion
+mail retains its historical branch/commit references; this review/publication
+record identifies the actual reviewed and pushed tree.

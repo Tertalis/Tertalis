@@ -1,6 +1,23 @@
 TERTALIS AI BUDDY WORKSTREAM STATE
 =================================
 
+EXECUTOR MIGRATION - ACCEPTED AND PUSHED, 2026-11-29
+-------------------------------------------------
+User requested independent review, then authorized fixing its two findings.
+After confirming the result works, the user authorized commit and push.
+Application c92e59b173a6b6da3f4634badc45fb6860535568 is committed and pushed
+to Tertalis-AI-Buddy integration, retaining platform
+9cb9b39e431dcfbf6848e57ead820ba84aabc6ba. The executor migration now applies
+the startup model override before executor activation and runs coalesced
+saves off the event mirror. Shutdown checks pending adapter work has drained
+before the final save. Seven regression cases added; final repository tests:
+2129 passed, zero skips (40.79 s), including 106 AI Buddy cases. Affected
+Python Ruff and whitespace checks pass. Managed server is simulated; no
+real model or manual browser validation claimed. No shared runtime changes.
+This pair supersedes the platform-only adoption at 35c23158. No additional
+feature work or platform upgrade is assigned by this acceptance.
+Evidence: knowledge/ai-buddy-executor-review-2026-11-29.txt, fix follow-up.
+
 MIGRATION CLOSURE VERIFICATION - 2026-11-27
 -------------------------------------------
 User reports successful tests in all six migrated repositories. Exact tested
@@ -21,9 +38,11 @@ Purpose: AI Buddy application and independent Tertalis design/implementation
          application.
 Owner: AI Buddy thread (user-directed).
 Working repository and branch/ref: Tertalis/Tertalis-AI-Buddy, branch integration.
-  Current accepted HEAD: 35c23158f3fef2a77e48b3c65fcafd4aba0119b1 (2026-11-29).
+  Current accepted HEAD: c92e59b173a6b6da3f4634badc45fb6860535568 (2026-11-29).
+    Executor-driven AI Buddy, independent review fixes, committed and pushed.
+  Previous accepted HEAD: 35c23158f3fef2a77e48b3c65fcafd4aba0119b1.
     Platform-only adoption; Application code unchanged from checkpoint H.
-  Previous accepted HEAD: 33d5a2a161676fd5a6594f9ffe3aca1e50e27c18.
+  Earlier accepted HEAD: 33d5a2a161676fd5a6594f9ffe3aca1e50e27c18.
     Checkpoint H managed llama.cpp and model selection; prior history,
     record viewer, refresh and checkpoint G features are included.
   Prior accepted platform-adoption HEAD: 3b5fac2af441f14ceb070c38d495c35e0dada5e0.
@@ -35,13 +54,18 @@ Last accepted Tertalis platform commit:
   9cb9b39e431dcfbf6848e57ead820ba84aabc6ba (integration, 2026-11-29).
   Complete 291-path shared source projection; exact byte/mode equality.
   Previous platform: f26210af0d179dc29ecc0543cbbb035efa7ebc5d.
-  This update preserves the caller-driven AI Buddy implementation. Separate
-  executor-driven Application adoption is not included or accepted here.
+  Platform source is unchanged by the subsequent executor-driven Application
+  adoption at c92e59b1; see the accepted migration record above.
   Evidence: knowledge/ai-buddy-platform-adoption-2026-11-29.txt.
 
 CURRENT POSITION
 ----------------
 Implementation status:
+- Executor-driven adoption accepted and pushed at c92e59b1/platform 9cb9b39e.
+  2129 repository tests pass, zero skips; 106 AI Buddy cases. User confirms
+  the updated Application works. The independent startup-model and blocked
+  delivery findings are fixed, with regression tests and serial background
+  saves. Earlier caller-driven/platform-only status below is historical.
 - Platform-only adoption accepted 2026-11-29 at the pair above: 2109 combined
   tests pass on Windows/Python 3.15, zero skips. Baseline was 1901 tests.
   Native tool/launcher checks and the simulated-provider Chromium model

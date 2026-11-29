@@ -1,0 +1,202 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution step 6: AI Buddy adoption complete (executor-driven AI Buddy)
+
+STATUS
+completion
+
+CONTEXT
+Plan design/working/application-execution-implementation-plan-01.txt,
+section 5 (step 6), after 9cb9b39 recommended AI Buddy adoption of
+a3813e0b. This is application work in Tertalis/Tertalis-AI-Buddy only.
+No Tertalis platform file changed.
+
+REQUEST / INFORMATION
+Two commits on Tertalis-AI-Buddy branch ai-buddy-executor (from
+origin/integration 33d5a2a, not pushed):
+  fd2b378  chore(platform): adopt Tertalis integration a3813e0b
+           (protocol 12.13 projection: 291 paths, 9 added, none removed,
+           all byte-equal; README "Adopted platform" updated)
+  cab1399  feat(ai-buddy): run executor-driven through the declared step
+
+5.01 Manifest declares "application": {"step": "aiBuddy.step@1"}.
+
+5.02 pack/codeEntry.py (v11)
+  a/b. aiBuddy.step@1 runs one phase per call, calling the existing
+     phase functions directly inside its own Job. The phases are no longer
+     capabilities (aiBuddy.cycle.prepare/execute/process@1 removed). Order:
+       - a continued pause's phase;
+       - else process a generated inference, unless the output
+         breakpoint holds it;
+       - else execute a prepared one, unless the prompt breakpoint holds it;
+       - else prepare.
+     Returns:
+       - "now" after progress;
+       - "idle" at a breakpoint, while held (/pause), or with nothing
+         eligible and nothing due;
+       - "at" the next due time.
+  c. Due time (nextDueAt) is the earliest future value of:
+       - notBefore of open, not suspended work (delayed tasks, intentions,
+         periodic checks);
+       - expiresAt of unstarted work.
+     An idle check that changes nothing aborts its transaction, so it
+     writes nothing, not even lastSeenAt.
+  d. Outbox:
+       - The step never marks delivered.
+       - The host adapter speaks entries above the highest id it delivered,
+         then submits aiBuddy.outbox.acknowledge@1 (through id).
+       - At most one acknowledgement is in flight at a time.
+       - After a restart, delivery is at-least-once. Tested with a refused
+         acknowledgement.
+  e. Debugger state:
+       - aibuddy/debug holds breakpoints, held, pause and pauseSequence,
+         and carries its applicationRunId. A new run ignores and replaces
+         it.
+       - Breakpoints at the start of a run come from the new setting
+         aiBuddy.breakpointsAtStart, which the launcher's --break sets, so
+         the run's first step already honours it.
+       - Pause ids are "<applicationRunId>:pN", so a pause id from an
+         earlier run is stale.
+       - Breakpoint actions (mode, pause, continue, replace-prompt,
+         replace-output, hold) are aiBuddy.debug.breakpoint@1 Jobs and
+         keep the pauseId conflict rule (StaleBreakpoint).
+  f. _now() uses the invocation Context's clock (ctx.clock, via a
+     ContextVar set by the capability guard and hooks). A payload "now"
+     is still accepted.
+
+5.03 host/buddyLoop.py (v12) is a host adapter. It no longer has a loop
+  thread, command queue, 0.25 s polling or imitated quiescence. It:
+  - submits input, interventions, breakpoint actions and
+    acknowledgements to the executor;
+  - reads through invokeInspection on a reader thread;
+  - interrupts by cancelling the step Job that is streaming. Before the
+    cancel it queues one of:
+      - a hold (pause before the still prepared inference);
+      - under the cancel policy, aiBuddy.cycle.recordInterrupted@1, ahead
+        of the message;
+  - for quiescence, deactivates AI Buddy, then pauses the executor (from
+    the done callback, so before the next selection); unquiesce resumes it;
+  - keeps the managed llama.cpp mitigations unchanged.
+
+5.04 host/frontendBridge.py (v4): Invocations become submissions or
+  inspection reads. aibuddy.loop flags come from the executor snapshot,
+  plus the executor "phase".
+
+5.05 run.py (v12)
+  - No loop thread.
+  - Quit stops the executor first: external server, the running step is
+    cancelled at once; managed server, it may finish for up to 30 s,
+    then it is cancelled.
+  - Then the final save, then RuntimeHost.stop. "did not stop" or
+    "shutdown incomplete" is reported, and the exit code is 1.
+  - The frontend channel and link come from AI Buddy's onApplicationRun
+    hook. It calls frontend.host.channel@1, which seals the served
+    sources, and connection@1, stores them in the HostLink and seals it.
+    Nothing mutating goes through inspection.
+
+How the adapter learns what happened: HostLink. This is an in-memory,
+run-scoped object of the loaded CodeEntry that is never saved, read once
+through aiBuddy.host.link@1.
+  - Every non-inspection AI Buddy invocation publishes a batch when it
+    ends: Job id, capability, outcome, the events it noted, and the step's
+    directive.
+  - Batches describe work that has not been published yet. The adapter
+    acts on them only after the Job's outcome is known: done callbacks for
+    its own Jobs, the executor snapshot (lastFault, unsafe) for steps.
+  - Batches carry what the host shows (the inference record, the pending
+    outbox, pause views), so the adapter needs no inspection while the
+    next step streams.
+  - Partial output streams to the HostLink.
+
+5.06 Tests (Python 3.13 with the local 3.15 builtins shim; please run on
+3.15)
+  - Harness on RuntimeHost(clock=ManualClock); settle() = adapter
+    waitQuiet.
+  - Two harness helpers:
+      - holdQueue(): pause the executor so several submissions queue
+        together;
+      - stepInferences(n): pause after n inferences.
+  - Checkpoints A-H adapted:
+      - conftest v8;
+      - C v4 (queued commands held together);
+      - D v5 (runOnce becomes stepInferences);
+      - G v3 (the "phase" flag).
+  - New test_execution.py v1 (13 tests):
+      - the run is executor-driven;
+      - one phase per step, now then idle;
+      - due-time sleep and run on clock advance;
+      - periodic due times;
+      - an idle check writes nothing;
+      - a breakpoint is idle, not a busy loop;
+      - a developer hold is idle and interventions still apply;
+      - a step fault pauses until continue;
+      - debugger state belongs to its run;
+      - a stale pause id from an earlier run;
+      - breakpointsAtStart;
+      - acknowledgement only after delivery;
+      - at-least-once after a restart;
+      - frontend services sealed in the HostLink.
+  - Results:
+      - tests/first_party/applications/aiBuddy: 99 passed, repeated 5
+        times, and 4 suites run concurrently under load;
+      - full repository suite: 1739 passed, 35 failed, 6 collection
+        errors. The baseline at fd2b378 is 1727 passed, 34 failed, the
+        same 6 errors. The failure set is identical except
+        tests/backend/telemetry/test_subscriptions.py::
+        test_mixed_cadences_share_one_collector_and_bound_independent_histories,
+        a timing flake that passes alone (3/3) and is unrelated.
+
+OWNERSHIP EXPECTATION
+AI Buddy implementer (application). Platform gaps below: Integration /
+platform owner to decide.
+
+BLOCKING
+no
+
+RELEVANT MATERIAL
+Tertalis-AI-Buddy ai-buddy-executor: fd2b378, cab1399. Platform adopted:
+a3813e0b. Changed AI Buddy files:
+  - pack/codeEntry.py v11
+  - pack/manifest.json
+  - host/buddyLoop.py v12
+  - host/frontendBridge.py v4
+  - run.py v12
+  - README.md
+  - ai-buddy-implementation-design.txt v1.3, new section 20
+  - tests conftest.py v8, test_checkpointC.py v4, test_checkpointD.py v5,
+    test_checkpointG.py v3, test_execution.py v1
+
+REPORT BACK
+Analyzer review of cab1399. Platform owner: a view on gaps G-a to G-c.
+
+NOTES
+Platform gaps found while adopting (no platform change made):
+  G-a Hosts are not told when the executor publishes a step's outcome or
+      changes phase. Only submitted Jobs have done callbacks. The adapter
+      learns a step's batch inside the Job. It then re-reads the snapshot
+      every 2 ms until the step is no longer current, which is a window of
+      microseconds, before classifying it. waitQuiet re-checks the same
+      way. A public observer or a waitForChange(generation, timeout) on
+      the executor would remove both re-checks.
+  G-b invokeInspection waits for the run lane, and a running Job holds the
+      lane for its whole duration, LLM streaming included. So a read made
+      during an inference completes only after the inference. The adapter
+      reads on a reader thread, and batches carry what the host shows.
+  G-c saveApplication also waits for the lane. A save requested after a
+      step can therefore land after the next step's inference, and that
+      step's durability is then as of the later save. The previous host
+      loop saved between steps.
+Behaviour changes worth knowing:
+  - While the executor is faulted or paused (quiescence, stepping),
+    submitted Jobs wait. The launcher says so instead of blocking.
+  - The developer /pause is now a run-scoped hold in AI Buddy state.
+    Interventions still apply while held.
+  - Diagnostics of a failed step read "step ended failed: <reason>;
+    driver paused (/continue resumes)".
+The uncommitted local change to llama.example.json5 (port 18771) is
+deliberately not part of either commit.
