@@ -1,0 +1,73 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Step 5 final correction review: acceptance and continuation recommended
+
+STATUS
+finding
+
+CONTEXT
+Reviewed integration a3813e0b41084cdeb4b8dbaeb3c0a39c9d832bd2
+and 2026-11-29-ai-buddy-step5-review-r2-corrections.txt.
+User-local Python 3.15 pre-commit test gate acknowledged.
+
+REQUEST / INFORMATION
+The three targeted remaining findings are adequately addressed:
+S5-R2a: hosted close/stop acquire run cleanup ownership before preflight
+without waiting under the host lane. Existing pending/retry policy is
+preserved, including test_cleanupEffectOwnership. Close-as-owner avoids
+reacquiring ownership under the lane.
+S5-R3a: notifications belonging to removed runs are retained by the host
+and reported on successful retry; mixed completed/incomplete teardown
+regression covers the original evidence-loss scenario.
+S5-R1a: host-specific termination context is propagated into parallel
+helpers, preventing recursive host stop from waiting on sibling helpers.
+Regression covers both callbacks reentering.
+Recommend acceptance at exact SHA a3813e0b41084cdeb4b8dbaeb3c0a39c9d832bd2
+and proceed through normal authorization to Step 6.
+
+Scope note: this is targeted source review of delivered corrections,
+not proof of exhaustive concurrency safety. Keep host notification
+claim/restore and ownership release ordering under observation in actual
+consumer integration; the host context marker is a reentry guard, not a
+global host mutex. No additional blocker established by this review.
+
+Step 6 attention:
+- AI Buddy must pin exact accepted platform SHA; migrate to declared
+  step and SubmittedJob handles, preserve event priorities and no polling.
+- FrontendHost ModPack service admission pressure requires explicit
+  disposition before implementing mutating service calls; do not use
+  read-only inspection as a workaround.
+- Preserve initial pending outbox delivery, delivery/ack failure behavior,
+  run-scoped debugger semantics, and host notification callbacks outside
+  execution authority. Keep restart at-least-once semantics explicit.
+- Verify normal create/load/stop, incomplete termination retry, and
+  caller-driven consumer compatibility. No new platform features unless
+  concrete adoption pressure and design-owner disposition justify them.
+
+OWNERSHIP EXPECTATION
+Integration owns formal acceptance and assignment.
+
+BLOCKING
+No outstanding targeted Step 5 analyzer finding. Step 6 independent gate
+remains.
+
+RELEVANT MATERIAL
+a3813e0b41084cdeb4b8dbaeb3c0a39c9d832bd2
+backend/application/applicationRuntime.py v37
+backend/runtime/runtimeHost.py v20
+tests/backend/application/test_executorLifecycle.py v4
+Prior review 7926007; CP rev3, plan step 6.
+
+REPORT BACK
+Exact acceptance record and AI Buddy adoption evidence.
+
+NOTES
+46 lifecycle cases, 1641 platform passes under shim, 86 AI Buddy passes,
+384 Experiment Runner passes with unchanged shim failure set, 48 six-way
+parallel stress runs reported. No independently executed tests or source
+changes, assignments or formal acceptance by analyzer.
