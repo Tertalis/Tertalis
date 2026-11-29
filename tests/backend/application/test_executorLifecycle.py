@@ -1,4 +1,4 @@
-# file: tests/backend/application/test_executorLifecycle.py ; version: 3
+# file: tests/backend/application/test_executorLifecycle.py ; version: 4
 """
 Executor lifecycle and host integration (application-execution checkpoint rev 3
 sections 2.02, 7, 13, 16; plan step 5). Real AppPacks on disk, real hosts;
@@ -952,9 +952,9 @@ def test_r4_activation_failure_concurrent_with_host_stop(tmp_path, probe, hosts,
     admissionClosed = threading.Event()
     originalTerminate = RuntimeHost._terminateConcurrently
 
-    def signallingTerminate(runtimes, budget):
+    def signallingTerminate(runtimes, budget, **kwargs):
         admissionClosed.set()  # host stop has closed admission and taken its snapshot
-        return originalTerminate(runtimes, budget)
+        return originalTerminate(runtimes, budget, **kwargs)
 
     monkeypatch.setattr(RuntimeHost, "_terminateConcurrently", staticmethod(signallingTerminate))
 
@@ -1013,3 +1013,152 @@ def test_normal_interpreter_exit_lets_the_running_job_finish(tmp_path):
                                capture_output=True, text=True)
     assert completed.returncode == 0, completed.stderr
     assert marker.read_text() == "done"  # the running step finished: not killed
+
+
+# ---------------------------------------------------------------------------
+# Review r2 corrections S5-R2a, S5-R3a, S5-R1a
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("hostedPath", ["closeApplicationRun", "hostStop"])
+def test_r2a_hosted_cleanup_is_pending_at_once_under_a_standalone_owner(tmp_path, probe, hosts,
+                                                                                    monkeypatch, hostedPath):
+    host = makeHost(tmp_path, application=None)
+    hosts.append(host)
+    runtime = host.createApplication(appPackId="test.app", plan=PLAN)
+    runId = runtime.applicationRun.applicationRunId
+    entered, release, calls = threading.Event(), threading.Event(), []
+    original = PackLoader.close
+
+    def unloadNeedingHostLane(loader):
+        calls.append(loader)
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(TIMEOUT)
+            acquired = host._lane.acquire(timeout=TIMEOUT)  # the hook needs the host lane
+            assert acquired, "host lane held by a waiting hosted close"
+            host._lane.release()
+        return original(loader)
+
+    monkeypatch.setattr(PackLoader, "close", unloadNeedingHostLane)
+    waiting = threading.Event()
+    originalAcquire = ApplicationRuntime.acquireCleanupOwnership
+
+    def signallingAcquire(rt, deadline):
+        if threading.current_thread().name == "hosted-close":
+            waiting.set()
+        return originalAcquire(rt, deadline)
+
+    monkeypatch.setattr(ApplicationRuntime, "acquireCleanupOwnership", signallingAcquire)
+    results = {}
+    standalone = threading.Thread(target=lambda: results.setdefault("standalone", _attempt(runtime.close)))
+    standalone.start()
+    assert entered.wait(TIMEOUT)
+    from backend.llm.errors import LlmExecutionCleanupError
+    hostedCall = (lambda: host.closeApplicationRun(runId)) if hostedPath == "closeApplicationRun" else host.stop
+    started = time.monotonic()
+    hosted = threading.Thread(target=lambda: results.setdefault("hosted", _attempt(hostedCall)), name="hosted-close")
+    hosted.start()
+    assert waiting.wait(TIMEOUT)
+    hosted.join(TIMEOUT)
+    # Pending at once, holding nothing: the standalone owner's hook still gets the host lane.
+    assert isinstance(results["hosted"], LlmExecutionCleanupError) and time.monotonic() - started < TIMEOUT / 2
+    assert host.applicationRuntime(runId) is runtime  # nothing unregistered under the live owner
+    release.set()
+    standalone.join(TIMEOUT)
+    assert results["standalone"] is None and runtime._closed
+    hostedCall()  # retry completes
+    assert host.activeApplicationRuntimes == () and len(calls) == 1
+    if hostedPath == "hostStop":
+        assert host.state is RuntimeHostState.STOPPED
+
+
+def test_r2a_competing_hosted_preflights_do_not_overlap(tmp_path, probe, hosts, monkeypatch):
+    host = makeHost(tmp_path, application=None)
+    hosts.append(host)
+    runtime = host.createApplication(appPackId="test.app", plan=PLAN)
+    runId = runtime.applicationRun.applicationRunId
+    bindings = type(host.llmExecutions)
+    events, entered, release = [], threading.Event(), threading.Event()
+    originalRevoke, originalRevokeAll = bindings.revokeRegistry, bindings.revokeAll
+
+    def gatedRevoke(self, *args, **kwargs):
+        if threading.current_thread().name == "hosted-close" and "close-preflight" not in events:
+            events.append("close-preflight")
+            entered.set()
+            assert release.wait(TIMEOUT)
+            events.append("close-preflight-end")
+        return originalRevoke(self, *args, **kwargs)
+
+    def recordingRevokeAll(self, *args, **kwargs):
+        events.append("stop-preflight")
+        return originalRevokeAll(self, *args, **kwargs)
+
+    monkeypatch.setattr(bindings, "revokeRegistry", gatedRevoke)
+    monkeypatch.setattr(bindings, "revokeAll", recordingRevokeAll)
+    results = {}
+    closer = threading.Thread(target=lambda: results.setdefault(
+        "close", _attempt(lambda: host.closeApplicationRun(runId))), name="hosted-close")
+    closer.start()
+    assert entered.wait(TIMEOUT)
+    stopper = threading.Thread(target=lambda: results.setdefault("stop", _attempt(host.stop)))
+    stopper.start()
+    release.set()
+    closer.join(TIMEOUT)
+    stopper.join(TIMEOUT)
+    # While the close owns the run's cleanup, the stop is pending at once and runs
+    # no preflight; or it runs only after the close finished. Never overlapping.
+    from backend.llm.errors import LlmExecutionCleanupError
+    assert results["close"] is None or "not active" in str(results["close"])
+    assert results["stop"] is None or isinstance(results["stop"], LlmExecutionCleanupError)
+    if "stop-preflight" in events:
+        assert events.index("close-preflight-end") < events.index("stop-preflight")
+    if results["stop"] is not None:
+        host.stop()
+    assert host.state is RuntimeHostState.STOPPED and runtime._closed and host.activeApplicationRuntimes == ()
+
+
+def test_r3a_removed_runs_notification_is_kept_by_the_host_and_reported_once(tmp_path, probe, hosts, monkeypatch):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    first = host.createApplication(appPackId="test.app", plan=PLAN)
+    second = _secondApp(tmp_path, host)
+    probe.waitSteps(2)
+    first.executor.pause()
+    queued = first.executor.submit("test.work@1", {"n": 1})
+    queued.addDoneCallback(lambda h: (_ for _ in ()).throw(KeyboardInterrupt()))
+    failures = [ProcessCleanupPendingError()]
+    original = type(second.processRunner).requireDrained
+
+    def pendingOnce(runner):
+        if failures and runner is second.processRunner:
+            raise failures.pop()
+        return original(runner)
+
+    monkeypatch.setattr(type(second.processRunner), "requireDrained", pendingOnce)
+    with pytest.raises(BaseExceptionGroup):
+        host.stop()  # first run cleaned and removed, second retained (incomplete)
+    assert host.activeApplicationRuntimes == (second,) and first._closed
+    with pytest.raises(KeyboardInterrupt):
+        host.stop()  # retry completes and reports the removed run's notification
+    assert host.state is RuntimeHostState.STOPPED and queued.state is JobState.CANCELLED
+    host.stop()  # reported once: quiet now
+
+
+def test_r1a_both_helpers_reentering_host_stop_return_promptly(tmp_path, probe, hosts):
+    host = makeHost(tmp_path)
+    hosts.append(host)
+    first = host.createApplication(appPackId="test.app", plan=PLAN)
+    second = _secondApp(tmp_path, host)
+    probe.waitSteps(2)
+    seen = []
+    for runtime in (first, second):
+        runtime.executor.pause()
+        handle = runtime.executor.submit("test.work@1", {"n": 1})
+        handle.addDoneCallback(lambda h: seen.append(_attempt(host.stop)))
+    started = time.monotonic()
+    host.stop(timeout=TIMEOUT)
+    assert time.monotonic() - started < TIMEOUT / 2
+    assert host.state is RuntimeHostState.STOPPED
+    assert len(seen) == 2 and all(isinstance(error, RuntimeHostStopIncomplete) for error in seen)
+    assert all("re-entered" in outcome.reason for error in seen for _runId, outcome in error.incomplete)

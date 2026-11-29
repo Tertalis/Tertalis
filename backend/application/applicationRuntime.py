@@ -1,4 +1,4 @@
-# file: backend/application/applicationRuntime.py ; version: 36
+# file: backend/application/applicationRuntime.py ; version: 37
 from __future__ import annotations
 
 from contextlib import suppress
@@ -582,18 +582,9 @@ class ApplicationRuntime:
         (retryable) keeps the notification pending; a completed one (also with
         ordinary hook errors) reports it once, after the cleanup.
         """
-        me = threading.get_ident()
-        with self._termination:
-            while self._cleanupOwner is not None:
-                if self._cleanupOwner == me:
-                    raise ApplicationRunTerminationIncomplete(
-                        TerminationOutcome(False, "cleanup re-entered by its own owner"))
-                remaining = deadline - time.monotonic()
-                if remaining <= 0 or not self._termination.wait(remaining):
-                    if self._cleanupOwner is not None:
-                        raise ApplicationRunTerminationIncomplete(
-                            TerminationOutcome(False, "another caller is still cleaning up this run"))
-            self._cleanupOwner = me
+        reason = self.acquireCleanupOwnership(deadline)
+        if reason is not None:
+            raise ApplicationRunTerminationIncomplete(TerminationOutcome(False, reason))
         token = _terminating.set(_terminating.get() | {id(self)})
         try:
             try:
@@ -612,9 +603,55 @@ class ApplicationRuntime:
                 raise error
         finally:
             _terminating.reset(token)
-            with self._termination:
+            self.releaseCleanupOwnership()
+
+    def acquireCleanupOwnership(self, deadline: float) -> str | None:
+        """
+        Becomes this run's single cleanup owner, waiting until deadline. Returns
+        None on success, otherwise why not (re-entry by the owner itself, or
+        another owner still live). A host acquires it before its LLM/resource
+        preflight and registry work, and never while holding its own lane
+        (S5-R2a); it then cleans up with closeAsCleanupOwner().
+        """
+        me = threading.get_ident()
+        with self._termination:
+            while self._cleanupOwner is not None:
+                if self._cleanupOwner == me:
+                    return "cleanup re-entered by its own owner"
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not self._termination.wait(remaining):
+                    if self._cleanupOwner is not None:
+                        return "another caller is still cleaning up this run"
+            self._cleanupOwner = me
+        return None
+
+    def releaseCleanupOwnership(self) -> None:
+        """Ends cleanup ownership held by the calling thread."""
+        with self._termination:
+            if self._cleanupOwner == threading.get_ident():
                 self._cleanupOwner = None
                 self._termination.notify_all()
+
+    def ownsCleanup(self) -> bool:
+        with self._termination:
+            return self._cleanupOwner == threading.get_ident()
+
+    def closeAsCleanupOwner(self) -> None:
+        """
+        The close cleanup for a caller that already owns cleanup (a host inside
+        its own preflight-protected teardown). Requires a complete execution
+        phase. Notifications are left to that owner.
+        """
+        if not self.ownsCleanup():
+            raise RuntimeError("closeAsCleanupOwner requires the calling thread to own this run's cleanup.")
+        outcome = self.terminateExecution(0)
+        if not outcome.complete:
+            raise ApplicationRunTerminationIncomplete(outcome)
+        token = _terminating.set(_terminating.get() | {id(self)})
+        try:
+            self._closeRun(_deferLlmClose=True)
+        finally:
+            _terminating.reset(token)
 
     def _deadline(self, timeout: float | None) -> float:
         return time.monotonic() + (DEFAULT_TERMINATION_TIMEOUT if timeout is None else max(0.0, float(timeout)))

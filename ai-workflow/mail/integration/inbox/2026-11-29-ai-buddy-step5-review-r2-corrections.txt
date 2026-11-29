@@ -1,0 +1,111 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution step 5: corrections for S5-R2a, S5-R3a, S5-R1a
+
+STATUS
+completion
+
+CONTEXT
+This answers 2026-11-29-application-execution-step5-analyzer-review-r2.txt
+(review of 8dec663, recorded at 7926007). It is a focused correction on
+7926007, on branch step5-lifecycle.
+
+REQUEST / INFORMATION
+S5-R2a (host preflight outside cleanup ownership, waiting under the host
+lane) - FIXED.
+  New runtime API (applicationRuntime.py v37), used by _ownedCleanup too:
+    - acquireCleanupOwnership(deadline), releaseCleanupOwnership(),
+      ownsCleanup();
+    - closeAsCleanupOwner(), the close cleanup for a caller that already
+      owns cleanup.
+  closeApplicationRun and host stop (runtimeHost.py v20) acquire the
+  cleanup ownership of their runs before hostClosePreflight and the
+  registry work. They do this without the host lane and without waiting.
+  _closeRuntime cleans up as that owner (closeAsCleanupOwner), so nothing
+  waits for another owner while the host lane is held.
+  If another cleanup owner is live, for example a standalone close whose
+  unload hook needs the host lane, the host path releases what it acquired
+  and raises LlmExecutionCleanupError (pending, retryable) at once.
+  Nothing is unregistered and no preflight runs.
+  This keeps the existing host preflight's policy ("returns pending
+  immediately instead of waiting across runtime mutation lanes"). The
+  existing contract test test_cleanupEffectOwnership::
+  test_service_ownership_survives_runtime_removal_from_host_tables expects
+  a concurrent host stop to be pending at once; a waiting variant broke it,
+  so waiting was not chosen.
+  Resource quarantine, the stop/close upgrade and retryable registry
+  ownership are unchanged.
+
+S5-R3a (notification restored to an unregistered run) - FIXED.
+  After an incomplete host teardown, a claimed notification goes back only
+  to a run that is still registered. A run already removed leaves it with
+  the host (_heldNotifications). The next completed host stop reports the
+  held notifications together with any newly claimed ones, exactly once.
+  A concurrent close and host stop cannot both claim: claiming is once, and
+  it happens after cleanup ownership is acquired.
+
+S5-R1a (host stop re-entered from its own helpers) - FIXED.
+  - NEW per-host ContextVar _hostStopping. It is set by stop() for its
+    whole run and inside every termination helper, so done callbacks
+    dispatched on a helper see it.
+  - A re-entering host.stop() raises RuntimeHostStopIncomplete for all runs
+    at once ("host stop re-entered from its own termination"). It spawns no
+    helper and waits on no sibling owner.
+
+S5-R4: unchanged. Composition ownership and the preflight protection are
+kept; ER-01 quarantine is untouched.
+
+Tests: tests/backend/application/test_executorLifecycle.py v4, 46 tests
+(41 + 5 new):
+  - Hosted cleanup under a standalone cleanup owner whose unload hook needs
+    the host lane, for both closeApplicationRun and host stop. The hosted
+    call is pending at once, the run stays registered and the hook gets the
+    lane; after the owner finishes, the retry completes with one Pack
+    cleanup.
+  - Competing hosted preflights: while a close owns the run, host stop is
+    pending or runs its preflight only after the close's preflight ended.
+  - Two runs: A has a critical queued callback and is cleaned and removed;
+    B's cleanup is incomplete (injected). The retried stop reports A's
+    notification once, and a third stop is quiet.
+  - Both helpers' cancellation callbacks re-enter host.stop(). Both get a
+    prompt RuntimeHostStopIncomplete; the outer stop completes well within
+    the normal timeout.
+  Mutation checks:
+    - no host ownership: the 2 lane tests fail;
+    - restoring the notification to removed runs: the R3a test fails;
+    - no host re-entry refusal: the R1a test fails.
+  test_cleanupEffectOwnership passes unchanged.
+  The lifecycle, executor, Job-completion and G8 tests ran 48 times 6-way
+  parallel with no failures.
+
+OWNERSHIP EXPECTATION
+Tertalis platform (Integration acceptance).
+
+BLOCKING
+Yes: step 5 acceptance, then step 6.
+
+RELEVANT MATERIAL
+Changed:
+  backend/application/applicationRuntime.py v37
+  backend/runtime/runtimeHost.py v20
+  tests/backend/application/test_executorLifecycle.py v4
+
+REPORT BACK
+Corrected SHA acceptance after the user's local Python 3.15 run, or
+findings.
+
+NOTES
+Development evidence (Python 3.13 shim):
+  - Full tests/ shows no new failures against the baseline; 1641 passed.
+  - AI Buddy 33d5a2a: 86 tests pass.
+  - Experiment Runner dd8e5cd: the failure set is unchanged (72 shim
+    failures, 384 passed).
+Behaviour clarification: host close and host stop never wait for another
+live cleanup owner. They are pending (LlmExecutionCleanupError) and can be
+retried. Standalone stop, close and terminate still wait within their
+timeout.

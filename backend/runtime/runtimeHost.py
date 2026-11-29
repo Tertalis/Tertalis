@@ -1,9 +1,10 @@
-# file: backend/runtime/runtimeHost.py ; version: 19
+# file: backend/runtime/runtimeHost.py ; version: 20
 from __future__ import annotations
 
 import threading
 import time
 from contextlib import suppress
+from contextvars import ContextVar
 from enum import StrEnum
 from threading import RLock
 
@@ -30,6 +31,11 @@ from backend.telemetry import TelemetryService
 from backend.tracing import Tracer, TraceSinkDestination
 
 __all__ = ["RuntimeHost", "RuntimeHostState", "RuntimeHostStopIncomplete"]
+
+
+# Hosts whose stop() this context is running (its caller or its termination
+# helpers, so done callbacks dispatched there see it) (S5-R1a).
+_hostStopping: ContextVar[frozenset] = ContextVar("tertalis.runtimeHost.stopping", default=frozenset())
 
 
 class _RetainedRuns(Exception):
@@ -95,6 +101,7 @@ class RuntimeHost:
         if clock is not None and not isinstance(clock, Clock):
             raise TypeError("clock must be a Clock.")
         self.clock = SystemClock() if clock is None else clock
+        self._heldNotifications: list[BaseException] = []
         # Default wait for executor stop and inspection drain per close/stop
         # call (a wait policy, not a resource lifetime limit; CP-7.03).
         if isinstance(terminationTimeout, bool) or not isinstance(terminationTimeout, (int, float)) or terminationTimeout < 0:
@@ -297,11 +304,19 @@ class RuntimeHost:
             self.trace("application-runtime-close-incomplete",
                        attributes={**self._runtimeIdentity(runtime), "reason": outcome.reason})
             raise ApplicationRunTerminationIncomplete(outcome)
+        # Cleanup ownership is acquired before the LLM/resource preflight and
+        # the registry work, never while holding the host lane (S5-R2a). Like
+        # the existing host preflight, a host close returns pending at once
+        # instead of waiting for another live cleanup owner.
+        self._requireCleanupOwnership((runtime,))
         # Claimed now; raised after a completed close, given back after an
         # incomplete one (S5-R3).
         notification = runtime.takeTerminationNotification()
         try:
-            self._closeApplicationRun(applicationRunId)
+            try:
+                self._closeApplicationRun(applicationRunId)
+            finally:
+                runtime.releaseCleanupOwnership()
         except BaseException as error:
             if notification is None:
                 raise
@@ -370,28 +385,63 @@ class RuntimeHost:
         one of its inspections, or its own termination) cannot wait for that
         run: it is reported incomplete at once (S5-R1).
         """
+        if id(self) in _hostStopping.get():
+            # Re-entered from this host's own stop (a done callback on its
+            # termination helper or caller): refuse at once, wait on nothing.
+            with self._lane:
+                runtimes = tuple(self._runtimesByRunId.values())
+            raise RuntimeHostStopIncomplete([
+                (runtime.applicationRun.applicationRunId,
+                 TerminationOutcome(False, "host stop re-entered from its own termination"))
+                for runtime in runtimes])
+        token = _hostStopping.set(_hostStopping.get() | {id(self)})
+        try:
+            self._stopOwned(timeout)
+        finally:
+            _hostStopping.reset(token)
+
+    def _stopOwned(self, timeout: float | None) -> None:
         with self._lane:
             if self.state is not RuntimeHostState.STOPPED:
                 self._stopping = True  # closes host admission: no new initialization/registration
             runtimes = tuple(self._runtimesByRunId.values())
         budget = self.terminationTimeout if timeout is None else max(0.0, float(timeout))
-        outcomes = self._terminateConcurrently(runtimes, budget)
+        outcomes = self._terminateConcurrently(runtimes, budget, hostId=id(self))
         incomplete = [(runtime.applicationRun.applicationRunId, outcome)
                       for runtime, outcome in zip(runtimes, outcomes) if not outcome.complete]
         if incomplete:
             self.trace("runtime-host-stop-incomplete", attributes={"applicationRunIds": [runId for runId, _ in incomplete]})
             raise RuntimeHostStopIncomplete(incomplete)
+        # Own every run's cleanup before the host preflight and teardown, never
+        # while holding the host lane (S5-R2a); pending at once if another
+        # cleanup owner is live, as the existing host preflight does.
+        owned = self._requireCleanupOwnership(runtimes)
         # Claimed before the teardown and raised after it, so a critical callback
-        # failure never leaves the host half-stopped; given back if the teardown
-        # is incomplete.
+        # failure never leaves the host half-stopped. After an incomplete
+        # teardown, a run that is still registered gets its notification back;
+        # a run already removed leaves it with the host until reported (S5-R3a).
         claimed = [(runtime, runtime.takeTerminationNotification()) for runtime in runtimes]
-        notifications = [error for _runtime, error in claimed if error is not None]
+        with self._lane:
+            held, self._heldNotifications = self._heldNotifications, []
+        notifications = held + [error for _runtime, error in claimed if error is not None]
         try:
-            self._stopHost()
+            try:
+                self._stopHost()
+            finally:
+                for runtime in owned:
+                    runtime.releaseCleanupOwnership()
         except BaseException as error:
             if isIncompleteCleanup(error):
-                for runtime, notification in claimed:
-                    runtime.restoreTerminationNotification(notification)
+                with self._lane:
+                    registered = set(self._runtimesByRunId.values())
+                    self._heldNotifications.extend(held)
+                    for runtime, notification in claimed:
+                        if notification is None:
+                            continue
+                        if runtime in registered:
+                            runtime.restoreTerminationNotification(notification)
+                        else:
+                            self._heldNotifications.append(notification)
                 raise
             if not notifications:
                 raise
@@ -403,8 +453,34 @@ class RuntimeHost:
             notifications[0].add_note("Raised by a done callback while an executor stopped; the host stopped.")
             raise notifications[0]
 
+    def _requireCleanupOwnership(self, runtimes) -> list:
+        """
+        Acquires cleanup ownership of every run without waiting and without the
+        host lane. If any run's cleanup is owned by another live caller, the
+        acquired ones are released and LlmExecutionCleanupError (pending,
+        retryable) is raised, consistent with the host preflight's policy of
+        returning pending instead of waiting across runtime mutation lanes.
+        """
+        owned, refused = [], []
+        now = time.monotonic()
+        for runtime in runtimes:
+            reason = runtime.acquireCleanupOwnership(now)
+            if reason is None:
+                owned.append(runtime)
+            else:
+                refused.append((runtime.applicationRun.applicationRunId, reason))
+        if refused:
+            for runtime in owned:
+                runtime.releaseCleanupOwnership()
+            self.trace("runtime-cleanup-pending", attributes={"applicationRunIds": [runId for runId, _ in refused]})
+            error = LlmExecutionCleanupError()
+            for runId, reason in refused:
+                error.add_note(f"Run {runId}: {reason}.")
+            raise error
+        return owned
+
     @staticmethod
-    def _terminateConcurrently(runtimes, budget: float):
+    def _terminateConcurrently(runtimes, budget: float, hostId: int | None = None):
         """
         Runs every run's execution phase at the same time under one budget, so
         one slow run does not consume the others' wait. Participation is
@@ -427,6 +503,10 @@ class RuntimeHost:
         failures: list[BaseException] = []
 
         def terminate(index, runtime):
+            # Done callbacks dispatched on this helper see the host stop, so a
+            # re-entering host.stop() refuses at once (S5-R1a).
+            if hostId is not None:
+                _hostStopping.set(_hostStopping.get() | {hostId})
             try:
                 results[index] = runtime.terminateExecution(budget)
             except BaseException as error:  # noqa: BLE001 - reported below.
@@ -556,9 +636,15 @@ class RuntimeHost:
 
     @staticmethod
     def _closeRuntime(runtime: ApplicationRuntime) -> list[Exception]:
-        """Closes one ApplicationRuntime and returns cleanup errors as evidence."""
+        """
+        Closes one ApplicationRuntime and returns cleanup errors as evidence. A
+        host that already owns the run's cleanup closes it as that owner.
+        """
         try:
-            runtime.close(_deferLlmClose=True)
+            if runtime.ownsCleanup():
+                runtime.closeAsCleanupOwner()
+            else:
+                runtime.close(_deferLlmClose=True)
         except Exception as err:  # noqa: BLE001 - Pack/runtime cleanup may report arbitrary failures.
             return [err]
         return []
