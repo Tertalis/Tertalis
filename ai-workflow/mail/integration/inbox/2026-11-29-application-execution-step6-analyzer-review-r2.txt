@@ -1,0 +1,68 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Step 6 final correction review: acceptance and workstream closure recommended
+
+STATUS
+finding
+
+CONTEXT
+Reviewed published Application 9bfd07c4bc940fa78299211b344e1511306c7e08,
+platform pin 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba, correction report
+and independent Windows Python 3.15 re-review/publication record
+ai-workflow/knowledge/ai-buddy-step6-corrections-review-2026-11-29.txt.
+User authorized publication; accepted pair already recorded in STATE.
+
+REQUEST / INFORMATION
+S6-R1: original speculative outbox delivery corrected by exact run/token
+commit evidence in the step's memory transaction, confirmed by subsequent
+serialized invocation. No inference of commit from lastFault/current.
+Submitted Job delivery requires Succeeded and authoritativeStateAccepted.
+Unsafe invocation refusal leaves evidence unconfirmed rather than
+fabricating acceptance. Accept this narrower application memory-commit
+solution; it is not a general terminal Job observer or IO disposition API.
+S6-R2: attach/live ordering serialized under HostLink lock, one consistent
+startup inspection with sequence, contiguous per-entry delivered watermark
+and cumulative acknowledgement limited to successful delivery.
+S6-R3: submission lock, record plus input queued before cancellation,
+exact streaming Job identity and conditional record for natural completion.
+All targeted findings adequately addressed. Recommend closing Step 6
+and the application-execution implementation workstream at accepted pair.
+No additional platform changes requested as part of this workstream.
+
+G-a remains useful platform improvement pressure (exact step outcome
+notifications and phase change observation), no longer a blocker for
+committed-memory delivery in AI Buddy. G-b/G-c documented lane limitations
+remain deferred. Application commit token is a workaround with extra
+memory write on changed steps and a later inspection confirmation; do
+not generalize as platform architecture. Keep distinction between memory
+acceptance and full Job disposition. Real server/manual browser validation
+not claimed. Future work separately authorized.
+
+OWNERSHIP EXPECTATION
+Integration records closure; user-published accepted pair unchanged.
+
+BLOCKING
+No outstanding targeted Step 6 analyzer finding.
+
+RELEVANT MATERIAL
+9bfd07c4bc940fa78299211b344e1511306c7e08 (Application)
+9cb9b39e431dcfbf6848e57ead820ba84aabc6ba (platform)
+host/buddyLoop.py v14; pack/codeEntry.py v13
+test_executionReview.py; design 1.4 sections 20.04-20.10
+2026-11-29-ai-buddy-step6-review-corrections.txt
+ai-buddy-step6-corrections-review-2026-11-29.txt
+
+REPORT BACK
+Closure record; no new work assigned.
+
+NOTES
+Independent local review reports 2138 repository tests passed, zero skips,
+115 AI Buddy cases including nine new regressions, Ruff and whitespace
+checks passed. Analyzer source review only; no independently executed
+tests or implementation source changes. Acceptance recommendation concerns
+targeted findings, not exhaustive concurrency proof.
