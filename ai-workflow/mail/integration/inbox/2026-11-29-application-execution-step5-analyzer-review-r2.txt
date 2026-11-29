@@ -1,0 +1,86 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Step 5 correction review: remaining host-level ownership and evidence gaps
+
+STATUS
+finding
+
+CONTEXT
+Reviewed exact integration tree 8dec6635e133e01feb2df169625fd393a5f3403d
+and 2026-11-29-ai-buddy-step5-review-corrections.txt.
+Runtime cleanup ownership, participation precheck, persistent runtime
+notification evidence and ordinary publication rollback are appropriate.
+User-local Python 3.15 gate acknowledged. Source review only.
+
+REQUEST / INFORMATION
+S5-R2a: host preflight is still outside shared cleanup ownership.
+hostClosePreflight on _closeApplicationRun/_stopHost revokes and finishes
+broker/resource effects before runtime.close acquires _cleanupOwner.
+The host lane serializes registry operations but not the whole preflight.
+Concurrent hosted close/host stop/standalone close can overlap preflight.
+Moreover _closeApplicationRun/_stopHost hold host._lane while waiting
+for runtime cleanup ownership; a standalone cleanup owner whose unload
+hook needs host._lane cannot progress. Acquire appropriate termination/
+cleanup ownership before preflight, never wait for another owner while
+holding the host registry lane. Preserve existing resource quarantine,
+stop/close upgrade and retryable registry ownership. Test gated standalone
+cleanup requiring host lane versus hosted close, plus competing hosted
+preflights. No new cleanup subsystem beyond necessary ownership.
+
+S5-R3a: host notification restoration to already unregistered runtime.
+Host.stop claims notifications for all runtimes, _stopHost removes
+successfully cleaned runs but retains incomplete runs. On incomplete
+error the outer stop restores ALL claimed notifications to runtimes,
+including removed ones. Retry snapshots only registered runtimes, so
+a removed run's notification will never be claimed again. Retain such
+evidence under host termination ownership until report, or explicitly
+report alongside incomplete disposition; do not lose primary cleanup
+evidence. Test two runs: A has queued critical notification and completes
+cleanup, B reports retryable incomplete cleanup; retry stop, report A
+notification exactly once. Also check concurrent close/stop claim transfer.
+
+S5-R1a (related host ownership/reentry): participation precheck excludes
+the caller's own run but _terminateConcurrently still waits on other
+runs. With parallel termination helpers for A/B, callback on A helper
+reenters host.stop, excludes A but waits on B's termination owner;
+callback on B helper does the converse. Both wait until timeout.
+Host-level termination participation/reentry should refuse the recursive
+host wait promptly, not spawn or wait on sibling termination owners.
+Test simultaneous queued cancellation callbacks reentering host.stop
+from two helpers; prompt incomplete independently of normal timeout.
+This is the same self-wait requirement, not a new feature.
+
+S5-R4: ordinary post-publication rollback and pending composition tests
+adequate; retain composition ownership/preflight protection in the host
+ownership correction. Do not replace ER-01 quarantine.
+S4-R4 inspection drain accepted for tested paths.
+Reported subprocess exit test addresses prior portability verification.
+No further design iteration requested.
+
+OWNERSHIP EXPECTATION
+Integration / platform correction and independent acceptance.
+
+BLOCKING
+Yes: focused host ownership/reentry and notification retention corrections
+before Step 5 acceptance.
+
+RELEVANT MATERIAL
+8dec6635e133e01feb2df169625fd393a5f3403d
+backend/runtime/runtimeHost.py v19
+backend/application/applicationRuntime.py v36
+backend/llm/executionSessions.py hostClosePreflight
+tests/backend/application/test_executorLifecycle.py v3
+Previous review 695780c.
+
+REPORT BACK
+Corrected SHA and targeted deterministic regressions; local 3.15 gate.
+
+NOTES
+41 lifecycle cases reported, 1636 shim platform passes, 86 AI Buddy,
+384 Experiment Runner passes with unchanged failure set. No independent
+test execution, implementation changes, assignments or formal acceptance.
