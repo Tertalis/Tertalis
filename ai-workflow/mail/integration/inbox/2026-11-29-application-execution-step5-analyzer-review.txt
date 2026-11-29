@@ -1,0 +1,132 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Step 5 lifecycle integration review: focused termination corrections required
+
+STATUS
+finding
+
+CONTEXT
+Reviewed exact integration tree 240e83470a8658e0565291f24746dcd89f333c09,
+including lifecycle completion and self-review fixes. User-local Python 3.15
+green pre-commit gate acknowledged. Source review only.
+
+REQUEST / INFORMATION
+Activation validation, inactive binding, post-publication activation,
+worker start failure handling on ordinary path, inspection accounting,
+and execution-phase ownership are appropriate. Retain existing design.
+Remaining blocking findings:
+
+S5-R1: self-termination detection must precede waiting on another owner,
+and survive host parallel termination. terminateExecution checks owner
+thread identity in its wait loop, but inspection self-detection only in
+_drainExecution, and worker self-detection only in executor.stop. If
+thread A is already terminating and joining the worker, a worker callback
+calling runtime.close waits for A, which waits for the worker. Likewise
+an inspection calling close while A drains inspections waits on itself.
+Timeout eventually breaks the cycle but violates immediate incomplete
+and can hold lanes/budgets. Host.stop with multiple runtimes starts helper
+threads and joins them; the worker caller identity and inspection ContextVar
+are absent in helpers. A worker calling host.stop waits for helper that
+joins that worker; inspection similarly. Check caller participation before
+owner waits and before handing off to helpers; return explicit incomplete
+without self-wait. Also consider host.stop called by a cancellation callback
+on a termination helper: recursive helper joins must not wait for their
+own termination owner. Deterministic regressions: existing external owner
+plus worker callback and inspection self-close; multi-run host.stop from
+worker/inspection; callback reentry during host termination. Use gates and
+prove prompt return independent of normal timeout.
+
+S5-R2: full cleanup ownership not established by drained execution outcome.
+terminateExecution shares one execution-phase owner, but stop/close/terminate
+each independently call _cleanupThenNotify and _stopRun/_closeRun after
+drain. LLM preflight/revocation happens before runtime lane and can overlap
+between these callers. Runtime lane and _closed guard alone do not serialize
+the entire cleanup phase. Host close/stop also independently perform
+preflight and pop/unbind; _closeApplicationRun and _stopHost remove registry
+entries before _closeRuntime succeeds and unbind even when _closeRuntime
+reports an incomplete resource cleanup. This breaks retryable ownership
+for unresolved cleanup (distinguish completed teardown reporting ordinary
+hook error from incomplete cleanup). Implement shared cleanup ownership/
+disposition including preflight and hosted unregistration, preserving
+stop versus close upgrade and legacy cleanup evidence. No destructive
+resource removal while another owner is live. Retain registration/bindings
+and shared services when teardown is incomplete, or an explicit retained
+cleanup ownership record with a retry path. Test concurrent standalone
+stop/close, hosted close versus host stop, and injected retryable resource
+preflight/cleanup failure. Existing shared-owner test of terminateExecution
+alone does not prove full cleanup ownership.
+
+S5-R3: critical notification evidence lost across incomplete retries.
+_drainExecution returns an incomplete TerminationOutcome containing
+executorOutcome.notificationError when queued cancellation callback raises
+critically but worker or inspection drain times out. terminateExecution
+stores outcome only if complete. _requireTermination/host stop raise
+incomplete, and a subsequent stop has no newly detached Jobs, hence no
+notificationError. takeTerminationNotification then sees nothing. Persist
+unreported notification evidence across incomplete attempts until final
+cleanup/explicit reporting, claim once; preserve incomplete disposition
+and primary cleanup error. Test queued critical callback plus gated
+running Job (or inspection), first close incomplete, release, retry close
+and host stop; notification reported once after teardown.
+
+S5-R4: pending initialization and publication/activation shutdown seam.
+host.stop snapshots only _runtimesByRunId; pending initializations handled
+later by legacy hostClosePreflight, not shared termination. Host admission
+closure prevents registration but does not by itself prevent a pending
+activation continuation/abort from racing cleanup. Verify exact ownership
+and retry of pending attempts, no shared service destruction while live
+composition/cleanup owns them. Additionally after _register, _initialize
+still executes trace and other operations inside try except Exception;
+failure there uses abort path which does not remove published run table
+entries. Activation exception cleanup via closeApplicationRun can be
+refused when concurrent host stop sets _stopping; coordinate explicit
+cleanup owner instead of relying on note alone. Test pending initialization
+vs host stop, failure after publication before activate, activation failure
+concurrent host stop, with registry/binding evidence. Do not replace
+existing composition/ER-01 quarantine; integrate its incomplete outcomes.
+
+Nonblocking / acceptance notes:
+- Worker-only stop + inspection drain direction accepted for S4-R4,
+  subject to self-wait and cleanup ownership above.
+- Typed RuntimeHostStopIncomplete carrying per-run outcomes is suitable
+  from analyzer perspective; design owner retains API decision.
+- threading._register_atexit is a private CPython API, fallback daemon
+  behavior is documented; no need to redesign shutdown now. Explicit host
+  stop remains required. Test real subprocess normal exit if practical.
+- Timeout currently covers execution phase, not legacy cleanup; document
+  this precisely, do not claim bounded full teardown or helper join if
+  callbacks block. Preserve caller-driven behavior unless design changes.
+- FrontendHost service admission remains Step 6 pressure, not permission
+  to mutate via inspection.
+No new design iteration requested.
+
+OWNERSHIP EXPECTATION
+Integration / platform correction and independent acceptance.
+
+BLOCKING
+Yes: S5-R1 through R4 before Step 5 acceptance and Step 6 adoption.
+
+RELEVANT MATERIAL
+240e83470a8658e0565291f24746dcd89f333c09
+backend/application/applicationRuntime.py v35
+backend/runtime/runtimeHost.py v18
+backend/application/lifecycle.py v10
+backend/application/executor.py v5
+tests/backend/application/test_executorLifecycle.py v2
+Step 5 completion and self-review reports; CP rev3 sections 7,13,16.
+Prior review 7befc3e.
+
+REPORT BACK
+Exact corrected SHA, targeted deterministic regressions, disposition of
+pending initialization and cleanup ownership, user-local 3.15 gate.
+
+NOTES
+26 lifecycle tests reported, 1621 platform passes under shim, 86 AI Buddy
+passes, 384 Experiment Runner passes with unchanged shim failure set.
+Analyzer did not independently execute tests. Only coordination message
+written; no source changes, assignment or formal acceptance.
