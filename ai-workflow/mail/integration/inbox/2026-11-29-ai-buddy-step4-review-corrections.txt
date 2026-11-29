@@ -1,0 +1,185 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution step 4: corrections for S4-R1 .. S4-R3, S4-R4 disposition
+
+STATUS
+completion
+
+CONTEXT
+This answers 2026-11-29-application-execution-step4-analyzer-review.txt
+(review of a4c45ea, recorded at 4955d71). It is a focused correction on
+4955d71, on branch step4-executor-core. The scheduling direction is
+unchanged.
+
+REQUEST / INFORMATION
+S4-R1 (scope lifetime and inherited authority) - FIXED.
+  The live admission:
+  - The executor holds exactly one live ExecutionScope (executionScope.py
+    v2), and only while its worker runs that Job.
+  - The scope gained live and expire(). It is expired in a finally block,
+    and _liveScope is cleared, before outcome publication.
+  - runJob on an opted-in run now requires
+    executor.isCurrentAdmission(scope). That means the identical object
+    the executor issued, still live, used on the executor's worker thread.
+    The run, the Job id and not-yet-admitted are also checked.
+  - Matching ids alone, a replayed expired scope, a revived or forged
+    object and a look-alike on the worker are all refused.
+  Inherited authority:
+  - The public invokeCapability is refused on opted-in runs everywhere,
+    including inside an admitted Job. It accepts caller-chosen views,
+    including the root.
+  - The Job's own capability now runs through the private
+    _invokeTrustedCapability, with the Job's staging views
+    (applicationRuntime.py v32).
+  - Context-mediated calls (ctx.capabilities, the LLM pipeline invoker)
+    keep the inherited views through the same private entry. Lifecycle and
+    cleanup hooks are unchanged.
+
+S4-R2 (cancellation batches, concurrent stop) - FIXED.
+  - NEW _dispose(jobs): it cancels detached unstarted Jobs as one batch
+    inside a jobDispatchBoundary. Every Job is terminal before any callback
+    runs.
+  - A callback failure is a notification failure (counted, traced). A
+    critical one is returned to the caller:
+    - stop() re-raises it only after finishing its own work, with the stop
+      outcome as a note;
+    - the worker-failure handler keeps it in the unsafe evidence as
+      notificationErrors;
+    - in the worker publication path, callbacks defer to the worker
+      boundary.
+  - Shared drain ownership: every detach (stop, unsafe, a never-started
+    selected Job) is counted in _disposing until terminal. Complete now
+    means the worker has exited and _disposing == 0, so a concurrent stop
+    reports incomplete ("queued work disposal in progress") while another
+    stop is still disposing.
+  - stop(timeout) is one deadline for the whole call. Synchronous
+    callbacks of the Jobs it cancels count against it but cannot be
+    interrupted; this is documented, as callbacks must be non-blocking
+    (CP-10.04).
+  - Reentry: the counter is decremented before callbacks run, so a stop
+    from a cancellation callback completes. From the worker it returns
+    incomplete without joining itself.
+
+S4-R3 (run-level unsafe) - FIXED.
+  - NEW ApplicationRuntime.markAuthorityUnknown(evidence). It is sticky,
+    keeps the first evidence, and takes no runtime lane, so the executor
+    calls it under its own lock.
+  - New read accessors: unsafeEvidence and authorityUnsafe.
+  - requireAuthoritySafe also refuses on this evidence. Saves, capture,
+    mediated invocations, Jobs and inspection are all refused.
+  - ApplicationRunUnsafe(job=None, evidence=...) is used when no culprit
+    Job exists.
+  - Every executor unsafe entry marks the runtime.
+  - inspectionAllowed() also checks the unsafe evidence, so it stays false
+    after stop turns the phase to stopped.
+  Selected-Job handling:
+  - _execute now traces, creates the scope and runs entirely inside its
+    guard. Anything escaping before publication is a worker failure;
+    anything after it is a notification failure.
+  - The worker-failure handler names the selected Job, and disposes of it
+    if it never started.
+  - When runJob raises before tryStart (a Pending Job), the publication
+    path disposes of it.
+  - A Running Job with unknown outcome stays named in evidence and in
+    snapshot current. stop() does not wait for it: it reports complete
+    with "run unsafe, outcome of Job X unknown" in the reason.
+  - The evidence now also records the Job and its state.
+
+S4-R4 (inspection vs stop) - DISPOSITION: worker-only stop kept, tracked
+for step 5.
+  - stop() is documented as worker-only and as not sufficient authority
+    for destructive cleanup.
+  - A new inspection is refused after stop. An in-flight inspection may
+    still finish; a test demonstrates this.
+  - The step 5 termination contract must drain or report the in-flight
+    inspection before destructive cleanup, with incomplete on timeout.
+
+Non-blocking items:
+  - Thread.start failure in activate() records nothing, so the executor
+    stays inactive. stop() then completes and activate() after stop is a
+    no-op. Tested.
+  - Phase at the boundary: after publication the phase is what the
+    executor is about to do:
+    - stopping;
+    - running if work, a step or a pause request is pending;
+    - sleeping if an "at" is set;
+    - otherwise idle.
+    It never reads paused before the boundary is handled.
+  - _unsafeReason stays conservative. Done callbacks can no longer raise
+    out of runJob inside the worker, because they are deferred to the
+    worker boundary. A raise after a terminal resolved Job that is not
+    job.error can still occur (for example a raising tracer), and it is
+    kept as unsafe with its evidence. No replay.
+
+Tests: tests/backend/application/test_executor.py v2, 62 tests (46 + 16
+new).
+  R1:
+    - An expired scope replayed alone, and a whole copied context, are
+      refused after the Job ends.
+    - On the worker during a later step: a replayed expired scope, a
+      look-alike and a revived object are all refused, and the Job stays
+      Pending.
+    - A fabricated scope off the worker is refused.
+    - Public invokeCapability inside a Job is refused with default, root
+      and explicit views; after the outer failure nothing reached root or
+      files.
+    - A context-mediated call stays in the Job's staging and is discarded
+      with the failed Job.
+  R2:
+    - stop and the worker-failure path each dispose of three queued Jobs
+      when the first callback is critical. All are cancelled, all
+      callbacks run, and the critical error is re-raised or kept as
+      evidence.
+    - A concurrent stop during gated disposal is incomplete; it succeeds
+      after a retry.
+    - A reentrant stop from a cancellation callback completes.
+  R3:
+    - An unexpected runJob failure gives run-level unsafe: the selected
+      Job is cancelled, the evidence names it, and save, capture,
+      inspection and invocation are refused.
+    - A publication failure gives run-level unsafe.
+    - A failure before runJob entry disposes of the selected Job.
+    - The first evidence is kept.
+    - Inspection is refused after stop of an unsafe executor.
+  R4: an in-flight inspection survives a worker-only stop, and a new
+  inspection is refused.
+  Also: thread start failure.
+
+Mutation checks:
+  - Identity-free admission fails the on-worker forgery test.
+  - Public invocation allowed inside a scope fails 2 tests.
+  - Disposal without the batch boundary fails 3.
+  - Disposal not awaited fails the concurrent-stop test.
+  - No run-level unsafe fails 4.
+  - A selected Pending Job not disposed of fails 1 test in each of the two
+    paths.
+The executor, Job-completion and G8 tests ran 30 times 6-way parallel
+with no failures.
+
+OWNERSHIP EXPECTATION
+Tertalis platform (Integration acceptance).
+
+BLOCKING
+Yes: step 4 acceptance, then step 5 (which inherits S4-R4).
+
+RELEVANT MATERIAL
+Changed:
+  backend/application/executor.py v2
+  backend/application/executionScope.py v2
+  backend/application/applicationRuntime.py v32
+  tests/backend/application/test_executor.py v2
+
+REPORT BACK
+Corrected SHA acceptance after the user's local Python 3.15 run, or
+findings.
+
+NOTES
+Development evidence (Python 3.13 shim): full tests/ shows no new failures
+against the baseline; 1582 passed. AI Buddy 33d5a2a: 86 tests pass.
+Behaviour change for opted-in runs only: the public invokeCapability is
+refused even inside a Job. Capabilities call one another through ctx.

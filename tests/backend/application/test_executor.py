@@ -1,4 +1,4 @@
-# file: tests/backend/application/test_executor.py ; version: 1
+# file: tests/backend/application/test_executor.py ; version: 2
 """
 ApplicationExecutor core (application-execution checkpoint rev 3 sections 3-8,
 10, 11; plan step 4). The fixture AppPack's step is scripted by the test and
@@ -838,3 +838,389 @@ def test_system_clock_wall_jump_is_reconciled_while_sleeping(rig, monkeypatch):
     jumping.offset = timedelta(hours=2)  # wall jumps; monotonic deadline is still an hour away
     r.waitSteps(2)
     assert r.steps[1]["reason"] == "due"
+
+
+# ---------------------------------------------------------------------------
+# Review corrections S4-R1 .. S4-R4
+# ---------------------------------------------------------------------------
+
+import contextvars  # noqa: E402
+
+from backend.application.applicationRuntime import ApplicationRunUnsafe  # noqa: E402
+from backend.application.executionScope import ExecutionScope, executionScope  # noqa: E402
+import backend.application.executor as executorModule  # noqa: E402
+
+
+def test_r1_copied_scope_is_refused_after_its_job_ended(rig):
+    r = rig()
+    captured = {}
+
+    def step(ctx, payload):
+        captured["context"] = contextvars.copy_context()
+        captured["scope"] = currentExecutionScope()
+        return {"next": "idle"}
+
+    r.script = [step]
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    scope = captured["scope"]
+    assert scope is not None and scope.live is False
+    # The exact issued object, replayed alone: refused by the admission check itself.
+    with executionScope(scope):
+        with pytest.raises(ExecutionAdmissionRefused):
+            r.runtime.runJob("test.work@1")
+        with pytest.raises(ExecutionAdmissionRefused):
+            r.runtime.invokeCapability("test.work@1")
+    # The whole copied context: refused as well (its other scopes are expired too).
+    from backend.llm.errors import LlmExecutionOwnershipError
+    with pytest.raises((ExecutionAdmissionRefused, LlmExecutionOwnershipError)):
+        captured["context"].run(r.runtime.runJob, "test.work@1")
+    assert ("work", None) not in r.order
+
+
+def test_r1_copied_scope_is_refused_on_the_worker_during_a_later_job(rig):
+    r = rig()
+    captured, results = {}, {}
+
+    def first(ctx, payload):
+        captured["scope"] = currentExecutionScope()
+        return {"next": "now"}
+
+    def second(ctx, payload):
+        job = Job.new()
+        try:
+            with executionScope(captured["scope"]):
+                r.runtime.runJob("test.work@1", {"name": "replayed"}, job=job)
+            results["replay"] = "allowed"
+        except ExecutionAdmissionRefused:
+            results["replay"] = "refused"
+        results["jobState"] = job.state
+        # Forged on the worker: a fresh look-alike, and the old object revived.
+        forgedJob = Job.new()
+        lookalike = ExecutionScope(applicationRunId=r.runtime.applicationRun.applicationRunId, jobId=forgedJob.jobId)
+        revived = captured["scope"]
+        revived.live, revived.admitted, revived.jobId = True, False, forgedJob.jobId
+        for forged in (lookalike, revived):
+            try:
+                with executionScope(forged):
+                    r.runtime.runJob("test.work@1", {"name": "forged"}, job=forgedJob)
+                results.setdefault("forged", []).append("allowed")
+            except ExecutionAdmissionRefused:
+                results.setdefault("forged", []).append("refused")
+        results["forgedState"] = forgedJob.state
+        return {"next": "idle"}
+
+    r.script = [first, second]
+    r.executor.activate()
+    r.waitSteps(2)
+    r.waitPhase(ExecutorPhase.IDLE)
+    assert results == {"replay": "refused", "jobState": JobState.PENDING,
+                       "forged": ["refused", "refused"], "forgedState": JobState.PENDING}
+    assert ("work", "forged") not in r.order
+    assert ("work", "replayed") not in r.order
+
+
+def test_r1_fabricated_scope_outside_worker_is_refused(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    job = Job.new()
+    fabricated = ExecutionScope(applicationRunId=r.runtime.applicationRun.applicationRunId, jobId=job.jobId)
+    with executionScope(fabricated):
+        with pytest.raises(ExecutionAdmissionRefused):
+            r.runtime.runJob("test.work@1", {"name": "forged"}, job=job)
+    assert job.state is JobState.PENDING and ("work", "forged") not in r.order
+
+
+def test_r1_public_invocation_inside_admitted_job_cannot_bypass_staging(rig, tmp_path):
+    """Inside a Job, the public entry (caller-chosen views, root included) is refused."""
+    r = rig()
+    target = tmp_path / "direct.json"
+    seen = []
+
+    def writer(ctx, payload):
+        transaction = ctx.memory.openTransaction()
+        transaction.set("test/direct", "escaped")
+        transaction.commit()
+        ctx.io.writeJsonAtomic(target, {"escaped": True})
+        return "wrote"
+
+    r.register("test.writer@1", writer)
+
+    def step(ctx, payload):
+        for views in ({}, {"memoryView": None, "ioView": None},
+                      {"memoryView": r.runtime.applicationRun.application.committedState, "ioView": r.runtime.io}):
+            try:
+                r.runtime.invokeCapability("test.writer@1", **views)
+                seen.append("allowed")
+            except ExecutionAdmissionRefused:
+                seen.append("refused")
+        raise ValueError("outer failure after the attempts")
+
+    r.script = [step]
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.FAULTED)
+    assert seen == ["refused", "refused", "refused"]
+    assert r.runtime.applicationRun.application.committedState.load("test/direct") is MISSING
+    assert not target.exists()
+
+
+def test_r1_context_mediated_call_keeps_inherited_staging(rig):
+    """ctx.capabilities.call writes into the Job's staging: discarded with the failed Job."""
+    r = rig()
+
+    def writer(ctx, payload):
+        transaction = ctx.memory.openTransaction()
+        transaction.set("test/inherited", "staged")
+        transaction.commit()
+        return "wrote"
+
+    r.register("test.writer@1", writer)
+
+    def step(ctx, payload):
+        assert ctx.capabilities.call("test.writer@1") == "wrote"
+        assert ctx.memory.load("test/inherited") == "staged"
+        raise ValueError("outer failure")
+
+    r.script = [step]
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.FAULTED)
+    assert r.runtime.applicationRun.application.committedState.load("test/inherited") is MISSING
+
+
+def _queueWhileStepBlocked(r, count, release):
+    r.script = [blockingStep(release)]
+    r.executor.activate()
+    r.waitSteps(1)
+    return [r.executor.submit("test.work@1", {"name": f"q{index}"}) for index in range(count)]
+
+
+def test_r2_stop_disposes_every_queued_job_despite_critical_callback(rig):
+    r = rig()
+    release = threading.Event()
+    jobs = _queueWhileStepBlocked(r, 3, release)
+    calls = []
+
+    def critical(job):
+        calls.append(("critical", job.state))
+        release.set()  # let the running step finish so stop can complete
+        raise KeyboardInterrupt()
+
+    jobs[0].addDoneCallback(critical)
+    for job in jobs[1:]:
+        job.addDoneCallback(lambda j: calls.append(("ordinary", j.state)))
+    outcomes = []
+
+    def stopper():
+        try:
+            outcomes.append(r.executor.stop(TIMEOUT))
+        except KeyboardInterrupt as err:
+            outcomes.append(err)
+
+    thread = threading.Thread(target=stopper)
+    thread.start()
+    thread.join(TIMEOUT)
+    assert isinstance(outcomes[0], KeyboardInterrupt)
+    assert any("stop outcome" in note for note in outcomes[0].__notes__)
+    assert all(job.state is JobState.CANCELLED for job in jobs)
+    assert calls == [("critical", JobState.CANCELLED), ("ordinary", JobState.CANCELLED), ("ordinary", JobState.CANCELLED)]
+    assert r.executor.phase is ExecutorPhase.STOPPED
+    assert r.executor.snapshot()["notificationFailures"] == 1
+
+
+def test_r2_worker_failure_disposes_every_queued_job_despite_critical_callback(rig):
+    r = rig()
+    release = threading.Event()
+    jobs = _queueWhileStepBlocked(r, 3, release)
+    calls = []
+    jobs[0].addDoneCallback(lambda j: (calls.append("critical"), (_ for _ in ()).throw(SystemExit(5))))
+    for job in jobs[1:]:
+        job.addDoneCallback(lambda j: calls.append("ordinary"))
+    boom = RuntimeError("injected publication failure")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ApplicationExecutor, "_publishOutcome", lambda self, *a: (_ for _ in ()).throw(boom))
+        release.set()
+        for job in jobs:
+            assert job.wait(TIMEOUT)
+        r.executor._thread.join(TIMEOUT)
+    assert all(job.state is JobState.CANCELLED for job in jobs)
+    assert calls == ["critical", "ordinary", "ordinary"]
+    evidence = r.executor.unsafeEvidence
+    assert evidence["kind"] == "worker-failed" and evidence["error"] is boom
+    assert isinstance(evidence["notificationErrors"][0], SystemExit)
+
+
+def test_r2_concurrent_stop_is_incomplete_while_disposal_is_in_progress(rig):
+    r = rig()
+    release = threading.Event()
+    jobs = _queueWhileStepBlocked(r, 2, release)
+    release.set()  # nothing must start: pause first
+    r.executor.pause()
+    r.waitPhase(ExecutorPhase.PAUSED)
+    jobs += [r.executor.submit("test.work@1", {"name": "paused"})]
+    blocked, unblock = threading.Event(), threading.Event()
+    original = Job.requestCancellation
+    gated = jobs[-1]
+
+    def gatedCancel(self):
+        if self is gated:
+            blocked.set()
+            assert unblock.wait(TIMEOUT)
+        return original(self)
+
+    outcomes = {}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Job, "requestCancellation", gatedCancel)
+        first = threading.Thread(target=lambda: outcomes.setdefault("first", r.executor.stop(TIMEOUT)))
+        first.start()
+        assert blocked.wait(TIMEOUT)
+        second = r.executor.stop(0.05)
+        assert second.complete is False and "disposal" in second.reason
+        unblock.set()
+        first.join(TIMEOUT)
+    assert outcomes["first"].complete
+    assert all(job.terminal for job in jobs)
+    assert r.executor.stop(TIMEOUT).complete
+
+
+def test_r2_reentrant_stop_from_a_cancellation_callback(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    r.executor.pause()
+    jobs = [r.executor.submit("test.work@1", {"name": f"p{index}"}) for index in range(2)]
+    nested = []
+    jobs[0].addDoneCallback(lambda j: nested.append(r.executor.stop(TIMEOUT)))
+    outer = r.executor.stop(TIMEOUT)
+    assert outer.complete and nested and nested[0].complete
+    assert all(job.state is JobState.CANCELLED for job in jobs)
+
+
+def _assertRunRefusesAuthority(r):
+    assert r.runtime.authorityUnsafe
+    for attempt in (r.runtime.saveApplication, r.runtime.captureSaveBundle,
+                    lambda: r.runtime.invokeInspection("test.work@1")):
+        with pytest.raises(ApplicationRunUnsafe):
+            attempt()
+    with pytest.raises((ApplicationRunUnsafe, ExecutionAdmissionRefused)):
+        r.runtime.invokeCapability("test.work@1")
+
+
+def test_r3_unexpected_run_job_failure_is_run_level_unsafe_and_disposes_selected_job(rig, tmp_path):
+    from backend.save import ApplicationStore
+    r = rig()
+    r.runtime._applicationStore = ApplicationStore(tmp_path / "saves")
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    boom = RuntimeError("injected tryStart failure")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Job, "tryStart", lambda self: (_ for _ in ()).throw(boom))
+        job = r.executor.submit("test.work@1", {"name": "selected"})
+        assert job.wait(TIMEOUT)
+        r.waitPhase(ExecutorPhase.UNSAFE, settled=False)
+    assert job.state is JobState.CANCELLED  # never stranded Pending
+    evidence = r.executor.unsafeEvidence
+    assert evidence["jobId"] == job.jobId and evidence["error"] is boom
+    assert r.runtime.unsafeAuthority is None
+    assert r.runtime.unsafeEvidence["jobId"] == job.jobId
+    _assertRunRefusesAuthority(r)
+    with pytest.raises(ApplicationRunUnsafe) as caught:
+        r.runtime.saveApplication()
+    assert caught.value.job is None and caught.value.evidence["kind"] == "executor-execution-raised"
+
+
+def test_r3_publication_failure_is_run_level_unsafe(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    boom = RuntimeError("injected publication failure")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ApplicationExecutor, "_publishOutcome", lambda self, *a: (_ for _ in ()).throw(boom))
+        job = r.executor.submit("test.work@1", {"name": "ran"})
+        assert job.wait(TIMEOUT)
+        r.executor._thread.join(TIMEOUT)
+    assert job.state is JobState.SUCCEEDED
+    evidence = r.executor.unsafeEvidence
+    assert evidence["kind"] == "worker-failed" and evidence["jobId"] == job.jobId
+    _assertRunRefusesAuthority(r)
+    assert r.executor.inspectionAllowed() is False
+
+
+def test_r3_failure_before_run_job_entry_disposes_the_selected_job(rig):
+    r = rig()
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    boom = RuntimeError("injected scope failure")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(executorModule, "ExecutionScope", lambda **kwargs: (_ for _ in ()).throw(boom))
+        job = r.executor.submit("test.work@1", {"name": "never"})
+        assert job.wait(TIMEOUT)
+        r.executor._thread.join(TIMEOUT)
+    assert job.state is JobState.CANCELLED
+    evidence = r.executor.unsafeEvidence
+    assert evidence["jobId"] == job.jobId and evidence["error"] is boom
+    assert r.executor.snapshot()["current"] is None
+    _assertRunRefusesAuthority(r)
+    assert ("work", "never") not in r.order
+
+
+def test_r3_first_unsafe_evidence_is_kept(rig):
+    r = rig()
+    r.runtime.markAuthorityUnknown({"kind": "first"})
+    r.runtime.markAuthorityUnknown({"kind": "second"})
+    assert r.runtime.unsafeEvidence == {"kind": "first"}
+    assert r.executor.stop(TIMEOUT).complete
+
+
+def test_r3_inspection_refused_after_stop_of_unsafe_executor(rig):
+    r = rig()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(Job, "tryStart", lambda self: (_ for _ in ()).throw(RuntimeError("x")))
+        r.executor.activate()
+        r.waitPhase(ExecutorPhase.UNSAFE, settled=False)
+    assert r.executor.stop(TIMEOUT).complete
+    assert r.executor.phase is ExecutorPhase.STOPPED
+    assert r.executor.inspectionAllowed() is False
+    with pytest.raises(ApplicationRunUnsafe):
+        r.runtime.invokeInspection("test.work@1")
+
+
+def test_r4_stop_is_worker_only_and_inflight_inspection_survives_it(rig):
+    """Documented seam: stop() completes while an admitted inspection still runs; step 5 drains it."""
+    r = rig()
+    entered, release = threading.Event(), threading.Event()
+
+    def slowInspection(ctx, payload):
+        entered.set()
+        assert release.wait(TIMEOUT)
+        return "late"
+
+    r.register("test.slowInspect@1", slowInspection)
+    r.register("test.inspectOk@1", lambda ctx, p: "ok")
+    r.executor.activate()
+    r.waitPhase(ExecutorPhase.IDLE)
+    results = []
+    inspector = threading.Thread(target=lambda: results.append(r.runtime.invokeInspection("test.slowInspect@1")))
+    inspector.start()
+    assert entered.wait(TIMEOUT)
+    assert r.executor.stop(TIMEOUT).complete  # worker-only: the inspection still runs
+    assert r.executor.inspectionAllowed() is False  # no new inspection is admitted
+    assert results == []
+    release.set()
+    inspector.join(TIMEOUT)
+    assert results == ["late"]
+    with pytest.raises(InspectionRefused):
+        r.runtime.invokeInspection("test.inspectOk@1")
+
+
+def test_thread_start_failure_leaves_executor_inactive_and_stoppable(rig):
+    r = rig()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(threading.Thread, "start", lambda self: (_ for _ in ()).throw(RuntimeError("cannot start")))
+        with pytest.raises(RuntimeError, match="cannot start"):
+            r.executor.activate()
+    assert r.executor._thread is None and r.executor._activated is False
+    assert r.executor.phase is ExecutorPhase.STARTING
+    assert r.executor.stop(TIMEOUT).complete
+    r.executor.activate()
+    assert r.executor._thread is None and r.executor.phase is ExecutorPhase.STOPPED

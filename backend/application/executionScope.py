@@ -1,4 +1,4 @@
-# file: backend/application/executionScope.py ; version: 1
+# file: backend/application/executionScope.py ; version: 2
 """
 Exact admission scope for opted-in ApplicationRuns (application-execution
 checkpoint CP-3).
@@ -24,14 +24,27 @@ class ExecutionAdmissionRefused(RuntimeError):
     """A Job or top-level invocation was refused outside the executor's admission (CP-3)."""
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class ExecutionScope:
-    """One executor admission: the run, the Job, and what happened to it."""
+    """
+    One executor admission: the run, the Job, and what happened to it.
+
+    Matching fields is not authority: the runtime accepts a scope only when it
+    is the identical object the bound executor currently holds as its live
+    admission, on the executor's worker (S4-R1). The executor expires it when
+    the Job's execution ends, so a scope kept alive by a copied context is
+    refused afterwards.
+    """
 
     applicationRunId: str
     jobId: str
     admitted: bool = False
     started: bool = False
+    live: bool = True
+
+    def expire(self) -> None:
+        """Ends this admission for good."""
+        self.live = False
 
 
 _scope: ContextVar[ExecutionScope | None] = ContextVar("tertalis.application.executionScope", default=None)

@@ -1,4 +1,4 @@
-# file: backend/application/executor.py ; version: 1
+# file: backend/application/executor.py ; version: 2
 """
 ApplicationExecutor: one worker per opted-in ApplicationRun
 (application-execution checkpoint rev 3, sections 3, 4, 6, 7, 8, 10, 11).
@@ -16,6 +16,7 @@ publishing the outcome, so done callbacks observe a coherent executor.
 from __future__ import annotations
 
 import threading
+import time
 from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass
@@ -158,6 +159,8 @@ class ApplicationExecutor:
         self._lastFault: ExecutorFault | None = None
         self._unsafe: dict[str, object] | None = None
         self._notificationFailures = 0
+        self._liveScope: ExecutionScope | None = None
+        self._disposing = 0  # detached Jobs whose terminal disposition is still in progress
         self._thread: threading.Thread | None = None
         runtime.bindExecutor(self)
 
@@ -170,13 +173,16 @@ class ApplicationExecutor:
         with self._cond:
             if self._activated or self._stopRequested:
                 return
-            self._activated = True
-            self._thread = threading.Thread(
+            thread = threading.Thread(
                 target=self._work,
                 name=f"tertalis-executor-{self.applicationRunId}",
                 daemon=True,
             )
-            self._thread.start()
+            # If start() raises nothing is recorded: the executor stays inactive
+            # and stop() remains a plain no-worker stop.
+            thread.start()
+            self._activated = True
+            self._thread = thread
         self._trace("executor-activated")
 
     @property
@@ -187,8 +193,17 @@ class ApplicationExecutor:
     def inspectionAllowed(self) -> bool:
         """Inspection is refused while stopping, stopped or unsafe (CP-5.02)."""
         with self._cond:
-            return not self._stopRequested and self._phase not in (
+            return not self._stopRequested and self._unsafe is None and self._phase not in (
                 ExecutorPhase.STOPPING, ExecutorPhase.STOPPED, ExecutorPhase.UNSAFE)
+
+    def isCurrentAdmission(self, scope: ExecutionScope) -> bool:
+        """
+        Whether scope is exactly the live admission this executor issued, used
+        on its worker (S4-R1). Called by the runtime under its lane.
+        """
+        with self._cond:
+            return (scope is self._liveScope and scope.live
+                    and self._thread is not None and threading.current_thread() is self._thread)
 
     def submit(self, capabilityId: str, payload: object | None = None) -> Job:
         """Queues one input Job for an own-AppPack capability; returns its handle."""
@@ -295,39 +310,99 @@ class ApplicationExecutor:
 
     def stop(self, timeout: float = DEFAULT_STOP_TIMEOUT) -> StopOutcome:
         """
-        Closes admission, cancels queued unstarted Jobs, waits up to timeout for
-        the running Job and the worker (CP-7.01). Idempotent and retryable; an
-        expired wait is incomplete and names the running Job (CP-7.02). Must be
-        called outside host and runtime locks.
+        Closes admission, cancels queued unstarted Jobs, waits for the running
+        Job and the worker (CP-7.01). Idempotent and retryable; an expired wait
+        is incomplete and names the running Job (CP-7.02).
+
+        Complete means: every detached queued Job is terminal (also those a
+        concurrent stop or the worker is disposing) and the worker has exited.
+        The timeout is one deadline for the whole call; done callbacks of the
+        Jobs this call cancels run synchronously on the calling thread first
+        and count against it, but cannot be interrupted (callbacks must be
+        non-blocking notifications, CP-10.04).
+
+        This stops the worker only. It is not by itself authority for
+        destructive runtime cleanup: an inspection admitted before the stop may
+        still be running on the run lane, and the step 5 termination contract
+        drains it (S4-R4). Must be called outside host and runtime locks.
         """
+        deadline = time.monotonic() + max(0.0, float(timeout))
         with self._cond:
             self._stopRequested = True
             self._admissionOpen = False
             self._pauseRequested = False
-            cancelled = [work.job for work in self._queue]
-            self._queue.clear()
+            cancelled = self._detachQueueLocked()
             self._stepPending = False
             if self._phase not in (ExecutorPhase.UNSAFE, ExecutorPhase.STOPPED):
                 self._phase = ExecutorPhase.STOPPING
             thread = self._thread
             self._cond.notify_all()
-        for job in cancelled:
-            job.requestCancellation()
+        critical = self._dispose(cancelled)
         if cancelled:
             self._trace("executor-queued-cancelled", count=len(cancelled))
+        outcome = self._awaitStop(thread, deadline)
+        if critical is not None:
+            critical.add_note(f"Raised by a done callback during executor stop; stop outcome: {outcome}.")
+            raise critical
+        return outcome
+
+    def _awaitStop(self, thread: threading.Thread | None, deadline: float) -> StopOutcome:
         if thread is not None and thread is threading.current_thread():
             return StopOutcome(False, None, "stop requested from the executor worker; it exits after this notification")
         if thread is not None:
-            thread.join(timeout)
+            thread.join(max(0.0, deadline - time.monotonic()))
             if thread.is_alive():
                 with self._cond:
                     running = None if self._current is None else self._current.job.jobId
                 self._trace("executor-stop-incomplete", jobId=running)
                 return StopOutcome(False, running, "timeout")
         with self._cond:
+            if not self._cond.wait_for(lambda: self._disposing == 0, max(0.0, deadline - time.monotonic())):
+                self._trace("executor-stop-incomplete", reason="queued work disposal in progress")
+                return StopOutcome(False, None, "queued work disposal in progress")
             self._phase = ExecutorPhase.STOPPED
-        self._trace("executor-stopped")
+            unknown = None
+            if self._current is not None and not self._current.job.terminal:
+                unknown = self._current.job.jobId
+        self._trace("executor-stopped", unknownJobId=unknown)
+        if unknown is not None:
+            return StopOutcome(True, None, f"stopped; run unsafe, outcome of Job {unknown} unknown")
         return StopOutcome(True, None, "stopped")
+
+    def _detachQueueLocked(self) -> list[Job]:
+        """Detaches queued Jobs for disposal; counted until they are terminal."""
+        jobs = [work.job for work in self._queue]
+        self._queue.clear()
+        self._disposing += len(jobs)
+        return jobs
+
+    def _dispose(self, jobs: list[Job]) -> BaseException | None:
+        """
+        Cancels detached unstarted Jobs as one batch (S4-R2): every Job becomes
+        terminal before any done callback runs, so a callback failure cannot
+        strand the rest. Callback failures are notification failures: counted
+        and traced; a critical one is returned for the caller to re-raise after
+        its own work. Inside an enclosing boundary (the worker) callbacks are
+        deferred to it.
+        """
+        if not jobs:
+            return None
+        try:
+            with jobDispatchBoundary():
+                try:
+                    for job in jobs:
+                        job.requestCancellation()
+                finally:
+                    with self._cond:
+                        self._disposing -= len(jobs)
+                        self._cond.notify_all()
+        except BaseException as error:  # noqa: BLE001 - raised by done callbacks after all were terminal.
+            with self._cond:
+                self._notificationFailures += 1
+            self._trace("executor-notification-failed", reason=f"{type(error).__name__}: {error}")
+            if not isinstance(error, Exception):
+                return error
+        return None
 
     # ------------------------------------------------------------------
     # Worker
@@ -348,13 +423,22 @@ class ApplicationExecutor:
                     return
                 self._execute(work)
         except BaseException as error:  # noqa: BLE001 - the worker boundary records everything.
-            cancelled = []
             with self._cond:
+                current = self._current
+                jobs: list[Job] = []
                 if self._unsafe is None:
-                    cancelled = self._enterUnsafeLocked("worker-failed", error, None)
-            for job in cancelled:
-                job.requestCancellation()
-            self._trace("executor-unsafe", kind="worker-failed", reason=f"{type(error).__name__}: {error}")
+                    jobs = self._enterUnsafeLocked("worker-failed", error, None if current is None else current.job)
+                if current is not None and current.job.state is JobState.PENDING:
+                    # Selected but never started: dispose of it terminally too (S4-R3).
+                    jobs.append(current.job)
+                    self._disposing += 1
+                    self._current = None
+            critical = self._dispose(jobs)
+            self._trace("executor-unsafe", kind="worker-failed", reason=f"{type(error).__name__}: {error}",
+                        jobId=None if current is None else current.job.jobId)
+            if critical is not None:
+                with self._cond:
+                    self._unsafe.setdefault("notificationErrors", []).append(critical)
         finally:
             with self._cond:
                 self._cond.notify_all()
@@ -418,35 +502,43 @@ class ApplicationExecutor:
         return work
 
     def _execute(self, work: _Work) -> None:
-        """Runs one admitted Job inside its scope and the worker's outer dispatch boundary."""
-        self._trace("executor-job-admitted", jobId=work.job.jobId, capabilityId=work.capabilityId,
-                    kind=work.kind, reason=work.reason)
+        """
+        Runs one admitted Job inside its live scope and the worker's outer
+        dispatch boundary. Anything escaping before publication is a worker
+        failure (unsafe, evidence names the selected Job); anything escaping
+        after it is a done-callback notification failure.
+        """
+        published = False
         try:
             with jobDispatchBoundary():
+                self._trace("executor-job-admitted", jobId=work.job.jobId, capabilityId=work.capabilityId,
+                            kind=work.kind, reason=work.reason)
                 scope = ExecutionScope(applicationRunId=self.applicationRunId, jobId=work.job.jobId)
                 raised: BaseException | None = None
-                with executionScope(scope):
-                    try:
-                        self.runtime.runJob(work.capabilityId, work.payload, job=work.job)
-                    except BaseException as error:  # noqa: BLE001 - classified below.
-                        raised = error
-                # Scope released; publish before any callback becomes eligible.
-                self._publish(work, scope, raised)
-        except _PublicationFailed:
-            raise
-        except BaseException as error:  # noqa: BLE001 - done-callback (notification) failure.
+                with self._cond:
+                    self._liveScope = scope
+                try:
+                    with executionScope(scope):
+                        try:
+                            self.runtime.runJob(work.capabilityId, work.payload, job=work.job)
+                        except BaseException as error:  # noqa: BLE001 - classified at publication.
+                            raised = error
+                finally:
+                    with self._cond:
+                        scope.expire()
+                        self._liveScope = None
+                # Scope expired; publish before any callback becomes eligible.
+                self._publishOutcome(work, scope, raised)
+                published = True
+        except BaseException as error:  # noqa: BLE001
+            if not published:
+                raise
             # Publication already happened: the Job, its directive and authority
-            # stand; the worker continues (S3 review note).
+            # stand; the worker continues.
             with self._cond:
                 self._notificationFailures += 1
             self._trace("executor-notification-failed", jobId=work.job.jobId,
                         reason=f"{type(error).__name__}: {error}")
-
-    def _publish(self, work: _Work, scope: ExecutionScope, raised: BaseException | None) -> None:
-        try:
-            self._publishOutcome(work, scope, raised)
-        except BaseException as error:  # noqa: BLE001
-            raise _PublicationFailed() from error
 
     def _publishOutcome(self, work: _Work, scope: ExecutionScope, raised: BaseException | None) -> None:
         job = work.job
@@ -457,9 +549,11 @@ class ApplicationExecutor:
             unsafe = self._unsafeReason(job, raised)
             if unsafe is not None:
                 kind, error = unsafe
-                cancelled = self._enterUnsafeLocked(kind, error, job.jobId)
-                self._unsafe["job"] = job
-                self._unsafe["cleanupErrors"] = job.cleanupErrors or self._unsafe["cleanupErrors"]
+                cancelled = self._enterUnsafeLocked(kind, error, job)
+                if job.state is JobState.PENDING:
+                    # runJob raised before the single tryStart: never stranded (S4-R3).
+                    cancelled.append(job)
+                    self._disposing += 1
                 events.append(("executor-unsafe", {"kind": kind, "jobId": job.jobId,
                                                    "reason": f"{type(error).__name__}: {error}" if error else kind}))
             elif work.kind == "submitted":
@@ -471,14 +565,26 @@ class ApplicationExecutor:
             else:
                 self._applyStepOutcomeLocked(work, events)
             if self._phase is ExecutorPhase.RUNNING:
-                self._phase = ExecutorPhase.STOPPING if self._stopRequested else ExecutorPhase.IDLE
+                self._phase = self._boundaryPhaseLocked()
             self._cond.notify_all()
-        for queued in cancelled:
-            queued.requestCancellation()
+        self._dispose(cancelled)  # inside the worker boundary: callbacks deferred to it
         events.append(("executor-job-finished", {"jobId": job.jobId, "kind": work.kind,
                                                  "state": str(job.state), "authority": str(job.authority)}))
         for name, attributes in events:
             self._trace(name, **attributes)
+
+    def _boundaryPhaseLocked(self) -> ExecutorPhase:
+        """
+        Phase right after publication, before the next selection: what the
+        executor is about to do, never paused before the boundary is handled.
+        """
+        if self._stopRequested:
+            return ExecutorPhase.STOPPING
+        if self._queue or self._stepPending or self._pauseRequested:
+            return ExecutorPhase.RUNNING
+        if self._nextStepAt is not None:
+            return ExecutorPhase.SLEEPING
+        return ExecutorPhase.IDLE
 
     def _unsafeReason(self, job: Job, raised: BaseException | None) -> tuple[str, BaseException | None] | None:
         """Outcome d (CP-6.03): no terminal Job or authority possibly unresolved."""
@@ -526,18 +632,31 @@ class ApplicationExecutor:
         self._phase = ExecutorPhase.FAULTED
         events.append(("executor-fault", {"kind": kind, "reason": reason, "jobId": jobId}))
 
-    def _enterUnsafeLocked(self, kind: str, error: BaseException | None, jobId: str | None) -> list[Job]:
-        """Unsafe (CP-8.03): admission closed, queued Jobs returned for observable cancellation."""
-        self._unsafe = {"kind": kind, "jobId": jobId, "error": error,
-                        "cleanupErrors": () if error is None else getattr(error, "cleanupErrors", ())}
-        self._lastFault = ExecutorFault(kind=kind, reason="" if error is None else f"{type(error).__name__}: {error}",
-                                        jobId=jobId)
+    def _enterUnsafeLocked(self, kind: str, error: BaseException | None, job: Job | None) -> list[Job]:
+        """
+        Unsafe (CP-8.03): admission closed; queued Jobs detached for observable
+        cancellation; the run's authority is marked unknown at the runtime too,
+        so saves and mediated work are refused there (S4-R3). First evidence
+        is kept.
+        """
+        jobId = None if job is None else job.jobId
+        reason = "" if error is None else f"{type(error).__name__}: {error}"
+        cleanupErrors: tuple = ()
+        if job is not None and job.cleanupErrors:
+            cleanupErrors = job.cleanupErrors
+        elif error is not None:
+            cleanupErrors = getattr(error, "cleanupErrors", ())
+        self._unsafe = {
+            "kind": kind, "jobId": jobId, "job": job, "jobState": None if job is None else str(job.state),
+            "error": error, "cleanupErrors": cleanupErrors,
+        }
+        self._lastFault = ExecutorFault(kind=kind, reason=reason, jobId=jobId)
         self._phase = ExecutorPhase.UNSAFE
         self._admissionOpen = False
         self._pauseRequested = False
         self._stepPending = False
-        cancelled = [work.job for work in self._queue]
-        self._queue.clear()
+        self.runtime.markAuthorityUnknown({"kind": f"executor-{kind}", "jobId": jobId, "reason": reason})
+        cancelled = self._detachQueueLocked()
         self._cond.notify_all()
         return cancelled
 
@@ -545,6 +664,3 @@ class ApplicationExecutor:
         self.runtime.trace(label, attributes={"applicationRunId": self.applicationRunId,
                                                **{k: v for k, v in attributes.items() if v is not None}})
 
-
-class _PublicationFailed(Exception):
-    """Internal: outcome publication itself failed (worker boundary makes the run unsafe)."""

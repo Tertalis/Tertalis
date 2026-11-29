@@ -1,4 +1,4 @@
-# file: backend/application/applicationRuntime.py ; version: 31
+# file: backend/application/applicationRuntime.py ; version: 32
 from __future__ import annotations
 
 from contextlib import suppress
@@ -45,14 +45,23 @@ class ApplicationRunUnsafe(RuntimeError):
     partially accepted authority (CP-8.02): Jobs, every mediated capability
     invocation, SaveBundle capture and save. There is no automatic recovery:
     the ApplicationRun can be inspected (unsafeAuthority, lastJob, host-side
-    reads of committed state, which are not reconciled) and terminated. job is the Job whose disposition made the run
-    unsafe.
+    reads of committed state, which are not reconciled) and terminated. job is the
+    Job whose disposition made the run unsafe, or None when the authority is
+    unknown without a terminal culprit (for example an executor worker
+    failure); evidence then describes it.
     """
 
-    def __init__(self, job: Job) -> None:
+    def __init__(self, job: Job | None = None, evidence: dict[str, object] | None = None) -> None:
         self.job = job
+        self.evidence = evidence
+        if job is not None:
+            what = f"Job {job.jobId} ended with authority {job.authority}"
+        else:
+            kind = None if evidence is None else evidence.get("kind")
+            jobId = None if evidence is None else evidence.get("jobId")
+            what = f"authority is unknown ({kind}; Job {jobId})"
         super().__init__(
-            f"ApplicationRun is unsafe: Job {job.jobId} ended with authority {job.authority}; "
+            f"ApplicationRun is unsafe: {what}; "
             "no further Jobs, capability invocations or saves are admitted.",
         )
 
@@ -166,13 +175,15 @@ class ApplicationRuntime:
         self._tracerClosed = False
         self._closed = False
         self._unsafeJob: Job | None = None
+        self._unsafeEvidence: dict[str, object] | None = None
+        self._unsafeLock = RLock()
         self._lastJob: Job | None = None
         self._executor = None
         self.tracer = tracer or Tracer(origin="tertalis.runtime", destinations=(TraceSinkDestination(),))
         self.llmPipeline = LlmProcessingPipeline(
             providers=self.llmProviders,
             state=self.applicationRun.application.committedState,
-            capabilityInvoker=lambda capabilityId, payload=None, memoryView=None: self._invokeNestedCapability(
+            capabilityInvoker=lambda capabilityId, payload=None, memoryView=None: self._invokeTrustedCapability(
                 capabilityId,
                 payload,
                 memoryView=memoryView, cancellationSignal=helperCancellation(),
@@ -501,6 +512,27 @@ class ApplicationRuntime:
         return self._unsafeJob
 
     @property
+    def unsafeEvidence(self) -> dict[str, object] | None:
+        """Run-level evidence when authority became unknown without a terminal culprit Job."""
+        with self._unsafeLock:
+            return None if self._unsafeEvidence is None else dict(self._unsafeEvidence)
+
+    @property
+    def authorityUnsafe(self) -> bool:
+        """Sticky: whether this run refuses authority-bearing work (CP-8.03)."""
+        return self._unsafeJob is not None or self._unsafeEvidence is not None
+
+    def markAuthorityUnknown(self, evidence: dict[str, object]) -> None:
+        """
+        Records that authority is unknown (CP-8.03) when no terminal culprit Job
+        exists. Sticky; the first evidence is kept. Takes no runtime lane, so an
+        executor may call it under its own lock.
+        """
+        with self._unsafeLock:
+            if self._unsafeEvidence is None:
+                self._unsafeEvidence = dict(evidence)
+
+    @property
     def executor(self):
         """The ApplicationExecutor of an opted-in run, or None (caller-driven run)."""
         return self._executor
@@ -519,15 +551,19 @@ class ApplicationRuntime:
             self._executor = executor
 
     def _requireAdmittedInvocation(self) -> None:
-        """On an opted-in run, a top-level invocation must come from inside an admitted Job."""
+        """
+        On an opted-in run the public invokeCapability is refused everywhere,
+        even inside an admitted Job (CP-3.03, S4-R1): it accepts caller-chosen
+        views, including the committed root. Work inside a Job reaches other
+        capabilities through its context (inherited views); hosts use the
+        executor or invokeInspection().
+        """
         if self._executor is None:
             return
-        scope = currentExecutionScope()
-        if scope is None or scope.applicationRunId != self.applicationRun.applicationRunId or not scope.admitted:
-            raise ExecutionAdmissionRefused(
-                "This ApplicationRun is executor-driven: submit work through its executor "
-                "or read through invokeInspection().",
-            )
+        raise ExecutionAdmissionRefused(
+            "This ApplicationRun is executor-driven: submit work through its executor, "
+            "call capabilities through the invocation context, or read through invokeInspection().",
+        )
 
     @property
     def lastJob(self) -> Job | None:
@@ -538,6 +574,8 @@ class ApplicationRuntime:
         """Refuses authority-bearing work after unresolved or partial Job authority."""
         if self._unsafeJob is not None:
             raise ApplicationRunUnsafe(self._unsafeJob)
+        if self._unsafeEvidence is not None:
+            raise ApplicationRunUnsafe(None, self.unsafeEvidence)
 
     def requireActive(self) -> None:
         """Requires this runtime to own an active ApplicationRun."""
@@ -587,7 +625,7 @@ class ApplicationRuntime:
                 return self.invokeInspection(capabilityId, payload)
         else:
             def capabilityInvoker(capabilityId, payload=None):
-                return self._invokeNestedCapability(
+                return self._invokeTrustedCapability(
                     capabilityId,
                     payload,
                     memoryView=self.applicationRun.application.committedState if memoryView is None else memoryView,
@@ -664,7 +702,7 @@ class ApplicationRuntime:
     @dispatchBoundary
     @invocationBoundary
     @lifetimeBoundary
-    def _invokeNestedCapability(
+    def _invokeTrustedCapability(
         self,
         capabilityId: str,
         payload: object | None = None,
@@ -674,9 +712,11 @@ class ApplicationRuntime:
         cancellationSignal: CancellationSignal | None = None,
     ) -> object:
         """
-        A capability call made from inside an invocation context (ctx.capabilities,
-        LLM pipeline helpers). It runs within its caller's authority, so the
-        top-level admission check does not apply; unsafe containment does.
+        Trusted private entry: a Job's own capability (with that Job's staging
+        views) and calls made from inside an invocation context (ctx.capabilities,
+        LLM pipeline helpers, with the context's inherited views). It runs within
+        its caller's authority, so the top-level admission check does not apply;
+        unsafe containment does.
         """
         with self._lane:
             requireInvocationEntry(self)
@@ -819,7 +859,10 @@ class ApplicationRuntime:
             if self._executor is not None:
                 # CP-3.01/3.02: exactly the executor's admission for this run and Job.
                 scope = currentExecutionScope()
-                if (scope is None or scope.applicationRunId != self.applicationRun.applicationRunId
+                # The live admission the executor issued for exactly this Job, on
+                # its worker; a copied or fabricated scope is not (S4-R1).
+                if (scope is None or not self._executor.isCurrentAdmission(scope)
+                        or scope.applicationRunId != self.applicationRun.applicationRunId
                         or scope.jobId != activeJob.jobId or scope.admitted):
                     raise ExecutionAdmissionRefused(
                         "This ApplicationRun is executor-driven: only its executor admits top-level Jobs.",
@@ -880,7 +923,8 @@ class ApplicationRuntime:
                     self.trace("job-started", attributes=orchestrationAttributes)
                     activeJob.cancellationSignal.raiseIfRequested()
                     with processJobScope(activeJob):
-                        result = self.invokeCapability(
+                        # Private trusted entry: the Job's own staging views (S4-R1).
+                        result = self._invokeTrustedCapability(
                             capabilityId,
                             payload,
                             memoryView=unit.memoryView,
