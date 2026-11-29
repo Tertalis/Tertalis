@@ -1,0 +1,92 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Step 6 adoption review: architecture satisfactory; host delivery corrections
+
+STATUS
+finding
+
+CONTEXT
+Reviewed published AI Buddy c92e59b173a6b6da3f4634badc45fb6860535568,
+platform pin 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba, Integration
+3fff076cffb1a8318dbb6194815aaac38f7b13ef. User acceptance/push and
+independent local review recorded; startup model ordering and serial
+background saves already fixed. Do not reopen them.
+
+REQUEST / INFORMATION
+S6-R1 (blocking committed communication): _guarded publishes returned
+step batches before runtime checks cancellation and commits mutation.
+BuddyLoop._publishedOutcome treats no matching lastFault and no current
+Job as published. A cancellation after handler return, before runtime
+cancellation check/commit, leaves a returned batch and a Cancelled Job;
+executor cancellation creates a fresh opportunity, not lastFault.
+Mirror can deliver speculative outbox and acknowledge nonexistent IDs.
+A later fault can also overwrite lastFault before a delayed mirror reads
+it. Snapshot is not exact historical Job disposition. Require actual
+per-step terminal outcome correlated by Job identity and safe publication
+(after scope release and executor consequence publication). Prefer narrow
+platform completion observer or equivalent exact evidence, with explicit
+design-owner disposition of G-a; do not infer success from absence of
+fault. Test cancellation gated after returned processed batch before
+commit, and delayed mirror spanning multiple outcomes. No speech or ack
+for uncommitted batch. Preserve partial/unsafe evidence and no replay
+of accepted work. A platform change if needed must be separately
+authorized and adopted by exact SHA.
+
+S6-R2 (blocking delivery ordering): HostLink.attach registers listener
+under lock and returns backlog, but BuddyLoop enqueues returned backlog
+after releasing that lock. A newer live batch can be queued ahead of old
+batches. _initialize also reads debugger/status/outbox in separate
+inspections while executor advances. Inconsistent startup floor can
+cause duplicate presentation or skipped earlier events; cumulative ack
+must never skip undelivered entries. Establish ordered atomic backlog/
+live handoff using sequence and explicit initial committed delivery
+snapshot; retain monotonic contiguous delivery watermark, advance per
+successful speech, and never acknowledge through a failed delivery.
+Test gated attach/live publication and startup with pending output and
+concurrent processing. _deliver currently advances watermark only after
+entire fresh batch, so if speak succeeds for first entry then raises for
+second, later delivery duplicates first within same run. Test multi-entry
+speech failure and retry, retain at-least-once restart semantics.
+
+S6-R3 (related input ordering): submitInput(cancel policy) calls _interrupt
+which queues recordInterrupted and cancels current Job BEFORE submitting
+input. Worker can finish cancellation, run bookkeeping and select next
+step before input submission. Queue all dependent work before cancellation
+or provide equivalent atomic ordering, ensure interrupt targets same
+inference/Job, tolerate natural completion without recording false
+interruption. Test gated submission between cancel and input, and
+concurrent inputs. Preserve FIFO and priority in Application scheduling.
+
+Platform G-a exact publication observer is now correctness pressure,
+not merely elimination of 2ms rechecks. G-b inspection lane and G-c save
+durability timing documented; no request for general off-lane execution
+or save redesign. Frontend services obtained in lifecycle hook is
+satisfactory. Existing user acceptance is not rescinded by analyzer;
+request targeted follow-up before closing workstream. No assignments.
+
+OWNERSHIP EXPECTATION
+AI Buddy owner and Integration; platform owner for G-a disposition.
+
+BLOCKING
+Yes for analyzer Step 6 closure, not a rollback of user-published revision.
+
+RELEVANT MATERIAL
+AI Buddy c92e59b; host/buddyLoop.py v13, pack/codeEntry.py v12,
+backend/application/applicationRuntime.py cancellation check after handler,
+backend/application/executor.py cancelled step outcome,
+tests/first_party/applications/aiBuddy/test_execution.py.
+knowledge/ai-buddy-executor-review-2026-11-29.txt.
+
+REPORT BACK
+Targeted corrections, exact SHA pair, regression evidence.
+
+NOTES
+Source-based proposed reproductions, not independently executed tests.
+Local review reports 2129 repository passes, zero skips, 106 AI Buddy
+cases; no real server/browser validation claimed. No source changes
+or formal acceptance issued by analyzer.
