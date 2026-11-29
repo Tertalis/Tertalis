@@ -1,4 +1,4 @@
-# file: backend/packs/runtime.py ; version: 20
+# file: backend/packs/runtime.py ; version: 21
 from __future__ import annotations
 
 import hashlib
@@ -431,6 +431,12 @@ class PackLoader:
                 "declaredEntryIds": [item.codeEntryId for item in declared],
             },
         )
+
+    def definingPack(self) -> PackDefinition | None:
+        """The active defining AppPack's definition, if it is loaded."""
+        appPackId = self._runtime.applicationRun.application.appPackId
+        matches = [loaded.pack for loaded in self._loadedPacks if loaded.pack.packId == appPackId]
+        return matches[0] if len(matches) == 1 else None
 
     def declaredEntries(self, entryFormat: str) -> tuple[DeclaredSourceEntry, ...]:
         """Returns recorded non-executed entries of one format over active Packs, in activation order."""

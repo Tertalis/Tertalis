@@ -1,0 +1,91 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution step 5: implementer self-review gaps and fixes
+
+STATUS
+completion
+
+CONTEXT
+The user asked for a gap review of step 5 (48a16d3, not yet integrated).
+Probes confirmed two real defects. This change is on top of 48a16d3, on
+branch step5-lifecycle; please review both together.
+
+REQUEST / INFORMATION
+Fixed:
+ 1. Host stop could be left half-stopped (confirmed). A critical
+    done-callback failure from stopping an executor was re-raised inside
+    the legacy teardown loop, the first time a runtime was closed. In the
+    probe, all runs were unregistered while the host stayed Active, with
+    shared services and observations still open.
+    - Now the host claims the notification (runtime.
+      takeTerminationNotification, which claims once) before the legacy
+      teardown and raises it after the teardown completed. Teardown errors
+      are added to it as notes and as the cause.
+    - closeApplicationRun does the same around the legacy close.
+    - ApplicationRuntime stop, close and terminate use one helper that
+      claims first, runs cleanup, and on a cleanup error raises the
+      notification with that error attached instead of losing it.
+    (runtimeHost.py v18, applicationRuntime.py v35)
+ 2. Host stop gave each run its execution phase one after another, under
+    one deadline (confirmed): a slow run consumed the others' wait. Runs now
+    terminate concurrently, each with the full budget. Every
+    terminateExecution is bounded, so all helper threads are joined.
+ 3. The inspection context was global. An inspection of run A made
+    terminateExecution of run B return "called from an in-flight
+    inspection", and would have exempted a B inspection from admission
+    closure. The ContextVar now holds the set of runs with an inspection in
+    flight.
+Recorded, unchanged:
+ 4. The timeout of stop, close and terminate bounds the execution phase
+    (executor stop and inspection drain). The legacy cleanup after it still
+    takes the run lane, as before; for caller-driven runs that may wait for
+    a running caller Job without a bound, as it always did.
+ 5. After an incomplete host stop the host keeps admission closed. Only
+    stop() retries; closeApplicationRun is refused while the host is
+    stopping.
+
+Tests: tests/backend/application/test_executorLifecycle.py v2, 26 tests
+(19 + 7 new):
+  - host stop completes the whole teardown (host STOPPED, runs closed,
+    queued Job cancelled) before raising a critical notification;
+  - closeApplicationRun completes, including unbinding shared services,
+    before raising one;
+  - host stop terminates two runs concurrently (a barrier breaks if they
+    run one after the other);
+  - an inspection of one run does not block terminating another;
+  - the interpreter-shutdown hook closes admission, cancels queued Jobs,
+    lets the running Job finish and runs no destructive cleanup;
+  - a standalone worker start failure terminates the runtime;
+  - a cleanup error does not lose a critical notification.
+  Mutation checks: sequential host termination, an unclaimed host or close
+  notification, and a global inspection context each fail their test.
+  The lifecycle, executor, Job-completion and G8 tests ran 48 times 6-way
+  parallel with no failures.
+
+OWNERSHIP EXPECTATION
+Tertalis platform (Integration acceptance).
+
+BLOCKING
+Part of step 5 acceptance.
+
+RELEVANT MATERIAL
+Changed:
+  backend/application/applicationRuntime.py v35
+  backend/runtime/runtimeHost.py v18
+  tests/backend/application/test_executorLifecycle.py v2
+
+REPORT BACK
+Acceptance together with 48a16d3 after the user's local Python 3.15 run,
+or findings.
+
+NOTES
+Development evidence (Python 3.13 shim):
+  - Full tests/ shows no new failures against the baseline; 1621 passed.
+  - AI Buddy 33d5a2a: 86 tests pass.
+  - Experiment Runner dd8e5cd: the failure set is identical to 7befc3e (72
+    shim failures, 384 passed).

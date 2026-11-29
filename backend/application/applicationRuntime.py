@@ -1,8 +1,12 @@
-# file: backend/application/applicationRuntime.py ; version: 33
+# file: backend/application/applicationRuntime.py ; version: 35
 from __future__ import annotations
 
 from contextlib import suppress
 from copy import deepcopy
+import threading
+import time
+from contextvars import ContextVar
+from dataclasses import dataclass
 from threading import RLock
 from typing import TYPE_CHECKING
 
@@ -36,7 +40,35 @@ if TYPE_CHECKING:
 
     from backend.values.committed import CommittedValueLayer, CommittedValueTransaction
 
-__all__ = ["ApplicationRunUnsafe", "ApplicationRuntime"]
+__all__ = ["ApplicationRunTerminationIncomplete", "ApplicationRunUnsafe", "ApplicationRuntime",
+           "DEFAULT_TERMINATION_TIMEOUT", "TerminationOutcome"]
+
+DEFAULT_TERMINATION_TIMEOUT = 30.0
+# The runtimes whose inspection is in flight in this context (nested inspections
+# of the same runtime belong to the outer one; other runtimes are unaffected).
+_inInspection: ContextVar[frozenset] = ContextVar("tertalis.application.inInspection", default=frozenset())
+
+
+@dataclass(frozen=True, slots=True)
+class TerminationOutcome:
+    """
+    Result of the termination contract's execution phase (CP-16): complete
+    means the executor (if any) is stopped, inspection admission is closed and
+    no inspection is in flight, so destructive cleanup may run. Incomplete
+    means nothing destructive ran and the runtime keeps its ownership.
+    """
+
+    complete: bool
+    reason: str = ""
+    executorOutcome: object | None = None
+
+
+class ApplicationRunTerminationIncomplete(RuntimeError):
+    """Termination could not complete within its timeout; nothing destructive ran (CP-16.03)."""
+
+    def __init__(self, outcome: TerminationOutcome) -> None:
+        self.outcome = outcome
+        super().__init__(f"ApplicationRun termination is incomplete: {outcome.reason}")
 
 
 class ApplicationRunUnsafe(RuntimeError):
@@ -179,6 +211,16 @@ class ApplicationRuntime:
         self._unsafeLock = RLock()
         self._lastJob: Job | None = None
         self._executor = None
+        # Termination contract (CP-16): one owner for the execution phase.
+        self._termination = threading.Condition()
+        self._terminationState = "live"  # live | terminating | drained | incomplete
+        self._terminationOwner: int | None = None
+        self._terminationOutcome: TerminationOutcome | None = None
+        self._notificationReported = False
+        # Inspection admission and draining (S4-R4).
+        self._inspections = threading.Condition()
+        self._inspectionsOpen = True
+        self._inspectionsInFlight = 0
         self.tracer = tracer or Tracer(origin="tertalis.runtime", destinations=(TraceSinkDestination(),))
         self.llmPipeline = LlmProcessingPipeline(
             providers=self.llmProviders,
@@ -386,9 +428,138 @@ class ApplicationRuntime:
                 },
             )
 
+    def terminateExecution(self, timeout: float | None = None) -> TerminationOutcome:
+        """
+        The termination contract's execution phase (CP-16.02/16.03). Exactly one
+        caller owns it: the first caller closes inspection admission, stops the
+        executor (if any) and drains in-flight inspections; concurrent callers
+        wait for that outcome within their own timeout. A complete outcome is
+        sticky; after an incomplete one the next caller becomes the owner and
+        retries. Nothing destructive happens here. Must not be called from the
+        executor worker or from an in-flight inspection (that returns
+        incomplete instead of waiting on itself).
+        """
+        timeout = DEFAULT_TERMINATION_TIMEOUT if timeout is None else max(0.0, float(timeout))
+        deadline = time.monotonic() + timeout
+        me = threading.get_ident()
+        with self._termination:
+            while True:
+                if self._terminationState == "drained":
+                    return self._terminationOutcome
+                if self._terminationState != "terminating":
+                    break
+                if self._terminationOwner == me:
+                    return TerminationOutcome(False, "termination re-entered by its own owner")
+                remaining = deadline - time.monotonic()
+                if remaining <= 0 or not self._termination.wait(remaining):
+                    if self._terminationState == "terminating":
+                        return TerminationOutcome(False, "another caller is still terminating this run")
+            self._terminationState = "terminating"
+            self._terminationOwner = me
+        outcome: TerminationOutcome | None = None
+        try:
+            outcome = self._drainExecution(deadline)
+        finally:
+            with self._termination:
+                if outcome is not None and outcome.complete:
+                    self._terminationState = "drained"
+                    self._terminationOutcome = outcome
+                else:
+                    self._terminationState = "incomplete"
+                self._terminationOwner = None
+                self._termination.notify_all()
+        self.trace("application-run-execution-terminated" if outcome.complete
+                   else "application-run-termination-incomplete",
+                   attributes={"applicationRunId": self.applicationRun.applicationRunId, "reason": outcome.reason})
+        return outcome
+
+    def _drainExecution(self, deadline: float) -> TerminationOutcome:
+        if id(self) in _inInspection.get():
+            return TerminationOutcome(False, "called from an in-flight inspection of this run")
+        with self._inspections:
+            self._inspectionsOpen = False
+        executorOutcome = None
+        executor = self._executor
+        if executor is not None:
+            executorOutcome = executor.stop(max(0.0, deadline - time.monotonic()), raiseCritical=False)
+            if not executorOutcome.complete:
+                return TerminationOutcome(False, f"executor stop incomplete: {executorOutcome.reason}", executorOutcome)
+        with self._inspections:
+            drained = self._inspections.wait_for(lambda: self._inspectionsInFlight == 0,
+                                                 max(0.0, deadline - time.monotonic()))
+        if not drained:
+            return TerminationOutcome(False, "an inspection is still in flight", executorOutcome)
+        return TerminationOutcome(True, "execution stopped", executorOutcome)
+
+    def _requireTermination(self, timeout: float | None) -> TerminationOutcome:
+        outcome = self.terminateExecution(timeout)
+        if not outcome.complete:
+            raise ApplicationRunTerminationIncomplete(outcome)
+        return outcome
+
+    def takeTerminationNotification(self, outcome: TerminationOutcome) -> BaseException | None:
+        """
+        Claims, once, the critical done-callback failure recorded while the
+        executor stopped. A host that owns a larger teardown claims it before
+        that teardown and raises it after the teardown completed, so the
+        failure never interrupts cleanup half-way.
+        """
+        error = getattr(outcome.executorOutcome, "notificationError", None)
+        if error is None:
+            return None
+        with self._termination:
+            if self._notificationReported:
+                return None
+            self._notificationReported = True
+        return error
+
+    def _cleanupThenNotify(self, outcome: TerminationOutcome, cleanup) -> None:
+        """
+        Runs this call's cleanup, then raises a claimed critical notification
+        failure; cleanup errors are attached to it rather than losing it.
+        """
+        error = self.takeTerminationNotification(outcome)
+        try:
+            cleanup()
+        except BaseException as cleanupError:
+            if error is None:
+                raise
+            error.add_note(f"Cleanup after termination also reported: {cleanupError!r}")
+            raise error from cleanupError
+        if error is not None:
+            error.add_note("Raised by a done callback while the executor stopped; termination completed.")
+            raise error
+
+    def terminate(self, timeout: float | None = None) -> TerminationOutcome:
+        """
+        Full termination (CP-16.01): the execution phase, then the existing close
+        cleanup. Raises ApplicationRunTerminationIncomplete, with nothing
+        destructive done, when the execution phase is incomplete.
+        """
+        outcome = self._requireTermination(timeout)
+        self._cleanupThenNotify(outcome, self._closeRun)
+        return outcome
+
+    def stop(self, *, timeout: float | None = None, _deferLlmClose=False) -> None:
+        """
+        Stops an active run after attempting Pack cleanup. Goes through the
+        termination contract first: the executor (if any) is stopped and
+        inspections drained before any Pack cleanup (CP-16.03).
+        """
+        outcome = self._requireTermination(timeout)
+        self._cleanupThenNotify(outcome, lambda: self._stopRun(_deferLlmClose=_deferLlmClose))
+
+    def close(self, *, timeout: float | None = None, _deferLlmClose=False) -> None:
+        """
+        Closes Pack/runtime resources and the internally owned tracer once, after
+        the termination contract's execution phase (CP-16.03).
+        """
+        outcome = self._requireTermination(timeout)
+        self._cleanupThenNotify(outcome, lambda: self._closeRun(_deferLlmClose=_deferLlmClose))
+
     @dispatchBoundary
     @lifetimeBoundary
-    def stop(self, *, _deferLlmClose=False) -> None:
+    def _stopRun(self, *, _deferLlmClose=False) -> None:
         """Stops an active run after attempting Pack cleanup."""
         if not _deferLlmClose:
             self.prepareLlmClose()
@@ -433,7 +604,7 @@ class ApplicationRuntime:
 
     @dispatchBoundary
     @lifetimeBoundary
-    def close(self, *, _deferLlmClose=False) -> None:
+    def _closeRun(self, *, _deferLlmClose=False) -> None:
         """Closes Pack/runtime resources and the internally owned tracer once."""
         if not _deferLlmClose:
             self.prepareLlmClose()
@@ -454,7 +625,7 @@ class ApplicationRuntime:
             errors: list[Exception] = []
             if self.applicationRun.active:
                 try:
-                    self.stop(_deferLlmClose=True)
+                    self._stopRun(_deferLlmClose=True)
                 except Exception as err:  # noqa: BLE001 - runtime cleanup may cross arbitrary Pack code.
                     errors.append(err)
             else:
@@ -726,16 +897,38 @@ class ApplicationRuntime:
             return self._invokeLocked(capabilityId, payload, memoryView=memoryView, ioView=ioView,
                                       cancellationSignal=cancellationSignal)
 
-    @dispatchBoundary
-    @invocationBoundary
-    @lifetimeBoundary
     def invokeInspection(self, capabilityId: str, payload: object | None = None) -> object:
         """
         Narrow read path for hosts (CP-5). The capability runs with an inspection
         context: memory loads but no transactions, read-only IO, no LLM or process
         execution, no registration; nested calls are inspections too. Refused while
         the run is unsafe, stopping or torn down. Serialized by the run lane.
+
+        Every inspection is admitted and counted here, outside all of its
+        execution boundaries, so termination can refuse new ones and drain the
+        ones in flight before destructive cleanup (S4-R4). Nested inspections
+        belong to their outer inspection.
         """
+        active = _inInspection.get()
+        nested = id(self) in active
+        with self._inspections:
+            if not nested and not self._inspectionsOpen:
+                raise InspectionRefused("Inspection is refused: the run is terminating.")
+            self._inspectionsInFlight += 1
+        token = _inInspection.set(active | {id(self)})
+        try:
+            return self._invokeInspection(capabilityId, payload)
+        finally:
+            _inInspection.reset(token)
+            with self._inspections:
+                self._inspectionsInFlight -= 1
+                self._inspections.notify_all()
+
+    @dispatchBoundary
+    @invocationBoundary
+    @lifetimeBoundary
+    def _invokeInspection(self, capabilityId: str, payload: object | None = None) -> object:
+        """The decorated inspection body; see invokeInspection."""
         with self._lane:
             requireInvocationEntry(self)
             self.requireOperational()

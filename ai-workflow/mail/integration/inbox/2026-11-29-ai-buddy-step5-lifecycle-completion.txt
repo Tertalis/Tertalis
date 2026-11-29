@@ -1,0 +1,216 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution plan step 5: lifecycle and host integration, termination contract
+
+STATUS
+completion
+
+CONTEXT
+Step 4 was concluded at 7befc3e, with lifecycle integration recommended.
+The user authorized continuing. This change is on branch step5-lifecycle,
+based on 7befc3e. It addresses the step 5 attention items of
+2026-11-29-application-execution-step4-analyzer-review-r3.txt, including
+S4-R4.
+
+REQUEST / INFORMATION
+1. Termination contract (CP-16), in backend/application/applicationRuntime.py
+   v34.
+   NEW terminateExecution(timeout) is the execution phase, with exactly one
+   owner:
+     - States: live -> terminating(owner) -> drained | incomplete.
+     - Concurrent callers wait within their own timeout and receive the
+       same outcome object. Drained is sticky. After incomplete, the next
+       caller becomes the owner and retries.
+     - The owner:
+       (a) closes inspection admission;
+       (b) stops the executor, if any, with raiseCritical=False;
+       (c) drains in-flight inspections.
+       All of this shares one deadline.
+     - Nothing destructive happens.
+     - Called on the executor worker (in a callback) or inside an
+       inspection, it returns incomplete at once; it never waits on itself.
+   NEW terminate(timeout) runs the execution phase, then the existing close
+   cleanup.
+   stop(timeout=) and close(timeout=) keep their distinct cleanups, now in
+   _stopRun and _closeRun, with the existing dispatchBoundary and
+   lifetimeBoundary decorators. These run only after a complete execution
+   phase. Otherwise ApplicationRunTerminationIncomplete(outcome) is raised
+   and the run is unchanged: active, Packs loaded, resources owned.
+   Non-opted-in runs have an empty executor step and are unchanged (full
+   suite).
+   A critical done-callback failure from stopping is kept in the stop
+   disposition (StopOutcome.notificationError). It is raised once, after
+   cleanup completed, to the first finishing caller; later calls do not
+   repeat it.
+   TerminationOutcome, ApplicationRunTerminationIncomplete and
+   DEFAULT_TERMINATION_TIMEOUT (30 s) are new.
+
+2. Inspection drain (S4-R4).
+   invokeInspection is now an undecorated wrapper that admits and counts
+   each inspection outside all its execution boundaries. The decorated body
+   moved to _invokeInspection. Termination closes admission, so a new
+   inspection gets InspectionRefused, and waits for the in-flight count to
+   reach zero. Nested inspections belong to their outer inspection, through
+   a ContextVar.
+
+3. Activation (CP-2.02, CP-13), in backend/application/lifecycle.py v10 and
+   backend/packs/runtime.py v21 (PackLoader.definingPack).
+   - _resumeCreate and _resumeLoad first validate the defining AppPack's
+     declaration, after its registrations are published and before the
+     Application hooks:
+       - the step capability must be registered;
+       - its owner CodeEntry must belong to that AppPack;
+       - its handler must be callable.
+     They then create the inactive executor. A failure raises
+     ApplicationDeclarationError, an activation failure handled by today's
+     abort path, so no worker is ever started.
+   - Standalone ApplicationLifecycle.create and load call activateExecutor
+     after _execute returns (CP-13.04). A start failure there runs
+     terminate() and re-raises.
+
+4. Host (CP-7.03, 7.03a, 13.03, 13.04), in backend/runtime/runtimeHost.py
+   v17.
+   _initialize activates the executor after _register and after leaving the
+   host lane. A start failure is a published-run failure:
+   closeApplicationRun (the termination contract) unregisters the run,
+   unbinds shared services and closes the runtime, then the start failure
+   is raised.
+   closeApplicationRun(runId, timeout=):
+     - looks the run up under the lane, then runs terminateExecution outside
+       it;
+     - if incomplete: raises ApplicationRunTerminationIncomplete, and the run
+       stays registered with its resources;
+     - otherwise: runs the unchanged legacy close (_closeApplicationRun,
+       with the existing preflight decorators).
+   stop(timeout=):
+     - closes host admission (_stopping) and snapshots the runs under the
+       lane;
+     - terminates each run's execution phase outside the lane, with one
+       deadline;
+     - if any run is incomplete: NEW RuntimeHostStopIncomplete lists the
+       incomplete runs. Nothing destructive happens: every run stays
+       registered, shared services and execution resources stay open, new
+       initialization is refused, and stop() is retryable;
+     - otherwise: runs the unchanged legacy teardown (_stopHost).
+   hostClosePreflight (executionSessions.py v11) recognizes _stopHost as the
+   host-stop form.
+   NEW RuntimeHost(terminationTimeout=30.0) is the default wait per
+   close/stop call; per-call timeout= overrides it.
+   activate() after a stop is a no-op, so a close or host stop that wins the
+   race after publication never starts a worker.
+
+5. Worker termination policy (decided).
+   Workers are non-daemon threads (executor.py v5), so a normal interpreter
+   exit never kills a running Job.
+   For a host that forgets to stop, a threading._register_atexit hook runs
+   before non-daemon threads are joined. It requests a graceful stop of
+   every active executor: admission is closed, queued Jobs are cancelled,
+   the running Job finishes and the worker exits. No destructive runtime
+   cleanup runs. Hosts must still stop explicitly.
+   Only if that hook does not exist does the worker fall back to a daemon
+   thread.
+
+6. Clarifications recorded:
+   - A pre-start cancellation of a SubmittedJob publishes a terminal
+     notification without any worker outcome, unlike executed Jobs.
+   - Registering a callback on a Job that is already eligible dispatches at
+     once on the registering thread (CP-10.03). Tests that need worker-side
+     dispatch therefore register while paused.
+   - Host callbacks must not wait on their own worker.
+   - Unsafe runs can always be terminated. Their evidence is kept. No unsafe
+     save, no reconciliation.
+   - onUnload cleanup authority is unchanged.
+   - The frontendHost ModPack service capabilities are recorded as step 6
+     consumer pressure. No host-service admission path was added, and
+     inspection is not used for mutating service work.
+
+Tests:
+  NEW tests/backend/application/test_executorLifecycle.py (v1, 19 tests):
+  - Activation:
+    - the first step sees the run already in the host table, without the
+      host lane, on a non-daemon worker;
+    - an AppPack without the declaration stays caller-driven;
+    - invalid declarations (missing, or owned by a ModPack) are activation
+      failures with no worker;
+    - a worker start failure after publication unregisters the run, unbinds
+      shared services and closes the runtime;
+    - closeApplicationRun or host stop winning the race means no worker
+      ever starts;
+    - standalone create activates after _execute.
+  - Termination:
+    - close with an incomplete stop keeps registration, Packs and the
+      active run, then a retry closes;
+    - an incomplete host stop is retryable, keeps the host active and
+      refuses new initialization;
+    - the worker finishes its Job while close waits, with the host lane
+      free (lock order);
+    - concurrent and repeated termination share one owner, with the
+      executor stopped once;
+    - standalone stop, close and terminate honour an incomplete stop.
+  - Inspection and self-calls:
+    - an in-flight inspection is drained before cleanup; the worker is
+      already stopped, nothing is destroyed, and a new inspection is
+      refused;
+    - termination from the worker callback or from an inspection returns
+      incomplete.
+  - Failures and settings:
+    - a critical notification during termination: cleanup completes, the
+      error is raised once, and a repeated close is quiet;
+    - an unsafe run can be terminated without an unsafe save, and its
+      evidence is kept;
+    - the host termination timeout is configurable.
+  test_executor.py v4: the refusal test now injects an inactive run, since
+  runtime.stop() now terminates the executor first. Four tests now
+  register callbacks while paused, which removes a registration race found
+  in stress runs (about 1 in 50).
+  Mutation checks:
+    - activating inside the host lane before registration fails 3 tests;
+    - activate starting after stop fails 2;
+    - no inspection drain fails the drain test;
+    - no single owner fails the shared-owner test;
+    - host stop ignoring incomplete fails the retry test;
+    - no start-failure termination fails its test;
+    - no ownership validation fails the foreign-step case.
+  The lifecycle, executor, Job-completion and G8 tests ran 60 times 6-way
+  parallel with no failures after the registration-race fix.
+
+OWNERSHIP EXPECTATION
+Tertalis platform (Integration acceptance).
+
+BLOCKING
+Yes: step 6 (AI Buddy adoption) needs an accepted step 5 SHA.
+
+RELEVANT MATERIAL
+Changed:
+  backend/application/applicationRuntime.py v34
+  backend/application/executor.py v5
+  backend/application/lifecycle.py v10
+  backend/packs/runtime.py v21
+  backend/runtime/runtimeHost.py v17
+  backend/llm/executionSessions.py v11
+  tests/backend/application/test_executor.py v4
+New:
+  tests/backend/application/test_executorLifecycle.py v1
+
+REPORT BACK
+Acceptance with exact SHA after the user's local Python 3.15 run, or
+findings.
+
+NOTES
+Development evidence (Python 3.13 shim):
+  - Full tests/ shows no new failures against the baseline; 1614 passed.
+  - AI Buddy 33d5a2a: 86 tests pass.
+  - Experiment Runner integration dd8e5cd application tests: the failure
+    set is identical on 7befc3e and on this branch (72 shim failures, 384
+    passed on both).
+  - Completion integration 2dd8404 appears to contain no application code
+    outside the platform tree, so no separate consumer suite was found.
+    Please point me to it if one exists.
+Open for the design owner (CP-17.02): the host-facing incomplete shape is
+a typed exception carrying per-run TerminationOutcome, not an exception
+group.

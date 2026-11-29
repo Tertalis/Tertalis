@@ -1,4 +1,4 @@
-# file: backend/application/lifecycle.py ; version: 9
+# file: backend/application/lifecycle.py ; version: 10
 from __future__ import annotations
 
 from backend.packs.runtime import ManualActivationPlan
@@ -8,7 +8,11 @@ from backend.save import SaveBundle
 from backend.llm.providerComposition import ActivationAttempt, _lifecycle
 from threading import get_ident
 
-__all__ = ["ApplicationLifecycle"]
+__all__ = ["ApplicationDeclarationError", "ApplicationLifecycle"]
+
+
+class ApplicationDeclarationError(ValueError):
+    """The AppPack's "application" declaration cannot be honoured (CP-2.02)."""
 
 
 class ApplicationLifecycle:
@@ -32,11 +36,63 @@ class ApplicationLifecycle:
         if runtime.acceptedSaveBundle is not None:
             raise RuntimeError("Application creation requires an ApplicationRuntime with no accepted SaveBundle.")
 
-        return cls._execute(runtime=runtime, plan=plan, mode="create")
+        accepted = cls._execute(runtime=runtime, plan=plan, mode="create")
+        cls.activateExecutor(runtime)  # CP-13.04: standalone, after _execute returned
+        return accepted
+
+    @staticmethod
+    def _createExecutor(runtime: ApplicationRuntime) -> None:
+        """
+        CP-2.02: after the defining AppPack's CodeEntries are loaded and their
+        registrations published, validate its "application" declaration and
+        create the inactive executor. Any failure is an activation failure, so
+        no executor (and no worker) exists. An AppPack without the declaration
+        keeps caller-driven behaviour (CP-2.03).
+        """
+        pack = runtime.packLoader.definingPack()
+        declaration = None if pack is None else pack.application
+        if declaration is None:
+            return
+        step = declaration.step
+        try:
+            registration = runtime.capabilities.resolve(step)
+        except LookupError as err:
+            raise ApplicationDeclarationError(
+                f"AppPack {pack.packId!r} declares step {step!r}, which is not registered.") from err
+        owner = runtime._codeEntries.get(registration.ownerId)
+        if owner is None or owner[0].packId != pack.packId:
+            raise ApplicationDeclarationError(
+                f"AppPack {pack.packId!r} declares step {step!r}, which is not registered by its own CodeEntries.")
+        if not callable(registration.value.handler):
+            raise ApplicationDeclarationError(f"Step {step!r} is not invocable as a Job.")
+        from backend.application.executor import ApplicationExecutor
+        ApplicationExecutor(runtime, stepCapabilityId=step)
+        runtime.trace("application-executor-created", attributes={
+            "applicationRunId": runtime.applicationRun.applicationRunId, "stepCapabilityId": step})
+
+    @staticmethod
+    def activateExecutor(runtime: ApplicationRuntime) -> None:
+        """
+        Starts the executor of a fully published run (CP-13.01/13.04), outside
+        lanes. A start failure is a published-run failure: the run is
+        terminated through the shared contract, then the failure is raised.
+        """
+        executor = runtime.executor
+        if executor is None:
+            return
+        try:
+            executor.activate()
+        except BaseException as primary:
+            try:
+                runtime.terminate()
+            except BaseException as cleanup:  # noqa: BLE001 - keep the start failure primary.
+                primary.add_note(f"Termination after the failed executor start also failed: {cleanup!r}")
+            raise
 
     @classmethod
     def _resumeCreate(cls, *, runtime):
         """Preserve create/load/run and authoritative save ordering after composition."""
+        cls._createExecutor(runtime)
         root = runtime.applicationRun.application.committedState
         creationTransaction = root.openTransaction()
         try:
@@ -73,11 +129,14 @@ class ApplicationLifecycle:
         if accepted is None:
             raise RuntimeError("Application loading requires an ApplicationRuntime restored from an accepted SaveBundle.")
 
-        return cls._execute(runtime=runtime, plan=plan, mode="load")
+        accepted = cls._execute(runtime=runtime, plan=plan, mode="load")
+        cls.activateExecutor(runtime)
+        return accepted
 
     @classmethod
     def _resumeLoad(cls, *, runtime):
         """Preserve create/load/run and authoritative save ordering after composition."""
+        cls._createExecutor(runtime)
         accepted = runtime.acceptedSaveBundle
         root = runtime.applicationRun.application.committedState
         beforeLoad = root.snapshot()

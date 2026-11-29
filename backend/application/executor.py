@@ -1,4 +1,4 @@
-# file: backend/application/executor.py ; version: 4
+# file: backend/application/executor.py ; version: 5
 """
 ApplicationExecutor: one worker per opted-in ApplicationRun
 (application-execution checkpoint rev 3, sections 3, 4, 6, 7, 8, 10, 11).
@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import threading
 import time
+import weakref
 from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass
@@ -44,6 +45,31 @@ __all__ = [
 ]
 
 DEFAULT_STOP_TIMEOUT = 30.0
+
+# Worker termination policy: workers are NOT daemon threads, so a normal
+# interpreter exit never kills a running Job mid-way. A host must stop its
+# runs (RuntimeHost.stop / ApplicationRuntime.terminate). As a safety net for
+# a host that forgets, interpreter shutdown (before non-daemon threads are
+# joined) requests a graceful stop of every active executor: admission closes,
+# queued unstarted Jobs are cancelled, the running Job finishes normally and
+# the worker exits. No destructive runtime cleanup happens there.
+_ACTIVE_EXECUTORS: weakref.WeakSet = weakref.WeakSet()
+
+
+def _requestStopAtInterpreterShutdown() -> None:
+    for executor in list(_ACTIVE_EXECUTORS):
+        try:
+            executor.stop(0.0, raiseCritical=False)
+        except BaseException:  # noqa: BLE001 - shutdown must reach every executor.
+            pass
+
+
+_registerAtExit = getattr(threading, "_register_atexit", None)
+if _registerAtExit is not None:
+    _registerAtExit(_requestStopAtInterpreterShutdown)
+# Without that hook a forgotten idle worker would block exit forever, so only
+# then the worker falls back to a daemon thread.
+_WORKER_DAEMON = _registerAtExit is None
 _REASON_ORDER = ("start", "event", "due", "wake", "resume", "continue")
 _SNAPSHOT_QUEUE_IDS = 10
 
@@ -77,6 +103,7 @@ class StopOutcome:
     complete: bool
     runningJobId: str | None = None
     reason: str = ""
+    notificationError: BaseException | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -249,13 +276,14 @@ class ApplicationExecutor:
             thread = threading.Thread(
                 target=self._work,
                 name=f"tertalis-executor-{self.applicationRunId}",
-                daemon=True,
+                daemon=_WORKER_DAEMON,  # see the worker termination policy above
             )
             # If start() raises nothing is recorded: the executor stays inactive
             # and stop() remains a plain no-worker stop.
             thread.start()
             self._activated = True
             self._thread = thread
+            _ACTIVE_EXECUTORS.add(self)
         self._trace("executor-activated")
 
     @property
@@ -404,7 +432,7 @@ class ApplicationExecutor:
         with self._cond:
             return None if self._unsafe is None else dict(self._unsafe)
 
-    def stop(self, timeout: float = DEFAULT_STOP_TIMEOUT) -> StopOutcome:
+    def stop(self, timeout: float = DEFAULT_STOP_TIMEOUT, *, raiseCritical: bool = True) -> StopOutcome:
         """
         Closes admission, cancels queued unstarted Jobs, waits for the running
         Job and the worker (CP-7.01). Idempotent and retryable; an expired wait
@@ -421,6 +449,11 @@ class ApplicationExecutor:
         destructive runtime cleanup: an inspection admitted before the stop may
         still be running on the run lane, and the step 5 termination contract
         drains it (S4-R4). Must be called outside host and runtime locks.
+
+        A critical done-callback failure from the Jobs this call cancels is
+        re-raised after the stop work, or, with raiseCritical=False (the
+        termination contract), returned in StopOutcome.notificationError so the
+        stop disposition is never lost.
         """
         deadline = time.monotonic() + max(0.0, float(timeout))
         with self._cond:
@@ -438,6 +471,8 @@ class ApplicationExecutor:
             self._trace("executor-queued-cancelled", count=len(cancelled))
         outcome = self._awaitStop(thread, deadline)
         if critical is not None:
+            if not raiseCritical:
+                return StopOutcome(outcome.complete, outcome.runningJobId, outcome.reason, critical)
             critical.add_note(f"Raised by a done callback during executor stop; stop outcome: {outcome}.")
             raise critical
         return outcome

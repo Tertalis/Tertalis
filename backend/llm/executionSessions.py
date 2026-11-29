@@ -1,4 +1,4 @@
-# file: backend/llm/executionSessions.py ; version: 10
+# file: backend/llm/executionSessions.py ; version: 11
 """Trusted LLM composition over ER-01, with no provider-specific realization.
 
 Binding/owner creation and adapter evidence are backend hooks, never Pack grants.
@@ -457,7 +457,7 @@ def hostClosePreflight(method):
     def execute(host, *args, **kwargs):
         """Returns pending immediately instead of waiting across runtime mutation lanes."""
         bound = callSignature.bind(host, *args, **kwargs)
-        if method.__name__ == "stop":
+        if method.__name__ in ("stop", "_stopHost"):
             with host._lane:
                 host._stopping = True
                 from backend.llm.providerComposition import (requireNoPendingComposition, hasLifecycleWork,

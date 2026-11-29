@@ -749,8 +749,10 @@ def test_callbacks_run_after_scope_release_and_coherent_publication(rig):
         observed.append((threading.current_thread() is r.executor._thread, currentExecutionScope(),
                          snapshot["current"], snapshot["stepPending"] or snapshot["phase"] == "running", acquired))
 
+    r.executor.pause()  # register before the Job can finish (else it runs on this thread)
     job = r.executor.submit("test.work@1", {"name": "A"})
     job.addDoneCallback(callback)
+    r.executor.resume()
     r.waitSteps(2)
     r.waitPhase(ExecutorPhase.IDLE)
     assert observed == [(True, None, None, True, [True])]
@@ -760,8 +762,10 @@ def test_critical_callback_failure_does_not_lose_the_worker(rig):
     r = rig()
     r.executor.activate()
     r.waitPhase(ExecutorPhase.IDLE)
+    r.executor.pause()
     job = r.executor.submit("test.work@1", {"name": "A"})
     job.addDoneCallback(lambda j: (_ for _ in ()).throw(KeyboardInterrupt()))
+    r.executor.resume()
     r.waitSteps(2)
     r.waitPhase(ExecutorPhase.IDLE)
     assert job.state is JobState.SUCCEEDED
@@ -776,8 +780,10 @@ def test_callback_requesting_stop_from_worker(rig):
     r.executor.activate()
     r.waitPhase(ExecutorPhase.IDLE)
     outcomes = []
+    r.executor.pause()
     job = r.executor.submit("test.work@1", {"name": "A"})
     job.addDoneCallback(lambda j: outcomes.append(r.executor.stop(TIMEOUT)))
+    r.executor.resume()
     r.executor._thread.join(TIMEOUT)
     assert not r.executor._thread.is_alive()
     assert outcomes and outcomes[0].complete is False and "worker" in outcomes[0].reason
@@ -1310,10 +1316,12 @@ def test_r3a_callbacks_observe_published_unsafe_state_on_publication_failure(rig
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(ApplicationExecutor, "_unsafeReason",
                       lambda self, job, raised: (_ for _ in ()).throw(RuntimeError("publication")))
+        r.executor.pause()
         job = r.executor.submit("test.work@1", {"name": "ran"})
         job.addDoneCallback(lambda j: observed.append((
             r.executor.snapshot()["phase"], r.executor.snapshot()["admission"], r.runtime.authorityUnsafe,
             threading.current_thread() is r.executor._thread)))
+        r.executor.resume()
         r.executor._thread.join(TIMEOUT)
     assert observed == [("unsafe", "closed", True, True)]
 
@@ -1343,16 +1351,21 @@ def test_submitted_handle_exposes_no_lifecycle_transitions(rig):
     assert r.executor.snapshot()["unsafe"] is False
 
 
-def test_refused_before_admission_is_not_unsafe(rig):
-    """The runtime stopped under the executor: requests are refused, nothing ran, run stays safe."""
+def test_refused_before_admission_is_not_unsafe(rig, monkeypatch):
+    """The runtime refuses before admission (run not active): nothing ran, run stays safe."""
     r = rig()
     r.executor.activate()
     r.waitPhase(ExecutorPhase.IDLE)
     r.executor.pause()
     handle = r.executor.submit("test.work@1", {"name": "refused"})
-    r.runtime.stop()
+
+    def inactive(self):
+        raise RuntimeError("ApplicationRun is not active.")
+
+    monkeypatch.setattr(ApplicationRuntime, "requireActive", inactive)
     r.executor.resume()
     r.waitPhase(ExecutorPhase.FAULTED)
+    monkeypatch.undo()
     assert handle.state is JobState.CANCELLED and ("work", "refused") not in r.order
     snapshot = r.executor.snapshot()
     assert snapshot["unsafe"] is False and snapshot["lastFault"]["kind"] == "step-refused"
