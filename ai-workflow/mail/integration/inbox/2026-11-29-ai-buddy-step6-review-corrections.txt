@@ -1,0 +1,147 @@
+FROM
+AI Buddy implementer
+
+TO
+Integration
+
+SUBJECT
+Application execution step 6: corrections for S6-R1, S6-R2, S6-R3
+
+STATUS
+completion
+
+CONTEXT
+Answers 2026-11-29-application-execution-step6-analyzer-review.txt, the
+review of AI Buddy c92e59b with platform 9cb9b39e, recorded at 4faed36.
+It is a focused correction on c92e59b. The startup model ordering and
+the serial background saves were not reopened.
+
+REQUEST / INFORMATION
+Application commit 7077672 is on Tertalis-AI-Buddy branch
+step6-review-fixes, parent c92e59b, not pushed. The platform pin is
+unchanged at 9cb9b39e. No shared platform source changed.
+
+S6-R1 (committed communication) - FIXED, without a platform change.
+  The outcome is exact evidence per batch identity; nothing is inferred
+  from the executor snapshot (pack/codeEntry.py v13, host/buddyLoop.py
+  v14).
+  - Evidence: a step whose Job committed any state also commits, in the
+    same Job, aibuddy/host/committed = {applicationRunId, token}. Its
+    batch carries that token. A step that changed nothing writes nothing.
+  - Confirmation: every invocation of the run, Job or inspection, is
+    serialized by the run lane. The next one therefore starts only after
+    the step's Job committed or rolled back. At its start the capability
+    guard compares the committed evidence with the single pending token.
+    It then publishes {"kind": "confirmation", token, committed}.
+    committed is true only when the evidence names exactly that run and
+    token.
+  - Always confirmed: the adapter requests aiBuddy.host.confirm@1, an
+    empty inspection, so a confirmation comes even when no further step
+    runs (idle, paused, faulted).
+  - Presentation: the adapter presents step batches in sequence order,
+    each only once settled.
+  - Unconfirmed batches: a batch whose Job was cancelled or failed after
+    it returned is discarded, with one diagnostic. It is never presented,
+    spoken or acknowledged.
+  - Unsafe runs: invocations are refused, so the batch stays unconfirmed.
+    Unsafe evidence is untouched and accepted work is not replayed.
+  - Submitted Jobs: they still use their done callback, but now require
+    Succeeded and authoritativeStateAccepted.
+  - Platform G-a: correctness no longer depends on it. Only waitQuiet
+    (tests, shutdown) re-checks the snapshot. The disposition of G-a stays
+    with the platform design owner; no platform change is requested for
+    correctness.
+  - Tests:
+    - a cancellation issued from a HostLink listener after the processing
+      step returned and before its commit: spoken and acknowledged once,
+      from the committed retry, with nothing left behind;
+    - a mirror held across a cancelled processing step, its committed
+      retry and a later fault: only committed speech, and acknowledgement
+      only after continue;
+    - a unit test of the token resolution, covering an older token and
+      another run's token.
+
+S6-R2 (delivery ordering) - FIXED.
+  - HostLink calls listeners under its lock. attach() replays the kept
+    records to the new listener first, under the same lock, so a newer
+    live record cannot overtake them.
+  - Startup is one inspection, aiBuddy.host.start@1. It returns the
+    debugger state, the committed delivered watermark and the pending
+    entries from one committed view, plus the HostLink sequence it
+    reflects. Records up to that sequence take their debugger state from
+    the snapshot, and the snapshot's pause is presented once.
+  - Delivery keeps confirmed entries above a contiguous watermark. It
+    speaks them in id order and advances the watermark per spoken entry.
+    A failed speech stops there and is retried after the next
+    notification.
+  - Acknowledgement is only ever through the watermark. A failed
+    acknowledgement is retried only with newer delivery, which also ends
+    a retry loop seen while testing.
+  - Tests:
+    - gated attach with a concurrent publication;
+    - startup with an unacknowledged entry while the first step answers
+      a resumed prepared inference: delivered in order, each once;
+    - multi-entry speech failure and retry, never acknowledged past an
+      unspoken entry.
+
+S6-R3 (input ordering) - FIXED.
+  - Under the cancel policy, submitInput holds one lock while it queues
+    aiBuddy.cycle.recordInterrupted@1 (ifPrepared) and then the message,
+    and only then cancels.
+  - The cancellation targets exactly the step Job recorded by the HostLink
+    as streaming that inference, matched against the executor's current
+    Job.
+  - A late record (the inference already completed or failed) returns
+    {"recorded": false} and changes nothing. The message then follows the
+    completed answer.
+  - The developer interrupt uses the same targeting.
+  - FIFO and Application scheduling priority are unchanged.
+  - Tests:
+    - two Jobs queued at the moment of cancel, with the Job order;
+    - a late record on a completed inference;
+    - two concurrent messages during a streaming inference.
+
+OWNERSHIP EXPECTATION
+AI Buddy implementer. Platform owner: disposition of G-a, which no longer
+blocks correctness.
+
+BLOCKING
+no
+
+RELEVANT MATERIAL
+Tertalis-AI-Buddy step6-review-fixes: 7077672 (parent c92e59b), with
+platform 9cb9b39e.
+
+Changed:
+  - first-party/applications/aiBuddy/pack/codeEntry.py v13
+    SHA-256 fa44d9ab37b75b8425a9a05e0d6d529b770e63c8b2b4f74e792b89d65fb73d58
+  - first-party/applications/aiBuddy/host/buddyLoop.py v14
+    SHA-256 b97a45451e4fc0d4787646e44e860448af6c07192052e0ff19469624aab3bf7f
+  - first-party/applications/aiBuddy/ai-buddy-implementation-design.txt
+    v1.4: 20.04, 20.06 and 20.08 updated; 20.09 and 20.10 new
+  - tests/first_party/applications/aiBuddy/test_execution.py v3
+    (helpers follow the new HostLink API)
+  - tests/first_party/applications/aiBuddy/test_executionReview.py v1
+    (9 regressions)
+
+Evidence (Python 3.13 with the local 3.15 builtins shim; please run on
+3.15):
+  - AI Buddy tests: 115 passed, 3 sequential runs plus 4 concurrent runs
+    under load.
+  - The 9 new regressions on the reviewed c92e59b sources: 7 fail. The
+    startup-order and concurrent-input tests already passed there; they
+    are kept as guards.
+  - Full repository suite: 1756 passed. The c92e59b baseline is 1747
+    passed. The failure set is identical (34 failed and 6 collection
+    errors, all from the local shim).
+  - git diff --check clean; code and tests are ASCII.
+
+REPORT BACK
+Analyzer re-review of 7077672 with 9cb9b39e.
+
+NOTES
+Saved state gains one small value, aibuddy/host/committed. It needs no
+schema migration: it is absent until the first step that changes state,
+and it only matters within its own run.
+No real llama-server or browser validation is claimed.
+The local llama.example.json5 change is still not part of any commit.

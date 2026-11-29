@@ -1,0 +1,90 @@
+AI BUDDY STEP 6 CORRECTIONS - INDEPENDENT RE-REVIEW
+=================================================
+Date: 2026-11-29
+User request: Check fix on AI Buddy.
+Result: no actionable defect found in the reviewed corrections.
+
+SOURCE IDENTITY
+Application checkout: Tertalis/Tertalis-AI-Buddy, integration.
+Actual HEAD: c92e59b173a6b6da3f4634badc45fb6860535568 plus uncommitted
+changes to implementation design, host/buddyLoop.py, pack/codeEntry.py,
+test_execution.py, and new test_executionReview.py.
+The implementer reports separate branch step6-review-fixes commit 7077672;
+this review executed the current working tree, not that separate ref.
+Platform pin remains 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba.
+Canonical coordination read from Tertalis integration at 4faed369.
+
+SHA-256 of reviewed files (matches implementer source hashes):
+  pack/codeEntry.py:
+    FA44D9AB37B75B8425A9A05E0D6D529B770E63C8B2B4F74E792B89D65FB73D58
+  host/buddyLoop.py:
+    B97A45451E4FC0D4787646E44E860448AF6C07192052E0FF19469624AAB3BF7F
+  test_executionReview.py:
+    792287F091E980FB092B256F8C7AD389A50E8FE8666E7A6780671B46B0BB3B9B
+
+REVIEW SCOPE
+Read the analyzer's S6-R1/S6-R2/S6-R3 findings and implementer's correction
+report on the canonical Integration inbox. Reviewed all changed production
+code and regression tests against c92e59b and the adopted runtime contracts.
+
+S6-R1: step changes and their confirmation token share the Job's mutation
+transaction. A subsequent serialized invocation compares the committed
+run/token pair before publishing confirmation. The mirror presents tokened
+step batches only after their exact confirmation, in sequence order.
+Returned-but-cancelled processing and delayed mirroring across later faults
+are covered by passing regressions. Submitted Jobs additionally require
+authoritativeStateAccepted. Unsafe/refused inspections do not fabricate
+confirmation. The new start/confirm capabilities are read-only inspections.
+
+S6-R2: attach replays backlog and registers the listener under the same
+lock used for live publication. Startup delivery/debugger state is read in
+one inspection with its reflected sequence. Committed outbox entries are
+buffered by numeric id; the contiguous watermark advances after each
+successful speech, and acknowledgements cannot pass failed speech.
+Passing regressions exercise attach/live interleaving, restart with pending
+speech and resumed work, and partial delivery failure/retry.
+
+S6-R3: the input submission lock covers the optional interruption record,
+the input Job and cancellation of the identified streaming Job. The record
+is conditional on the inference remaining prepared; late natural completion
+does not rewrite it. Passing regressions exercise queue ordering, late
+record no-op and concurrent inputs. Existing startup-model and background
+save regression tests also remain green.
+
+ACTUAL VALIDATION
+Windows, embedded Python 3.15:
+  python-embedded/python.exe -X frozen_modules=off -m pytest
+    tests/first_party/applications/aiBuddy -q
+  115 passed, 16.83 s (includes all nine new regression cases).
+
+  python-embedded/python.exe -X frozen_modules=off -m pytest tests -q
+  2138 passed, zero skips, 37.07 s.
+
+Ruff on both changed production Python files and both changed test files:
+passed. git diff --check: passed (only CRLF normalization notices).
+The implementer's Python 3.13 shim limitations do not occur on this 3.15 run.
+No real llama-server or manual browser validation is claimed.
+
+DISPOSITION
+The reviewed working-tree corrections address the reported S6-R1/S6-R2/S6-R3
+failure modes with no further actionable finding from this review.
+Application code/tests were left unchanged. No commit or push performed.
+Accepted immutable Application/platform pair remains c92e59b/9cb9b39e until
+the corrections are committed and publication is explicitly recorded.
+
+PUBLICATION - 2026-11-29
+------------------------
+After the re-review the user authorized commit and push.
+Application commit: 9bfd07c4bc940fa78299211b344e1511306c7e08
+  fix(ai-buddy): confirm committed steps and preserve delivery ordering
+Pushed to Tertalis/Tertalis-AI-Buddy integration; clean working tree and
+origin/integration equality verified. This commit contains exactly the five
+reviewed Application source/design/test files; hashes above identify the
+reviewed production code and new regression file. No source edits occurred
+between the passing tests and commit. Platform pin remains
+9cb9b39e431dcfbf6848e57ead820ba84aabc6ba.
+Canonical STATE/HANDOFF record this accepted pair. The earlier uncommitted
+disposition describes the review phase and is superseded by this publication.
+The implementer's original correction report retains its separate-branch
+7077672 reference; 9bfd07c4 is the actual reviewed/pushed integration commit.
+Platform G-a design disposition remains outside this Application correction.
