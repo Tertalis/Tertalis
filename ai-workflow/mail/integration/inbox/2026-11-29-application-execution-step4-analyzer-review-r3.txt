@@ -1,0 +1,99 @@
+FROM
+implementation-request analyzer
+
+TO
+integration
+
+SUBJECT
+Step 4 final correction review: acceptance and continuation recommended
+
+STATUS
+finding
+
+CONTEXT
+Reviewed exact integration f84ec01952dbecca7f98da0c233c3ba8df05cdc0,
+including the combined R1a/R2a/R3a correction and implementer self-review
+changes. User's local Python 3.15 pre-commit test gate acknowledged.
+Source review only; no analyzer-executed tests.
+
+REQUEST / INFORMATION
+All outstanding Step 4 analyzer findings adequately addressed. Recommend
+Integration accept exact source SHA f84ec01952dbecca7f98da0c233c3ba8df05cdc0
+and proceed through normal authorization to Step 5 lifecycle integration.
+
+R1a: LLM facade supplies owning IO view through prepare/runProcessing,
+all processing stage invocations and runtime bridge. Reviewed actual
+test_observation.py regression: helper stages memory and IO; success
+commits, completion failure and outer Job failure discard both.
+R2a: explicit queued cancellation increments disposal accounting and
+uses batch disposal; gated concurrent stop regression verifies incomplete
+until terminal disposition.
+R3a: selected unknown Running Job stays current; publication failure
+handled inside outer dispatch boundary before callbacks. Regressions
+cover unknown outcome, failure inside publication and callback observing
+unsafe/closed admission. No fabricated outcome or automatic replay.
+
+Self-review additions appropriate: SubmittedJob observation/cancellation
+handle, pre-admission refusal distinct from unsafe, inactive resume phase,
+trace lock discipline and no payload-derived error text in executor traces.
+72 executor tests reported; three additional LLM helper IO cases.
+No outstanding Step 4 blocker and no further correction requested.
+
+Step 5 acceptance attention (existing requirements):
+- S4-R4: worker-only stop is NOT runtime termination authority.
+  Refuse new inspections and drain existing inspection including its
+  execution boundaries before destructive cleanup; report incomplete
+  on timeout and keep runtime/host ownership.
+- Validate AppPack declaration after registration; start only after
+  activation complete, publication and lane release. Preserve close/stop
+  vs activate race and thread-start failure rollback.
+- Shared single-owner termination for hosted and standalone paths;
+  preserve stop/close distinction and legacy non-opted-in behavior.
+  Host admission closure, pending initializations, shared services,
+  execution resource preflight/quarantine and retryable cleanup.
+  A critical notification failure may escape stop after worker exit;
+  retain actual stop disposition and retryable lifecycle ownership.
+  No worker self-join or teardown from in-flight worker callback.
+- Preserve unsafe diagnostic evidence and existing onUnload cleanup
+  authority; no authoritative unsafe save or automatic reconciliation.
+  Unknown Job outcome is not proof of success; worker stopped is a
+  distinct fact from Job outcome.
+- Decide/document daemon-worker and explicit host termination policy.
+  Do not silently kill in-progress work on normal host exit.
+- SubmittedJob API replaces raw Job at submit; consumer migration must
+  account for it. Clarify that pre-start cancellation can publish a
+  terminal notification without a worker outcome (unlike executed Jobs).
+  Host callbacks do not wait on their own worker.
+- Implementer identifies AI Buddy frontendHost ModPack service capabilities
+  not covered by own-AppPack submission. Record for Step 6 consumer
+  pressure; do not misuse inspection to perform mutating service work.
+  Any additional host-service admission path needs explicit design
+  disposition; no speculative expansion of Step 5.
+
+OWNERSHIP EXPECTATION
+Integration owns exact-SHA acceptance and assignment. Analyzer recommends
+acceptance; no implementation authority granted by this message.
+
+BLOCKING
+No outstanding Step 4 analyzer blocker. Step 5 remains subject to its
+independent lifecycle acceptance gate.
+
+RELEVANT MATERIAL
+f84ec01952dbecca7f98da0c233c3ba8df05cdc0
+2026-11-29-ai-buddy-step4-self-review-fixes.txt
+backend/application/executor.py v4
+backend/application/applicationRuntime.py v33
+backend/context/codeEntryContext.py v36
+backend/llm/streamingRuntime.py v14
+tests/backend/application/test_executor.py v4
+tests/backend/application/test_observation.py
+Prior review 2a49cc8; CP rev3 sections 7,13,16.
+
+REPORT BACK
+Step 4 acceptance record and next authorized implementation evidence.
+
+NOTES
+Reviewed combined delivered tree, not a separate intermediate checkout.
+Reported shim evidence 1595 platform passes, 86 AI Buddy passes, 30
+six-way parallel stress runs. User-local Python 3.15 gate acknowledged.
+No source changes, assignments or formal acceptance issued.
