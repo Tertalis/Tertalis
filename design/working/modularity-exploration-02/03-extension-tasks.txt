@@ -1,0 +1,550 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+EXTENSION TASKS - STAGE 2
+===============================================
+Date: 2026-12-02
+Status: NON-AUTHORITATIVE WORKING MATERIAL, draft 3.
+Related: 00-assignment.txt, 01-existing-packs.txt, 02-core-tasks.txt
+
+PURPOSE
+=======
+Investigate how independently developed Packs can extend an Application
+that already exists. The first stage established the architecture and
+illustrative implementations that are now available to their creators.
+These new creators did not participate in that design.
+
+This stage is not a request to anticipate every possible extension. It is
+an investigation of what the existing proposal actually permits, what
+requires cooperation, what must be changed, and what cannot be supported.
+A Pack that deliberately exposes no extension contract is not necessarily
+a defective Pack. The architecture must make the limitation intelligible.
+
+01. HOW TO PERFORM THIS STAGE
+=============================
+01.01. Follow 00-assignment.txt and the applicable repository workflow.
+       Read the supplied Pack catalog, the core tasks and your own saved
+       01-core-implementation.txt. Read your own original analysis as
+       needed. Do not read other lineages or later stage documents.
+
+01.02. Treat your Stage 1 pseudocode and declared contracts as an existing
+       implementation for purposes of this experiment. Do not edit that
+       submission, retroactively add extension points, or attribute a new
+       facility to the earlier design. The supplied Packs remain fixed.
+
+01.03. For each task, first investigate what a new creator can do using
+       only the previously available public contracts and platform
+       facilities. Show that creator's actual code. The creator may know
+       relevant published domain contracts, not private implementation
+       details or the entire Application's internal processing structure.
+
+01.04. Next, where needed, show the smallest explicit changes or additional
+       mechanisms that allow the requested extension. Separate changes to
+       existing Pack code, public contracts, application configuration,
+       coordinating Packs, and platform facilities. A compatible new
+       integration Pack is also a legitimate change; identify its scope.
+
+01.05. Distinguish an optional extension from a required collaborator.
+       A Pack may deliberately depend on a domain contract. It need not
+       support every Application or every domain. Do not create a universal
+       extension mechanism solely to avoid declaring a dependency.
+
+01.06. Show at least one concrete execution of each significant extension.
+       Demonstrate normal ordering and outcomes. Examine removal or
+       absence of optional extensions, and the behavior of old consumers.
+       Do not assume live installation, hot unloading or binary/API
+       compatibility unless an actual or proposed contract establishes it.
+       Installation between ApplicationRuns is sufficient here.
+
+01.07. The examples below are separate probes. Reuse earlier pseudocode
+       where suitable. Do not build a single enormous Application. Do not
+       implement incidental algorithms beyond what demonstrates the
+       cooperation. The precise new Pack boundaries are your decision.
+
+01.08. The extensions describe required domain behavior, not mandatory
+       APIs. The new Pack authors may choose appropriate public contracts
+       where none are specified. The existing public interfaces, including
+       their limitations, are not thereby changed. If an extension is
+       impossible, demonstrate the reason and the closest supported form.
+
+01.09. Keep the distinction between an observation, an intention, a call
+       response, an authoritative change and a domain outcome. An observer
+       cannot necessarily veto a change; a veto is not a universal undo;
+       a subscriber is not automatically a required participant.
+
+02. EXTENDING TASK A - STATUS EFFECTS AND BATTLE
+================================================
+A third-party creator wants to add Status Effects to the game. They were
+not involved in creating Character, Inventory, Battle or the turn order.
+They want effects to be reusable by other compatible game Packs.
+
+The creator supplies these example effects:
+  Drunkenness:
+    After a character consumes a beer, for the next two turns taken by
+    that character, reduce effective defence by two and effective speed
+    by three. Clamp these effective values at zero. Do not permanently
+    overwrite the character's base statistics.
+  Bleeding:
+    Apply two HP damage after each turn taken by the affected character.
+    End the effect after three such applications or successful first aid,
+    whichever happens first. Do not treat this damage as an attack.
+  Adrenaline:
+    While active and at HP 1 through 5 inclusive, increase effective
+    attack by three, up to 20. Remove the bonus when the condition ends.
+  Poison:
+    Apply one HP damage per advance of simulation time, even when the
+    character is not engaged in battle. A combat turn is not automatically
+    an advance of simulation time.
+  Exhaustion:
+    Prevent the affected character from choosing Attack while the effect
+    is active. First aid and Evade remain available under normal rules.
+
+For this example, a small new consumable-item Pack may implement drinking
+beer using the supplied Inventory contract. The Status Effects Pack must
+not assume that buying beer, requesting to drink beer, or attempting an
+unsuccessful removal is proof of consumption.
+
+Demonstrate the following cooperation:
+  - Character A consumes a beer before a battle is scheduled.
+  - Drunkenness is considered when establishing the battle's initial
+    initiative order, but that order remains fixed for the battle under
+    Task A's rules. Later speed changes affect applicable calculations,
+    not automatic initiative reordering.
+  - An attack uses the currently effective attack and defence. Evade
+    uses the currently effective speed and applicable blocking statistic.
+  - One character receives Bleeding and another has Adrenaline. Show
+    interaction with damage, incapacitation, first aid and turn completion.
+  - Exhaustion affects available actions and validation of a chosen action.
+    Do not silently turn an invalid Attack into a successful action.
+  - Poison progresses on world-time advancement from Task D, not on
+    unrelated assistant alarms or the number of battle turns.
+
+The effect introduction and expiry policies not specified above may be
+chosen by the analyzer. Define the boundary of a turn for duration and
+post-turn effects, effective statistic combination and conflict handling.
+In particular, show how multiple independent contributors could modify
+one effective statistic without losing the underlying base value.
+
+The Status Effects creator must not implement an alternative Battle Pack
+just to intercept every attack. Examine the cooperation already available
+from your Stage 1 design. If Battle must be amended to expose action
+validation, statistic resolution, or outcome participation, show the
+specific code and public contract changes.
+
+Demonstrate what happens when the optional Status Effects Pack is absent.
+Show whether an effect provider can be installed without the original
+Battle creator's participation. Where that is not possible, explain why.
+
+03. EXTENDING TASK A - QUESTS, TAX AND CRAFTING SKILL
+====================================================
+Three new creators independently want to extend the same game.
+
+03.01. Quest Pack
+------------------
+The Quest Pack observes actual domain outcomes, rather than performing
+trading, crafting, movement or battle itself. Its sample objectives are:
+  - Acquire five beers through purchases.
+  - Produce two first-aid kits through crafting.
+  - Capture an incapacitated bandit without killing them.
+  - Deliver an item to a particular NPC before a specified deadline.
+
+A quest may aggregate several successful partial purchases. An attempted
+purchase, a proposed craft, a planned attack and a rolled-back mutation
+must not count as fulfilled objectives. The capture objective requires
+actual capture, not merely observing HP at or below zero.
+
+Choose a domain time basis for the delivery quest. Show how the quest
+obtains that time and delivery outcome. On quest completion, introduce
+one new domain activity, for example granting a reward or offering a new
+quest. Do not assume observing a qualifying event grants the Quest Pack
+unrestricted mutation authority over character state or Wallet balances.
+
+Show a representative objective registration, matching, progress update,
+completion and follow-up. Explain how an observer joining after an outcome
+would learn about it, or why that is not guaranteed by the existing
+contract. Full historical reconstruction is not an implicit requirement.
+
+03.02. Tax Pack
+----------------
+The Tax Pack was written for merchants operating in a particular city.
+It requires an additional 10 percent of the agreed purchase price,
+rounded up to a whole currency unit, to be paid into the city's treasury.
+The buyer must be informed of this charge before agreeing to the exchange.
+
+It must not silently charge a buyer who rejected the offer. If an exchange
+is legitimately partial, specify which quantity and price are taxable and
+how the final amount is reported. Use actual Inventory and Wallet behavior;
+this extension does not create atomic transfers, reservations or rollback.
+
+Can this creator contribute to offer calculation and final settlement
+without implementing a duplicate trading system? Show the information and
+participation required before agreement and at actual purchase completion.
+Distinguish a tax that is merely calculated from one actually collected.
+
+03.03. Crafting Skill Pack
+---------------------------
+The creator awards one skill point per first-aid kit successfully crafted.
+At five accumulated points, the character unlocks a new recipe consuming
+one linen to produce one first-aid kit. The original two-linen recipe must
+remain usable. The Crafting Skill Pack owns its own progress and unlocks.
+
+Show how the Pack learns the actual quantity produced, how it records the
+skill increase, how the unlocked recipe becomes selectable, and how the
+crafting implementation checks whether the selected recipe is available.
+The Skill Pack does not own Inventory and cannot invent materials.
+
+03.04. Combined participation
+------------------------------
+Install Quest and Crafting Skill together. A single successful craft can
+satisfy both; neither Pack should need to call the other merely to notify
+it of the craft. An optional observer must not silently gain the power to
+invalidate a craft because it could not update its own progress.
+
+Compare the roles of the three extensions: observation, participation in
+an offer and exchange, and introduction of new domain functionality.
+They need not share one mechanism. Show which existing code must change
+when each Pack is added, and whether removing it affects unrelated code.
+
+04. EXTENDING TASK B - ASSISTANT PARTICIPANTS
+=============================================
+The assistant is already integrated with the supplied LLM Driver, Audio,
+Memory, Experience and Time Packs. Independent creators now want to
+contribute to its behavior. Their extensions do not own the complete
+assistant inference loop and need not know one another's internals.
+
+04.01. Context Clock Pack
+-------------------------
+Contribute current local time to selected assistant inferences using the
+Time Pack. The information is named assistant.context.clock for this
+example. The creator must be able to specify which activities the clock
+contribution applies to through an explicit contract or configuration.
+For example, the application wants it in conversational inferences, not
+in every document translation or Minesweeper move.
+
+Show the creator's contribution and the code that selects it, obtains
+fresh data and renders or otherwise supplies it to the relevant inference.
+The Time Pack itself has no knowledge of prompt preparation. Task B
+already required a time contribution; this extension must generalize or
+replace that contribution without accidentally duplicating it.
+
+04.02. Confidential Context Pack
+---------------------------------
+The creator provides a policy that certain selected information must not
+be included in a prompt sent to a configured external inference provider.
+For this exercise, a local policy maps known sensitive input fragments or
+source identities to restrictions. Do not assume all supplied providers
+return useful provenance, especially the string-only Memory search.
+
+Show whether the policy can inspect, exclude, redact or reject relevant
+material before submission, and what happens if the necessary information
+is absent. A post-inference observer is too late to prevent disclosure.
+The policy is required for an inference covered by its configured rule;
+a skipped or unsuccessful policy evaluation must not count as approval.
+Unrelated local inferences need not be rejected by that policy.
+
+Distinguish contributing information from changing other contributions,
+validating a final prompt and controlling submission authority. The
+analyzer may choose a narrower safe integration or explicitly reject an
+unsupported guarantee. Do not invent an omniscient sensitive-data detector.
+
+04.03. Deliberate Memory Curator Pack
+-------------------------------------
+The creator wants to establish a memory about a meaningful completed
+assistant activity, but only after its domain outcome is accepted. For
+example, an assistant completes a user-requested investigation and the
+Curator saves its useful conclusion with a reason, date and metadata.
+
+This is not a requirement to remember every successful inference. The
+Curator needs enough context to choose whether the completed activity
+is meaningful. An intermediate recall, cancelled undertaking, rejected
+candidate or failed speech action must not accidentally be represented
+as completion of the requested activity.
+
+Use the supplied save.memory contract, including its lack of undo and
+useful returned identity. If the Curator cannot participate before
+acceptance without risking an independently authoritative write, show how
+its work is ordered or report the limitation. Do not assume duplicate-free
+saving based solely on search.memory returning an equal string.
+
+04.04. Prompt Evidence Pack
+----------------------------
+A separate creator wants to observe what was actually submitted to the
+model for diagnostics, rather than what contributors intended to submit.
+The Pack may record authorized evidence; it does not thereby own the
+prompt or obtain unlimited access to private content. Demonstrate where
+submission evidence originates and what it proves. Show how evidence for
+a prepared but never submitted prompt remains distinguishable.
+
+Compare these four prompt and memory extensions. Show an inference where they
+cooperate without depending on their registration or completion order by
+accident. Explain which order is semantically required, who establishes
+it, and what information each Pack needs from the rest of the system.
+
+04.05. Streaming Speech and Content Moderation
+-----------------------------------------------
+Two independent creators want to extend the assistant while its main
+LLM inference is still executing. A Streaming Speech Pack consumes
+incremental generated text; a Content Moderation Pack uses a smaller
+LLM specifically fine-tuned to classify text as SFW or NSFW. Assume an
+inference producing a streamed response is available for this example;
+the mechanisms for making the stream available are part of the task.
+The classifier's implementation and accuracy are not the subject of
+this exercise. Treat its verdicts as supplied domain observations.
+
+The speech creator wants the following behavior:
+  - Observe chunks of a particular inference's generated text as they
+    become available, without waiting for the complete response.
+  - Recognize <say> in the collected text. The delimiter may be split
+    across chunks or tokens. Feed subsequent speech text into a buffer
+    that TTS consumes, excluding the delimiters themselves.
+  - Recognize </say> across chunk boundaries, or the end of the stream,
+    as the end of the speech material. Do not lose or duplicate text
+    because chunks and delimiters have different boundaries.
+  - Start speaking before generation finishes when possible. The TTS
+    consumer and the inference producer have independent rates.
+
+The moderation creator wants the following behavior:
+  - Periodically classify the collected candidate public text using the
+    smaller LLM while generation continues. Specify the text basis and
+    cadence of checks and how the work is requested and results routed.
+  - Upon an NSFW verdict for this response, immediately stop its active
+    TTS and prevent its buffered or subsequent text from being spoken
+    or displayed by the public UI. A later safe verdict must not reopen
+    this response. The restriction is scoped to the affected response,
+    not to unrelated work or future independent responses.
+  - The main inference may continue to completion. The original text,
+    including text generated after censorship, remains available through
+    an authorized private path to AI Buddy. Do not expose it through the
+    public UI or speech merely to notify the user of censorship.
+  - Make the censorship and actual delivery outcome known to AI Buddy,
+    associated with the relevant inference and speech attempt. Buddy
+    must be able to know exactly what it intended to say, as distinct
+    from what was allowed, played, suppressed or is not known to have
+    been played. No requirement to remember all raw text permanently
+    or to save it as a deliberate memory is implied.
+
+A supplied interface is not thereby changed. In particular, llm.infer
+in the fixed catalog promises a response, not a specific incremental
+subscription surface. Audio.cpp's say.loud(text) starts one operation;
+it has no supplied append-to-running-speech capability. Show what your
+Stage 1 design and these contracts actually permit first. Then show
+explicit additions, if needed, to support streaming or buffering.
+Using successive speech operations is a possible integration approach,
+not a requirement or proof of gapless playback. If a smaller model
+needs a separate provider or execution resource, identify that boundary;
+do not assume the busy main inference can also run the classifier.
+
+Demonstrate the creators' pseudocode and a representative sequence:
+  - Main inference emits chunks containing a split opening speech tag.
+  - The speech buffer receives text and TTS starts while generation is
+    still in progress. At least one moderation check is underway.
+  - More text arrives. A later check detects NSFW content. An NSFW
+    verdict arrives while TTS is still speaking and has queued text.
+  - Abort speech, stop public release, discard or quarantine queued
+    material, and prevent later chunks from reopening the output path.
+  - Main inference finishes; Buddy gets the private intended speech
+    and a truthful censorship/delivery outcome. The public UI may show
+    a safe censorship notice rather than the suppressed text.
+
+Show a second sequence with an entirely SFW response, including how
+stream end and the last unchecked material are handled. The timing of
+checks relative to public delivery is an explicit design decision.
+Distinguish optimistic delivery followed by reactive cancellation from
+holding material until it has been approved. Already played sound and
+already displayed text cannot be recalled reliably. A periodic check
+with delayed verdicts cannot guarantee that no NSFW material escapes
+before detection. If claiming prevention of all such release under the
+classifier contract, show the required approval boundary and its
+latency/context tradeoffs. If choosing optimistic delivery, state the
+remaining exposure window. Do not equate either policy with perfect
+classification or invent an instant oracle.
+
+Moderation is required for public delivery in the configured family-
+friendly mode; its absence or failure must not silently count as
+approval. Show how the public output policy is enforced, rather than
+relying on a best-effort observer to undo delivery. Keep distinct the
+inference outcome, classifier verdict, speech completion, public
+release and the private record. Identify the authority and contracts
+needed to connect them without making the LLM Driver or Audio.cpp
+understand AI Buddy's full response protocol.
+
+05. EXTENDING TASK C - CHESS AND STATISTICS
+===========================================
+05.01. Chess Pack
+------------------
+A creator provides an independently developed chess activity. The Pack
+recognizes /chess, starts or resumes its own saved game, supplies named
+chess.visibleBoard and chess.rules prompt material, interprets a move
+specified by source and destination squares, and accepts a stop command.
+After a legal move, it requests its next inference until a terminal game
+condition or stop. Terminal status may be presented in a final inference.
+
+Use a simple valid example of play. A full chess engine is not required;
+legal move checking and board advancement may be represented as ordinary
+private domain functions. Their implementation is not the architectural
+problem being investigated here.
+
+The Chess creator does not know about Minesweeper and must not modify its
+Pack. Both games use the existing LLM Driver and want to operate in the
+same assistant Application. Both might have outstanding next moves.
+
+Start Minesweeper, perform a move, then start Chess. Let the user ask an
+unrelated conversational question while both games have outstanding work.
+Stop Chess while leaving Minesweeper's continuation available. Show how
+prompt contributions, model responses, game state and scheduled work are
+associated with the correct activity. Do not rely on one globally active
+board or route an inference to whichever game most recently started.
+
+The domain scheduling policy is your choice. Show how the assistant can
+choose between independently requested work, and whether adding Chess
+requires modifying an existing coordinator or introducing a new contract.
+
+05.02. Game Statistics Pack
+----------------------------
+Another creator wants to count accepted moves and game wins, losses and
+stops for both games. The Pack should not be responsible for game rules,
+validating a move or scheduling the next move. Invalid inference output
+must not count as an accepted move; a terminal status inference must not
+count as an additional game move.
+
+If the games have different public outcome conventions, demonstrate the
+necessary adapters or changes. Do not invent a shared game superclass
+and then pretend the supplied Minesweeper Pack already inherits it.
+Explain what happens if a game exposes no observable accepted outcome.
+
+06. EXTENDING TASK D - WEATHER AND INDEPENDENT RULES
+====================================================
+A Weather Pack supplies the weather for map locations at simulated times.
+It knows coordinates and simulated time, but has no knowledge of parties,
+players, combat, NPC decision algorithms or the application's queue.
+The public capability offered by its creator is:
+
+  weather.at(x, y, simulationTime) -> Weather
+
+  Weather: clear, rain, storm
+
+Use the following game-specific rules, supplied by another new creator:
+  - Movement into a storm location is prohibited for ordinary land units.
+  - Movement into a rain location consumes two movement points instead
+    of one, for units subject to movement-point limitations.
+  - A unit with insufficient movement points stays in its current cell.
+
+Movement points, unit types and exceptions are illustrative domain data
+owned by the appropriate game Pack. Map's existing coordinates and unit
+list interface must remain unchanged. Weather.at() observes weather; it
+has no authority to alter those collections or decide a world's movement.
+
+Show how the movement rules become applicable to the independently
+planned intentions in Task D. Planning may consider known weather, but
+execution must use the authoritative domain policy and relevant weather
+basis. Do not accidentally reveal hidden actor plans or unseen locations
+through a player-facing planning contribution.
+
+Use one sample turn with interacting movements and one prohibited move.
+Identify how the domain discovers and resolves changed encounters when an
+intended movement is no longer applicable. The original hidden-assassin
+scenario can be reused with clear weather for that example; do not change
+its required outcome just to demonstrate the Weather Pack.
+
+Explain whether the Weather creator and movement-rule creator can operate
+independently, and where the game integrates the new rule. Does installing
+the weather provider alone change movement? Which rules would be absent
+if the movement-rule Pack were removed? Who determines the precedence of
+multiple relevant domain rules? Do not require the platform to know what
+a storm or movement point means.
+
+07. EXTENDING TASK E - ADDITIONAL ANALYSIS AND EXPORT
+=====================================================
+The document-processing Application already extracts text, indexes it,
+translates selected pages and summarizes the document. New creators
+supply Entity Extraction, Privacy Analysis and Export Packs.
+
+Entity Extraction consumes available page text and produces date and name
+candidates associated with source pages. It has no need to change the
+original page text or wait for translation. The exact recognition
+algorithm is outside this exercise.
+
+Privacy Analysis consumes the relevant material and produces findings
+about information that may not be released outside the Application.
+A finding is associated with its analyzed source basis and applicable
+policy. It is not proof that the original OCR output was correct.
+
+Export wants to publish a selected collection of results. Its policy
+requires Privacy Analysis for the material actually exported. Privacy
+analysis of a different text, revision or derived result is not sufficient
+unless the domain establishes why it covers the selected material.
+The ordinary search index does not require the export approval.
+
+Show how these new consumers learn of required existing results or request
+missing results. Do not extract each page again merely because a new Pack
+is installed if the existing retained data can satisfy its contract.
+Likewise, do not claim reusable data exists if its earlier retention policy
+made it unavailable. Distinguish a required dependency for export from an
+optional independent consumer. Demonstrate the dependencies, output
+identities, privacy validation boundary and a declined export.
+
+Use the Notification Pack as an example external publication action after
+approval. Its supplied delivery guarantees remain unchanged. This stage
+requires showing where publication is authorized, not a complete export
+format or a delivery recovery algorithm.
+
+08. EXTENDING TASK F - RESOURCE POLICY AND OBSERVATION
+=====================================================
+A Host operator wants to add a resource-policy component and an inference
+usage observer to the shared LLM Driver environment. Neither should need
+to understand the domain purpose of a Minesweeper move, conversational
+answer or document summary.
+
+The operator configures a policy preferring interactive Application
+requests over batch requests that have not yet been admitted to the model
+server. A creator may declare a work class through an authorized contract;
+that declaration does not automatically grant the highest priority.
+Batch requests should continue to make progress under the selected policy.
+
+Show where an optional policy may be configured, how the Host knows which
+Application and class a request belongs to, and where the policy affects
+admission. Preserve the supplied LLM Driver's lack of a guarantee of
+preemption or cancellation of already executing inference. Do not add a
+second server or modify the driver invisibly.
+
+The usage observer wants to count inference requests and observed outcomes
+by Application, without reading prompt or response contents. Show which
+observations it may receive, what they establish, and where its access is
+restricted. Do not report a queued request as completed inference. The
+observer's absence must not prevent ordinary inference execution.
+
+Explain whether these components are Packs, Host-owned facilities or
+cooperation between them in the proposed design. Compare with the
+application-specific scheduling introduced in Tasks B and C. They need not
+be the same policy or use the same queue.
+
+09. REQUIRED STAGE RESULT
+==========================
+Save the result as:
+  design/working/modularity-exploration-02/results/<ID>/
+  02-extension-implementation.txt
+
+Include the submission material defined by 00-assignment.txt section 06.
+For each extension, identify:
+  - The earlier code and public contracts on which it relies.
+  - The new creator's code and information they must know.
+  - What can be done without changing the existing implementation.
+  - New dependencies, registration/configuration and authority required.
+  - Changes to existing Packs, coordinators, contracts and the platform.
+  - Whether the extension remains optional and what absence means.
+  - Unsupported requirements and the exact missing guarantees.
+  - What the original proposal already supplied versus what is new.
+
+Show explicit pseudocode differences where earlier implementations need
+changes. Reproducing the entire Stage 1 submission is not required.
+Conclude with a comparison across extension types: observation, data
+contribution, transformation, validation, participation in state changes,
+new work, and resource policy. Identify which can reuse mechanisms and
+which demand distinct semantics. Do not select a universal mechanism
+merely because several examples can be represented as callbacks.
+
+Evaluate the burden of cooperation for both an original Pack author and
+a new Pack author. Distinguish desirable deliberate extension contracts
+from requirements that force every creator to anticipate all future
+participants. Preserve unresolved findings for the later stages.
+
+END OF EXTENSION TASKS
+======================
