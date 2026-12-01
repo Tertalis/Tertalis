@@ -1,0 +1,3393 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+STAGE 1 - CONSTRAINED CORE IMPLEMENTATION EXERCISE
+=================================================
+Analyzer: ChatGPTActualHigh
+Date: 2026-12-01
+Status: NON-AUTHORITATIVE EXPLORATORY WORKING MATERIAL.
+Stage: 1 only. No subsequent stage inspected or undertaken.
+
+Repository: Tertalis/Tertalis, integration
+Input baseline: 0b0ef18cf191f11188723aef4a62ee807f41d5b2
+Input documents at that ref:
+  design/working/modularity-exploration-02/00-assignment.txt (draft 1)
+  design/working/modularity-exploration-02/01-existing-packs.txt (draft 1)
+  design/working/modularity-exploration-02/02-core-tasks.txt (draft 2)
+  design/working/processing-orchestration-scenarios-01.txt (rev 2)
+  design/working/processing-orchestration-scenarios-01-
+    ChatGPTActualHigh.txt (rev 1; originally 49c1996dbd46aada2f29e1bb1ea4c284aeafba52)
+The line break in the last path is only presentation.
+
+This is illustrative creator-facing pseudocode, NOT executable source,
+an implementation assignment, a contract adoption or test evidence.
+All fourteen supplied Pack interfaces remain fixed. Some supplied Packs
+are not needed in a particular example. The concrete providers are
+hypothetical. No other analyzer's analysis or submission was read.
+
+CONTENTS
+========
+01. Starting architecture, exercise notation and cooperation substrate
+02. Task A - characters, trade, crafting, movement and battle
+03. Task B - assistant, memories, speech, alarm and movea
+04. Task C - independent Minesweeper participant
+05. Task D - simultaneous simulation with independent actors
+06. Task E - document extraction, index, translation and summary
+07. Task F - independent Applications using a shared LLM driver
+08. Cross-task assessment and exact additions/limitations
+09. Continuation, verification and repository coordination
+
+01. STARTING ARCHITECTURE
+=========================
+
+01.01. Original proposal being tested.
+
+The original analysis, especially 09.01, 10.01-10.10 and 13.03,
+recommended ordinary owner procedures as the baseline, not a universal
+graph or pipeline runtime. It distinguished material dependency,
+execution, domain progression, authority, acceptance and evidence.
+
+Retain these original concepts:
+  O1  Input, passive call description, execution request/attempt,
+      response. A stored description is not automatic execution.
+  O2  Owner-controlled progression through ordinary code or explicit
+      state machine; executor handles admission, not domain meaning.
+  O3  Mediated connection to a specific entity's known outcome.
+  O4  Conditions/queue requests and explicit collection/closure over
+      a roster; not a universal trigger or workflow language.
+  O5  Recoverable owner work records and compact acceptance units;
+      no transaction held merely because a peer is absent.
+  O6  Domain-owned resolution, pure candidate deltas and explicit basis.
+  O7  Explicit effect admission and reconciliation; independent
+      irreversible provider effects not undone by caller rollback.
+  O8  Scoped grants and cleanup separate from ordinary participation.
+
+These are a proposal, not claims about existing platform facilities.
+Stage 1 exercises them in creator code. I first attempt to use ordinary
+procedures, then introduce the minimum missing wiring or report a
+limitation. I do not replace supplied contracts to simplify examples.
+
+01.02. Status notation.
+
+  [D] Demonstrated as ordinary domain pseudocode assuming stated wiring.
+  [C] Conditional on explicitly stated assumption or provider mapping.
+  [P] Requires a proposed platform/adapter facility, not known implemented.
+  [X] Stronger requirement impossible under supplied contracts alone.
+  [?] Unspecified or unresolved; no guarantee asserted.
+
+Every example is pseudocode, even [D]. Names such as invoke, post,
+bind, commitOwn and expose below are invented notation for this exercise.
+Existing supplied signatures are written exactly as supplied where
+invoked. A language-independent semantic contract, not Python sharing
+the same process, is the intended boundary. Native code may use
+appropriate adapters, provided the observed behavior is preserved.
+
+Current design context:
+  DA-16 distinguishes runtime Services from mediated, named/versioned
+  Capabilities; DA-30 requires a fresh Pack-bound ModCallContext and
+  invalidates retained contexts. DA-14/29 distinguish plan preparation
+  and activation from permission grants. DA-19/24 distinguish Job and
+  orchestration/mutation authority. DA-31 distinguishes ambient Hook
+  participation from event notifications and explicit capability calls.
+  design/area/flow.txt and memory-value-system.txt establish authority,
+  recovery, communication and durability distinctions. These are design
+  references at the input baseline, not a declaration that all surfaces
+  below already exist. The design-reconciliation STATE describes
+  current gaps, including partial context facades, incomplete generic
+  pipeline and SaveBundle. Application execution checkpoint section 10
+  provides a process-local done callback model; 9.03 lists long waits
+  off the lane as future. Current work is not a new implementation audit.
+
+01.03. Activation and explicit dependencies.
+
+Example notation for a new Pack:
+  Pack Battle:
+      requires [Character.read, Character.apply, Party.read,
+                Party.finishBattle, Game.EndOfGame,
+                inventory.get, dice.roll, dice.shuffle,
+                interaction.ask]
+      provides [battle.start, battle.answer, battle.step]
+      activation:
+          register capabilities named above
+          bind permitted work kind UnitBattle -> battle.start
+
+An AppPack's selected activation plan binds requirements to actual
+providers and compatible interfaces. Missing required provider/binding
+fails activation or disables the explicitly optional feature. It is
+not solved by locating any similarly named object at runtime.
+
+Each invoke uses a mediated capability target selected in the plan,
+with the current calling principal, Application and granted operation.
+A caller can receive a handle without receiving the provider's raw
+Service or authority to access other handles. Provider author registers
+its implementation, not the consumer's business logic. Independent
+authors need to agree on their public contracts; they need not share
+private implementation or know other consumers.
+
+A local illustration can use actual native objects for supplied
+object-shaped interfaces, when adapter and trust permit. For another
+language, map each handle to provider instance + Application scope +
+opaque runtime handle ID + permitted operations. Calls to .units.add,
+.remove, .abort, .onFinish, etc. must retain the observable semantics.
+The following exercise does NOT assume those handle IDs persist, are
+valid across restart or can be forwarded to arbitrary Applications.
+A proxy cannot invent an atomic operation missing from its provider.
+
+[P1 NEW DETAIL] A handle/callback binding contract was not concrete in
+the original proposal. We need scoped mediation of object operations,
+callback lifetime, owning endpoint identity and invalidation. An
+implementation may use a local object in one adapter; stable semantic
+identity across runtimes is a separate capability, not supplied.
+
+For Map Unit and Location, an illustrative live ObjectKey is needed
+so Map's returned Unit can be associated with the same party on later
+enumeration and when UnitBattle dispatches. Native reference identity
+within the session is sufficient if stable for that session. A proxy
+needs equivalent identity. The catalog does not promise persistent
+unit IDs, handle reconstruction or equality semantics across calls.
+If the provider returns uncorrelatable objects even within a session,
+the association below cannot be implemented without a provider contract
+or adapter identity facility. Do not invent Unit.id or Unit.move.
+
+01.04. A deliberately modest owner/execution vocabulary.
+
+  Call(target, input, options={})              # passive description
+  invoke(target, input)                        # authorized ordinary call
+  submit(ownerKey, call, replyEndpoint, token) # admitted work request
+  post(mailbox, kind, payload, cause)           # new queued work/event
+  onTerminal(job, endpoint, correlation)       # one live outcome interest
+
+For small local operations, direct invoke is enough. An invocation may
+return a supplied handle, not a completed effect. For long operations,
+submit creates a request identity, dispatches under the target grant,
+and eventually sends a typed response/outcome to the named owner
+endpoint with its correlation. The executor does not interpret text,
+trade, a game plan or a document's completeness.
+
+Owner state examples use commitOwn(update): a short transaction over
+ONLY the declaring Pack's granted owned state (or a mediated call to the
+relevant state-owning Pack), accepted by the owning orchestration.
+Reading/writing another Pack's internal state is not implicit. No
+provider side effects inside this notation are made reversible.
+
+The lane serializes admitted domain handler steps in one Application
+for the illustrated owner. A handler does not hold a lock or its
+transaction while waiting for a long model call, extraction or human.
+When its response arrives, a new admitted handler validates phase,
+generation and authorization, and decides what to do. Work in a different
+Application need not wait for this lane.
+
+Here is the concrete minimum for live continuation. This is a proposed
+mapping of O2/O3, not a promise of actual APIs:
+
+  # Runtime side, not every creator's code:
+  bind(owner, kind, endpoint, schema, permittedSenders)
+  post(owner, kind, data, cause, authenticatedSender):
+      check owner, binding, schema and sender grant
+      queue.append(Envelope(owner, kind, data, cause, sender))
+
+  dispatch(envelope):
+      endpoint = selectedBinding(envelope.owner, envelope.kind)
+      validate current activation/permission
+      invoke endpoint with fresh context of its owning Pack
+      publish known handler outcome after its boundary exits
+
+  # Off-lane work:
+  submit(owner, Call(capability, input), reply, token):
+      id = newRequestId()
+      accept own request record if recovery promised
+      admit per grant/resource policy; bind actual capability and input
+      run capability without holding waiting owner's mutation lane
+      observe response OR error under id
+      post(owner, reply, (id, token, observedOutcome), cause=id)
+
+In the simple live examples, post is a process-local queue submission;
+it can fail if owner ended. When a provider supports live callbacks, the
+adapter registers a small trampoline containing only stable endpoint
+identity, owner, correlation and permissible callback payload schema.
+It copies/mediates the payload, posts into the owner queue and returns.
+It never uses a stale ctx or directly mutates owner state. If callback
+fires inline during registration, the posted work is still handled
+later by the owner after the registration step exits. No synchronous
+wait inside a callback for the lane it needs. This is the necessary
+wiring for Audio, interaction, alarms and extraction, not a universal
+durable callback guarantee.
+
+  endpointCallback(owner, kind, token):
+      # platform-registered callable, valid while registration live
+      return callable(event):
+          post(owner, kind, (token, copyAllowed(event)), cause=token)
+
+For Job terminal observation, use live registration that sees an
+already terminal eligible Job, as in application-execution checkpoint
+section 10, or a provider-specific outcome query plus race-safe
+registration. Not every supplied Job promises identical surface syntax;
+onTerminal is an adapter to the exposed outcome, not a change to the
+Job contract. If a Job provides no race-safe observation at all,
+polling an observable terminal status/result is an alternative if
+available; otherwise reliable completion delivery is missing.
+
+[P2 NEW DETAIL] A real adapter needs the callback-to-fresh-context
+bridge, invocation-safe dispatch and off-lane admission. Original O3
+specified semantic interests, not the mechanics for legacy native
+callbacks. Preserve live vs durable distinctions. For Speech.onFinish
+and Request.onAnswer, late registration is explicitly supplied; ASR
+and alarms supply neither replay nor durable delivery.
+
+01.05. Effect attempts and the limits of recordkeeping.
+
+For a mutation whose repeat is unsafe, a creator can use an owned
+work record around an ordinary provider call:
+
+  recordedCall(operationId, call):
+      assert operationId belongs to the current work owner
+      if record[operationId] has observedResult:
+          return that known response, NOT another provider call
+      if record[operationId] is admitted without known result:
+          return UnknownNeedsAttention
+      commitOwn(record[operationId] = Admitted(call, newAttemptId))
+      # required durability must be established before invoking
+      try:
+          r = invoke(call.target, call.input)
+      except ProviderError as e:
+          commitOwn(record[operationId] = ErrorObserved(e,
+                          effectMayHaveOccurred=True))
+          return UnknownOrReportedError
+      commitOwn(record[operationId] = Observed(r))
+      return r
+
+This is illustrative admission evidence, not an atomic transaction
+with provider effects. Durable-before-entry and retained observed
+response are prerequisites for any restart guarantee. A provider call
+could succeed and the caller fail to store its result. On restart
+Admitted without outcome means reconcile or stop, not retry. Even
+provider error might leave an effect, absent a guarantee to the contrary.
+A completed return of false or a count has the supplied meaning.
+If a durable record cannot be established, fail before effect under
+this strict profile. This is O7 from the original proposal.
+
+For short local live scenarios one can use plain direct invocation
+and truthfully claim only ordinary successful behavior. The pseudocode
+below uses "leg" for a recordedCall of one non-idempotent step, with
+operationId = (workId, stepName, ordinal). Known counts/booleans are
+recorded before issuing the next leg. A compensation is a different
+leg with its own operationId. Records carry actual deltas, not an
+assumption that a trade is atomic. If the required storage guarantee
+is not available, either choose an explicitly weaker live-only profile
+or do not admit a stronger promise.
+
+01.06. Queues and owners are not one concept.
+
+A game queue Qgame is an application-scoped processing queue with
+tail insertion and ordinary dispatch. It respects Map's supplied
+Unit.battle behavior. A serial dispatcher removes the next item only
+after preceding required ordinary work has executed; no priority
+overtaking in the demonstrated FIFO profile. A work item may introduce
+a continuing encounter and yield while awaiting a person; this is
+domain progression, not running every later game action through a
+blocked lane. If full strict completion-before-next applies, the
+game queue stays blocked on that work while independent input/answer
+events can be handled by its owner. The sample uses a harmless
+synchronous item ahead of UnitBattle, avoiding any ambiguity here.
+
+Assistant queue Qassist has a different owner policy, with user work
+ahead of elective game continuation. This does not reinterpret Map's
+FIFO promise. A host LLM admission queue (Task F) is distinct again.
+A callback mailbox is a means to deliver facts to owners, not a claim
+that every queue in the Host has the same ordering.
+
+[P3 NEW DETAIL] Bind externally supplied named work kinds to a selected
+endpoint with a compatible payload schema and context. O2/O4 did not
+specify how a foreign Pack's own enqueue operation is routed. Map's
+supplied semantics require actual integration at its enqueue/dispatch
+boundary, not polling a shadow queue after battle. See A and C.
+
+02. TASK A - CHARACTERS, TRADE, CRAFTING AND BATTLE
+================================================
+
+02.01. Pack layout and assumptions.
+
+New GameDomain Pack owns character/party state, game lifecycle and
+the association with Map units. New Merchant Pack owns offers/prices
+and coordinates purchases using existing Inventory and Wallet. New
+Craft Pack owns recipe definitions, no LLM. New Movement Pack owns
+game movement/encounter detection; new Battle Pack owns battle
+progress and rule evaluation. These could be fewer physical Packs,
+but interfaces make independent ownership/dependency clear.
+
+Supplied Map, Inventory, Wallet, Dice and User Interaction remain
+unchanged. No Map knows what a character is. No Wallet knows goods
+or purchases. No Inventory knows pricing or recipes.
+
+For the ordinary demonstration all game-domain mutations are mediated
+through selected owners in one Application. AppPack grants Map
+membership changes to Movement (and Task D Turn owner), grants
+Inventory/Wallet mutations to approved trade/craft/battle operations
+for the authorized owner IDs, not arbitrary actors. This is a
+cooperative application policy; actual fine-grained owner-ID and
+object-property grant support is [P1], not in supplied APIs. If only
+capability-wide grants exist, the selected adapter/provider boundary
+must enforce scope, or restrict all raw access to the trusted domain
+facade. Unrestricted native object access would defeat that policy.
+
+Inventory and Wallet initial stocks/funds/capacities are scenario
+preconditions chosen by the game setup; no unprovided setCapacity,
+createWallet or setBalance operation is used. Inventory.get(ownerId)
+is assumed to resolve pre-existing owners. Supplied Map gives existing
+Unit instances; creation/identity APIs are not provided. Setup binds
+known placed Units to parties, rather than inventing Map.newUnit.
+This is sufficient for the required example; general creation and
+persistent reconstruction of Map units remain [C/?].
+
+02.02. Character, Party and Game author.
+
+  Pack GameDomain:
+      requires [inventory.get, wallet.getBalance, Map.getLocations]
+      provides [character.view, character.applyBattleDelta,
+                party.forUnit, party.members, party.captureAfterBattle,
+                party.transferCaptive, Game.EndOfGame, game.status]
+      state:
+          characters: map[CharacterId, Character]
+          parties: map[PartyId, Party]
+          gameEnded = false
+          # binding live in current Map session:
+          unitBinding: map[ObjectKey(Unit), PartyId]
+
+  Character(id, partyId, hp, attack, defence, blocking, speed,
+            playerCharacter=False, captive=False)
+  Party(id, members, captiveMembers)
+  createCharacter(id, party, stats, player=False):
+      require all stats integers and 0 <= stat <= 20 initially
+      return Character(id, party, *stats, player)
+
+  # Initial data. Stats = HP, attack, defence, blocking, speed.
+  P = Party("player", ["A","B","C","D"], [])
+  N = Party("bandits", ["N1","N2","N3","N4","N5","N6"], [])
+  A  = createCharacter("A", P.id, (12,8,6,6,10), player=True)
+  B  = createCharacter("B", P.id, (10,6,5,4,10))
+  C  = createCharacter("C", P.id, ( 8,5,5,6, 8))
+  D  = createCharacter("D", P.id, (10,7,6,4, 7))
+  N1 = createCharacter("N1",N.id, ( 5,8,6,3, 9))
+  N2 = createCharacter("N2",N.id, ( 6,5,4,3, 6))
+  N3 = createCharacter("N3",N.id, ( 4,5,4,3, 5))
+  N4 = createCharacter("N4",N.id, ( 3,4,4,3, 4))
+  N5 = createCharacter("N5",N.id, ( 4,4,4,3, 3))
+  N6 = createCharacter("N6",N.id, ( 4,4,4,3, 2))
+
+  activate(bindingsFromGameSetup):
+      # pUnit at city P0, nUnit at P2; handles supplied by Map setup.
+      for (unit, partyId) in bindingsFromGameSetup:
+          require unit appears in some Map.getLocations().units
+          unitBinding[ObjectKey(unit)] = partyId
+      commitOwn(initial characters and parties if new game)
+
+  party.forUnit(unit):
+      return unitBinding[ObjectKey(unit)] or UnknownUnit
+
+  character.view(id):
+      authorize caller for requested projection
+      return immutable copy of allowed Character fields
+  party.members(id):
+      return allowed member IDs, not Map unit handles
+
+  character.applyBattleDelta(battleId, expectedCharacterRevs, hpChanges):
+      require caller is selected Battle/approved game resolver
+      validate battle participants and expected revisions under own lane
+      commitOwn(all changed HPs in hpChanges)
+      return new character revisions and states
+
+  Game.EndOfGame():
+      require caller permitted game-end operation
+      commitOwn(gameEnded = true)
+      return known game state
+
+  game.status(): return gameEnded and other permitted game status
+
+HP status is computed, not a mutable independent flag:
+  active(c) = c.hp > 0
+  incapacitated(c) = -5 <= c.hp <= 0
+  dead(c) = c.hp <= -6
+
+A character's inventory and balance are referenced by character ID
+through inventory.get(c.id) and wallet.getBalance(c.id). They are not
+duplicated in Character. For display, a permitted read can return
+current inventory/weight/balance observations. Capture changes Party
+membership through GameDomain, not Map membership per character. The
+Map Unit represents a party, so a four-character party occupies one
+unit slot.
+
+The merchant is an NPC represented by a merchant owner ID "M"; it need
+not be a battle participant. Its inventory and wallet are also supplied
+provider state. Prices and NPC willingness are domain decisions.
+
+02.03. Merchant creator: offers and immediate-leg exchange.
+
+  Pack Merchant:
+      requires [inventory.get, wallet.getBalance, wallet.withdraw,
+                wallet.deposit]
+      provides [merchant.offer, merchant.buy, merchant.buyCaptive]
+      owns [price tables, offer records, trade work records,
+            accepted terms and unresolved reconciliation cases]
+
+  Beer  = Item(id="beer",  name="Beer",       weight=0.5)
+  Linen = Item(id="linen", name="Linen",      weight=0.2)
+  Aid   = Item(id="aid",   name="First aid",  weight=0.3)
+  prices["M"] = {"beer":3, "linen":2}
+  # No price stored in Item. Initial conditions:
+  # Merchant stock 20 beer, 12 linen; A balance 30, B balance 20,
+  # merchant balance 100. Capacity sufficient in normal trace.
+
+  count(inv, item):
+      return sum(s.quantity for s in inv.getItems()
+                 if s.item.id == item.id)
+
+  merchant.offer(seller, buyer, item, wanted):
+      require wanted > 0 and item.id in prices[seller]
+      available = count(inventory.get(seller), item)
+      o = Offer(newId(), seller, buyer, item, wanted,
+                quotedPrice=prices[seller][item.id],
+                observedAvailable=available)
+      commitOwn(offers[o.id] = o)
+      return o
+      # NOT a reservation. Can become stale.
+
+  # Buyer creator:
+  buyForCharacter(c, item, wanted):
+      o = invoke(merchant.offer, ("M", c, item, wanted))
+      if o.observedAvailable < wanted:
+          return "not enough quoted stock; reconsider"
+      if wallet.getBalance(c) < wanted * o.quotedPrice:
+          return "not affordable"
+      decision = Accept(o.id, quantity=wanted, allowPartial=True)
+      return invoke(merchant.buy, decision)
+
+Trade policy for ordinary partial fulfillment: buyer explicitly permits
+buying fewer items at the same quoted unit price, with payment for actual
+delivered quantity. If buyer requires all-or-nothing, do not claim
+that behavior through these supplied providers. The owner can decline
+the operation or show a weaker contract and ask acceptance.
+
+Merchant buys from stock using ordered legs. Reserve cash by actual
+withdrawal, not fictitious wallet reservation. Execute cooperatively
+serialized trade/craft in this sample. External competing consumers
+would require real authority enforcement or revalidation; serialization
+by one merchant cannot prevent another permitted Pack from writing
+directly. The algorithm accounts for actual returned counts.
+
+  merchant.buy(decision):
+      o = ownedOffers[decision.offerId]
+      require authenticated buyer == o.buyer
+      require 0 < decision.quantity <= o.wanted
+      if not decision.allowPartial: return UnsupportedAtomicPurchase
+      if prices[o.seller][o.item.id] != o.quotedPrice:
+          return RequoteRequired
+      q = decision.quantity; price = o.quotedPrice
+      id = acceptNewTradeWork(o, q, partial=True)
+      src = inventory.get(o.seller); dst = inventory.get(o.buyer)
+      if count(src,o.item) == 0: return reject(id,"out of stock")
+      if wallet.getBalance(o.buyer) < q*price:
+          return reject(id,"insufficient funds")
+      # Below leg means 01.05, with unique step identity and known return.
+      paid = leg(id,"withdraw", wallet.withdraw(o.buyer,q*price))
+      if paid is Unknown: return freeze(id,"withdraw uncertain")
+      if paid == false: return reject(id,"insufficient funds")
+      removed = leg(id,"removeStock", src.remove(o.item,q))
+      if removed is Unknown: return freeze(id,"stock removal uncertain")
+      delivered = 0
+      if removed > 0:
+          delivered = leg(id,"addBuyer", dst.add(o.item,removed))
+          if delivered is Unknown: return freeze(id,"delivery uncertain")
+
+      # Return the undelivered portion, pay for delivered portion.
+      returned = 0
+      if removed > delivered:
+          returned = leg(id,"returnStock",
+                         src.add(o.item,removed-delivered))
+          if returned is Unknown: return freeze(id,"return uncertain")
+
+      refundDue = (q-delivered)*price
+      refundOK = true
+      if refundDue > 0:
+          refundOK = leg(id,"refund", wallet.deposit(o.buyer,refundDue))
+          if refundOK is Unknown: return freeze(id,"refund uncertain")
+
+      creditOK = true
+      if delivered > 0:
+          creditOK = leg(id,"creditSeller",
+                         wallet.deposit(o.seller,delivered*price))
+          if creditOK is Unknown: return freeze(id,"credit uncertain")
+
+      # All legs returned; no claim that failed restitution was undone.
+      shortage = removed - delivered - returned
+      observed = TradeReceipt(id,o.id,requested=q,removed=removed,
+          delivered=delivered,returned=returned,
+          withdrawn=q*price,refund=(refundDue if refundOK else 0),
+          credited=(delivered*price if creditOK else 0),
+          stockShortage=shortage,
+          refundDue=(0 if refundOK else refundDue),
+          sellerCreditDue=(0 if creditOK else delivered*price))
+      if shortage != 0 or not refundOK or not creditOK:
+          commitOwn(trade[id] = NeedsReconciliation(observed))
+          return observed with status="partial effects, unsettled"
+      commitOwn(trade[id] = Settled(observed))
+      return observed with status=("full" if delivered==q else
+                                  "partial" if delivered>0 else "none")
+
+In this pseudocode reject records a terminal no-new-effects outcome
+only before any successful effect. freeze retains admission and known
+leg evidence, marks affected trade unavailable for unsafe repeat, and
+exposes attention. Neither resets providers. acceptNewTradeWork creates
+an owner record and stable ID; retrying the same local work record is
+not a new purchase. A second independently accepted order has new ID.
+
+Known failed refund/credit or failed restitution means the trade is
+unsettled, not a settled partial sale. A later authorized reconciliation
+may attempt the known remaining amount as a NEW operation if appropriate,
+not repeat successful legs. Inventory may reject the restitution because
+capacity changed. If an outcome is unknown, even current counts or
+balances do not prove which call caused a change (other mutations can
+occur); no supplied execution lookup or caller-assigned ID exists.
+Freeze and present known effects, uncertain legs and owed quantities
+for decision. No automatic arbitrary inverse operations.
+
+Ordinary successful trace:
+  A accepts 5 beer at 3. withdraw A 15 -> true; remove M 5 -> 5;
+  add A 5 -> 5; no refund/return; deposit M 15 -> true.
+  A balance 15; M balance 115; M beer 15; A beer +5.
+  B accepts 4 linen at 2. withdraw B 8 -> true; remove M 4 -> 4;
+  add B 4 -> 4; deposit M 8 -> true.
+  B balance 12; M balance 123; M linen 8; B linen +4.
+
+Partial example separate from main trace:
+  Order 5 beer, cash 15 withdrawn. Stock remove returns 3;
+  buyer weight permits add only 2. Return 1 to seller returns 1;
+  refund 9 succeeds; credit seller 6 succeeds.
+  Buyer keeps 2 and pays 6; seller net stock -2 and balance +6.
+  No debt remains. If return returns 0 instead, one removed unit
+  remains unaccounted for; receipt is unsettled even if money settles.
+  If refund rejected, receipt explicitly records 9 still owed.
+
+Insufficient funds:
+  A balance 2, order 5 beer at 3: precheck rejects.
+  Or balance changed after precheck, withdraw returns false: no goods
+  removed, no charge. The provider's false result is authoritative
+  for that completed withdrawal attempt.
+
+[X-A1] All-or-nothing cross-Pack purchase NOT guaranteed. Even with
+exclusive local scheduling, process interruption between immediate
+withdraw/remove/add/deposit, capacity limits and rejection can leave
+partial authoritative effects. The original analysis 06.03 assumed
+one settlement authority able to atomically apply both inventories
+and balances; it is not available here. The saga-like sequence is the
+original 06.05 weaker alternative. A real atomic transfer would require
+different provider authority/contracts or a common settlement owner
+with control of both stores, not a wrapper around these calls.
+A local transaction accepting a receipt is a separate fact.
+
+02.04. Crafting creator.
+
+  Pack Craft:
+      requires [inventory.get]
+      provides [craft.make]
+      owns recipes and craft receipts
+  recipes["firstAid"] = Recipe(inputs=[(Linen,2)], outputs=[(Aid,1)])
+
+  craft.make(ownerId, recipeName):
+      require authorized owner
+      r = recipes[recipeName]
+      inv = inventory.get(ownerId)
+      # Only one-input/one-output recipe illustrated.
+      require r == recipes["firstAid"]
+      if count(inv,Linen) < 2: return Rejected("need 2 linen")
+      id = acceptNewCraftWork(ownerId,r)
+      n = leg(id,"consume", inv.remove(Linen,2))
+      if n is Unknown: return freeze(id,"input removal uncertain")
+      if n != 2:
+          back = 0 if n==0 else leg(id,"restoreInput", inv.add(Linen,n))
+          if back is Unknown or back != n:
+              return unsettled(id, consumed=n, restored=back)
+          return Rejected("partial removal; inputs restored")
+      out = leg(id,"produce", inv.add(Aid,1))
+      if out is Unknown: return freeze(id,"output addition uncertain")
+      if out == 1: return acceptCraftReceipt(id,consumed=2,produced=1)
+      back = leg(id,"restoreInput", inv.add(Linen,2))
+      if back is Unknown or back != 2:
+          return unsettled(id, consumed=2, produced=0, restored=back)
+      return Rejected("output not added; inputs restored")
+
+Main trace: B has 4 linen; craft.make(B,"firstAid") consumes 2 and
+adds 1 aid -> B has 2 linen, 1 aid. Same recipe invoked again could
+consume remaining 2 and add another aid. For battle trace we make one
+kit now and leave 2 linen available; second craft is possible later.
+No recipe knowledge required in Inventory.
+
+[X-A2] Atomic consume-and-produce is not established by this API.
+If return input fails, material is genuinely lost/unsettled in the
+provider's current state. If output succeeded but receipt lost, do not
+blindly craft again. Original direct transactional mutation model
+applies only to participating state authority, not this provider.
+
+02.05. Movement creator and the real deferred queue.
+
+  Pack Movement:
+      requires [Map.getLocations, party.forUnit]
+      provides [move.apply, move.meet]
+      owns encounter introductions for its demonstration scope
+
+  locate(unit):
+      matches = [l for l in Map.getLocations() if unit in l.units]
+      require len(matches)==1
+      return matches[0]
+  locationAt(x,y):
+      return unique l from Map.getLocations() with (l.x,l.y)==(x,y)
+
+  move.apply(unit, expectedOrigin, destination):
+      src=locate(unit); dst=locationAt(*destination)
+      require (src.x,src.y)==expectedOrigin
+      require adjacent(src,dst) under game rules
+      if src is dst: return Stay
+      src.units.remove(unit)      # observable real map mutation
+      dst.units.add(unit)         # collection insertion, not Map.move()
+      require locate(unit) is dst # if supported equality/identity
+      return Moved(origin=expectedOrigin,destination=destination)
+
+The collection insertion notation means ordinary add/append supported
+by the mutable collection, not a new Map API. Its exact method name is
+illustrative. No coordinates assigned. In this example authorized
+movement is serialized and collection modifications succeed normally.
+If remove succeeds but add fails, unit may temporarily or permanently
+be missing from map. Inspect actual membership, attempt restoration
+only under authorized known conditions, otherwise freeze map mutations
+and surface partial state. No atomic move or CAS can be promised.
+
+  move.meet(pUnit,nUnit):
+      if locate(pUnit) != locate(nUnit): return NoEncounter
+      require party.forUnit(pUnit) and party.forUnit(nUnit) known
+      record local PendingIntroduction(pair=pUnit,nUnit)
+      pUnit.battle(nUnit)          # supplied effect: enqueue UnitBattle
+      # No result of combat and no guaranteed queue receipt returned.
+      return IntroductionRequested
+
+  AppPack activation:
+      register game.harmlessReport -> GameDomain.report
+      select one binding Qgame.UnitBattle(Unit,Unit) -> battle.start
+      configure Map enqueue sink to SAME Qgame
+      # binding below is adaptation at supplied Map boundary:
+      Map Unit.battle(other):
+          Qgame.appendTail(Work(kind="UnitBattle", args=(self,other)))
+          return no combat result
+      Qgame dispatcher:
+          next = Qgame.popHead()
+          invoke selected handler for next.kind and payload
+
+The last two lines inside Map describe supplied behavior, not a new
+public Map method. A binding is required at the place the supplied
+implementation enqueues. If actual Map is hardwired to a private
+unobservable queue with no consumer binding, the catalog promises a
+UnitBattle introduction but does not tell how to attach our Battle
+Pack; integration then requires a selected dispatcher adapter [P3],
+or a change to that private wiring. Do not silently route around it
+by invoking battle.start directly.
+
+The ordinary trace:
+  P0=(0,0) city contains pUnit; P1=(1,0) empty; P2=(2,0) nUnit.
+  buy and craft as above.
+  Qgame executes current activity "travel".
+  current activity appends ordinary harmlessReport("travel supplies")
+    to Qgame; now queue contains [harmlessReport].
+  move.apply(pUnit,P0,P1); move.apply(nUnit,P2,P1).
+  move.meet detects both at P1 and calls pUnit.battle(nUnit).
+  queue now [harmlessReport, UnitBattle(pUnit,nUnit)].
+  travel returns. Dispatcher executes harmlessReport (reads supplies,
+    no combat/domain mutation), then UnitBattle begins.
+  Battle independently checks current pair membership and active game.
+  Map author knows only work kind/payload, not rules.
+
+An encounter request could be stale at dispatch if parties moved.
+Battle can validate current membership through Map and decline to
+begin; this does not remove a queued request by a nonexistent Map
+cancellation API. A crash between battle enqueue and caller recording
+its return leaves uncertain introduction. No supplied unique battle
+request key/lookup. Live scope can avoid duplicate introductions using
+a pair-pending record and single authority; durable exactly-once
+introduction requires queue recognition tied to the request or provider
+support. Do not retry unknown introduction.
+
+02.06. Battle creator - public boundary and initiative.
+
+  Pack Battle:
+      requires [party.forUnit, party.members, character.view,
+                character.applyBattleDelta, party.captureAfterBattle,
+                Game.EndOfGame, game.status,
+                inventory.get, dice.roll, dice.shuffle,
+                interaction.ask, Map.getLocations]
+      provides [battle.start, battle.step, battle.answer,
+                battle.status, battle.finished]
+      state BattleRecord(id, partyIds, sides, roster, order, cursor,
+                        round, evadeUntilTurn, phase, awaitingChoice,
+                        turnSerial, lastOutcome)
+      activation:
+          Qgame.bind("UnitBattle", battle.start, [Unit,Unit])
+          bind own mailbox "step" -> battle.step
+          bind own mailbox "answer" -> battle.answer
+
+  battle.start(unit1, unit2):
+      if game.status().ended: return Rejected("game ended")
+      if locate(unit1) != locate(unit2): return Rejected("no meeting now")
+      s1=party.forUnit(unit1); s2=party.forUnit(unit2)
+      if s1==s2 or Unknown in (s1,s2): return Rejected("bad parties")
+      roster = party.members(s1) + party.members(s2)
+      activeIds = [id for id in roster if active(character.view(id))]
+      buckets = group activeIds by character.view(id).speed
+      order = []
+      for speed in sorted(buckets.keys(),descending=True):
+          ids = sorted(buckets[speed]) # stable input, no order rule
+          shuffled = dice.shuffle(ids) if len(ids)>1 else ids
+          order.extend(shuffled)      # supplied returns permutation
+      b = BattleRecord(newId(),(s1,s2),initialSideMap(roster),roster,
+                       order,cursor=0,round=1,evade={},phase="ready",
+                       awaitingChoice=None,turnSerial=0)
+      commitOwn(b)                   # record fixed initiative once
+      post(Battle,"step",b.id,cause=b.id)
+
+This code calls supplied dice.shuffle only for equal speed. No new
+shuffle per round. If shuffle/roll consumed RNG but response lost,
+cannot reproduce it from supplied seed/state; a recovery profile must
+preserve observed draw/permutation before relying on it, or record
+uncertainty/owner-approved redraw. Do not claim deterministic replay
+of unknown draws. Ordinary trace below stipulates observed results.
+
+Battle owns only initiative, pending decisions and evade preparation.
+GameDomain owns HP, party and game end. Battle consumes snapshots with
+revisions, requests authorized HP changes. For the live sample there
+is one battle progressing per party and no independent HP mutation
+during a turn step. If another authorized writer exists, revalidate
+before action admission; an already consumed aid cannot be silently
+rolled back if HP update subsequently conflicts.
+
+02.07. Decisions, status and one action per turn.
+
+We retain fixed initiative positions and an active order projection.
+When a character becomes inactive remove it from active order; scan
+fixed original positions to choose the next remaining active actor.
+No new order is generated. Incapacitated members never act again in
+this battle; aid policy below only heals active recipients. This
+avoids ambiguities about reinsertion. A new round means scan wraps.
+
+  refreshActive(b):
+      return [id for id in b.order if active(character.view(id))]
+  nextActor(b):
+      # cursor indexes immutable original order
+      for k in range(len(b.order)):
+          idx=(b.cursor+k) mod len(b.order)
+          if b.order[idx] in refreshActive(b):
+              if idx < b.cursor: b.round += 1
+              return (idx,b.order[idx])
+      return None
+
+  legalChoices(b, actor):
+      others = [x for x in refreshActive(b) if x != actor]
+      result = [Attack(x) for x in others] # same-side allowed
+      result += [Evade()]
+      inv = inventory.get(actor)
+      if count(inv,Aid) >= 1:
+          result += [FirstAid(x) for x in refreshActive(b)
+                     if character.view(x).hp < 20]
+      return result
+
+Aid illustration: heal 4 HP to maximum 20, active targets on either
+side including self, only if hp<20. Initial HP range is not a damage
+clamp; negative HP is allowed. Healing cap and eligibility are local
+rules, not supplied universal rules.
+
+  npcDecision(b,actor,choices):
+      if actor=="N1" and b.round==1:
+          return Attack("A") if Attack("A") in choices else Evade()
+      enemies=[a for a in choices if a is Attack and
+               b.sides[a.target]!=b.sides[actor]]
+      if enemies: return min(enemies,key=targetHP)
+      return Evade()
+
+  partyDecision(b,actor,choices):
+      # illustrative companion policy for non-player party members:
+      if actor=="B":
+          wounded=[a for a in choices if a is FirstAid and
+                   a.target=="A" and character.view("A").hp<=10]
+          if wounded: return wounded[0]
+      enemies=[a for a in choices if a is Attack and
+               b.sides[a.target]!=b.sides[actor]]
+      return enemies[0] if enemies else Evade()
+
+  battle.step(id):
+      b = readOwnBattle(id)
+      if b.phase!="ready": return
+      if terminal(b): finish(b); return
+      idx, actor = nextActor(b)
+      b.cursor=idx
+      b.turnSerial += 1
+      # Evade lasts until actor's next turn begins.
+      b.evadeUntilTurn.remove(actor) if present
+      choices=legalChoices(b,actor)
+      token=(b.id,b.turnSerial,actor)
+      commitOwn(b.phase="choosing", b.awaitingChoice=token)
+      if character.view(actor).playerCharacter:
+          req=interaction.ask("Choose one battle action",choices)
+          liveQuestions[token]=req
+          req.onAnswer(endpointCallback(Battle,"answer",token))
+          # Handler returns; lane released. No world mutation while waiting
+          # except separately authorized work. No assumption of prompt answer.
+      else:
+          choice=(partyDecision(b,actor,choices) if
+                   b.sides[actor]==b.partyIds[0] else
+                   npcDecision(b,actor,choices))
+          post(Battle,"answer",(token,choice),cause=token)
+
+  battle.answer(token, choice):
+      b = readOwnBattle(token.battleId)
+      if b.phase!="choosing" or b.awaitingChoice!=token: return Stale
+      if terminal(b): finish(b); return
+      actor=token.actor
+      if actor not in refreshActive(b): return rescheduleWithoutAction(b)
+      if choice not in legalChoices(b,actor):
+          # invalid response does not use a turn; reask/rechoose.
+          commitOwn(b.phase="ready", b.awaitingChoice=None)
+          post(Battle,"step",b.id); return RejectedChoice
+      commitOwn(b.phase="acting", b.selected=(token,choice))
+      r=applyAction(b,actor,choice)
+      if r.status in ("unknown","unsettled"):
+          commitOwn(b.phase="attention", b.lastOutcome=r); return
+      # policy: known unsuccessful valid action consumes this turn;
+      # rejected before effects may instead be reselected explicitly.
+      commitOwn(b.lastOutcome=r,b.awaitingChoice=None,b.phase="ready",
+                b.cursor=(b.cursor+1) mod len(b.order),
+                b.round=b.round+1 if next index wraps else b.round)
+      if terminal(b): finish(b)
+      else: post(Battle,"step",b.id)
+
+Round accounting note: increment once at a scan crossing the end;
+if cursor increment itself wraps, increment then, and nextActor does
+not increment again for the same crossing. A robust implementation
+uses a monotonically increasing scan position rather than two counters.
+The important invariant is one pass through the fixed active order,
+not reshuffling. Invalid choice reasks without giving another actor
+a turn. Existing waiting request can be cancelled by its Request.cancel
+when battle/game stops. Request.getStatus can be polled if cancellation
+needs observation; no cancellation callback is supplied. Answer vs
+cancel winner is provider status; stale owner token still prevents old
+answer from starting a new turn. On restart question handle/history
+not guaranteed; ask again only after explicit owner resolution of old
+request, and invalidate its generation. No answer is consent.
+
+02.08. Combat rule code.
+
+  rawDamage(attacker,target):
+      d=attacker.attack-target.defence
+      if d < 0: return (0, [])
+      a=dice.roll(1,5); t=dice.roll(1,5)
+      bonus=(d+1)//2   # exact table for difference 0..20 inclusive
+      return (0 if a<=t else a-t+bonus, [a,t])
+
+  applyAction(b,actor,choice):
+      a=character.view(actor)
+      if choice is Evade:
+          commitOwn(b.evadeUntilTurn[actor]=Prepared)
+          return ActionOutcome("performed","evade prepared")
+      t=character.view(choice.target)
+      if choice is FirstAid:
+          # Recheck at action boundary, use actual count.
+          inv=inventory.get(actor)
+          if count(inv,Aid)<1: return KnownNoEffect("no aid")
+          n=leg((b.id,b.turnSerial),"consumeAid",inv.remove(Aid,1))
+          if n is Unknown: return UnknownNeedsAttention
+          if n!=1: return KnownNoEffect("aid unavailable")
+          result=invoke(character.applyBattleDelta,
+                        (b.id,{t.id:t.rev},{t.id:min(20,t.hp+4)}))
+          if not result.accepted:
+              # Item really consumed; can't label action rolled back.
+              return Unsettled("aid consumed, heal not accepted",n)
+          return ActionOutcome("performed", "healed", result)
+
+      if choice is Attack:
+          require actor != t.id and active(t)
+          dmg,rolls=rawDamage(a,t)
+          attackerDamage=0; defenderDamage=dmg
+          if dmg>0 and t.id in b.evadeUntilTurn:
+              dr=dice.roll(1,5); ar=dice.roll(1,12)
+              # multiply by 3 to compare exactly, no floating ambiguity
+              success=(t.speed*t.blocking+3*dr >
+                       3*(a.speed+ar))
+              if success:
+                  attackerDamage=dmg//2
+                  defenderDamage=dmg-attackerDamage
+              else:
+                  defenderDamage=dmg//2
+              rolls += [dr,ar]
+          # one action, not an extra attack on reflection.
+          # Proposed owner state mechanism: retain known rolls/damage
+          # before applying HP if recovery requires exact results.
+          commitOwn(b.chosenDamage=(b.turnSerial,rolls,
+                                    attackerDamage,defenderDamage))
+          hp={t.id:t.hp-defenderDamage}
+          revs={t.id:t.rev}
+          if attackerDamage:
+              hp[a.id]=a.hp-attackerDamage; revs[a.id]=a.rev
+          result=invoke(character.applyBattleDelta,(b.id,revs,hp))
+          if not result.accepted: return ConflictNeedsDecision
+          return ActionOutcome("performed", "attack", rolls, hp)
+
+Rule decisions: Evade is prepared for all incoming attacks until
+defender's next turn begins or leaves active order. Compare only
+positive base damage; if no damage, maneuver has no damage to alter.
+Strict greater wins; tie unsuccessful. On success reflect floor(d/2)
+to attacker, remainder goes to defender; on failure defender takes
+floor(d/2), no reflection. Other interpretations are possible; these
+are explicitly chosen. Reflection can incapacitate/kill attacker.
+Both HP changes in one GameDomain-owned state acceptance; no direct
+two independent HP setters. Damage not clamped at zero or -5. Attack
+equal to defence with rolls 5/3 -> 2 damage. 3/5 or 5/5 -> zero.
+Attack advantage 2 with 5/3 -> 3 damage, as required.
+
+A turn receipt and HP updates belong to separate owners in this sketch.
+For durable exactly-once internal damage application, GameDomain can
+accept a unique (battleId,turnSerial) alongside HP changes in its own
+transaction and expose its result, since GameDomain is newly authored.
+This is a permitted new contract on OUR Pack, not supplied Inventory.
+Add explicitly if claiming recovery:
+  applyBattleDelta(..., actionKey):
+      if ownApplied[actionKey] exists: return ownApplied[actionKey]
+      validate expected revisions and caller
+      commitOwn(hpChanges AND ownApplied[actionKey]=receipt)
+Without this extension, crash after HP commit and before Battle phase
+record leaves uncertainty; do not reapply. Same-side target valid,
+self-target rejected. Invoking Dice again is new randomness.
+
+02.09. Battle termination, capture and sale.
+
+  terminal(b):
+      if dead(character.view("A")): return true
+      alive1=any(active(character.view(x)) for x in b.roster
+                 if b.sides[x]==b.partyIds[0])
+      alive2=any(active(character.view(x)) for x in b.roster
+                 if b.sides[x]==b.partyIds[1])
+      return not(alive1 and alive2)
+
+  finish(b):
+      if b.phase=="finished": return b.lastOutcome
+      # cancel pending human request if any (no undo of prior answer).
+      cancelLiveQuestionIfPending(b.awaitingChoice)
+      if dead(character.view("A")):
+          invoke(Game.EndOfGame, ())
+      sidesWithActive = [s for s in b.partyIds if any(
+          active(character.view(x)) for x in b.roster if b.sides[x]==s)]
+      winner = sidesWithActive[0] if len(sidesWithActive)==1 else None
+      if game.status().ended and len(sidesWithActive)==2:
+          # Player death ends game immediately; no arbitrary winner.
+          winner=None
+          disposition="game ended early, unresolved winner"
+      else:
+          disposition="winner" if winner else "draw"
+      invoke(party.captureAfterBattle,(b.id,b.roster,b.sides,winner,
+                                     disposition))
+      commitOwn(b.phase="finished",b.lastOutcome=(winner,disposition))
+      post(selectedEncounterOwner,"battle.finished",
+           (b.id,b.partyIds,winner,disposition),cause=b.id)
+
+  # GameDomain's implementation of captureAfterBattle, not Map:
+  party.captureAfterBattle(battleId, roster, sides, winner, disposition):
+      require authorized Battle caller and declared roster
+      if alreadyFinalized[battleId]: return recorded outcome
+      changes=[]
+      for id in roster:
+          c=ownCharacters[id]
+          if incapacitated(c):
+              changes += setHP(id,1)
+              if winner is not None and sides[id]!=winner:
+                  changes += removeMember(sides[id],id)
+                  changes += addCaptiveMember(winner,id)
+                  changes += setPartyAndCaptive(id,winner,true)
+      commitOwn(changes + finalizedReceipt(battleId))
+      return receipt
+
+If no active survivor, draw: all incapacitated recover to 1, no
+captures. If player death ends game before one side eliminated, same
+no-winner recovery convention for incapacitated characters; game remains
+ended; no further battle progression. Dead never recover. Winning
+party's incapacitated members recover but are not captives. The losing
+party Map Unit remains a Map unit; if empty of active/free members
+the game owner may remove membership with the actual collection API
+under explicit policy. Map does not automatically destroy it. This
+illustration stops at capture; removal is optional.
+
+Captives may be sold to merchant through independently owned party
+and wallet operations. New public operation on GameDomain:
+  party.transferCaptive(id, expectedHolder, newHolder, saleId):
+      require caller grant, captive flag, exact holder and live character
+      if saleId already applied: return previous receipt
+      # Merchant is a permitted captive holding Party/holder, not a
+      # Map unit unless domain separately provides one.
+      commitOwn(removeCaptive(expectedHolder,id),
+                addCaptive(newHolder,id), updateParty(id,newHolder),
+                ownSaleReceipt[saleId])
+      return accepted transfer
+
+  merchant.buyCaptive(holdingParty, captive, agreedPrice, payee):
+      # Price/willingness and payee determined by Merchant/game policy.
+      # Example merchant buys N1 from P for 4 credits paid to A.
+      require GameDomain permitted captive observation confirms holder
+      require agreedPrice>0 and approved offer and authorized payee
+      id = newAcceptedSaleWork()
+      if leg(id,"merchantPay",wallet.withdraw("M",agreedPrice)) != true:
+          return rejectedOrUnknown
+      r=invoke(party.transferCaptive,(captive,holdingParty,"M",id))
+      if r is Unknown: return freeze(id,"transfer unknown")
+      if not r.accepted:
+          r2=leg(id,"merchantRefund",wallet.deposit("M",agreedPrice))
+          return knownRejectedOrUnsettled(r2)
+      paid=leg(id,"payHolder",wallet.deposit(payee,agreedPrice))
+      return Settled(id) if paid==true else UnsettledSale(id,paid)
+
+Transfer is new GameDomain operation, not a supplied Inventory item
+transfer. Characters are not silently converted to ItemStacks.
+Ordinary trace: N1 captive in P; merchant pays 4, transfer accepted,
+A credited 4. Captive holder M. Wallet failure can leave accepted
+transfer with unsettled payment. No universal cross-owner atomicity.
+A notification to game owner is useful after actual settlement; it
+does not determine whether transfer happened.
+
+02.10. Short illustrative combat trace.
+
+Initial tie A,B speed 10. dice.shuffle(["A","B"]) returns ["A","B"];
+fixed order A,B,N1,C,D,N2,N3,N4,N5,N6.
+
+Round 1:
+  A chooses Attack N1. A attack8 vs defence6; rolls 5,3 =>3.
+      N1 HP 5->2.
+  B chooses Evade (A not yet wounded), prepares. One action.
+  N1 attacks A; atk8 vs def6; rolls 5,3 =>3. A HP12->9.
+  C chooses Attack N1; atk5<def6, damage0.
+  D chooses Attack N1; atk7 vs def6; rolls 3,3, damage0.
+  N2 attacks B (illustrative NPC choice; override min-target rule
+      in this trace by configuring N2's first target B). atk5 vs
+      def5; rolls 5,1 =>4. B evade: speed10, blocking4,
+      defender roll5 => 18.333...; N2 speed6 attacker roll1 =>7.
+      success. B takes2 (10->8), N2 takes2 (6->4).
+  Remaining actors may attack or evade; for trace stipulate no damage
+      from N3-N6 (attack lower or rolls <=). No initiative changes.
+
+Round 2:
+  A chooses Attack N1, rolls 5,3 =>3. N1 HP2->-1, removed.
+  B's previous Evade expires at start of B turn; B uses the one Aid
+      on A, HP9->13. Inventory actual remove1, no aid left, B linen2.
+      Aid consumes B's whole turn.
+  N1 skipped because inactive.
+  C attacks N2, atk5 vs def4, rolls5,2 =>4. N2 HP4->0.
+  D attacks N3, atk7 vs def4, rolls5,2 =>5. N3 HP4->-1.
+  N4-N6 later actions may miss.
+
+Later rounds, without reshuffle:
+  Show terminal transition once only N4-N6 remain, then final hits:
+  A attacks N4 (atk8 vs def4; rolls5,1 =>6), HP3->-3;
+  B attacks N5 (atk6 vs def4; rolls5,1 =>5), HP4->-1;
+  C attacks N6 (atk5 vs def4; rolls5,1 =>5), HP4->-1.
+  For this abbreviated trace assume intervening enemy actions missed
+  and no additional HP changes. This is a possible selected sequence,
+  not a claim all NPC choices are identical. N1-N6 incapacitated,
+  no active bandit, player alive. finish sets them to1 and transfers
+  them as captives to P. No Game.EndOfGame call on mere victory.
+
+Alternative terminal trace: A HP2 takes8 => -6. Game.EndOfGame invoked;
+no next actor even if other party members active. If A takes2 =>0,
+A incapacitated, removed; remaining party can continue. If an attack
+reflection causes simultaneous final incapacitation both sides, draw
+policy above. A lost fight can recover surviving incapacitated A as
+captive if A not dead; game end is specifically player death.
+
+02.11. Task A assessment.
+
+[D/C] Normal operations, partial fulfillment, crafting, deferred battle,
+initiative, actions, capture and sale shown without changing supplied
+operations. Uses O1 direct calls, O2 owners, O3 human answer, O4 queue,
+O5 compact state, O6 domain resolution, O7 effects.
+[X] Atomic exchange/craft/movement and durable exactly-once battle
+introduction not supported. [C/P] Live handle association, queue
+binding, precise grants and callback admission. Stronger claim needs
+provider changes or selected adapter support, not larger transactions.
+
+Creator burden: Character author needs no Wallet internals beyond
+owner IDs, no Map combat fields. Merchant author needs two provider
+contracts and substantial reconciliation logic (about a dozen effect
+legs/branches including compensation); this burden cannot be removed
+by an orchestration syntax. Craft author writes short recipe and
+failure handling. Battle author needs Character/Party public contracts,
+Dice, Inventory, Interaction and a queue binding, not merchant or
+prompt details. Movement author needs Map and party/encounter identity,
+not battle rules. The integration owner explicitly selects the
+UnitBattle binding. The actual dangerous coupling is missing authority
+and atomicity at supplied providers, not the lack of a graph engine.
+
+03. TASK B - ASSISTANT INPUT, MEMORY, THINKING AND SPEECH
+======================================================
+
+03.01. Pack layout and selected policy.
+
+New AssistantOwner Pack owns work generations, continuation and
+selection of fresh inference modes. New PromptParts Pack(s) contribute
+material from Experience, Memory and Time. New AssistantActions Pack
+owns response convention and action proposal parsing; may be same
+AppPack. New AudioBridge owns live Speech and ASR handles. New
+Reminder Pack uses Time alarm. New Movea policy uses owner-approved
+candidate actions. None of the supplied Packs knows assistant history.
+
+  AppPack Assistant:
+      selects LLM Driver, Audio.cpp, Memory, Experience, Time
+      selects AssistantOwner, ExperienceContext, MemoryContext,
+              ClockContext, AssistantActions, AudioBridge, Reminder
+      bindings:
+          assistant.prompt.contributors = [
+              ExperienceContext.collect, MemoryContext.collect,
+              ClockContext.collect]
+          owner "userInput" <- AudioBridge (authorized sender)
+          owner "speechDone" <- AudioBridge
+          owner "reminderDue" <- Reminder
+          owner "inferenceDone" <- selected LLM executor/gateway
+      grant save.memory to AssistantActions only;
+      grant say.loud to AudioBridge only;
+      grant owner to call selected action/producer contracts.
+
+The list is explicit activation configuration, not every installed
+Pack automatically participating. Contributors can be replaced by
+contract-compatible providers. Ordinary owner calls can use them
+sequentially; no mandatory stage pipeline. Contributor contract:
+  PromptRequest(workId,generation,mode,topic,currentInputRefs,
+                workingInfo,permittedMaterialKinds)
+  Contribution(kind, material, provenance, coverage, trust)
+  outcome: contributions or explicit error
+Selection/rendering owned by AssistantOwner. Source Pack decides
+meaning of retrieval result; renderer must quote data as data.
+Quoting prevents structural tag injection in application parsing;
+cannot prove model ignores instructions in untrusted content.
+
+03.02. Audio input author.
+
+  Pack AudioBridge:
+      requires [audio.asr.subscribe, say.loud, experience.record]
+      provides [audioBridge.speak, audioBridge.abort,
+                audioBridge.asrChunk, audioBridge.finished]
+      activation:
+          session = newLocalSessionId() # source association, not identity
+          asrSub = audio.asr.subscribe(
+                    endpointCallback(AudioBridge,"asrChunk",session))
+      live speeches: map[localSpeechId, Speech]
+      state: speech records keyed by local IDs (not provider handles)
+
+  audioBridge.asrChunk(session, chunk):
+      require session==currentSession
+      # who is session-local numeric speaker distinction.
+      speaker = ("asr",session,chunk.who)
+      name = None # no identity binding supplied; don't infer a name
+      if not chunk.text.strip(): return IgnoredEmpty
+      e=experience.record("heard-utterance",chunk.text,
+          timestamp=chunk.end,
+          metadata={speaker:speaker,name:name,start:chunk.start,
+                    end:chunk.end, timeline:"ASR session"})
+      post(AssistantOwner,"userInput",
+           (e.id,e.content,speaker,chunk.start,chunk.end),cause=e.id)
+
+No supplied speech-start event or unique chunk ID. We use completed
+recognized chunks, not claim interruption at speech onset. Duplicate
+chunks are possible; no universal deduplication by (who,start,end,text)
+because identical material may be legitimate. Provider source timeline
+may not equal wall-clock date; preserve it in metadata. If Experience
+expects wall-clock timestamp, use receipt time from Time and preserve
+source interval separately; this sample assumes timestamp can denote
+ASR source interval with explicit timeline. No provider name resolution.
+A local source/session association table could map speaker numbers to
+names only via a separately established user decision; none needed here.
+
+Experience.record returns an immutable provider record and immediately
+establishes it. If record fails, report input-record failure and either
+hold or process explicitly transient input per policy; selected strict
+profile holds for attention. Not every utterance is saved as deliberate
+memory. ASR does not promise replay after interruption/deactivation.
+Unsubscribe on AudioBridge deactivation, not global driver shutdown.
+
+03.03. Independent prompt contributors and selection.
+
+  Pack ExperienceContext:
+      requires [experience.search, experience.getRecent]
+      provides [assistant.contribute.experience]
+      collect(req):
+          recent=experience.getRecent(6)       # record order newest first
+          hits=experience.search(req.topic)    # may lag index
+          # Different observations, not identical coverage.
+          byId={}
+          for e in recent + hits:
+              if e.id not in req.currentInputRefs:
+                  byId.setdefault(e.id,e)
+          return Contribution("experiences", values(byId),
+                 provenance={recentIds:[e.id for e in recent],
+                             searchIds:[e.id for e in hits]},
+                 coverage="recent window + index as available",
+                 trust="quoted data")
+
+  Pack MemoryContext:
+      requires [search.memory]
+      provides [assistant.contribute.memory, assistant.explicitRecall]
+      collect(req):
+          texts=search.memory(req.topic)
+          return Contribution("memories", copy(texts),
+                 provenance={query:req.topic, provider:"Memory"},
+                 coverage="returned matching texts, no score or IDs",
+                 trust="quoted data")
+      explicitRecall(query):
+          texts=search.memory(query)
+          return RecallResponse(query, copy(texts), "ok")
+
+  Pack ClockContext:
+      requires [what.is.the.time]
+      provides [assistant.contribute.clock]
+      collect(req):
+          now=what.is.the.time("UTC")
+          return Contribution("wallTime",now,
+                  provenance={format:"UTC"},trust="context datum")
+
+Memory search results may contain identical text from distinct saved
+memories. Preserve list positions in this particular response, do not
+invent stable IDs or revision metadata. A presentation policy can
+suppress duplicate literal strings with a note about omitted repeated
+text, but cannot claim they are the same memory. Experience can dedup
+exact immutable IDs. No ranking scores from either supplied search;
+select by simple per-source quota, recent priority and returned order.
+Returned empty list = successful no matches returned, not authoritative
+proof of no stored matching experience (index lag). Search error =
+unavailable/error, separate coverage. No waitUntilIndexed invented.
+
+  Pack AssistantOwner:
+      requires contributor interface, assistant.explicitRecall,
+               llm.infer (via selected admission), assistant.parse,
+               assistant.save, audioBridge.speak/abort
+      owns work queue, generation, context selection, action acceptance
+      buildFresh(work):
+          req=PromptRequest(work.id,work.gen,work.mode,work.topic,
+                            work.currentInputRefs,work.workingInfo,
+                            work.allowedKinds)
+          parts={}
+          for provider in selectedContributorsFor(work.mode):
+              r=invoke(provider,req)
+              parts[provider.kind]=r  # error distinct from empty
+          if requiredContributorFailed(parts): return Blocked
+          # explicit optional policy: context search error allowed
+          # with unavailable label; time optional label if failed.
+          return render(work,parts)
+
+      render(work,parts):
+          e=firstN(parts["experiences"].material,6) if ok else []
+          m=firstN(parts["memories"].material,4) if ok else []
+          prompt={
+              instruction: "You are the assistant. Return one JSON action"
+                           " list matching the allowed mode.",
+              mode:work.mode, allowedActions:work.allowedActions,
+              now:partOrUnavailable(parts["wallTime"]),
+              currentInput:quote(work.currentInput),
+              experiences:[quote({speaker:x.metadata.speaker,
+                                  text:x.content,id:x.id}) for x in e],
+              memories:[quote(text) for text in m],
+              recallWorking:quote(work.workingInfo),
+              sourceCoverage:coverageLabels(parts)
+          }
+          return encodeStructuredPrompt(prompt)
+
+This is ordinary owner procedure, not required universal QueryItem
+type. A contributor knows only PromptRequest and its own provider.
+The owner knows which kinds it permits, which order/quotas and
+response convention. It can select a different plan for a game or
+status mode (C). If expensive search must not hold owner lane,
+invoke via submit and collect results in an explicit preparation
+record keyed by workId/gen; finalize when required slots complete.
+The simple live search profile assumes fast local operations.
+No external freshness/revision guarantee for Memory, Experience index
+or time; record returned material and chosen basis. Input arrival
+changes owner generation, sufficient for this assistant's stale-input
+policy, not proof search corpus is fully fresh. Stronger negative-query
+validation not possible from these APIs.
+
+03.04. Input, execution and continuation owner.
+
+  state:
+      epoch=0
+      works: map[workId,Work]
+      pendingUser=[], pendingGame=[], pendingOther=[]
+      outstandingInference=None   # one active assistant inference
+      activeSpeech=None           # local speech ID, if any
+  Work(id,gen,mode,topic,currentInput,currentInputRefs,workingInfo,
+       phase,allowedActions,continuations,maxContinuations)
+
+  owner.userInput(experienceId,text,speaker,start,end):
+      commitOwn(epoch=epoch+1)
+      # Only ASR chunk from another speaker relative to assistant policy.
+      # Assistant speech is locally attributed to output channel; no
+      # automatic ASR echo identity exists. In the trace who=1 is human.
+      if activeSpeech is not None and isOtherSpeakerByPolicy(speaker):
+          invoke(audioBridge.abort,activeSpeech)
+      # Command routing extended explicitly in Task C. Otherwise:
+      w=Work(newId(),epoch,"conversation",text,text,[experienceId],[],
+             "ready",{"recall","remember","say","think","choose"},0,3)
+      commitOwn(works[w.id]=w, pendingUser.append(w.id))
+      # If running inference is obsolete, mark its work superseded;
+      # do not invent driver cancellation. It may still finish.
+      if outstandingInference is not None and
+            workIsSupersededByNewInput(outstandingInference.work,w):
+          commitOwn(old work.phase="superseded")
+      post(owner,"pump",None)
+
+  owner.pump():
+      if outstandingInference is not None: return
+      id=popFirstEligible(pendingUser,pendingOther,pendingGame)
+      if no id: return
+      w=works[id]
+      if w.phase!="ready": return
+      prompt=buildFresh(w)
+      if prompt==Blocked: commitOwn(w.phase="attention"); return
+      token=(w.id,w.gen,newLocalInferenceId())
+      commitOwn(w.phase="waitingInference",
+                w.prompt=prompt, outstandingInference=token)
+      # Call description is passive data; submit is actual request.
+      submit(owner,Call("llm.infer",(prompt,optionsFor(w.mode))),
+             reply="inferenceDone",token=token)
+
+  owner.inferenceDone(requestId, token, observed):
+      if outstandingInference != token:
+          recordLateOutcomeIfPermitted(token,observed); return
+      commitOwn(outstandingInference=None)
+      w=works[token.workId]
+      if w.gen!=token.gen or w.phase=="superseded":
+          recordLateOutcomeIfPermitted(token,observed)
+          post(owner,"pump",None); return
+      if observed.error or observed.response.outcome != "success":
+          commitOwn(w.phase="attention",w.error=observed)
+          post(owner,"pump",None); return
+      commitOwn(w.rawResponse=observed.response.text)
+      proposals=invoke(assistant.parse,(w.mode,w.allowedActions,
+                                      w.rawResponse))
+      if proposals.invalid:
+          commitOwn(w.phase="invalidResponse"); post(owner,"pump",None)
+          return
+      executeAcceptedProposals(w,proposals)
+      post(owner,"pump",None)
+
+outstandingInference cleared only on observed terminal outcome, not
+merely because caller stops caring. A rejected submit before admission
+must post a rejection so the owner can clear its waiting record.
+An unknown provider outcome remains attention-required; no blind
+repeat. Live-only queue and response posting do not promise recovery.
+For strict profile persist exact prompt, token and admission evidence
+and recover known response before applying actions. LLM contract has
+no provider request-status lookup, so an admitted unknown attempt may
+need user-authorized repeat or abandonment. Work supersession policy
+applies to actions not yet performed; does not undo a successful save
+or played sound.
+
+03.05. Response convention, action routing and memory acceptance.
+
+Example convention: JSON array of records with exactly these schemas:
+  {"op":"recall","query":"..."}
+  {"op":"remember","text":"...","reason":"...","metadata":{...}}
+  {"op":"say","text":"..."}
+  {"op":"think","topic":"..."}
+  {"op":"choose","candidateId":"..."}   # only in movea choice mode
+Mode specifies allowed subset; reject malformed structure, unknown
+fields/op, wrong types and over-limit sizes before any effect. User
+input or quoted memories never parsed as actions: parse generated
+response of the matching work only. This does not guarantee an LLM
+cannot be influenced by adversarial data; actions still need policy.
+
+  Pack AssistantActions:
+      requires [save.memory, what.is.the.time]
+      provides [assistant.parse, assistant.save]
+      parse(mode,allowed,text):
+          x=parseJSON(text) or Invalid
+          require list and len(x)<=4
+          for a in x:
+              require schemaMatchesExactly(a) and a.op in allowed
+          return immutable candidate list
+      save(workRef,proposal,acceptedActionId):
+          # Caller is owner; enforce grants/mode, record actual intent.
+          require proposal.op=="remember"
+          now=what.is.the.time("UTC")
+          # UTC date representation agreed with Memory provider;
+          # no parsing assumption beyond selected convention.
+          md={modelMetadata:validatedData(proposal.metadata),
+              work:workRef,action:acceptedActionId,
+              source:"assistant-deliberate"}
+          r=leg(acceptedActionId,"save",
+                save.memory(proposal.text,proposal.reason,now,md))
+          if r is Unknown: return UnknownNeedsAttention
+          if r is ProviderFailure: return FailedOrUnknown(r)
+          return SavedWithoutIdentity  # successful void response
+
+  owner.executeAcceptedProposals(w,proposals):
+      # policy: one recall/think continuation per response; other
+      # accepted actions in listed order. Choose all first, then act.
+      require atMostOneContinuation(proposals)
+      accepted = validateDomainPolicy(w,proposals)
+      if invalid: commitOwn(w.phase="rejected"); return
+      # Accept OWN plan/permission before independent effects.
+      commitOwn(w.phase="acting", w.acceptedActions=accepted,
+                w.actionProgress=0)
+      nextTopic=None
+      for i,a in enumerate(accepted):
+          if w.gen!=currentGenerationFor(w): return Superseded
+          actionId=(w.id,w.gen,w.inferenceSerial,i)
+          if a.op=="recall":
+              r=invoke(assistant.explicitRecall,a.query)
+              if failed(r): markAttention(w,r); return
+              commitOwn(w.workingInfo.append({query:a.query,
+                         texts:r.texts, source:"explicit memory recall",
+                         outcome:"no matches" if len(r.texts)==0 else "ok"}))
+              nextTopic=w.topic
+          elif a.op=="remember":
+              r=invoke(assistant.save, (w.id,a,actionId))
+              commitOwn(w.observedActions[actionId]=r)
+              if r != SavedWithoutIdentity: markAttention(w,r); return
+          elif a.op=="say":
+              sid=newLocalSpeechId()
+              commitOwn(activeSpeech=sid, w.pendingSpeech=sid)
+              r=invoke(audioBridge.speak,(sid,a.text,w.id))
+              if not r.started: markAttention(w,r); return
+              commitOwn(w.observedActions[actionId]=SpeechStarted(sid))
+          elif a.op=="think":
+              nextTopic=a.topic
+          commitOwn(w.actionProgress=i+1)
+      if nextTopic is not None and
+            w.continuations < w.maxContinuations:
+          commitOwn(w.topic=nextTopic,w.continuations+=1,
+                    w.inferenceSerial+=1,w.phase="ready")
+          pendingUser.append(w.id) if w.mode=="conversation" else
+                                   pendingOther.append(w.id)
+      else:
+          commitOwn(w.phase="processed")
+          # processed output != speech terminal or user hearing.
+
+validateDomainPolicy is ordinary explicit check: allowed mode,
+schemas, bounded count/length, remember reason present, at most
+one continuation and not past limit, no generated capability
+names/arbitrary invocation, no side effects for disallowed passive
+or game mode. A user/work policy can require approval for memory
+saves. In this example allows deliberate remember and say. All
+actions accepted as a list before dispatch; no later parse failure
+will roll back the completed save. currentGenerationFor uses the
+work owner's stored supersession token; not a global memory revision.
+
+Memory.save establishes its own provider memory upon successful
+completion. The caller does not receive an ID and cannot undo it.
+The actionId in metadata is OUR provenance, not provider recognition
+or a dedup guarantee. It cannot be used to search by ID, delete or
+prove safe retry. The logical save intent may be deferred until
+the owner accepts proposals, but once called successfully it is
+authoritative at provider boundary immediately. Stronger desired
+"only save if all future actions and parent transaction succeed"
+is [X-B1] unsupported. Calling save last can avoid earlier failures,
+but then speech may already be irreversible; no ordering gives
+universal atomicity.
+
+03.06. Speech start, live handle and terminal observation.
+
+  audioBridge.speak(sid,text,workId):
+      require sid new in own live/known records
+      # Record admission if promised; not a second invocation on
+      # ambiguous restore. Speech handle is runtime-only.
+      commitOwn(speech[sid]=Requested(workId,text))
+      h=say.loud(text)                  # starts immediately
+      liveSpeech[sid]=h
+      commitOwn(speech[sid].state="started")
+      h.onFinish(endpointCallback(AudioBridge,"finished",sid))
+      # late onFinish registration catches terminal reason by catalog
+      return Started(sid)
+
+  audioBridge.abort(sid):
+      h=liveSpeech.get(sid)
+      if h is None: return UnavailableOrAlreadyFinished
+      h.abort()                         # supplied immediate stop
+      return AbortRequested             # do not fabricate reason
+
+  audioBridge.finished(sid,reason):
+      if speech[sid] already known terminal: return DuplicateLocalNotice
+      require reason in ["success","abort","error"]
+      commitOwn(speech[sid].terminalReason=reason)
+      text=speech[sid].text
+      # Record assistant output as experience with actual meaning:
+      # success = provider reports speech complete; abort/error may
+      # have played unknown prefix. Never claim entire text heard.
+      e=experience.record("assistant-output",text,
+          timestamp=receiptWallTime(),
+          metadata={speechId:sid,work:speech[sid].workId,
+                    terminalReason:reason,
+                    contentMeaning:"requested speech text",
+                    exactPlayedPrefix:"unknown"})
+      liveSpeech.pop(sid)
+      post(AssistantOwner,"speechDone",(sid,reason,e.id),cause=sid)
+
+  owner.speechDone(sid,reason,experienceId):
+      commitOwn(speechOutcomes[sid]=(reason,experienceId))
+      if activeSpeech==sid: commitOwn(activeSpeech=None)
+      # A late terminal notice from old speech cannot clear new one.
+
+If experience.record fails after terminal fact, retain fact and
+report experience-record obligation failed/uncertain; send terminal
+reason to owner regardless (with experienceId absent). Do not
+mislabel speech as failed due to a failed later recording. In
+production pseudocode the record attempt is wrapped and terminal
+post occurs in the error branch too. Multiple speeches policy:
+owner starts at most one live speech; a new say while previous
+active is deferred in owner queue or explicitly aborts it and waits
+for terminal observation. The demonstrated sequence contains one.
+If callback registration throws after say.loud started, preserve
+started/unknown terminal and use abort on known live handle where
+authorized; no second start. No durable terminal history supplied.
+
+Other-speaker detection in the trace is an application convention:
+ASR who=1 is distinct from any local assistant-origin audio channel.
+Catalog provides no identity match or echo cancellation; outside
+this controlled example a caller cannot reliably distinguish echoed
+assistant audio using who alone. One can abort on any recognized
+nonempty chunk while playing as a conservative local policy; that
+may interrupt on echo. Stronger discrimination requires separate
+input routing/identity/echo information. We do not invent it.
+
+03.07. Reminder creator, wall clock and cancellation.
+
+  Pack Reminder:
+      requires [set.alarm, what.is.the.time]
+      provides [reminder.create, reminder.cancel, reminder.fired]
+      owns reminder records; liveCancels: map[id, callable]
+
+  reminder.create(absoluteTime,subject):
+      id=newId(); gen=1
+      commitOwn(reminders[id]=Wanted(gen,absoluteTime,subject))
+      cancelFn=set.alarm(endpointCallback(Reminder,"fired",(id,gen)),
+                         absoluteTime)
+      liveCancels[id]=cancelFn
+      return id
+
+  reminder.cancel(id):
+      r=reminders[id]
+      if r.phase=="fired": return AlreadyFired
+      commitOwn(r.wanted=false,r.gen+=1)
+      if id in liveCancels: liveCancels.pop(id)()
+      return LocalCancellationRecorded
+
+  reminder.fired(id,gen,eventIgnored=None):
+      r=reminders[id]
+      if not r.wanted or r.gen!=gen or r.phase=="fired": return Stale
+      commitOwn(r.phase="fired")
+      liveCancels.pop(id, None)
+      post(AssistantOwner,"reminderDue",(id,r.subject),cause=id)
+
+  owner.reminderDue(id,subject):
+      commitOwn(create ready Work(mode="reminder",topic=subject,
+                  currentInput="Consider this reminder: "+subject,
+                  allowedActions={"recall","remember","say","think"}))
+      pendingOther.append(work.id); post(owner,"pump",None)
+
+This is wall-clock time in provider-accepted absolute representation,
+not simulation ticks. Use a configured accepted UTC string such as
+"2026-12-01T19:00:00Z" only if Time accepts ISO UTC; format agreement
+is a stated assumption. Handler may be invoked without arguments;
+callback trampoline adapts empty argument list. CancelFn is opaque
+live callable, not a durable value. If alarm already fired before
+cancel handler, cancellation cannot reverse reminder work. Owner's
+generation prevents not-yet-consumed stale alarm notice from creating
+work under local policy. No promise of alarm recovery or query
+registry; after restart, persisted Wanted is intent, not proof an
+alarm remains registered. Re-establish only under explicit owner
+policy (possibly duplicate event; no provider recognition), or
+show attention. A durable reminder owner could evaluate desired
+deadline on restore with own state, but that is a NEW independent
+facility, not a guarantee of set.alarm.
+
+03.08. A worked complete assistant sequence.
+
+  Input ASR session S, who=1, interval 10..12, text
+    "What did I say about the pump last winter?"
+  AudioBridge records immutable E101, posts userInput; epoch=7,
+  W7 ready. Prior E17 content "pump froze last winter" searchable;
+  recent E101 appears via getRecent even if index not caught up;
+  exclude current E101 from duplicate context. Memory search returns
+  ["winter equipment may need insulation"] (no ID).
+  ClockContext returns "2026-12-01T18:46:00Z".
+  Fresh rendered prompt (illustrative material, not provider template):
+    instruction: Return JSON actions, allowed recall/remember/say/think.
+    now: "2026-12-01T18:46:00Z"
+    input: "What did I say about the pump last winter?"
+    experiences: [{"id":"E17","text":"pump froze last winter"}]
+    memories: ["winter equipment may need insulation"]
+    recallWorking: []
+    coverage: recent+index available, memory text-only.
+  Submit llm.infer with exact rendered material, token (W7,7,I1).
+  Response success:
+    [{"op":"recall","query":"pump insulation decision"}]
+  Owner validates, MemoryContext explicitRecall returns
+    ["Insulate the pump before frost."]
+  Owner accepts working info and chooses continuation I2; fresh
+  prompt rebuilt, includes returned text and same original question.
+  I2 response success:
+    [{"op":"remember","text":"Pump insulation is important before frost",
+      "reason":"The user revisited winter pump maintenance",
+      "metadata":{"topic":"pump"}},
+     {"op":"say","text":"You said the pump froze last winter."}]
+  Owner accepts plan; successful save.memory void -> provider
+  established deliberate memory. No invented returned ID.
+  AudioBridge starts Speech H1, local sid=S1, registers onFinish.
+  ASR who=2 arrives while S1 playing, text "Actually, where was it?"
+  Records E102, posts userInput. Owner aborts S1 by H1.abort(),
+  marks new work W8, queues fresh inference. Driver delivers reason
+  abort -> AudioBridge records intended output text with unknown
+  played prefix, posts speechDone(S1,abort,E103).
+  New question runs with fresh prompt; old speech fact remains.
+  If Memory search for W8 returns [] normally, render explicit
+  no matches returned, do not treat as error.
+  Reminder id R1 scheduled for accepted absolute time 19:00; R2
+  scheduled then cancelled through returned callable. R1 handler
+  posts reminderDue; owner admits reminder work after user work
+  according to queue policy, builds new prompt and calls driver.
+  No alarm is an inference response; it is an external work source.
+
+03.09. Movea creator using ordinary owner choices.
+
+  Pack Movea:
+      requires [llm.infer via owner, assistant.explicitRecall,
+                owner work proposal/selection interface]
+      provides [movea.begin, movea.thought, movea.choice,
+                movea.performed]
+      owns MoveaRecord(id,basis,phase,candidates,choice,outcome)
+
+  movea.begin(topic):
+      basis=AssistantOwner.currentInputGeneration()
+      m=MoveaRecord(newId(),basis,"thinking",[],None,None)
+      commitOwn(m)
+      owner.requestInference(mode="movea-think", topic=topic,
+          allowed={"candidateRecall","candidateSay"},
+          responseTarget=movea.thought, correlation=m.id)
+      # owner builds fresh prompt and validates output schema;
+      # in this mode candidate actions are data, not effects.
+
+  movea.thought(id,parsedCandidates):
+      require phase=="thinking"
+      # Example model offers two descriptions, validate allowed shape.
+      candidates=[Call("assistant.explicitRecall",{"query":c.query})
+                  if c.kind=="candidateRecall" else
+                  Call("audioBridge.speak",{"text":c.text})
+                  for c in validatedCandidates]
+      commitOwn(m.candidates=candidates,m.phase="choosing")
+      # deterministic policy for example: gather info before speaking
+      chosen=first(c for c in candidates if
+                   c.target=="assistant.explicitRecall")
+      if none: chosen=first permitted candidate or None
+      commitOwn(m.choice=chosen,m.phase="chosen")
+      post(Movea,"perform",id)
+
+  movea.perform(id):
+      if m.phase!="chosen": return
+      if m.basis!=AssistantOwner.currentInputGeneration():
+          commitOwn(m.phase="stale"); return
+      if m.choice is None: commitOwn(m.phase="completeNoAction"); return
+      require ownerStillAllows(m.choice,m.basis)
+      commitOwn(m.phase="performing")
+      # owner admits scoped action under current grant, not model.
+      submit(Movea,m.choice,reply="performed",token=(id,m.basis))
+
+  movea.performed(reqId,(id,basis),r):
+      require matches outstanding request
+      commitOwn(m.outcome=r)
+      if r.success: commitOwn(m.phase="complete")
+      else: commitOwn(m.phase="attention")
+      post(AssistantOwner,"moveaOutcome",(id,m.phase,r),cause=id)
+
+For recall candidate the actual operation returns matching texts,
+owner may adopt as working info. Example topic "pump": candidates
+Recall("pump") and Say("I know"); deterministic choice selects recall;
+perform after confirming current generation 8 -> ["Insulate..."].
+Only recall executed; movea complete according to its declared
+contract of obtaining a successful selected action response.
+Speech variant must bind sid/work and wait for appropriate speech
+terminal outcome if the movea promises completed speech, not simply
+treat started handle as complete. No direct unrestricted generated
+capability call; owner maps allowed typed candidates. If generation
+changes after admission, observed retrieval remains a fact but no
+obsolete working-info adoption. No automatic second attempt.
+
+The requestInference/responseTarget interface is an OUR-owner
+extension shown concretely in C: registered mode contracts, reply
+endpoint and queue admission. It is not a supplied LLM feature.
+New addition [P4] is composable explicit mode/participant bindings
+at the assistant owner boundary. This realizes original O1/O2/O4;
+not a new universal runtime required.
+
+03.10. Task B assessment.
+
+[D/C] Independent retrieval, source distinctions, time, fresh prompts,
+explicit recall continuation, save/say, audio interruption by recognized
+chunk, alarm and movea. O1/O2/O3/O4/O5/O7/O8 exercised.
+[X] Cannot promise transactional rollback of save, identity of returned
+memories, search index freshness, exact played prefix, stable speaker
+identity, durable callback/alarm replay or LLM interruption.
+[P] Live callback bridge, off-lane execution, scoped handles, actual
+durability of owned work records if stronger profile desired.
+Creator burden: contributor code small, Memory author unchanged.
+Owner code substantial because it owns real scheduling, allowed modes,
+stale result policy and continuation. AudioBridge is useful reusable
+adapter but cannot upgrade provider guarantees. No universal graph
+engine would remove those domain decisions.
+
+04. TASK C - INDEPENDENT MINESWEEPER PARTICIPANT
+==============================================
+
+04.01. Constraint and integration issue.
+
+Supplied Minesweeper recognizes /minesweeper, owns its saved board,
+supplies named visibleBoard and rules, interprets fixed move tags,
+validates and applies one move, and itself requests next move/status
+work. The catalog specifies behavior but NOT concrete registration
+signatures or a public method to change a square. Do not replace it
+with a new game implementation or make the assistant own hidden
+board. We need a boundary mapping that lets its existing participation
+and queue requests reach the assistant.
+
+The original proposal O2/O4 allows a coordinator with explicit
+contributors and owner-selected work. Original analysis did not
+specify how a foreign Pack that assumes participation is selected
+without the coordinator knowing its private algorithm. This is
+[P4] a concrete task-mode and participation registration contract.
+
+04.02. Owner-facing registration (new OUR contracts, not added
+operations on the supplied game).
+
+  ActivityType:
+      key, allowedRequester, promptContributorEndpoints,
+      responseConsumerEndpoint, responseConvention,
+      priorityClass, requiredMaterialKinds
+  ActivityRequest:
+      id, kind, scopeToken, statusText, cause, correlation
+  InputConsumer:
+      endpoint, allowed input kind
+
+  AssistantOwner.activate:
+      registerActivity("conversation",
+          contributor list from B, response=assistant.parse)
+      registerActivity("reminder", ...)
+      registerActivity("movea-think", response=movea.thought,
+          convention=CandidateJSON, contributors=selected defaults)
+      # AppPack activation selects optional activity integrations
+      bind input-consumers from selected registrations
+      bind activity registry using selected definitions
+
+  AssistantOwner.requestActivity(request, authenticatedRequester):
+      mode=activityRegistry[request.kind]
+      require requester allowed by mode and active binding
+      require request.scopeToken in authorized scope of requester
+      # Priority is derived from owner policy, not requester field.
+      work=makeWork(newId(),currentGenerationForScope(request),
+                    mode,request.statusText,request.correlation)
+      commitOwn(work)
+      if mode.priorityClass=="elective": pendingGame.append(work.id)
+      else: pendingOther.append(work.id)
+      post(owner,"pump",None)
+      return work.id
+
+  owner.buildFresh(w):
+      # Extension of B, not all contributors applied indiscriminately.
+      reg=activityRegistry[w.mode]
+      req=PromptRequest(...,scopeToken=w.scopeToken,
+                        cause=w.cause,correlation=w.correlation)
+      parts=invoke each reg.promptContributorEndpoints with req
+      require reg.requiredMaterialKinds covered
+      return reg.renderer(w,parts)
+
+  owner.inferenceDone(...):
+      # same token/phase/error checks as B
+      reg=activityRegistry[w.mode]
+      if reg.responseConsumerEndpoint is assistant.parse:
+          ... B ordinary JSON handling ...
+      else:
+          # route raw successful generated text to selected consumer,
+          # not to all parsers; authenticate work/mode/scope.
+          r=invoke(reg.responseConsumerEndpoint,
+                   (w.id,w.mode,w.scopeToken,w.correlation,
+                    observed.response.text))
+          commitOwn(w.phase="processed", w.consumerOutcome=r)
+      post(owner,"pump",None)
+
+Each registered activity binds both contribution and response target.
+No guessing by inspecting generated text. A response containing a
+<flag> tag in unrelated conversation is not automatically a game move.
+
+04.03. Mapping supplied game behavior to these boundaries.
+
+Because concrete game API is omitted, show code at its integration
+boundary with symbolic local endpoints representing its SUPPLIED
+participation, not a claimed public move() capability.
+
+  Pack MinesweeperIntegration (selected adapter/wiring):
+      requires [Minesweeper supplied input participation,
+                named prompt material participation,
+                move response participation and queue introduction,
+                AssistantOwner activity registration/request]
+      activation:
+          registerInputConsumer(gameInput)
+          registerActivity("minesweeper.move",
+            requester=Minesweeper via adapter,
+            contributors=[gamePrompt],
+            responseConsumer=gameResponse,
+            responseConvention=FixedGameTags,
+            required=["minesweeper.visibleBoard","minesweeper.rules"],
+            priorityClass="elective")
+          registerActivity("minesweeper.status",
+            requester=Minesweeper via adapter,
+            contributors=[ordinary context as selected],
+            responseConsumer=assistant.parse,
+            responseConvention=AssistantJSON,
+            priorityClass="ordinary")
+          bind supplied game's queue sink to this adapter
+          # only this adapter has selected game participation grant.
+
+  owner.routeInput(text,inputRef):
+      # Replace B default direct work creation with explicit routing.
+      for c in selectedInputConsumers:
+          r=invoke(c,(text,inputRef,authorizedGameScope))
+          if r==Handled: return
+      enqueueConversation(text,inputRef)
+
+  gameInput(text,inputRef,scope):
+      if "/minesweeper" not in text: return NotHandled
+      # Forward to supplied game's existing command participation:
+      suppliedGameCommandParticipation(text,scope)
+      # It creates/loads saved game, requests first move.
+      return Handled
+
+  gamePrompt(req):
+      require req.mode=="minesweeper.move"
+      # Supplied behavior exposes named material for selected game.
+      material = suppliedGamePromptParticipation(req.scopeToken)
+      return [Contribution("minesweeper.visibleBoard",
+                            material.visibleBoard,...),
+              Contribution("minesweeper.rules", material.rules,...)]
+      # Not a read of hidden board; no getHiddenMines invented.
+
+  gameResponse(workId,kind,scope,correlation,text):
+      require kind=="minesweeper.move" and matching outstanding move
+      # One supplied move tag or standalone stop. Reject invalid
+      # syntax in adapter if required; game owns coordinate validity.
+      if not oneMoveOrStop(text): return InvalidNoMove
+      return suppliedGameResponseParticipation(scope,text)
+      # This invokes actual game interpreter; it performs move,
+      # saves state and introduces next move or terminal status.
+
+  gameQueueSink(suppliedWork):
+      # At the supplied queue-introduction boundary, classify its
+      # documented next-move vs status inference, preserve payload.
+      if suppliedWork.isNextMove:
+          requestActivity(ActivityRequest("minesweeper.move",
+             scope=suppliedWork.scope,statusText=suppliedWork.message,
+             cause=gameResponseCorrelation))
+      elif suppliedWork.isStatusInference:
+          requestActivity(ActivityRequest("minesweeper.status",
+             scope=suppliedWork.scope,statusText=suppliedWork.message,
+             cause=gameResponseCorrelation))
+      else: reportUnsupportedWorkKind
+
+These symbolic suppliedGame... calls name behavior the catalog
+requires, NOT newly granted methods. To realize them, one must
+bind the existing Pack's participation points and its queue sink
+to our mode contract. If the Pack only knows a concrete processing
+API and has no selectable callback/registration mapping, a wrapper
+cannot make its private board/logic available through these
+pseudocalls. [C/P] Feasible if the actual Pack exposes those
+participation and queue endpoints, as implied by the exercise
+requiring integration. Otherwise [X-C1] missing binding facility
+or Pack adapter/change required. Do not inspect internal board or
+call an invented setCell. If a fixed original pipeline expects
+named hook stages, provide an adapter realization of that stage
+contract limited to the move activity, not a global assistant
+stage. This is a compatibility obligation, not a claim that arbitrary
+independent callback conventions interoperate automatically.
+
+A new adapter cannot know "next move" vs "status" from arbitrary
+untyped queue item merely by looking at a message string. Catalog
+distinguishes those requests behaviorally; actual mapping needs
+an explicit work kind or selected binding that distinguishes them.
+If only raw message and no distinction supplied, guarantee that
+status never interpreted as move is absent until that boundary is
+made explicit. [P3/P4].
+
+04.04. Scope, routing and scheduling.
+
+The AppPack selects one current unfinished game scope per assistant.
+No invented multiple game API. Owner holds a local activity session
+generation to reject stale inference responses after stop/restart.
+The game itself owns saved board and validates moves. The adapter
+accepts one outstanding move request per scope in live demo. A
+game request generated after valid move is enqueued, not recursive
+inference inside a callback. Owner Qassist priority:
+  user inputs/conversation first;
+  terminal status/reminder/ordinary work next;
+  elective next game move last;
+  within each class FIFO; one inference active.
+  Optional anti-starvation quota not needed for this finite trace.
+
+An unrelated input while game move in flight does not necessarily
+supersede game board: question belongs to conversation scope.
+Owner may mark pending game moves lower priority. It cannot
+interrupt actual driver under supplied contract. At next available
+admission, question precedes queued next move. If a move result
+arrives after its game session stopped/superseded, don't route it
+to game interpreter. If game has already accepted a move, that
+saved change remains. Owner should not claim ability to roll back.
+
+04.05. Worked trace.
+
+  User says "/minesweeper"; AudioBridge records E200.
+  routeInput invokes gameInput. Game creates/loads saved unfinished
+  board G. Game requests move M1 through gameQueueSink.
+  Owner chooses M1, receives named board and rules, renders exact
+  move prompt. Illustrative visible board uses coordinates (x,y),
+  0-based per selected rules (example only):
+      y=0  # # #
+      y=1  # 1 #
+      y=2  # # #
+  Rules explain flags/reveals and coordinate convention.
+  Driver response <flag>0,0</flag> -> gameResponse(M1).
+  Game validates, saves F at (0,0), reports move, queues M2.
+  Unrelated user question "What is the time?" arrives before M2
+  admission. Owner routes through gameInput -> NotHandled, queues C1.
+  Pump chooses C1 ahead of M2. Prompt B includes current time,
+  ordinary JSON response say. A malicious/accidental move tag in
+  C1 is rejected by ordinary parser, never forwarded to game.
+  After C1 processed and according to speech policy, pump M2.
+  M2 fresh prompt receives updated visibleBoard and rules, plus
+  "Your move flagged square (0,0)." Driver returns
+    <reveal>2,2</reveal>
+  Assume legal nonterminal safe square; game reveals it, saves
+  resulting board (perhaps adjacent empty region), queues M3.
+  M3 response <stop>. Game stops scheduling moves, saves board,
+  queues S3 of kind minesweeper.status.
+  Owner renders status text "Minesweeper session stopped; board
+  saved for next time." Response routed to ordinary assistant
+  action parser, not gameResponse. No M4.
+  Later E210 "/minesweeper": same game scope, supplied game loads
+  saved unfinished G including flag and reveal, requests new move
+  M4 under new activity generation. No board reinitialization.
+  Alternative win/loss: Game itself detects terminal state, stops
+  moves and introduces respective status message; same status
+  routing, no continued move sequence.
+
+Invalid move policy unspecified by supplied Pack. Adapter rejects
+invalid syntax before game interpretation, records InvalidNoMove;
+domain owner asks attention or explicitly requests a new fresh
+attempt under agreed game contract. For legal syntax but invalid
+coordinates/board action, game validation owns result. Do not
+invent automatic retry or acceptance. The catalog doesn't specify
+atomic saving of move + message + queued continuation. Crash after
+saved move but before queue request can leave a missing continuation;
+crash after enqueue can cause duplicate if blindly resumed. Persist
+adapter observations where possible, expose attention and ask the
+game owner for supported recovery; without game query/dedup/atomic
+continuation contract, cannot guarantee exactly-once resumed
+progress. Restarting with /minesweeper may recover saved unfinished
+board by supplied behavior, not exact previously pending inference.
+
+04.06. Task C assessment.
+
+[D/C] Demonstrates game participation, named material, separate
+response mode, game-owned continuation, status routing and owner
+priority. O1/O2/O3/O4/O8 exercised; [P4] concrete activity
+registration/binding added. [X] No general durable game move+
+continuation atomicity; no guarantee integration of opaque private
+pipeline without a compatible binding. Hidden board remains owned
+by game, no unrelated direct access.
+
+Creator burden: game author already knows game input/prompt/response/
+queue contracts, need not know assistant retrieval/speech. Adapter
+author must know both participation conventions and map them.
+Owner must know general mode contract and priority, not game
+algorithm. If every independently authored processing Pack requires
+a bespoke adapter, integration is burdensome; shared compatible
+participation contracts are a genuine modularity requirement,
+not merely a nicer execution graph. This is a finding, not free
+redesign of supplied Minesweeper.
+
+05. TASK D - SIMULATION WITH INDEPENDENT ACTORS
+==============================================
+
+05.01. Starting proposal and selected semantics.
+
+Original analysis 07 and 10.05-10.08 recommended explicit owner
+roster, private observations, closed intent set, domain-pure central
+resolver before dynamic grouping, recoverable work records without
+a long world transaction. We exercise that directly. We do NOT
+substitute a new transactional Map implementation.
+
+New Packs:
+  TurnOwner: planning roster, work phases, visibility projection
+             selection, time and pending encounter coordination.
+  WorldRules: public intention schema, allowed actions/footprints,
+              deterministic pure resolution, uses read-only snapshot.
+  Actor Packs: BanditPlanner, GovernmentPlanner, MerchantPlanner,
+               AssassinPlanner, CompanionPlanner, GMPlanner,
+               ordinary PatrolPlanner, HumanPlanner.
+  Movement / Battle / GameDomain reused from A where suitable.
+
+A central resolver is application-specific code. It need not know
+how a planner decided. All must agree on domain intent schema and
+rules version. New action kinds require a selected resolver contract
+and validation; merely registering a Pack does not give it authority
+to invent a world effect. Independent authors can reuse known action
+types without modifying coordinator code.
+
+Domain policy for example: one tile movement at time slice 1, all
+candidate moves based on same initial world; location-target attack
+at time slice 2; encounter from co-location of opposing units;
+government convoy all-or-none if its linked paths impassable;
+GM bridge closure effective before movement; merchant conditional
+trade at time slice 3 if suitable actor approaches. A pending
+encounter may be accepted as part of T+1; no further turn until
+its queued battle outcome is settled (explicit game policy).
+This allows Map FIFO introduction without fighting synchronously
+inside turn resolution.
+
+05.02. Domain material and grants.
+
+  TurnId = (WorldId, currentTime, generation)
+  Observation(turnId, basis, actorId, visibleCells, ownUnits,
+              visibleUnits, permittedRules, availableActions)
+  Plan(turnId, actorId, actions: list[Intent])
+  Intent variants:
+      Move(unitId, fromCell, toCell, groupKey=None)
+      Stay(unitId)
+      AttackCell(unitId, targetCell)
+      TradeIfApproached(merchantId, item, pricePolicy)
+      WorldEvent(kind="closeBridge", bridgeId)
+  PlanDisposition = Waiting | Ready(plan) | Failed(reason) |
+                    Declined(reason) | NeedsAttention
+  ResolverInput(turnId, worldSnapshot, frozenPlans, rulesVersion)
+  ResolverOutput(membershipTargets, eventChanges, attackOutcomes,
+                 tradeProposals, encounterPairs, actionDispositions)
+
+World snapshot is immutable data copied by TurnOwner through
+Map.getLocations and authorized GameDomain views, not mutable
+Location objects handed to planners. Snapshot contains internal
+unit-to-domain IDs via live binding (A). Raw Map access restricted
+to TurnOwner/Movement/authorized Battle. GM and other planners
+receive only their projections. WorldRules receives full snapshot
+and closed intentions under privileged resolver grant.
+
+Example initial world (coordinates are read-only):
+  P0=(0,0): player party U_P
+  P1=(1,0): empty
+  P2=(2,0): bandits U_B
+  H =(0,1): hidden assassin U_A
+  G0=(3,1): govt convoy unit G1
+  G1=(4,1): govt convoy unit G2
+  G2=(5,1): bridge endpoint
+  M =(5,0): merchant U_M
+  C0=(4,0): companion U_C
+  R0=(8,0): patrol U_R
+  R1=(9,0): empty
+World includes all these existing locations and Units as setup
+precondition. Edges orthogonal one tile; bridge edge G1->G2.
+Other actors far enough not to affect P0-P2. Merchant has linen
+stock and can offer to suitable companion. Hidden assassin and
+bandits beyond initial player allowed visibility. Companion is an
+independent allied unit, not part of player Map Unit in this
+example. Government's two actions share convoy constraint.
+
+  project(snapshot, actor):
+      allowedCells=visibilityRules(actor,snapshot)
+      visibleUnits=[u for u in snapshot.units if
+          u.cell in allowedCells and not hiddenFrom(u,actor)]
+      return Observation(turnId,snapshot.basis,actor.id,allowedCells,
+          copies of actor-controlled units, visibleUnits,
+          allowedRules(actor), allowedActions(actor))
+
+For player at P0 visibility radius1, hidden assassin omitted even
+in adjacent H, bandits P2 omitted. Player observation contains no
+plans, hidden roster count or unprivileged trace metadata. The
+player receives only available visible destinations and own state.
+GM may receive privileged observations but doesn't mutate world
+during planning. Permission enforcement cannot depend on planners
+voluntarily ignoring a live Map handle. If runtime can't prevent
+raw Map access by a planner that also has broad grants, actual
+privacy is not established; grant separation/adapter boundary is
+required [P1]. A single native trusted process is not a sandbox.
+
+05.03. Independent actor creator code.
+
+The selected AppPack registers explicit planner endpoints under
+a public plan contract. Each is scoped to controlled subjects;
+returned plan is a proposal, not a call to Map mutation.
+
+  Planner registration:
+      registerPlanner(actorId, endpoint, controlledUnits,
+                      allowedIntentKinds, required=True)
+      # selected by TurnOwner configuration, not arbitrary registry
+      # discovery or permissions created by self-registration.
+
+  Pack BanditPlanner:
+      provides [plan.bandits]; requires public Observation/Plan
+      plan.bandits(o):
+          # Ordinary strategy: move west if available, else stay.
+          u=o.ownUnits["U_B"]
+          dst=(u.cell.x-1,u.cell.y)
+          return Plan(o.turnId,o.actorId,[
+              Move(u.id,u.cell,dst) if dst in o.availableDestinations
+              else Stay(u.id)])
+
+  Pack GovernmentPlanner:
+      provides [plan.government]
+      plan.government(o):
+          u=o.ownUnits["G1"]; v=o.ownUnits["G2"]
+          # linked convoy advance; resolver decides joint feasibility
+          return Plan(o.turnId,o.actorId,[
+              Move(u.id,(3,1),(4,1),groupKey="convoy"),
+              Move(v.id,(4,1),(5,1),groupKey="convoy")])
+
+  Pack MerchantPlanner:
+      provides [plan.merchant]; requires own domain trade policy
+      plan.merchant(o):
+          return Plan(o.turnId,o.actorId,[
+              TradeIfApproached("M",Linen,"ordinary-price")])
+      # Does not trade while planning. Actual merchant buy invoked
+      # only after owner/resolver authorizes exchange.
+
+  Pack AssassinPlanner:
+      provides [plan.assassin]
+      plan.assassin(o):
+          # has independently chosen target coordinate from own info
+          return Plan(o.turnId,o.actorId,[
+              AttackCell("U_A",(0,0))])
+
+  Pack CompanionPlanner:
+      requires [llm.infer via execution gateway]
+      provides [plan.companion, companion.inferenceDone]
+      plan.companion(o, replyToken):
+          # only projected observation; candidate schema Move/Stay
+          prompt=encodeStructuredPrompt({
+              instruction:"Choose one legal destination or stay",
+              observation:quote(o), allowed:o.availableDestinations})
+          submit(CompanionPlanner,Call("llm.infer",(prompt,opts)),
+                 reply="inferenceDone",token=(o,replyToken))
+          return Pending(replyToken)
+      companion.inferenceDone(id,(o,token),observed):
+          if observed not successful: replyPlan(token,Failed(observed))
+          else:
+              d=parseSingleDestination(observed.response.text)
+              if d not in o.availableDestinations:
+                  replyPlan(token,Failed("invalid choice")); return
+              u=o.ownUnits["U_C"]
+              replyPlan(token,Plan(o.turnId,o.actorId,[
+                  Move(u.id,u.cell,d) if d!=u.cell else Stay(u.id)]))
+      # replyPlan is authenticated post to TurnOwner.planReply with
+      # registered actor identity/slot token, not arbitrary world write.
+
+  Pack GMPlanner:
+      provides [plan.gm]
+      plan.gm(o):
+          return Plan(o.turnId,o.actorId,[
+              WorldEvent("closeBridge","eastBridge")])
+
+  Pack PatrolPlanner:
+      provides [plan.patrol]
+      plan.patrol(o):
+          u=o.ownUnits["U_R"]
+          return Plan(o.turnId,o.actorId,[Move(u.id,(8,0),(9,0))])
+
+  Pack HumanPlanner:
+      requires [interaction.ask]
+      provides [plan.human, human.answer]
+      plan.human(o,replyToken):
+          choices=[Move("U_P",o.ownUnits["U_P"].cell,d)
+                   for d in o.availableDestinations] + [Stay("U_P")]
+          # no hidden plan or roster payload
+          h=interaction.ask(renderPlayerVisibleQuestion(o),choices)
+          liveRequests[replyToken]=(h,o,choices)
+          h.onAnswer(endpointCallback(HumanPlanner,"answer",replyToken))
+          return Pending(replyToken)
+      human.answer(token,chosen):
+          h,o,choices=liveRequests[token]
+          if chosen not in choices: replyPlan(token,Failed("invalid"))
+          else: replyPlan(token,Plan(o.turnId,o.actorId,[chosen]))
+          liveRequests.pop(token)
+      cancel(token):
+          if liveRequests[token].h.getStatus()=="pending":
+              liveRequests[token].h.cancel()
+          # no promised cancel notification; owner disposition separate.
+
+Sync and async planners share logical Plan result, not identical
+internal execution model. For synchronous endpoint, owner receives
+return and posts/accepts slot result. For async endpoint Pending
+means no ready plan; later authenticated reply. No need to impose
+LLM on bandit or government. A new creator implements a public
+plan endpoint and selected action contract, not a global simulation
+pipeline. Companion may return failure on invalid LLM output; owner
+chooses policy, not auto-stay.
+
+05.04. Collection and player gate in actual owner code.
+
+  TurnOwner.state:
+      worldTime=T
+      phase="idle"
+      pendingEncounterPairs=set()
+      turnRecords: map[TurnId,Turn]
+      selectedRoster=[bandits,government,merchant,assassin,
+                      companion,gm,patrol]
+      playerRegistration=human
+      liveMapBindings (from GameDomain)
+
+  advance():
+      require phase=="idle" and pendingEncounterPairs empty
+      snapshot=readWorldSnapshotFromMapAndDomain()
+      id=(worldId,worldTime,newGeneration())
+      roster=copy(selectedRoster)
+      turn=Turn(id,snapshot,roster,slots={a:Waiting for a in roster},
+                playerSlot=NotAdmitted,phase="collectNPC")
+      commitOwn(turn,phase="collectNPC")
+      for a in roster:
+          requestPlanner(turn,a)
+      # Does NOT wait in this invocation. Owner lane released.
+
+  requestPlanner(turn,a):
+      o=project(turn.snapshot,a)
+      token=(turn.id,a.id,newSlotAttemptId())
+      commitOwn(turn.slotToken[a.id]=token)
+      # Selected endpoint, authorized input and explicit sender.
+      r=invoke(a.endpoint,(o,token)) if a.isAsync else
+                                        invoke(a.endpoint,o)
+      if r is not Pending:
+          post(TurnOwner,"planReply",(token,r),
+               authenticated source=a or trusted invocation adapter)
+      # Actual async replies arrive as separate events.
+
+  planReply(token,result):
+      turn=readOwnTurn(token.turnId)
+      if token != turn.slotToken[token.actor]: return Stale
+      if turn.phase not in ["collectNPC","collectPlayer"]: return Late
+      require token.actor admitted for this phase
+      require authenticated sender == selectedPlanner(token.actor)
+      if slotAlreadySettled(token): return Duplicate
+      if result is Failed or Declined:
+          commitOwn(slot=NeedsAttention(result))
+          return   # chosen strict required-roster policy
+      plan=result
+      if not validatePlan(plan,turn.snapshot,selectedGrant(token.actor)):
+          commitOwn(slot=NeedsAttention("invalid plan")); return
+      commitOwn(slot=Ready(immutableCopy(plan)))
+      if turn.phase=="collectNPC":
+          if all(slot[a].isReady for a in turn.roster):
+              commitOwn(turn.phase="collectPlayer",
+                        turn.npcClosed=true,
+                        turn.playerSlot=Waiting)
+              requestPlanner(turn,playerRegistration)
+      else:
+          require token.actor==playerRegistration.id
+          allPlans=copy of all ready NPC plans + player plan
+          commitOwn(turn.closedPlans=allPlans,
+                    turn.phase="readyResolve")
+          post(TurnOwner,"resolve",turn.id)
+
+validatePlan checks turn/basis, actor grant, only controlled units,
+one action per controlled unit except typed related actions,
+allowed variant/schema, map coordinates, declared group semantics,
+and allowed event scope. No authority for planner to declare new
+rules. Snapshot visibility is established before call, not by
+post-hoc redaction of full world. If roster member fails, owner
+must decide retry (new slot attempt), explicitly accept fallback
+through authorized GM policy, or abort. Example strict policy stops
+until decision; no missing=stay. Late plan cannot mutate closed set.
+A world edit before publication requires revalidation/rebuild.
+
+05.05. Pure resolver with explicit interdependence.
+
+  WorldRules.resolve(input):
+      S=input.snapshot; plans=input.closedPlans
+      actions=flatten in stable actor/intent key order
+      validate schemas again and no duplicate actor control
+
+      # Domain phase 0: GM closure applied to candidate rules state.
+      events=[a for a in actions if a is WorldEvent]
+      closedEdges=set(S.closedEdges)
+      for e in events:
+          if e.kind=="closeBridge":
+              closedEdges.add(bridgeEdge(e.bridgeId))
+      # Domain phase 1: resolve movements against same basis.
+      moves=[a for a in actions if a is Move]
+      valid={}
+      for m in moves:
+          valid[m.unit]=(S.position[m.unit]==m.fromCell and
+              adjacent(m.fromCell,m.toCell) and
+              edge(m.fromCell,m.toCell) not in closedEdges)
+      # Linked convoy: one blocked path blocks all related moves.
+      groups=group moves by (actorId,groupKey) for non-null groupKey
+      for group in groups:
+          if any(not valid[m.unit] for m in group):
+              for m in group: valid[m.unit]=false
+
+      target=copy(S.position)
+      outcomes={}
+      for m in moves:
+          if valid[m.unit]:
+              target[m.unit]=m.toCell
+              outcomes[m]="move accepted as candidate"
+          else:
+              outcomes[m]="blocked; stay"
+      for a in actions if a is Stay: outcomes[a]="stay"
+      # Co-location permitted pending encounter in this game.
+      # No intermediate map mutations during candidate resolution.
+
+      # Domain phase 2: coordinate attacks, not entity following.
+      occupancy=group unit IDs by target cell
+      attacks={}
+      for a in actions if a is AttackCell:
+          victims=[u for u in occupancy[a.targetCell] if u!=a.unit]
+          if victims empty: attacks[a]="miss; empty cell"
+          else:
+              # For sample no victim. General nonempty case needs
+              # explicit attack rules; use simple local rule below.
+              attacks[a]=CellHit(victims, damagePerUnit=2)
+      # Any nonempty hit is a candidate domain effect. A real
+      # character damage mapping must be selected by WorldRules;
+      # sample only empty target, so no unspecified effect applied.
+
+      # Domain phase 3: conditional trade if approached.
+      trades=[]
+      for a in actions if a is TradeIfApproached:
+          candidates=[u for u in occupancy[S.position["U_M"]]
+              if u!="U_M" and suitableTrader(u,S)]
+          for u in sorted(candidates):  # explicit domain tie order
+              trades.append(TradeOpportunity(a.merchantId,u,a.item,
+                                             a.pricePolicy))
+      # No automatic purchase: opportunity needs buyer acceptance.
+      # Example companion chooses to approach, receives an offer.
+
+      encounters=[]
+      for cell,ids in occupancy:
+          for unordered pair (u,v) in ids:
+              if hostile(u,v,S):
+                  encounters.append(canonicalPair(u,v,cell))
+      return ResolverOutput(target,closedEdges,attacks,trades,
+                            uniqueSorted(encounters),outcomes)
+
+Domain choices for sample: only U_P/U_B hostile at P1, convoy
+closed bridge means both govt units stay, merchant/companion
+nonhostile. Patrol independently advances. If multiple hostile
+parties meet, pairwise UnitBattle queue may not realize genuinely
+joint multi-party combat. Catalog Map only supplies two-Unit
+battle. For >2, new domain encounter owner must define a sequence
+or joint combat policy; if required joint semantics cannot be
+expressed by supplied UnitBattle contract, report limitation
+rather than queue arbitrary pair order as equivalent. In this
+sample multi-party interaction demonstrated by GM+linked G1/G2
+without multi-party combat. All simultaneous moves evaluated
+from S, no actor sees earlier iteration mutation. GM event applied
+before movement by declared rules, not arrival order.
+
+The possible nonempty AttackCell result is explicitly outside
+the worked rules: to apply actual damage to a unit with many
+characters requires a selected target/damage contract in GameDomain.
+Do not pretend CellHit automatically knows which character or
+atomic updates. A minimal extension could choose lowest active
+character ID per victim unit and request 2 HP damage through
+GameDomain; this is a domain choice and not needed for the
+required empty-cell outcome. Owner must refuse unsupported
+nonempty effect in the present demonstration before publication.
+
+Interaction graph alternative (original 07.07/08): edges connect
+GM bridge closure to G2 move and convoy G1, U_P move to U_B and
+assassin target P0 via occupancy, companion move to merchant.
+Patrol isolated. Central pure resolver above computes equivalent
+result for this narrow domain; no need to implement universal
+dependency graph. To execute groups separately require footprints
+cover reads/absence/paths and validate emergent overlap. E.g.
+U_P and U_B become co-located even if their planning visibility
+doesn't include each other. Do not partition solely by starting
+actor visibility. This is domain logic, not platform scheduling.
+
+05.06. Apply actual Map effects and advance time.
+
+Original proposal preferred pure candidate state + compact
+atomic acceptance. Supplied Map does not offer that final atomic
+publication. Demonstrate closest correct ordinary behavior, with
+explicit partial-state attention.
+
+  TurnOwner.resolve(id):
+      turn=readOwnTurn(id)
+      require phase=="readyResolve"
+      if currentWorldObservation()!=turn.snapshot.comparableFacts:
+          commitOwn(phase="stale"); return
+      result=invoke(WorldRules.resolve,(id,turn.snapshot,
+                                turn.closedPlans,rulesVersion))
+      if result has unsupported effect: markAttention; return
+      commitOwn(turn.candidate=result,phase="publishing")
+
+      # Only selected authority can access actual mutable Map handles.
+      # In this controlled example no other map writers/readers exposing
+      # intermediate state during this step. This is a restriction,
+      # not a provider transactional guarantee.
+      for unitId in sorted(result.membershipTargets):
+          old=turn.snapshot.position[unitId]
+          new=result.membershipTargets[unitId]
+          if old!=new:
+              r=invoke(move.apply,(boundUnit(unitId),old,new))
+              if r not Moved:
+                  commitOwn(turn.phase="partialWorldAttention")
+                  return
+              commitOwn(turn.appliedMoves.append((unitId,old,new)))
+      # Validate all observed final memberships against candidate.
+      if readMapPositions()!=result.membershipTargets:
+          commitOwn(turn.phase="partialWorldAttention"); return
+
+      # GM event changes owned domain rules state; do not claim atomic
+      # co-commit with the already performed Map mutations.
+      commitOwn(worldClosedEdges=result.eventChanges)
+      # Record actual empty attack outcome, no damage operation.
+      commitOwn(turn.attackOutcomes=result.attackOutcomes)
+
+      for opportunity in result.tradeProposals:
+          # queue an offer work item; no independent purchase without
+          # buyer acceptance. Merchant's conditional trade fulfilled
+          # as opening negotiation, not automatic transfer.
+          post(Qgame,"merchant.offerOpportunity",opportunity)
+
+      # Pending encounter becomes part of accepted turn meaning.
+      for pair in result.encounterPairs:
+          if pair not in pendingEncounterPairs:
+              commitOwn(pendingEncounterPairs.add(pair),
+                        introduction[pair]="requested")
+              boundUnit(pair.u).battle(boundUnit(pair.v))
+              # actual Map tail enqueue, no combat now
+              commitOwn(introduction[pair]="returned")
+
+      # Advance only if normal publication and introductions returned.
+      commitOwn(worldTime=T+1, turn.phase="accepted",
+                turn.outcomes=result.actionDispositions,
+                phase="idle" if pendingEncounterPairs empty
+                             else "encounterPending")
+
+  binding:
+      Qgame.UnitBattle -> Battle.battle.start (A)
+      Qgame.merchant.offerOpportunity -> MerchantOpportunity.handle
+      Battle.battle.finished -> TurnOwner.encounterFinished
+
+  MerchantOpportunity.handle(o):
+      offer=merchant.offer(o.merchantId, authorizedBuyer(o.unit), o.item,1)
+      # Return/notify buyer decision owner; if accepts, call A buy.
+      # No promise of completing trade in this turn. Domain accepts
+      # conditional trade as available opportunity.
+      post(buyerOwner,"offerAvailable",offer)
+
+  TurnOwner.encounterFinished(battleId,partyIds,winner,disposition):
+      # Correlate to sole pending pair for these parties in this
+      # controlled scope; verify battle owner/authenticated outcome.
+      pair=uniquePendingPairFor(parties=partyIds)
+      if none: recordUnmatchedOutcome; return
+      commitOwn(pendingEncounterPairs.remove(pair))
+      if pendingEncounterPairs empty:
+          commitOwn(phase="gameEnded" if game.status().ended else "idle")
+
+Battle start rejection (stale/no meeting) must also be reported to
+encounter owner under selected dispatcher boundary, with disposition;
+do not clear pending encounter as successful combat. Owner can
+settle rejected introduction under policy or hold attention. There
+is no generic Map cancellation/query. A unique pair is sufficient
+only because this example forbids overlapping same-pair encounters.
+A truly durable correlation needs a stable encounter request identity
+carried by UnitBattle or queue adapter; supplied call only carries
+two Units, so cannot generally disambiguate duplicates.
+
+Map writes immediately affect actual membership. The domain owner
+can gate its own public world view until complete, but cannot
+pretend raw Map reads see old world atomically, nor prevent
+independent authorized raw reads. If game requires strict atomic
+world visibility and crash rollback, [X-D1] unsupported. A
+cooperative serialized mutation profile with restricted raw readers
+makes normal sequence possible, not a cross-provider transaction.
+If failure after some writes, worldTime remains last accepted time,
+phase explicitly partialWorldAttention, raw Map already partly
+changed; do not report world safely at T or blindly replay. Reconcile
+actual membership/recorded effects under authority. A crash after
+Map enqueue before record is uncertainty, not "not queued".
+
+An independently authored Map cannot know the game's worldTime.
+Owner's advance record is its domain acceptance, not proof of
+atomic Map+queue+rules commit. To provide stronger atomicity,
+need provider state/commit participation or a different authoritative
+world model plus Map as projection (would change meaning of Map
+authoritative membership; not silently adopted in this stage).
+
+05.07. Concrete turn trace.
+
+  T=42, all positions as in 05.02, world paused.
+  Slots bandits=Move P2->P1, government=two convoy moves,
+  merchant=TradeIfApproached, assassin=AttackCell P0,
+  GM=close eastBridge, patrol=Move R0->R1.
+  Companion LLM response selects M (5,0), legal Move C0->M.
+  Before companion returns, player slot NotAdmitted. Other
+  application work can run; no root world transaction held.
+  Companion result arrives -> all NPC slots ready -> close NPC set.
+  Human sees P0, P1 and visible nearby cells, no hidden actors or
+  intentions; chooses Move P0->P1 via interaction.ask. Freeze set.
+  Candidate resolver:
+    GM closure blocks G2 edge; linked G1 also stays.
+    U_P and U_B both target P1.
+    U_A stays H, attack P0 after movement finds no victim.
+    U_C arrives merchant M -> trade opportunity.
+    U_R moves R0->R1 independently.
+    P1 has hostile U_P/U_B -> encounter pair.
+  Apply real Map collections: remove U_P from P0/add P1, remove
+  U_B from P2/add P1, remove U_C C0/add M, remove U_R R0/add R1;
+  convoy unchanged. Order of mutation not resolution semantics.
+  Record closure, miss, movement dispositions; queue offer and
+  call U_P.battle(U_B), tail introduces UnitBattle. Time42->43;
+  accepted pending encounter; no further advance until settled.
+  Queue dispatcher runs earlier work, then battle.start. Battle
+  validates actual pair and runs Task A rules; actor choices may
+  wait on user without freezing Host. Combat is separate work,
+  not a simultaneous movement subroutine.
+
+Failure: GM edits bridge/map after snapshot while planning. Owner
+compares current observable basis, rebuilds/attention. Map lacks
+version/CAS and stable full snapshot guarantee; comparison alone
+cannot exclude intervening edit during publication or ABA changes.
+Controlled single-writer/grant profile is consequential assumption.
+Unknown external mutation, queue enqueue or provider failure
+needs explicit reconciliation. No proof of complete restoration
+from Map API.
+
+05.08. Task D assessment.
+
+[D/C] Seven independent actor kinds plus patrol, common typed
+intentions, private projection, explicit NPC join, player gate,
+pure resolution, linked government/GM interaction, isolated patrol,
+actual collection mutations and deferred battle. O1/O2/O4/O5/O6/O8.
+[X] Strict atomic world advancement including Map/queue and durable
+encounter dedup absent. [C/P] Stable live unit association and
+exclusive mutation/visibility policy. Need actual selected planner
+registration, callback admission and late result handling.
+Creator burden: each actor writes a handful of domain lines and
+agrees to public intention schema; owner/resolver is substantial
+because it owns real game rules, not generic platform work.
+A reusable roster helper would reduce boilerplate, but cannot
+resolve game interactions or choose missing-plan fallback.
+Adding an actor using existing Move/Stay changes activation/roster,
+not resolver; adding a novel intent type needs new rule contract,
+not automatic universal compatibility.
+
+06. TASK E - NON-INTERACTIVE DOCUMENT PROCESSING
+================================================
+
+06.01. Pack layout and source basis.
+
+Original O1/O2/O3/O4: ordinary owner gathers reusable responses
+and explicit consumer requirements; Job outcome connection;
+different completeness/acceptance policy. New ExtractionBroker
+Pack coordinates one extraction per requested page in a batch.
+Index, Translation and Summary independently authored consumers.
+Document Processing provider unchanged, does not know consumers.
+
+DocumentId D, metadata from document.getMetadata(D), Page objects
+from document.getPages(D), expected 100 one-based page numbers.
+Page.source opaque read-only source reference, not promised
+content digest, revision or persistent handle. Define batch-local
+PageKey=(batchId,documentId,pageNumber). Retain Page source
+reference for live extraction; record permitted source descriptor
+or explicit opaque identity, metadata observation. This names
+the source basis of the batch, not proof it is immutable across
+external document edits. Assumption for ordinary trace: document
+material stays stable during batch and references remain valid.
+If provider lacks snapshot/version and underlying changes, cannot
+guarantee coherent whole-document revision; do not invent hash
+or stable revision. If exact content snapshot needed, provider
+contract required.
+
+06.02. Consumer declarations and actual request wiring.
+
+  PageNeed(batchId, consumerId, pages:set[PageKey])
+  PageOutcome(key, extractionId, state, text=None, error=None)
+    state = Available | Unavailable
+    # Available text may be "". Unavailable has no text.
+  BatchSpec(batchId, documentId, pageKeys, metadataObservation)
+
+  AppPack Doc:
+      selects DocumentProcessing, LLMDriver,
+              ExtractionBroker, Index, Translation, Summary
+      binds consumer endpoints for pageAvailable/batch state
+      grants only broker document.extractText, consumers read
+      permitted batch outcome; Translation/Summary llm.infer.
+
+  Index.begin(spec): return PageNeed(spec.id,"index",allPageKeys)
+  Translation.begin(spec,selectedPageNumbers):
+      require all selected exist
+      return PageNeed(spec.id,"translation",keys for selected)
+  Summary.begin(spec): return PageNeed(spec.id,"summary",allPageKeys)
+
+  ExtractionBroker.begin(documentId,translateNumbers):
+      pages=document.getPages(documentId)
+      meta=document.getMetadata(documentId)
+      require unique pageNumbers and matching documentId
+      spec=BatchSpec(newId(),documentId,keys(pages),copy(meta))
+      needs=[invoke(Index.begin,spec),
+             invoke(Translation.begin,(spec,translateNumbers)),
+             invoke(Summary.begin,spec)]
+      # explicit selection and authenticated consumer identity
+      commitOwn(batch[spec.id]={spec,needs,closedNeedSet:true,
+                  slots:{key:Waiting for key in union(needs.pages)}})
+      livePageHandles[spec.id]=map key->Page
+      for key in sorted(union(needs.pages)):
+          post(Broker,"startPage",(spec.id,key))
+      return spec
+
+A consumer declares requirements, not its own extraction call.
+The union means page2 requested by three consumers still one
+extraction. The broker owns sharing/cache for THIS batch only.
+No global provider cache assumption. A later consumer may register
+a need through explicit owner operation, with race-safe read of
+known slots; for Stage 1 all initial needs selected at begin.
+Replacing a consumer changes activation binding and requested
+needs; provider untouched.
+
+06.03. ExtractionBroker creator.
+
+  Broker.startPage(batchId,key):
+      slot=readOwnSlot(key)
+      if slot.state!="Waiting": return
+      extractionId=newId()
+      # Admission record before provider call if durable profile.
+      commitOwn(slot=Starting(extractionId))
+      try:
+          j=document.extractText(livePageHandles[batchId][key])
+      except error:
+          commitOwn(slot=Unavailable(extractionId,error,
+                           effectUncertaintyIfApplicable))
+          publishKnownOutcome(key); return
+      liveJobs[extractionId]=j
+      commitOwn(slot=Running(extractionId))
+      onTerminal(j, Broker.pageDone, (batchId,key,extractionId))
+      # returns now; no blocking on OCR Job
+
+  Broker.pageDone((batchId,key,id), jobOutcome):
+      if slot[key].id!=id or slot[key] already terminal: return Stale
+      if jobOutcome.success and validString(jobOutcome.result.text):
+          r=PageOutcome(key,id,"Available",copy(jobOutcome.result.text))
+      else:
+          r=PageOutcome(key,id,"Unavailable",
+                        error=observedFailure(jobOutcome))
+      commitOwn(slot[key]=r)
+      liveJobs.pop(id)
+      publishKnownOutcome(key)
+
+  publishKnownOutcome(key):
+      r=slot[key]
+      for need in batch.needs where key in need.pages:
+          # choose by-value response copy for small text; or an owned
+          # immutable ValueRef if state system supports scoped retention.
+          post(need.consumerId,"pageOutcome",copyAllowed(r),
+               cause=r.extractionId)
+      # Consumers know expected sets from begin. No universal
+      # whole-document completion broadcast needed.
+
+  Broker.readOutcome(batchId,key,consumer):
+      require key in authorized need set for consumer
+      return immutable known slot or explicit Pending
+
+onTerminal adapts supplied Job's exposed completion/result and
+handles late registration (01.04). Provider not required to know
+consumers. Start independent page Jobs as allowed by provider
+resource constraints; if it serializes internally, still valid.
+No guarantee every Job is cancellable. A bounded broker can keep
+e.g. at most 4 Running/Starting slots, schedule more at pageDone,
+if resources require; for 100 pages independent admission is
+permitted, not a guarantee of simultaneous OCR.
+
+A live post can fail after known page outcome committed. The
+consumer can query readOutcome for its known need set; durable
+notice obligations would require the original O3 contract and
+retention. Don't treat post as exactly-once or assume consumer
+must process same data twice. Consumer uses (batch,key,extractionId)
+to recognize its own processed record. If two outcomes for same
+logical slot contradict, flag evidence problem.
+
+On restart, provider Job/handle recovery and page source stability
+not promised. Known retained response can be reused. Starting/
+Running with no result requires explicit unavailable/attention;
+a new extraction may be authorized if pure-ish and basis still
+valid, but new extraction ID and potentially changed source.
+No blind reextract because a consumer missed a notice.
+
+06.04. Index creator.
+
+  Pack Index:
+      provides [index.begin, index.pageOutcome, index.search]
+      requires [Broker.readOutcome only for own batch needs]
+      owns per-batch page status/text/token index
+  index.begin(spec):
+      commitOwn(index[spec.id]={expected:spec.pageKeys,slots:{}})
+      return PageNeed(spec.id,"index",spec.pageKeys)
+  index.pageOutcome(r):
+      if same recognized result: return
+      require key in index.expected
+      if r.state=="Available":
+          tokens=tokenizeForSearch(r.text)
+          # empty text valid, yields no tokens but page indexed
+          commitOwn(index.slots[r.key]=Indexed(r.extractionId,tokens))
+      else:
+          commitOwn(index.slots[r.key]=Unavailable(r.error))
+      # partial index is useful even before all pages terminal.
+      updateOwnedCoverageStatus()
+  index.search(batchId,query):
+      hits=lookupTokens(query, index[batchId].indexedSlots)
+      return SearchResult(hits,coveredKeys,unavailableKeys,pendingKeys)
+
+Tokenization/ranking incidental; simple token membership suffices
+for sample. Index completes with coverage report after all expected
+slots have terminal dispositions; it may be a partial index. An
+empty page is covered, failed page is not. It does not infer a
+search no-hit in uncovered pages. Index owner knows only PageOutcome
+and batch scope, not LLM or translation completeness.
+
+06.05. Translation creator.
+
+  Pack Translation:
+      requires [llm.infer via selected execution, Broker.readOutcome]
+      provides [translation.begin, translation.pageOutcome,
+                translation.inferenceDone, translation.results]
+      owns selected needs and per-page translation requests/results
+  translation.begin(spec,selected):
+      expected=keys matching selected
+      commitOwn(translation[spec.id]={expected,slots:Waiting})
+      return PageNeed(spec.id,"translation",expected)
+  translation.pageOutcome(r):
+      require key in own expected
+      if already bound same extractionId: return
+      if r.state=="Unavailable":
+          commitOwn(slot[r.key]=SourceUnavailable(r.error)); return
+      token=(r.key,r.extractionId,newId())
+      if r.text=="":
+          commitOwn(slot[r.key]=Translated("",source=r.extractionId,
+                                          reason="empty source"))
+          return
+      prompt=encodeStructuredPrompt({
+           instruction:"Translate this page into Czech",
+           source:quote(r.text), page:r.key.pageNumber})
+      commitOwn(slot[r.key]=WaitingLLM(token,prompt))
+      submit(Translation,Call("llm.infer",(prompt,opts)),
+             reply="inferenceDone",token=token)
+  translation.inferenceDone(id,token,observed):
+      if slot[token.key].token!=token: return Stale
+      if observed.success and response.outcome=="success":
+          commitOwn(slot[token.key]=Translated(response.text,
+                     source=token.extractionId,request=id))
+      else:
+          commitOwn(slot[token.key]=TranslationUnavailable(observed))
+  translation.results(batch):
+      return per-page translations + source basis + missing statuses
+
+Translation accepts each selected page independently; full requested
+translation complete only if all selected pages translated (empty
+source intentionally empty). A failure on unselected page does not
+block. A successful response is generated translation, not
+guaranteed linguistic correctness. Translation provider may
+optionally chunk long pages under its own domain policy; no OCR
+re-extraction merely because multiple model calls needed.
+
+06.06. Summary creator with explicit input requirements.
+
+  Pack Summary:
+      requires [llm.infer, Broker.readOutcome]
+      provides [summary.begin, summary.pageOutcome,
+                summary.chunkDone, summary.finalDone, summary.result]
+      owns expected full document coverage and result
+  summary.begin(spec):
+      commitOwn(summary[spec.id]={expected:spec.pageKeys,
+                   sourceSlots:{},phase:"collecting"})
+      return PageNeed(spec.id,"summary",spec.pageKeys)
+  summary.pageOutcome(r):
+      require key in expected and recognized same-batch result
+      if own slot exists with same result: return
+      commitOwn(sourceSlots[r.key]=r)
+      if not all expected keys present: return
+      if any slot.state=="Unavailable":
+          commitOwn(phase="blockedMissingSource",
+                    missing=[keys whose outcome Unavailable]); return
+      # exact ordered source list, empty page included.
+      ordered=[sourceSlots[k] for k sorted by pageNumber]
+      # context budgets not supplied by minimal driver. Choose
+      # documented configured max chars/estimated tokens and
+      # split deterministically, or report unsupported if no bound.
+      chunks=partitionOrderedText(ordered,configuredInputBudget)
+      commitOwn(phase="summarizing",chunkPlan=chunks,chunkSlots={})
+      for (j,chunk) in enumerate(chunks):
+          p=encodeStructuredPrompt({instruction:"Summarize these"
+                    " document pages; retain salient facts",
+                    data:quote(chunk.text),pages:chunk.pageKeys})
+          submit(Summary,Call("llm.infer",(p,opts)),
+                 reply="chunkDone",token=(batchId,j,chunk.sourceRefs))
+
+  summary.chunkDone(id,token,observed):
+      require phase=="summarizing" and token matches planned chunk
+      if not successful(observed):
+          commitOwn(phase="summaryUnavailable",error=observed); return
+      commitOwn(chunkSlots[token.index]=(observed.response.text,
+                                       token.sourceRefs,id))
+      if all planned chunks have successful result:
+          if len(chunkPlan)==1:
+              commitOwn(result=chunkSlots[0].text,phase="complete",
+                        sourceBasis=all exact extraction IDs); return
+          p=encodeStructuredPrompt({instruction:"Combine these"
+                    " ordered partial summaries into one",
+                    data:quote(chunkSlots in index order)})
+          if fitsConfiguredBudget(p):
+              commitOwn(phase="combining")
+              submit(Summary,Call("llm.infer",(p,opts)),
+                     reply="finalDone",token=batchId)
+          else:
+              # repeat bounded hierarchical grouping if configured;
+              # otherwise report inability rather than truncate.
+              commitOwn(phase="needsFurtherReduction")
+  summary.finalDone(id,batchId,observed):
+      require phase=="combining" and matching final request
+      if successful(observed):
+          commitOwn(result=observed.response.text,phase="complete",
+                    sourceBasis=all exact extraction IDs)
+      else: commitOwn(phase="summaryUnavailable",error=observed)
+
+partitionOrderedText is ordinary algorithm: traverse ordered page
+text, accumulate bounded chunks, split a too-large page into
+contiguous pieces, retain page number and offsets; no omitted
+source text. Configured budget must leave response space; minimal
+LLM lacks tokenizer/context-size query, so exact fit guarantee
+requires configured model knowledge or a supported estimator.
+If model rejects budget, report failure; no hidden automatic
+context fit. Hierarchical combination is optional bounded domain
+policy, not implemented here beyond one combining level; choose
+ordinary trace where partial summaries fit. Summary strict source
+coverage differs from Index partial policy. No claim lossless
+semantic summary.
+
+06.07. Worked 100-page trace and failure.
+
+  D has PageKeys 1..100, translate [2,7,100].
+  Index need all, Summary need all, Translation need 2/7/100.
+  Union 100; broker starts exactly 100 logical page extraction
+  requests in ordinary successful run, not 203. Example results:
+    E2 text "The pump froze." -> available; index tokens,
+      translation L2 requested, summary slot2.
+    E7 text "" -> available; index covered/no tokens,
+      translation empty result (no model needed), summary slot7.
+    E100 text "End of report." -> available; index,
+      translation L100 requested, summary slot100.
+  Other pages complete in arbitrary order. Summary waits for all
+  100 available slots, orders by pageNumber, uses configured chunks
+  e.g. 1..25,26..50,51..75,76..100 if they fit. Four partial
+  summaries then combine if budget permits. Index searchable as
+  soon as some pages indexed. Translation selected pages available
+  separately. Results identify batch/page/extraction basis.
+
+  Failure variant E13 Job fails OCR. Broker PageOutcome(13,
+  Unavailable,error). Index reports 99 covered + page13 unavailable
+  after others finish; no fake empty page. Translation selected
+  [2,7,100] can finish fully; if selected 13, page13 unavailable.
+  Summary blockedMissingSource(13), no full-summary claim. User
+  may explicitly choose partial-summary profile in future, but
+  current strict policy not silently changed. Reextract only via
+  broker owner creating new attempt/slot generation with actual
+  source validity; consumers recognize new basis, not overwrite
+  older accepted results invisibly.
+
+06.08. Task E assessment.
+
+[D/C] One extraction per page per ordinary batch, explicit needs,
+share material, per-consumer completeness, exact result identity,
+empty vs failed. O1/O2/O3/O4/O5.
+[P] Race-safe live Job observation adapter, scoped material sharing
+and recovery if promised. [X] No provider versioned snapshot,
+persistent Job handles, automatic cache/replay or exact model
+budget guarantee. Creator burden: each consumer implements its
+own simple requirement/acceptance state, broker owns sharing.
+This is a strong example for reusable collection/result fan-out,
+not necessarily a universal ProcessingPipeline. Adding a consumer
+requires explicit needs and endpoint selection, no extraction
+provider modification. Durable broker obligations may be useful
+but ordinary local successful case requires only live coordination.
+
+07. TASK F - TWO APPLICATIONS SHARING A DRIVER
+==============================================
+
+07.01. Pressure against original proposal.
+
+O2 separated owner progression from executor admission; O1/O3
+identified request/result and outcome. Original analysis did not
+specify Host-level resource arbitration across independent
+Application executors. The supplied LLM Driver may serve both
+through the same server but promises no priorities, interruption
+or model switching. We need [P5 NEW DETAIL] a selected host
+admission boundary that ALL competing calls to that resource use.
+
+Assistant and Doc Apps have separate ApplicationId, ApplicationRunId,
+state, owner queues and lifecycles. Their raw prompt data not shared
+with one another. Each selects same logical driver/server facility.
+Driver doesn't know conversation vs document business meaning.
+Host policy can favor an Application/service class at admission,
+without parsing prompts.
+
+07.02. Creator-facing code remains unchanged except selected binding.
+
+  AppPack Assistant activation:
+      bind logical llm.infer to mediated HostLLMGateway
+      grant submit of permitted model options
+      appPolicyClass = interactive (Host-approved configuration)
+
+  AppPack Doc activation:
+      bind same logical llm.infer to same HostLLMGateway
+      appPolicyClass = batch (Host-approved)
+
+  # Task B and E creators continue using:
+  submit(myOwner, Call("llm.infer",(prompt,opts)),
+         reply=myEndpoint,token=myCorrelation)
+
+Caller doesn't set trusted arbitrary priority by metadata. Host
+policy may accept hints under limits, but class determined by
+authorized application configuration. The AppPack cannot give
+itself unlimited priority or access another App's result.
+
+07.03. Host-side admission semantics (proposed, not driver API).
+
+  HostLLMGateway state:
+      resourceId = selected shared server identity
+      pendingByApp: map[AppScope, deque[Request]]
+      inFlight = None
+      consecutiveInteractive = 0
+      bindings: selected driver target and per-app grants
+
+  receive(authenticatedApp, owner, call, endpoint, token):
+      require call.target=="llm.infer"
+      require owner belongs to authenticatedApp
+      require app active/admission allowed and granted options
+      req=Req(newLogicalRequestId(), authenticatedApp.id,
+              authenticatedApp.runId,owner,call.input,endpoint,
+              token,approvedClass(authenticatedApp))
+      register request/admission intent under chosen contract
+      pendingByApp[appScope].append(req)
+      pumpResource()
+      return req.id
+
+  choosePending():
+      interactive = eligible heads for interactive app scopes
+      batch = eligible heads for batch app scopes
+      if interactive and (consecutiveInteractive<3 or not batch):
+          return fairRoundRobin(interactive)
+      if batch: return fairRoundRobin(batch)
+      return None
+
+  pumpResource():
+      under short arbiter lock:
+          if inFlight is not None: return
+          req=choosePending()
+          if req is None: return
+          if app ended or request cancelled before admission:
+              remove it; publishNotAdmitted(req); reconsider
+          require grant still valid
+          attempt=newAttemptId()
+          # Establish required durable admission before calling,
+          # if profile promises restoration/unknown-effect safety.
+          markAdmitted(req,attempt)
+          remove req from pending
+          inFlight=(req,attempt)
+          update fairness counter
+      run off application lanes:
+          # invoke actual unchanged driver with exact input
+          try r=llm.infer(req.prompt,req.options)
+          catch e: observed=Error(e)
+          else observed=Returned(r)
+          terminal(req.id,attempt,observed)
+
+  terminal(requestId,attempt,observed):
+      under arbiter lock:
+          require matches current inFlight identity
+          store known response/outcome with correlation
+          # Only release slot when actual driver call has settled.
+          # If terminal error doesn't establish server ceased work,
+          # resource state unknown; require reconciliation or
+          # conservative stop rather than over-admitting.
+          if driverBoundaryKnownIdleAfterReturn(observed):
+              inFlight=None
+          else:
+              resourceState="attention: execution availability unknown"
+      # Routing uses original authenticated app/run/owner, not latest
+      # active App or current global request.
+      deliverObservedToOriginalOwner(requestId,attempt,observed)
+      if resourceState safe: pumpResource()
+
+The function driverBoundaryKnownIdleAfterReturn is not magic:
+for ordinary synchronous logical call, if driver contract/binding
+establishes return means operation ended, resource can release.
+The minimal catalog distinguishes outcomes but does not specify
+server-side error cleanup or physical slot residency. On success
+ordinary call complete sufficient for one gateway request slot.
+If error/timeout may leave physical execution continuing, cannot
+promise server idle. Host needs driver/resource contract for
+actual occupancy or conservative admission suspension. We do not
+invent a cancellation or server query.
+
+No need for driver-specific priorities if the gateway controls
+which request enters driver. Single in-flight logical request is
+a conservative selected host policy, not model server capability
+claim. If driver accepts internal concurrent execution from
+other callers bypassing gateway, this arbiter cannot control
+them. Require all relevant calls mediated and actual resource
+identity known. If an independent process outside Host uses
+server, no global exclusivity/priority guarantee. [C/P5].
+
+A durable request stored in one Application state is not itself
+Host admission. Arbitration must be shared at actual resource
+scope. Host service owns request routing and resource policy;
+App owners own what inference means. Long wait off lane means
+assistant can process ASR/alarms and queue work during document
+inference. Existing current design mentions shared facilities
+and long-wait gap, not implemented promise.
+
+07.04. Priority and interruption distinctions.
+
+  cancelPending(appScope,requestId):
+      atomically with admission:
+          if request still pending:
+              remove; mark CancelledBeforeAdmission; return true
+          if admitted: return TooLateForPendingCancellation
+
+  callerStopsCaring(admittedRequest):
+      mark owner's work superseded, optionally suppress action adoption
+      # Actual model execution continues. No driver abort API.
+
+An admitted request can be prioritized only if driver/server
+offers a further scheduling mechanism. Supplied driver doesn't.
+No preemption, no guaranteed latency bound while a long document
+call occupies resource. Reducing batch size/chunk length may reduce
+expected blocking, but no hard bound from this contract. A Host
+timeout is observation of wait expiration, not proof the physical
+generation stopped. Do not release in-flight slot on mere
+application cancellation or termination. On actual driver terminal,
+route old outcome to original owner if still permitted/available;
+otherwise retain according to contract or drop only if allowed,
+never deliver to different App. A new ApplicationRun does not
+automatically inherit old callbacks; restore logical owner/obligation
+only under explicit recognition contract.
+
+07.05. Worked schedule.
+
+  t0 Doc submits D1,D2,D3 (page translation or summaries).
+     Gateway admits D1; D2,D3 pending.
+  t1 Assistant receives ASR E301, builds fresh prompt, submits A1.
+     A1 pending interactive. D1 still running; no cancel/preempt.
+  t2 D1 returns success. Gateway records D1 response, routes to
+     Doc's exact request owner. Slot free. choose A1 before D2/D3.
+  t3 A1 returns; route only to Assistant W301 token. Owner parses
+     and may submit continuation A2. If no interactive pending
+     at admission moment, D2 can start; cannot retroactively
+     displace D2 if A2 arrives after admission.
+  t4 if A2 pending before next slot and fairness permits, A2
+     preferred; after 3 consecutive interactive admissions while
+     batch pending, choose one batch request.
+  t5 Doc terminates with D3 pending: remove before admission under
+     termination policy; if D2 admitted, actual driver may finish
+     and host tracks outcome independent of Doc lifecycle.
+
+Priority is admission order, not owner queue order alone. User
+input processed while doc generation ongoing; assistant inference
+waits until slot. Shared driver has no business knowledge. Host
+policy chooses fairness between app scopes, not which memory
+recall or translation page is most valuable.
+
+07.06. Task F assessment.
+
+[D/C] Creator uses same call contract; selected host mediation
+can favor interactive pending request; isolation/correlation
+explicit. O1/O2/O3/O7. [P5] Host arbiter and actual binding at
+shared resource scope; original proposal only abstract executor
+admission. [X] Actual interruption/priority inside already admitted
+inference, physical server availability guarantees, model switching
+not supplied. No wrapper can upgrade them. Creator burden low
+if host gateway is reusable; host author has real resource
+identity, admission/cancellation race and lifecycle responsibilities.
+Separate Application owners must not coordinate by reading each
+other's queues or private state.
+
+08. CROSS-TASK ASSESSMENT
+=========================
+
+08.01. What original proposal survived the constrained exercise?
+
+  Task  Original mechanisms       Concrete pressure / disposition
+  A     O1,O2,O3,O4,O5,O6,O7,O8    normal cooperation; partial effects
+  B     O1,O2,O3,O4,O5,O7,O8       fresh prompt/continuation; live callbacks
+  C     O1,O2,O3,O4,O8             mode/participation binding essential
+  D     O1,O2,O4,O5,O6,O8          plans/closure/resolution; non-atomic Map
+  E     O1,O2,O3,O4,O5             shared result slots and distinct needs
+  F     O1,O2,O3,O7                host resource admission boundary
+
+The ordinary procedural-owner baseline works well as a semantic
+description, and much code is ordinary domain logic. It does not
+automatically give practical composability: it needs concrete
+interfaces for registering work, connecting callback outcomes,
+binding object operations and selecting independent participants.
+Some deficiencies are exposed by fixed supplied APIs, not a
+shortcoming a new scheduling abstraction can fix.
+
+08.02. Pack-facing inventory actually used.
+
+  1. Named capability invocation with explicit dependency/grant.
+     Small sync search, dice, wallet, inventory, domain rules.
+  2. Passive typed input/call/response material; execution request
+     and correlation when delayed/shared/inspectable.
+  3. Owner-owned state and short acceptance; separate provider
+     authoritative effects and observed receipts.
+  4. Work-kind/endpoint registration, selected binding, queue
+     introduction; owner's explicit priority or FIFO policy.
+  5. Live entity handles and specific outcome connections:
+     Speech, Request, Job, Subscription, alarm cancellation callable.
+     These are not interchangeable. Durable identity absent in catalog.
+  6. Callback bridge to fresh Pack context and queued continuation.
+  7. Explicit contribution/need contracts:
+     prompt contributions, game mode binding, plan roster, page needs.
+     These share a pattern but different domain closure semantics.
+  8. Authorized projected observations and immutable candidate plans.
+  9. Owner-defined validation, domain resolution and acceptance.
+ 10. Shared resource admission (Host-level), independent of domain.
+
+Not all need a new platform class. Example: count(inv,item) is
+ordinary library code. A plan roster can be an owned map of slots.
+A receipt can be an ordinary value. Context contributors can be
+a selected list of capabilities. A central world resolver can be
+a pure domain function. Separate Pack boundary only where a
+creator independently owns a responsibility/contract.
+
+08.03. New details/additions relative to original proposal.
+
+P1 - mediated object/collection/handle identity contract.
+     Necessary for fixed object-style Map/Inventory/Speech/Request/
+     Subscription APIs, scope enforcement and cross-language mapping.
+     Original 10.01/10.03 discussed material/connection, not actual
+     object operations and lifecycle identity. Live native adapter
+     possible; stable remote/durable identity not supplied.
+
+P2 - native callback trampoline, race-safe outcome observation and
+     fresh-context continuation, plus off-lane invocation.
+     Needed B/C/D/E and battle. Original outcome connection semantic
+     requirement not sufficient concrete wiring. Existing Job done
+     callback design provides partial live precedent. No universal
+     persistent callback delivery inferred.
+
+P3 - named work-kind binding at producer's actual enqueue boundary.
+     Needed Map UnitBattle and Minesweeper continuation. Distinguish
+     foreign queue introduction vs consumer execution. If opaque
+     provider doesn't expose compatible sink/dispatch, integration
+     blocked without adapter or provider change.
+
+P4 - owner-selected activity/contribution/response mode contract.
+     Needed independent game and assistant composition; mode binds
+     matching response parser and allowed input material, not global
+     hooks seeing every response. Reusable owner contract candidate;
+     not automatic universal pipeline compatibility. Need clear
+     registration, selection, optional participant failure policy.
+
+P5 - shared Host resource admission and binding coverage.
+     Needed F. Domain owner/executor distinction already original,
+     concrete arbitration across App scopes was missing. Can control
+     pending admission only under supplied driver contract.
+
+These are elaborations/limited additions to starting proposal, not
+an adopted revised architecture. No replacement of fixed interfaces.
+The exercise does not yet justify mandatory graph runtime, event
+sourcing, universal trigger language, or durable workflow interpreter.
+Those original alternatives remain alternatives, not exercised here
+as primary design.
+
+08.04. Incompatibilities and unsupported stronger guarantees.
+
+X-A1 Atomic purchase including two independent providers:
+     impossible under immediate-authority APIs alone.
+X-A2 Atomic crafting consumption/production:
+     same issue, even within Inventory without batch operation.
+X-A3 Atomic Map membership transfer and durable encounter enqueue:
+     no supplied transaction/CAS/recognition.
+X-B1 Memory saved only if enclosing future work commits:
+     successful save.memory independently authoritative, no undo.
+X-B2 Exact memory identity/freshness, speaker identity, speech
+     prefix, replay of ASR/alarm/terminal:
+     missing provider information or durable contracts.
+X-C1 Arbitrary opaque game participation integration:
+     requires compatible actual registration/dispatch mapping;
+     cannot create absent public methods. Durable move+queue
+     coupling absent.
+X-D1 Atomic turn publication across real Map mutations/queue/domain:
+     cannot promise, controlled normal path + partial attention.
+     Multi-party combat not automatically equivalent to pair queue.
+X-E1 Exact whole-document immutable revision and persisted Job
+     recovery: source/Job contract incomplete.
+X-F1 Preempt admitted LLM, guarantee physical slot release, priority
+     inside driver: missing driver/resource semantics.
+
+The strongest lesson is that platform transactions protect state
+under their authority, not arbitrary operations a Pack performs.
+A good creator-facing API should expose limitations rather than
+make dangerous operations appear transactional. Compensation is
+new work, possibly unsuccessful. None of these failures is fixed by
+using callbacks, a graph, actors, or declaring the whole task one
+OrchestrationUnit.
+
+08.05. Similarity does not establish one abstraction.
+
+  Prompt contributor collection:
+     optional coverage, selection/culling, final prompt.
+  Simulation planning roster:
+     strict all required, phase gate, hidden contents, closure.
+  Document needs:
+     shared page result set, independent consumer completeness.
+  Battle initiative:
+     fixed per-battle domain order, excludes inactive actors.
+  Map queue:
+     tail work introduction, FIFO ordinary ordering.
+  Assistant queue:
+     owner-selected priority, different work scopes.
+  Host LLM queue:
+     resource admission, authenticated App class, fairness.
+
+These can share some scheduling/collection utilities but cannot
+be collapsed into one queue/graph semantics. A join over finished
+worker threads is not proof required domain results exist. A
+successful Job is not proof every consumer accepted its result.
+
+08.06. Modularity/creator experience evidence.
+
+Easy:
+  Dice and simple search providers: direct call and typed result.
+  Character domain separate from Map once unit binding exists.
+  Index/translation/summary consume same PageOutcome independently.
+  Pure planners implement one public observation/plan interface,
+  don't share private decision logic.
+
+Cumbersome:
+  Merchant and Craft need explicit multi-leg receipts and
+  reconciliation because provider APIs permit partial effects.
+  Assistant owner must maintain mode/epoch/queue/continuation state.
+  Native callbacks require lifetime/correlation and fresh context.
+  Minesweeper needs compatible processing participation mapping.
+  Simulation owner must handle closure, private projection, stale
+  basis, publication and unresolved encounter introduction.
+
+Impossible without additional contracts:
+  The stronger guarantees in 08.04. A reusable wrapper can reduce
+  boilerplate but cannot establish authority or evidence it lacks.
+
+A coordinator is legitimate. In Task C it needs public activity
+mode and routing, not hidden game algorithm. In D it needs public
+intent schema, roster, visibility and resolver, not NPC reasoning.
+In E it needs page need declarations and consumer binding, not
+translation or summary internals. In F it needs resource identity
+and approved admission policy, not private App semantics.
+
+The independent creators still need compatible public contracts.
+Modularity does not mean every Pack written for unrelated purpose
+can safely compose without adapter/contract changes. Fixed
+minimal interfaces are sometimes insufficient for the desired
+guarantee, and this stage deliberately preserves that evidence.
+
+08.07. Candidate validation pressure (not executed tests).
+
+  A: partial count, failed compensation, lost response; verify
+     no claim of rollback. FIFO harmless work before UnitBattle;
+     tie shuffle once; same-side attack legal; evade/reflection;
+     player incap vs death; capture and unsettled sale.
+  B: empty vs failed search, experience lag, duplicate memory
+     texts; exact fresh prompt; late superseded response; save
+     successful then later speech failure; abort terminal reason;
+     alarm cancellation race; candidate not chosen not executed.
+  C: unrelated question between two moves; wrong-mode tags
+     rejected; stop/status/restored board; no hidden mine access;
+     save/continuation crash exposed as uncertainty.
+  D: player gate only after required NPC results; no hidden
+     metadata leak; closed set rejects late result; same outcomes
+     under varied planner completion order; partial Map publication
+     cannot be presented as atomic; pending battle blocks next turn.
+  E: exactly one ordinary extraction per batch page; result share;
+     empty available vs unavailable; consumer-specific completion;
+     stale/different extraction basis.
+  F: interactive priority only before admission, no preemption;
+     cancellation race, original App response correlation,
+     termination of App doesn't prove driver idle.
+
+These are possible Architectural Tests after design/domain
+contracts agreed. No runtime tests, benchmarks or executable
+Pack implementation performed in this exercise.
+
+09. CONTINUITY AND VERIFICATION
+===============================
+
+09.01. Scope and coordination.
+
+Read common assignment and released Stage 1 catalog/tasks, own
+original analysis and original scenario catalog. Consulted current
+repository orientation, AGENTS, canonical ai-workflow index and
+coordination protocol, coordination/design-reconciliation state,
+coordination handoff and relevant design contracts. Input ref
+0b0ef18cf191f11188723aef4a62ee807f41d5b2 verified on integration.
+No registered independent analyzer implementation workstream or
+dedicated inbox/handoff found for this bounded owner-assigned
+exploration. Existing Integration-owned design-reconciliation is
+not an ownership assignment to this analyzer. No implementation
+baseline changed or adopted; no runtime setup/test claims.
+
+Applicable design sources at input ref:
+  design/index.txt
+  design/area/memory-value-system.txt (authority/retention)
+  design/area/flow.txt (communication/recovery)
+  docs/design/DA-16_SERVICES_CAPABILITIES_AND_PERMISSIONS.txt
+  docs/design/DA-30_MODCALLCONTEXT_INVOCATION_GATEWAY_SEMANTICS.txt
+  docs/design/DA-14_ACTIVATION_LIFECYCLE_AND_EXECUTION_GUARANTEES.txt
+  docs/design/DA-29_PACK_MANAGEMENT_CATALOG_OPERATIONS_AND_GRAPH_PREPARATION.txt
+  docs/design/DA-19_JOBS_LONG_RUNNING_WORK_AND_CANCELLATION.txt
+  docs/design/DA-24_ORCHESTRATION_UNITS_AND_MUTATION_AUTHORITY.txt
+  docs/design/DA-31_PROCESSINGPIPELINE__PROCESSINGRUN_AND_HOOK_SEMANTICS.txt
+  design/working/application-execution-checkpoint-01.txt (9-10)
+  prior original analysis references checkpoint #11; no new
+  accepted architecture inferred from a working checkpoint.
+
+09.02. Handoff to a fresh conversation.
+
+Preserve this file unchanged as evidence of Stage 1. The next
+conversation should read only common/released documents and this
+lineage's own earlier results, when the owner assigns another
+stage. Do not infer later requirements now.
+
+For continuation remember these selected assumptions:
+  - normal examples controlled local grants, live handles, explicit
+    selected activation bindings; stronger durability conditional;
+  - no provider API invented beyond supplied behavior;
+  - merchant partial sale with explicit assent and recorded legs;
+    failed compensation remains unsettled;
+  - one aid crafted, heal4 cap20 active recipient; evade until
+    next actor turn, strict greater, floor-half reflection;
+  - Qgame FIFO separate from Qassist owner priority and Host
+    resource queue; UnitBattle actual tail introduction;
+  - assistant JSON actions, explicit game move/status modes,
+    stale result tokens and owner-controlled continuation;
+  - simulation NPC/GM join before player, immutable projections,
+    candidate simultaneous movement, coordinate attack later,
+    linked convoy, pending encounter accepted T+1 and blocks next;
+  - document batch-local extraction reuse and consumer policies;
+  - Host gateway one logical in-flight call, interactive preference
+    with bounded fairness, no admitted inference preemption.
+
+Open issues for future exploration are 08.03/08.04, especially
+creator burden of provider adaptation, public participation
+contracts, handle authority and real atomicity. No new platform
+mechanism accepted; no subsequent stage started. No other
+analyzer's submissions read. This document is the bounded work
+state/handoff artifact; no shared board/state ownership or
+implementation changes claimed.
+
+END OF STAGE 1 - ChatGPTActualHigh
