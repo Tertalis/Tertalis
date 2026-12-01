@@ -1,0 +1,2367 @@
+===============================================================================
+TERTALIS - INDEPENDENT PROCESSING AND ORCHESTRATION EXPLORATION
+===============================================================================
+
+Status:
+-------
+NON-AUTHORITATIVE EXPLORATORY WORKING MATERIAL, revision 1.
+Analyzer: ChatGPTNewHigh
+Date: 2026-12-01
+Repository: Tertalis/Tertalis
+Branch: integration
+Source catalog: revision 2 (2026-12-01).
+Source tree: 49c1996dbd46aada2f29e1bb1ea4c284aeafba52
+Source blob: f31253e1157f599784ab14bac2913fa8b979d624
+file: design/working/processing-orchestration-scenarios-01.txt
+file: design/working/processing-orchestration-scenarios-01-ChatGPTNewHigh.txt
+
+Description:
+------------
+Independent decomposition of six Application pressure cases, including
+alternative execution models, authority, information, cooperation, temporal
+behavior, persistence, recovery, and tests distinguishing competing designs.
+
+Purpose and Scope:
+------------------
+Discover what reusable facilities are actually needed, which belong to the
+domain, and which architectural models are viable. PP-R04 is a motivating
+question, not the boundary of the investigation. The catalog is stable input;
+its illustrative graphs are hypotheses, not a prescribed architecture. Nothing
+in this analysis authorizes implementation, changes the accepted Processing
+Pipeline direction, establishes a contract, or implies a decision by the design
+owner. The six cases are explored separately before synthesis. No other
+analyses of this catalog were consulted.
+
+Method:
+-------
+[O] Observation from the scenario catalog.
+[F] Existing source or documented design fact, with references in section 17.
+[A] Assumption used to construct an alternative; not a requirement.
+[D] Derived requirement, conditional where appropriate.
+[C] Candidate mechanism or proposed design choice, not accepted.
+[Q] Open question or separate architectural investigation.
+[T] Proposed Architectural Test, not executed.
+Arrows express different relationships depending on labels; they do not imply
+the Tertalis Flow subsystem, synchronous invocation, or automatic permission.
+
+
+===============================================================================
+01. WHAT IS BEING EXPLORED
+===============================================================================
+
+
+01.01. Starting with a pipeline would bias the investigation. A pipeline
+       answers how contributions pass through ordered processing stages. These
+       cases also ask who may choose an action, when a choice binds, what
+       happens when two independently chosen actions meet, and how an observer
+       learns what actually became true. Those are different problems. A useful
+       answer may contain a pipeline, but it need not have one at its center.
+
+01.02. A first pass uses the actual domain vocabulary and independent
+       alternatives. Only after section 07 does this analysis assign shared
+       names. Each alternative is evaluated against observable behavior rather
+       than against its resemblance to an existing class. In particular, "same
+       operation" may mean the same logical undertaking, the same request, the
+       same input snapshot, or the same physical execution. Treating those as
+       interchangeable is an early source of errors.
+
+01.03. [A] Unless a case explicitly crosses a boundary, first assume
+       participants reside in one Application and share a trustworthy local
+       authority. This is a feasibility assumption for the simplest
+       alternative, not a mandate that actor inventories, retrieval, model
+       providers or simulations be implemented locally. A second alternative
+       crosses a meaningful authority or availability boundary where that
+       changes the problem. Distribution is not a synonym for concurrency.
+
+01.04. Three questions are orthogonal even before we decompose the examples:
+- Does a part of the work need to be done before another part?
+- Who is permitted to decide or make the result authoritative?
+- What has to be retained or observed if execution stops?
+
+A sequence diagram generally answers the first question and says very little
+about the other two. Preserve all three separately.
+
+
+===============================================================================
+02. SC-01 - AUTOMATIC EXPERIENCE SEARCH
+===============================================================================
+
+
+02.01 Observed case and material inventory
+------------------------------------------
+
+[O] Experience means material that was experienced, including communication
+that was not promoted to deliberate memory. Select relevant experience for a
+fresh prompt, preserving the distinction. An inference is not the whole ongoing
+conversation. The owner needs to control what gets included.
+[F] At the pinned AI Buddy tree, prepareCycle selects work, builds queryParts,
+reads _memoryMaterial (experience plus memory), chooses recent experiences,
+excludes input, own output and recent IDs, ranks the combined material using
+retrieve, and renders buildPrompt. The ranking is shared rare terms with
+recency tie-break, not a general vector service. Stored relevant items can
+already be experiences because the corpus is combined. The new pressure is an
+identifiable experience-search contribution, not a claim that no experiences
+are currently searchable. Existing labels "Memories that may be relevant" cover
+the combined set. prepareCycle records IDs and hits and stores the built
+prompt; it reoffers prepared work rather than silently regenerating it (R2).
+Entities: user or other source, input experience, undertaking, query author,
+experience repository, memory repository, retrieval implementation, ranking
+method, candidates, selector, budgeter, renderer, model requester, model
+provider, optional cache/index owner, and evidence reader. A repository can
+contain both classes; separation of meaning need not mean two physical
+databases.
+Material: source kind, exact text or immutable reference, source
+identity/revision, visibility scope, origin and time, query and its derivation,
+corpus cutoff, exclusions, result limit, rank and score meaning, selection
+reason, rendered bytes, provider submission evidence. A live collection
+reference and a fixed set of eligible revisions are not interchangeable. Search
+by experience must not falsely label quoted speech as a deliberate belief.
+I/C/R: input is a search request containing query and corpus scope; call
+describes a search capability and parameters; response contains matching
+revisions, score metadata, and completion status. The selector consumes the
+response and domain context, not the internal search method. Empty successful
+search, timeout, denied scope, partial search, and index not ready are
+different responses. Scores from two providers may have incomparable scales.
+
+02.02 Alternative A - ordinary synchronous composition
+------------------------------------------------------
+
+    undertaking snapshot + recent input
+        -> query derivation
+        -> read experience and memory at chosen cutoff
+        -> experience search -> E results
+        -> memory search     -> M results
+        -> select/dedup/fit -> exact prompt -> inference
+[A] One owner reads a consistent view, providers are fast and pure enough. The
+same owner chooses query, source filters and budget, and each search function
+sees only its allowed corpus. A search need not have an independent Job.
+Results are returned in memory with a source descriptor; a function may return
+no matches, a typed failure, or partial results under an explicit contract. The
+owner specifies whether a failed optional source is skipped, a mandatory source
+blocks preparation, or a stale but permitted cache substitutes. Deterministic
+sorting requires an explicit stable tie-break, not worker completion order.
+Acceptance: preparation freezes the prompt or records that construction failed.
+Merely returning results changes no domain facts. Persist the exact prompt and
+selected reference set where replay/inspection matters. Reconstructable cache
+entries can be independently persisted without blessing their inclusion. If the
+owner discards the prompt, it need not delete all reusable search computation.
+Advantages: straightforward, no lifecycle callback for each search, minimal
+resource overhead, testable function boundaries. Limit: a slow external
+provider stalls preparation; cross-boundary availability and cancellation are
+not addressed by function composition itself.
+
+02.03 Alternative B - independent material contributions
+--------------------------------------------------------
+
+    Owner -> immutable preparation basis B
+              |                  |
+              v                  v
+          E contributor       M contributor
+              |                  |
+              +-- responses -----+
+                       |
+                  [collect(B)]
+                       |
+                 selection owner
+                       |
+                  render / accept
+B contains scope, eligible revisions or cutoff, requested material kinds,
+current undertaking revision, budgets, cancellation/supersession identity. Each
+provider obtains a read grant to its data, returns a manifest identifying B and
+a response ID. An owner-defined contribution contract names required
+contributors, optional contributors, merge order, timeout and whether a late
+result can be used later. The collection operation tracks terminal results per
+expected participant, not just a count. Registration closes at a specified
+point; a missing contributor cannot be indistinguishable from an empty result.
+Concurrency is optional; same manifest contract can run sequentially.
+Cross-provider dedup can merge evidence that two sources quote the same
+communication without erasing both source roles. Text equality alone is not
+evidence that two speakers said the same thing. Rank fusion may be an
+Application policy or a replaceable reusable component, not a universal
+platform operation.
+If a provider contributes its own cache, use a separate authority and explicit
+cache key (query, method/version, corpus revision/scope, exclusions and ranking
+inputs). Do not use a parent overlay as a backdoor for independently committing
+data. An invalid cache key can leak another actor's data or give results from a
+different historical corpus.
+Cost: manifest, admission, result collection, ownership validation, visibility
+filtering and explicit optionality are real complexity. This is justified for
+independent Packs, expensive retrieval and mixed availability, not merely
+because the data has two labels.
+
+02.04 Alternative C - materialized retrieval / changing corpus
+--------------------------------------------------------------
+
+An independent index worker consumes accepted experience revisions and creates
+searchable derived representations. A query sees an index watermark W; compare
+with required corpus boundary B. If W predates B, wait, search the unindexed
+tail directly, use explicitly incomplete results, or decline. Each policy
+belongs to the prompt owner. A freshness check needs the authoritative change
+sequence, not merely index build wall time.
+A more radical option is a standing material feed: incoming experiences update
+a topic-specific candidate set during an undertaking. The owner freezes the
+candidate set at prompt preparation; the feed remains useful to later work.
+This changes automatic retrieval from a subcall into a relationship with a
+material stream. It avoids repeated whole-corpus searches but requires bounded
+lifetime, invalidation on query change, retained watermark, authorization and
+unsubscription. Without those it produces stale relevance, leaks data, or wakes
+indefinitely.
+
+02.05 Timing, supersession, and interruption
+--------------------------------------------
+
+    t0: prepare P0 against undertaking U@4, corpus cutoff 71
+    t1: E provider returns P0/E (71); M still running
+    t2: new user message accepted, U@5, corpus cutoff 72
+    t3: M provider returns P0/M (71)
+    t4: choose P0 valid-as-old, or mark superseded and build P1
+    t5: if P1 chosen, only its matching results may enter P1
+Do not let workers append to a mutable current prompt. Late P0 results can be
+retained as P0 evidence or reusable cache where appropriate; they cannot
+satisfy a P1 barrier merely because the query string looks similar. Owner can
+use snapshot consistency (P0 is coherent but old) or freshness revalidation (P0
+not allowed to submit if U changed). The freshness policy must be checked at
+actual model admission, not only before culling. A new experience unrelated to
+the undertaking need not invalidate all work. Constant global invalidation
+would starve preparation on a busy stream.
+If cancelled before provider entry, no attempt; if cancelled while search
+running, suppress its acceptance, request stop when supported and record
+completion or cleanup separately. If search has no side effects other than
+bounded scratch material, explicit repeat-safe policy is reasonable. A crash
+after exact prompt accepted but before model outcome is a model-attempt
+problem, not an instruction to search again. Cache not found after restart is
+recoverable by recomputation if input/revision is still retained and repeat is
+authorized.
+[Q] Which experiences are searchable prior to actual delivery of a
+communication? SC-04 exposes an ambiguity: generated or committed planned
+speech is not necessarily heard speech. The experience schema needs a
+role/status distinction or separate observations; otherwise search silently
+converts intention into experienced fact.
+
+02.06 Tests and selection
+-------------------------
+
+[T] Two providers return identical text with distinct provenance; budget
+selects one representation but provenance remains inspectable. A timeout is not
+rendered as "nothing relevant found." Reverse completion order, hold an
+optional provider, and send a new user input between provider results: exact
+same frozen basis gives deterministic selection; superseded results cannot join
+the new basis. Restart after prompt storage and before inference; exact prompt
+reused unless owner authorizes rebuild. Revoke corpus access while cached
+results exist; enforce the defined snapshot/grant policy at consumption.
+[C] Start with A where work is local and bounded. B is a genuine extension when
+independent contributions require explicit contracts. C is a separate indexing
+or ongoing observation service, not an inherent obligation of a pipeline. None
+requires universal event-driven orchestration.
+
+
+===============================================================================
+03. SC-02 - EXPLICIT MEMORY RECALL
+===============================================================================
+
+
+03.01 Entities and boundaries
+-----------------------------
+
+[O] An explicit request retrieves memory and exposes results to later thinking.
+The request emerges from an inference rather than being a predetermined
+retrieval contribution. It may create a new opportunity to think, not
+necessarily an automatic subsequent inference.
+[F] interpretResult extracts closed recall tags (ignores unclosed tags and
+recognized think content). processInference runs retrieve over combined
+material, distinguishes found/no-further/no-match/not-available, accumulates
+shownMemoryIds to exclude already used hits, and can keep work continuing
+subject to recall/continuation limits. The recall results are in the step and
+inference records; buildPrompt consumes undertaking working information. The
+actual current "shown" accumulator is advanced at retrieval processing, not at
+proof of model delivery (R2). Do not mistake this name for the stronger
+meaning.
+Entities: inference and raw response, interpreted recall candidate, requesting
+undertaking, recall policy, search authority, retrieval result, continuation
+owner, later preparation, model attempt. Each recall occurrence has meaning
+independently of the query string. A repeated query may request additional
+material, or may be a retry of the same logical request; this difference
+requires identity.
+I/C/R: I includes request ID, query, collection kind/scope, limits, exclusion
+basis, requesting work/inference revision, optional ordering constraints. C
+identifies capability and exact parameters. R contains immutable response
+identity and matched revisions, status, scoring method and evidence; response
+is not a decision to continue.
+Break down the verb "shown": discovered, selected, rendered, frozen in prompt,
+submitted, receipt established, model output received, and domain result
+accepted. Some are known only if provider supplies evidence. A provider
+returning tokens is evidence of execution but may not establish that each
+particular text item was ingested as expected. Define which stage exclusion
+means. If the intent is to avoid repeated suggestions during an undertaking,
+"already attached" may suffice. If the intent is "model has seen it", use
+submission/receipt evidence and disclose uncertainty.
+
+03.02 Alternative A - inline recall during a short processing unit
+------------------------------------------------------------------
+
+    raw result -> parse -> owner validates recall candidates
+       -> q1 -> update exclusion set
+       -> q2 -> update exclusion set
+       -> attach result + continuation decision [accept]
+       -> next preparation (another step)
+This fits local retrieval and existing AI Buddy shape. The owner can attach
+result references and update a precisely named exclusion set atomically with a
+continuation counter. If parent aborts, neither continuation nor exclusion
+advancement becomes authoritative. Search cache is disposable or separately
+accepted based on immutable corpus basis. Do not retain provisional domain
+exclusions as if committed merely to avoid duplicate search.
+Ordering matters for a shared "not yet seen" set. Example: two queries return
+{m1,m2} and {m1,m3}; limit one. If q1 reserves m1, q2 should select m3 rather
+than duplicate m1. Parallel top-1 search followed by dedup yields only m1 and
+may violate requested cardinality. Alternatives: serial owner allocation,
+return more candidates then deterministic allocation by a specified order, or
+allow duplicate material intentionally. Independent query search and shared
+allocation are different phases.
+
+03.03 Alternative B - explicit recall obligation / asynchronous response
+------------------------------------------------------------------------
+
+    interpretation -> RecallRequested(r, U@v) [accept intent]
+                     -> admitted search attempt a1
+                           -> response z (or failure/unknown)
+    continuation owner <- available result z
+        -> validate U@v still applies
+        -> attach z + decide next step [accept attachment]
+An Application can persist a small recall request independently of later
+response processing. Search may be remote, queued, or suspended without a
+transaction held open. The request owner sets deadline, retry policy, required
+source, cancellation condition and result destination. Execution authority
+validates capability, scope and availability, creates a distinct attempt ID,
+records evidence and publishes result to a durable mailbox or result registry.
+Owner consumes by stable request/result identity and compares work revision;
+receipt and attachment are separate facts. Multiple results for multiple
+requests use a manifest of IDs and collection policy. A lost acknowledgement
+permits retrieval of the same stored result, not a new domain request by
+default.
+Failure handling: denied -> terminal domain decision; unavailable -> wait or
+degrade according to policy; cancellation -> no new attempt admitted;
+already-started response -> evidence retained, possibly not attached; timeout
+-> may or may not have executed, repeat according to purity and contract; work
+superseded -> record abandoned request and dispose of retained material when
+references/obligations allow. A cancelled request may still incur provider
+cost; record the fact if known.
+This alternative lets other participants use the same result without knowing
+the provider, if authorized. It is not equivalent to serial inline recall:
+request acceptance can survive abandonment of later thinking. If the domain
+wanted all-or-nothing processing of multiple actions in one inference,
+splitting would require explicit semantic change, not silent "durable workflow"
+refactoring.
+
+03.04 Alternative C - owner deliberates over candidates rather than running
+actions
+Another Pack or a pure interpreter produces a list of recall proposals, perhaps
+together with communication and remember candidates. Owner decides to reject a
+recall, combine two queries, reorder them, ask a different provider, or approve
+one without yet executing it. A capability description is data, not a request
+that the platform automatically starts when a value changes. A proposal may be
+stored as non-authoritative continuity; an accepted intention may be durable
+domain state but still not authorize arbitrary execution.
+A generic proposal interpreter cannot infer from action tags that a later model
+inference is necessary. A planner must explicitly decide whether to continue
+and budget it. Keep domain permissions and model-provided text separate: a
+model request can ask to retrieve a protected collection, but cannot confer
+permission.
+
+03.05 Timing and preservation
+-----------------------------
+
+    t0: inference result accepted as raw output
+    t1: r1 and r2 recognized; r1 admitted, r2 waits for exclusions
+    t2: r1 response available; parent cancelled before attachment
+    t3: restart: r1 evidence exists, no committed attachment
+    t4: owner reuses r1 for same logical request or abandons
+    t5: new prompt accepted, provider submission separately observed
+The owner can choose to retain the retrieval result as working information
+without treating it as deliberate memory. If source value later changes, using
+the old exact result is legitimate for reconstructing what the model saw; a
+current-reference lookup is different. If old revisions are not retained,
+explicitly report unavailable reconstruction rather than silently substituting
+current text. A response containing private memory can be retained only within
+its retention/access contract.
+
+03.06 Tests and alternatives
+----------------------------
+
+[T] Same query twice, with distinct logical requests and same request retried:
+the former may extend exclusion; the latter cannot create duplicate accepted
+attachments. Crash between search result and attachment, then between
+attachment and submission: the "shown" state reflects the declared stage
+precisely. Parent rejection leaves no domain continuation advance. Two
+simultaneous queries with common hits exercise serial allocation versus
+parallel candidate collection. Provider unavailable produces an explicit
+outcome, not no-match. Partial recall tag from interrupted inference cannot
+trigger a search.
+[C] Use A where recall is cheap and owner wants a compact atomic step. Use B
+only when lifetime or independent consumer requires it. C is useful even with
+A; choice of whether to act is orthogonal to communication mechanism. The
+central need is an exact result identity with domain-controlled continuation,
+not a special LLM recall primitive.
+
+
+===============================================================================
+04. SC-03 - ADDING TO MEMORY
+===============================================================================
+
+
+04.01 Decomposition
+-------------------
+
+[O] Thinking produces a proposal for a durable memory. A later veto must
+prevent its authoritative establishment. Indexing and storage need not share
+one lifecycle.
+[F] processInference allocates deliberate memory records, with source
+experience, inference and work IDs, and stages them alongside other
+interpretation effects. There is no separate acceptance hook needed for this
+basic local mutation. The domain record has text, kind, establishedAt and
+origin. Current retrieval is scan-based ranking, so embedding/index
+alternatives here are candidates, not current facts (R2).
+Entities: proposer, interpreter, memory owner, duplication/revision policy,
+value allocator, stage writer, parent acceptance authority, optional
+indexing/embedding worker, read authority and downstream consumers. "Memory"
+may mean deliberate semantic state, temporary working info, or durable evidence
+of a rejected proposal; do not make those interchangeable.
+I: proposed content and kind, source revision(s), interpretation identity,
+owner, operation policy. C: establish/update/merge/decline memory, and optional
+derived computation. R: staged identity/revision, or rejection/error; later
+acceptance receipt identifies actual committed revision. Logical ID allocation
+may occur before acceptance; existence of an allocated ID is not a committed
+memory. A consumer of a staged ID requires an explicit view grant; a reference
+leaving that view does not automatically make it globally resolvable.
+Domain questions: when are two thoughts duplicates? Is a correction a revision,
+a contradictory memory, or replacement of a particular belief? Are opinions,
+observations and interpretations retained differently? Platform can support
+identity, revision and conditional mutation, but cannot decide meaning by
+comparing text or hashes alone.
+
+04.02 Alternative A - transactional staging and no callback
+-----------------------------------------------------------
+
+    generated output -> parse -> validate -> propose value
+                              -> stage in parent view
+    sibling participants -> validations / other staged changes
+    parent owner -> accept or abort
+    accepted root -> memory becomes authoritative
+    abort         -> staged memory inaccessible to normal readers
+This is simplest if all work is managed local memory. A later same-view
+participant can see staged memory if policy allows; external normal readers
+cannot. Child success may merge into parent without root authority. No observer
+has to undo local mutation on parent abort if the overlay is correct. The owner
+or platform reports actual disposition only after it is known. A long activity
+does not justify a long transaction for this write; a coherent step is the
+unit.
+Reject proposal if validation fails; distinguish item-level rejection from veto
+of whole unit. Allocation/dedup may be concurrency-sensitive. A check "no such
+memory yet" followed by independent insertion is a race; uniqueness scope or
+expected-revision predicate must be validated at commit if domain policy
+requires uniqueness. If the domain permits similar memories, avoid unnecessary
+global locking.
+Commit and physical durability are different promises. The authority must not
+advertise stronger durability than storage establishes. An ordinary committed
+record may be available in runtime before a SaveBundle is written under some
+existing implementation arrangements; design comparison must not infer that
+every memory transaction is power-loss durable.
+
+04.03 Alternative B - independent computation, accepted projection
+------------------------------------------------------------------
+
+    stage proposal p -> compute embedding e(p, model/version)
+           |                         |
+           +---- parent accepts -----+
+                         |
+               establish index input for accepted revision
+                         |
+                  index update -> watermark
+The embedding computation can be expensive and pure. A content-addressed cache
+of e may be reusable after rejection, provided provenance, security and
+retention permit. The authoritative index mapping must not expose a rejected
+memory. Two possibilities:
+- Compute embedding before acceptance; include it in staged material, then
+  publish only accepted references. Failure can block if indexability is a
+  domain invariant, or leave memory unindexed if index is optional.
+- Commit memory plus a durable index-work record in the same authority
+  boundary. Worker later reads exact accepted revision, adds/removes mapping
+  idempotently and advances coverage only when evidence establishes complete
+  processing.
+The latter requires a change source (accepted revision sequence or explicit
+outbox), a consumer cursor, retry/reconciliation policy, tombstones for
+removals and a read fallback/coverage contract. A write to an external vector
+database is not atomically rolled back by the memory overlay. If index write
+succeeds before local acknowledgement, worker rechecks exact key/revision and
+repeats only a safe upsert. If arbitrary append-only index API cannot
+deduplicate, require reconciliation or rebuild from authoritative corpus. Query
+must revalidate returned IDs against permitted authoritative revisions, not
+trust external index visibility.
+If an embedding is private material, digest equality must not enable an
+unauthorized observer to learn that another user stored the same text.
+Retention and cache scope are architectural considerations, not mere
+performance.
+
+04.04 Alternative C - immutable journal of proposals and accepted facts
+-----------------------------------------------------------------------
+
+Instead of staging mutable values, append a proposal record and later an
+acceptance/rejection fact. A read model includes only proposals with valid
+accepted fact in its authority scope. Parent acceptance can name a manifest of
+many proposals and existing revisions; a projector makes that manifest visible
+atomically. This can implement isolated branches or event-sourced domain state.
+Benefit: rejected work and provenance survive naturally, and indexing consumes
+a sequence of accepted facts. Risk: a raw log reader accidentally treats
+proposal presence as authority, replay reruns side effects, retention grows,
+and multiple writers can append contradictory accepts without a
+serialization/validation rule. Journal append is not a magical transaction:
+accept operation must validate expected revisions and invariant predicates
+under a single authoritative ordering, and a snapshot must either include all
+manifest changes or none. Projector lag and recovery need explicit visibility.
+For small local writes, A costs much less.
+
+04.05 Outcome dependence and failure sequence
+---------------------------------------------
+
+    t0: proposal exists
+    t1: child stages memory m@r; optional embedding completes
+    t2: child returns success; parent sees staged m@r
+    t3: later validation vetoes parent
+    t4: root abort known; no normal read of m@r
+    t5: optional cache retained; any index staging discarded/reconciled
+A participant wanting merely local memory consistency does not need a callback
+at t4. If it maintains an independent service whose action depends on m
+becoming authoritative, it needs a reliable accepted/rejected fact or a query
+against the authority, not a finalize hook at t2. Indexing based on an accepted
+change feed can dispense with per-run outcome registration entirely. If it
+allocated a non-rebuildable external resource at t1, it owns cleanup obligation
+until known released. Resource cleanup is not domain rollback.
+If root commit succeeds but later host publication fails, m may remain
+authoritative; an overall failed Job does not negate an already accepted fact.
+Avoid "onFailure => delete memory" without checking exact disposition.
+
+04.06 Tests
+-----------
+
+[T] Stage memory, finish child, then veto parent: no authoritative memory or
+searchable mapping. Same content independently accepted elsewhere must not be
+deleted with rejected staging. Crash after root accept before indexing: memory
+survives and rebuild/query fallback follows contract. Crash after external
+index upsert before ACK: one correct mapping after reconciliation. Commit
+conflicting duplicate proposals in reversed order and verify domain duplicate
+policy, not arbitrary last-writer-wins. Test failure after memory accept but
+before unrelated publication, preserving accepted fact and unresolved
+obligation separately.
+[C] Prefer A for basic remember. B is a reusable derived-data pattern across
+SC-01 and SC-03. C is an optional representation change that deserves
+comparison against overlays, not a requirement to replace MVS. An observer
+facility is useful for independent obligations; it is unnecessary overhead for
+a pure staged mutation.
+
+
+===============================================================================
+05. SC-04 - MOVEA: ONE DECISION AND ACTION
+===============================================================================
+
+
+05.01 What is one move?
+-----------------------
+
+[O] Thinking, selecting what to do, performing the selected action. Composite
+work can contain several inferences and recalls, deterministic operations or
+communication. Selection is not performance, and outcome may be unavailable.
+[F] AI Buddy separates prepared, generated and processed inference phases;
+stepApplication returns now/idle/at directives. receiveInput can amend current
+user-input work and supersede a prepared inference. recordInterrupted preserves
+partial output but does not act on it. processInference may perform several
+game moves, establish separate intended work, create communication and outbox
+records, or keep an undertaking continuing. There is no claim that current
+inference processing is exactly one movea. HostLink publishes provisional
+batches and later resolves tokens by committed evidence; buddyLoop gates
+presentation and delivers committed outbox entries (R2, R3).
+Entities: undertaking owner, observer, thinker(s), candidate proposer,
+evaluator/selector, action description, intention, admission authority,
+executor/provider, target authority, effect observer, result interpreter,
+acceptance owner, external user, recovery authority. Model is a producer of
+possible proposals, not the universal owner or actuator.
+I: situation and its revision, objective, allowed action catalog/version, user
+and system constraints, resource/budget limits. C: deliberation, selection,
+perform specific action, observation. R: candidate set, decision, attempt
+receipt, effect evidence, result/unknown/decline. A move can be a no-op, rest
+decision, rejected action or partial domain outcome. Completion predicate
+belongs to owner.
+
+05.02 Alternative A - domain program with short durable checkpoints
+-------------------------------------------------------------------
+
+    observe S@v -> deliberate (recall may loop)
+      -> decision D(S@v) [optional accept decision]
+      -> revalidate D against current authority
+      -> admit action attempt
+      -> perform -> evidence -> accept observed outcome
+A plain domain state machine can orchestrate this without a generic graph
+engine. A checkpoint stores logical move identity, current phase, exact
+selected action and basis, completed subresults, and next domain transition
+conditions. A short transaction records each coherent accepted step. After
+restore, program reads phase and exact evidence to choose a legal next step; it
+does not rerun prior side-effectful code. A decision can itself be meaningful
+(e.g. form plan for tomorrow) without immediately executing an action.
+A synchronous deterministic game action against one current world can validate
+precondition and mutate state in a single transaction. No separate execution
+scheduler necessary beyond ordinary Job admission. A multi-minute model call or
+external operation cannot be held under the same mutable world transaction just
+to keep the graph visually unified. Use frozen inputs and compare required
+revisions before applying.
+Choice revalidation examples: cell still hidden? target game identity and
+revision unchanged? user withdrew instruction? action permission still current?
+May a stale intention be revised without losing history? Owner defines
+predicates and who may override them; platform supplies version checks and
+permission enforcement. Revalidation and effect admission must share a
+serialization boundary or fencing token with target authority; otherwise
+time-of-check/time-of-use race remains.
+
+05.03 Alternative B - cooperating decision makers and explicit proposals
+------------------------------------------------------------------------
+
+    observer -> scoped material
+      |-> thinker A -> proposed action a
+      |-> thinker B -> proposed action b
+      |-> rule evaluator -> constraints and scores
+      +-> selection authority -> chosen candidate
+          -> target admission -> effect executor
+          -> result -> owner
+Participants can be replaceable Packs, deterministic rules, or agents. Owner
+establishes candidate admission contract, material visibility and whether a
+contribution is a constraint, recommendation, veto or simply evidence. Voting
+is not universally appropriate; an evaluator may lack authority to veto. If
+selection is delegated, the delegated authority is scoped to a move and expires
+or is revoked; no broad ability to execute follows from scoring a candidate.
+A mutable blackboard is a possible interface: proposals and supporting material
+added to a scoped workspace; owner closes collection at deadline, chooses from
+frozen candidate set. Concurrency can speed deliberation but introduces
+quorum/required membership, cancellation, stale basis and resource fairness.
+New dependencies can emerge from recall or candidate requirements; require
+explicit owner enrollment, not arbitrary graph mutation by every producer. On
+budget exhaustion, the owner can select a safe fallback, defer or decline.
+An alternative market: independent action-capability providers advertise
+descriptions and constraints. The owner chooses and grants a single bounded
+execution request. This is attractive when actions are dynamic; it needs
+trustworthy capability discovery, versioned schemas, compatibility, cost
+reporting and no privilege escalation through self-advertised capabilities. Do
+not make a marketplace prerequisite for fixed actions.
+
+05.04 Alternative C - intention as an independent long-lived object
+-------------------------------------------------------------------
+
+A decision produces an accepted intention with lifecycle, conditions, owner,
+priority, deadlines and dependencies. A separate executor observes eligible
+intentions and admits attempts when policy permits. The move may complete when
+intention is established if the chosen action was "plan later"; otherwise move
+owner waits for evidence of performance. The same description may legitimately
+execute multiple times under different intentions (e.g. repeated checks);
+attempts within one intention follow explicit retry policy.
+This is more than a stored call. A durable intention names which actor can
+change it, whether cancellation wins before admission, expiration clock,
+identity of dependency outcomes (success vs any settlement), current basis and
+revalidation policy. Executor consumes an explicit request; it must not execute
+every value shaped like a capability call. Admission arbitrates resource and
+authority separately from domain readiness. A previously eligible request can
+become stale while waiting in resource queue. Revalidate at admission, or
+require a reservation/fence.
+If conditions are arbitrary code, persisted closures are unsuitable across
+process/version changes; use typed descriptors plus domain-evaluated condition
+with version. A universal condition DSL is not necessary for this scenario. An
+Application-owned scheduler can make a new ordinary request when conditions
+hold; durable obligation is useful when the promise outlives the scheduler.
+
+05.05 Effect taxonomy and uncertainty
+-------------------------------------
+
+    PURE        : ranking, calculation; repeat if policy permits
+    LOCAL STATE : validated mutation and receipt in one authority
+    IDEMPOTENT  : remote command under durable dedup key
+    IRREVERSIBLE: speech, third-party action without dedup
+A deterministic local action can commit effect and its receipt in one
+acceptance unit. A remote command may only establish attempt and receive later
+evidence; even a reliable transport receipt is not a proof of effect. Speech
+example:
+    t0: commit communication intent/outbox item o
+    t1: speaker called for o
+    t2: user hears o
+    t3: host crashes before durable acknowledgement
+    t4: restart sees o pending
+If the device lacks durable per-o delivery receipt, exact-once speech is
+impossible under this failure model. Retrying may repeat audible output,
+suppressing may lose it. Choose explicit at-least-once, at-most-once with
+potential loss, reconciliation if evidence exists, or human attention for high
+consequence. A token of host commit is not a receipt of actual hearing.
+Existing buddyLoop advances delivery watermark after speak returns and
+separately acknowledges; it deliberately reports repeat-after-restart on
+missing ACK. This is useful concrete evidence, not a general guarantee of
+actual speech delivery.
+If an action succeeds but response unavailable, retain attempt as unknown or
+unresolved, query target authority by operation ID, reconcile if supported. Do
+not infer not-found means action never happened unless the target promises
+complete history for that ID/horizon. A new action selected to compensate has
+its own intent, authorization, consequences and failure risks. Compensating a
+purchase or conversation is not literally undoing history.
+For a long think, an interrupt can abandon current inference, preserve partial
+text as evidence, and admit higher-priority work. It does not roll back
+previously accepted steps or retroactively make external effects not happen.
+Model resource stop request and physical quiescence are distinct; release
+shared resource when provider cleanup evidence allows.
+
+05.06 Definition of move completion
+-----------------------------------
+
+[C] Define completion as a domain predicate over named observations and facts,
+not an executor enum. E.g. game move complete when legal transition
+authoritative; conversation move complete when speech obligation durably
+queued, or when delivered if that is explicitly required; thought move complete
+when chosen intent established; purchase move may require exchange receipt.
+Each definition has different lifetime and retry implications. Owner may choose
+to report "move interrupted; action outcome unknown" and retain recovery
+responsibility separately.
+[T] Revalidate after new user input arrives between choice and action
+admission. Stale candidate cannot mutate different game. Candidate producer
+with no act grant cannot execute. Crash at admission-before-effect,
+effect-before-response, and response-before-acceptance; restore exact observed
+facts and avoid blind replay. A rejected action does not erase accepted recall
+or earlier move. Simulate speech failure after physical effect and before
+receipt; expose duplicate/loss policy. Resource cancellation followed by late
+completion must not grant ownership to a new attempt prematurely.
+
+05.07 Interim finding
+---------------------
+
+A move is best understood as an owner-defined semantic operation that can
+contain independently accepted decisions and attempts, not as a transaction
+duration. A plain domain program suffices for many moves; participant
+collection and durable intention execution become useful under additional
+conditions. Movea introduces a new issue compared with retrieval: action
+authority can be different from selection authority and cannot be inferred from
+input-output graph connectivity.
+
+
+===============================================================================
+06. SC-05 - PURCHASE FROM NPC
+===============================================================================
+
+
+06.01 Inventory of entities and assumptions
+-------------------------------------------
+
+[O] Buyer wants several items from NPC. NPC may offer, decline, counter, or
+disappear. An all-or-nothing or partial batch is not decided; multiple actors
+may compete for stock. Participants may be within one Application. Do not infer
+distributed transactions.
+[A] For examples, buyer B wants 2 water at 4 credits each and 1 medicine at 6;
+seller N owns stock and B has 14 credits. Buyer budget, NPC willingness, other
+buyers, price revision, quantities, ownership, and simulated time may change.
+These are illustrative values only.
+Entities: buyer decision authority, seller decision authority, world/inventory
+ledger authority, item definitions vs owned instances/fungible balances,
+currency, offer and counteroffer identity, reservation if any, agreement,
+exchange operation, inventory revisions, consent rules, receipt, optional
+escrow or external authority, other buyers. A distinct decision maker need not
+be a distinct storage authority; NPC can decide independently while world
+ledger owns both inventories.
+I/C/R at negotiation: requested items/quantities, request ID, participant
+identity, allowed terms and expiry; offer response has exact offered goods,
+quantities, total, price basis, conditions, offer ID/version and whether
+reserved. Acceptance refers to exact offer version and chosen partial policy.
+Execution C carries agreement and its validity evidence; R carries actual
+transferred amounts, money, ledger revision(s), settlement status, refusal or
+unknown. An accepted offer, contractual obligation and physically exchanged
+property can be different facts.
+
+06.02 Alternative A - one authoritative world ledger
+----------------------------------------------------
+
+    Buyer -> query/offer request -> NPC decision
+    Buyer <- offer(terms, stock observation, expiry)
+    Buyer -> accept exact offer or counter
+    Buyer/NPC authorization -> world exchange operation
+    ledger: check funds, stock, owner, consent, expiry
+            debit+credit both parties + receipt [accept]
+    Buyer/NPC <- outcome (may arrive at different times)
+Here autonomous NPC policy determines consent and terms, buyer policy decides
+accept. The world validates exact agreement, current stock/funds, availability
+and permissions under a single short transaction. Either goods and payment
+commit together, or neither does. Record operation ID and committed result in
+same authority boundary, so lost response can be queried without repeating. A
+transaction over both inventories need not expose either participant's entire
+private planning state. Each caller gets a scoped receipt.
+Offer is nonbinding information unless explicitly reserved. Two buyers see one
+medicine; both accept concurrently. Ledger serializes conditional stock
+decrement at settlement, one succeeds and one receives out-of-stock or
+owner-defined partial offer. Offer observation alone is not a reservation. The
+loser must not silently pay full amount. If price changes, a binding offer may
+still be valid until expiry under seller policy; a quote requiring repricing
+must decline/change terms, not unilaterally charge more. Expiration uses
+defined simulation or wall clock, not whichever timer the host happened to use.
+All-or-nothing: exact batch preconditions and one ledger receipt. Partial:
+buyer consent specifies min quantities, allowed subsets, max price, and whether
+revised terms require new approval; world computes or receives allowed
+allocation and commits actual quantity/payment pairs. A "partial success" is a
+domain outcome, not a generic exception. Serial item purchases can be
+independently accepted only if buyer requested that interpretation.
+Advantages: simple atomic conservation, no distributed commit, easy retries by
+ID. Cost: shared world authority must be trusted by both, and serialize
+relevant conflicts; autonomy is policy rather than physical storage ownership.
+If application is a simulated world, this is often the natural decomposition.
+
+06.03 Alternative B - reservations and agreement as separate accepted objects
+-----------------------------------------------------------------------------
+
+    N evaluates -> reservation R_N [accept, with expiry]
+    B evaluates -> optional funds hold R_B [accept]
+    agreement refers to R_N, R_B and exact terms
+    settlement authority validates holds -> exchange [accept]
+    decline / expiry / withdrawal -> release holds
+Reservation is not transfer. It is a domain obligation reducing available
+inventory while retaining ownership. Seller must decide whether hold is
+appropriate, duration and cancellation rights. Authority tracks total owned,
+reserved and available; concurrent reservations cannot exceed stock. Funds hold
+likewise prevents spending elsewhere. A reservation must be atomically created
+with availability decrement and exact identity, not just described in response.
+Need cleanup at expiry, cancel, unsuccessful negotiation, restart; release by
+reservation ID is idempotent and fenced by current state. Settlement and expiry
+race: same authoritative ordering checks state/time before transfer, so a
+released reservation cannot be consumed later. Extend hold only under owner
+permission and new terms/version. A background expiry worker can fail; ledger
+treats expired hold as non-consumable and defines how available stock is
+recalculated, rather than depending on punctual worker execution for safety.
+This still leaves fairness (who gets scarce stock), inventory mutation while
+held, and simulation vs real-time expiry as domain policy.
+A reservation might outlive NPC availability; domain decides whether agreement
+automatically authorizes later settlement or requires NPC again. A durable hold
+permits progress without keeping a long transaction open. It is intentionally
+authoritative about temporary obligation, not authoritative about final
+purchase.
+Cost: extra records, timeout/recovery, stranded holds and denial-of-service
+risk if actors can hoard stock. Use only if an outstanding offer genuinely must
+protect resources or waiting participants cannot tolerate revalidation
+failures.
+
+06.04 Alternative C - independently owned authorities
+-----------------------------------------------------
+
+[A] Now imagine buyer funds and seller stock reside in independent failure
+domains or a real external service. No common atomic ledger is available. The
+problem is different from A even if the graph is visually identical.
+C1: common transaction/escrow service with both parties' explicit authority.
+Each deposits/locks transferable resources and records agreement; escrow
+commits one disposition (exchange or return). Actual authority must prevent
+double spending outside escrow. An escrow that merely writes an intention but
+cannot control both resources provides no atomic guarantee. Recovery queries
+escrow state and resumes deliveries; receipts may lag. Introduces durable
+trusted coordinator and resource conversion/ownership contracts.
+C2: prepare/commit protocol. Each resource authority validates and durably
+reserves exact resources under transaction ID, returns prepare vote;
+coordinator durably records one decision after all required votes; participants
+idempotently apply decision, acknowledge and retain record for recovery. Before
+vote, abort can be local; after prepared vote, participant may be blocked until
+decision known. Crash after coordinator decides commit but before one
+participant learns it cannot permit unilateral timeout abort. If coordinator
+decision permanently unavailable, liveness suffers unless replicated decision
+authority or explicit recovery procedure exists. Requires compatible
+participants, stable IDs, durable logs, failure assumptions and explicit
+agreement on retention. Do not claim universal distributed atomicity over
+arbitrary providers.
+C3: saga/compensation. Commit seller transfer and buyer payment as separate
+accepted facts with ordered obligations. If second fails, attempt compensation
+(return goods/refund) under separate authority. Compensation may fail, item may
+have been used, price changed or participant absent. Intermediate visible
+states and obligations are intentional; cannot promise that no partial effects
+exist. Domain might accept escrowed delivery, credit or debt. Record partial
+facts and remaining responsibilities. If domain demands strict no-partial
+ownership visibility, reject C3.
+C4: avoid agreement until both available; fail or postpone rather than
+distribute transaction. This is a perfectly valid solution in a game,
+particularly if non-local parties are unnecessary. Cost is availability, not
+inconsistency.
+The selection of C depends on real authority boundaries and business rules. It
+is not an upgrade over A because it sounds more general.
+
+06.05 Time and loss examples
+----------------------------
+
+    t0: offer O@1 says 1 medicine available
+    t1: other buyer settles, stock becomes 0
+    t2: original buyer accepts O@1
+    t3: validation fails; no money or goods transferred
+With binding reservation, t1 must fail or use different stock, because O@1 owns
+a hold. With nonbinding quote, t3 must fail or produce consented partial
+result. Neither policy is universally correct.
+    t0: exchange attempt x admitted
+    t1: ledger commits all transfers + receipt x
+    t2: NPC/client disappears before buyer sees result
+    t3: restart buyer queries x; receipt establishes success
+Buyer can have incomplete knowledge even while the world has settled.
+Notifications to buyer and NPC are independent obligations; one absent
+recipient must not reverse transfer. If no receipt is available and authority
+cannot prove complete history, mark unresolved instead of issuing a new
+purchase. Distinguish cancellation of negotiation from cancellation of an
+admitted settlement; once exchange commits, cancellation is a return/refund
+request, not abort.
+
+06.06 Tests and insights
+------------------------
+
+[T] Two buyers compete for one unit under no-reservation vs reservation policy.
+Verify conservation (total currency and item ownership, except explicitly
+authorized sinks/sources), exact offer revision, no unintended partial
+fulfillment. Race expiry against settlement and restart after hold creation; no
+stranded hold ignored or double consumption. Crash after ledger commit before
+response; query exact ID yields same receipt, repeat request cannot transfer
+twice. Separate-authority test drops commit notification to one prepared
+participant: no unilateral contradictory abort. Saga compensation fails; both
+facts and debt remain visible. Add third actor receiving a fee or tax; all
+transfers belong to declared acceptance unit if conservation requires.
+[D] Actor autonomy is separate from transaction ownership. Negotiation graph,
+economic resource graph and authority graph are different. A common domain
+ledger can solve consistency without global platform orchestration. Generic
+facilities useful here are request identity, scoped consent, conditional
+acceptance, durable obligations and evidence; pricing, stock policy,
+reservation semantics and fairness remain domain responsibilities.
+
+
+===============================================================================
+07. SC-06 - ADVANCE SIMULATION
+===============================================================================
+
+
+07.01 What exactly advances?
+----------------------------
+
+[O] World paused at simulation time T. NPCs and GM choose intentions before
+player chooses; player sees only permitted observations, not hidden NPC
+intentions. Then collected intentions are resolved together. Interactions can
+involve many actors and emerge from movement; concrete assassin/bandit/player
+example must be preserved. Turn may have unresolved encounter and wait for
+player. Paused simulated time does not imply suspended Host or ApplicationRun.
+Entities: world identity, accepted version W_T, simulation clock, turn owner,
+ruleset version, actor/GM decision authorities, actor observations and
+visibility policies, NPC plans, player plan, collection barrier, movement/other
+action resolver, interaction detector, group resolver, encounter owner,
+provisional world state, authoritative world store, RNG/tie-break source, user
+interaction channel, recovery record, observer projections. A plan describes
+target and intended action; action effects and observations are subsequent
+facts. World and individual belief/observation state may differ without either
+being a platform inconsistency.
+I/C/R: I for planning is actor identity, allowed view of W_T, turn ID,
+capabilities, constraints, ruleset and possibly own private prior knowledge. C
+is plan request; R intention or explicit refusal/no-action/invalid/unavailable
+with basis. Player planning gets its own view and prompt after NPC/GM barrier,
+not their hidden result bodies. Resolver I is complete admitted manifest, full
+world state and rules; C resolve isolated action/group/event; R proposed state
+deltas, actual encounters and causes, pending decisions, conflict evidence and
+final acceptance receipt. Resolver authority is stronger than planner
+authority, but it does not automatically own all actor decisions.
+Distinguish four times: simulation logical time, within-turn substep/time
+coordinate, host monotonic time for durations/expiry, wall clock for
+user-facing schedules. A turn at T may wait hours in real time; no simulation
+tick need occur. A real-time deadline cannot be applied to simulation expiry
+implicitly.
+
+07.02 Alternative A - centralized turn state machine / deterministic reducer
+----------------------------------------------------------------------------
+
+    W_T + rules R
+        -> freeze planning basis B_T
+        -> project views v_i
+        -> plan NPCs/GM (serial or parallel)
+        -> seal NPC manifest
+        -> present player view -> collect player intent
+        -> seal total manifest
+        -> domain resolver(W_T, manifest, recorded randomness)
+        -> result or pending decision
+        -> validate + accept W_(T+1)
+One turn controller owns enrollment and transition rules. It receives
+registered expected actors, scope of choices, cutoff policy, turn identity and
+per-actor basis. It stores one terminal response or replacement history per
+actor, distinguishes no-action from missing and invalid. Closing a barrier is a
+decision by controller under domain policy: all required responses received, or
+explicit timeout/default/withdrawal policy applied. A count of completed tasks
+is insufficient because duplicates may satisfy count while actor is missing.
+NPC choice can be committed as an intention record private to the turn without
+changing accepted world. Player admission only occurs once required NPC/GM
+choices sealed. NPC may change intentions before seal if domain permits, after
+seal only via explicit version change/reopen of turn, not mutable overwrite.
+A reducer receives the frozen complete set and resolves interaction semantics
+deterministically for the same basis, rules, random choices and player
+decisions. It can be a conventional domain function over a private
+copy/overlay. Do not need concurrent resolution to satisfy scenario. It can
+return pending encounter with a continuation descriptor and provisional
+state/delta, or a complete proposal. No general scheduler is required. This is
+a baseline against which more ambitious decompositions must demonstrate value.
+A planner may be an LLM but its output is not authoritative. Validate actor
+identity, action schema, permission, world basis, target semantics, and bounds;
+only turn controller admits intention into manifest. Planner cannot query
+hidden world by calling privileged resolver. The player view may contain
+indirect effects observable under rules, but not secret plans merely because
+execution order establishes them first. Separate planning readiness signal from
+plan payload. A progress indicator must not leak hidden count/identity if that
+information itself is secret.
+[A] Suppose planners are independent against same W_T. If GM choices
+legitimately depend on NPC plans, encode that directed dependency explicitly
+and grant only intended information. The catalog does not say all NPC decisions
+are independent of each other; alternative B can support mixed dependencies.
+Independence is a domain choice.
+
+07.03 Concrete hidden-information counterexample
+------------------------------------------------
+
+    Initial positions (not to scale):
+       Assassin -> targets cell P0 (hidden)
+                   Player at P0 -- P1 -- Bandits at P2 (hidden)
+    Intentions:
+       a: attack location P0
+       p: move from P0 to P1
+       b: move from P2 toward P1
+    Under the illustrative domain resolution:
+       provisional movement p: P0 -> P1
+       provisional movement b: P2 -> P1
+       a: resolves attack at now-empty P0
+       p and b meet at P1 -> encounter required
+The assassin target is a cell, not a persistent entity reference to the player.
+A rule interpreting all attacks as entity-targeted would produce a different
+outcome. A rule always executing all attacks before movement also produces a
+different outcome. Neither is mandated generally. Preserve the supplied outcome
+by specifying the domain semantics for this test: attack resolves against
+occupancy of target cell at relevant substep; both movements meet. If paths
+cross between cells or at different substep times, encounter conditions require
+defined geometry/time. A mere final cell overlap detector may miss crossing
+paths; equally, spatial overlap at distinct times may not be an encounter.
+Do not plan the encounter as a required explicit intent. It is a newly
+discovered resolution obligation generated from state changes. When the domain
+says an encounter must occur, the turn cannot silently finish without
+settlement or explicitly modeled pending encounter. Player sees encounter when
+rules reveal it, not before choosing the original movement.
+Potential third/fourth party: a patrol also moves to P1; an obstacle blocks
+bandits; a bridge capacity is contested; an assassin changes a route's
+accessibility; a merchant holds contested supplies. Interactions are
+hyperedges, not always pairwise independent. Resolve jointly if the rule
+depends on aggregate occupancy/capacity or mutually constrained outcomes. If
+groups overlap transitively, two independent pairwise resolutions could assign
+the same actor twice or spend the same resources.
+
+07.04 Alternative B - derive and expand an interaction graph
+------------------------------------------------------------
+
+    admitted intents {a,b,c,...}
+        -> conservative initial read/write/effect footprints
+        -> connect potential conflicts/dependencies
+        -> components G1 || G2 || ...
+        -> resolve tentative outcomes for each
+        -> detect emergent interaction using actual effects
+            -> merge/recompute affected components if required
+            -> or create new encounter obligation
+        -> validate combined proposal -> accept
+This is a candidate optimization and decomposition, not an assumption that all
+conflict graphs are known. Each action descriptor may declare required reads,
+proposed writes, affected spatial/time intervals, resource claims, and semantic
+constraints. Domain interaction detector knows rules for overlap and
+dependencies; platform cannot infer encounters from generic value keys alone. A
+footprint can be conservative (extra edges reduce parallelism but preserve
+correctness) or incomplete (requires validation/fallback before accepting).
+Dynamic action may generate dependencies only after a response. Examples: a
+unit routed around blocked bridge now meets actor in another component; a fire
+propagates; auction demand aggregates.
+A component result must state exact base, consumed manifest subset, actual
+read/write/effect footprint, intermediate events and random decisions. It stays
+provisional until merge validator proves compatibility. If component G1 and G2
+become connected, their independent tentative outcomes may not be independently
+valid. Merge affected groups, re-resolve against original shared basis or a
+declared ordered substep, preserving causal results that remain valid. Simply
+rerunning one group against already mutated global state can introduce
+arbitrary completion order.
+Progress requires a termination/fallback rule. A conservative option
+monotonically merges components within a finite actor set; at most n-1 group
+merges, but new dynamically created actors/events can expand the set, so a
+separate bound or domain termination argument is needed. If detector cannot
+prove isolation, fall back to one global reducer. If cyclic dependencies exist
+(A moves if B moves, B if A), topological sort alone cannot solve it; domain
+rule chooses simultaneous solution, priority, negotiation, no-action, or
+explicit unresolved state. General constraint solving may be useful for
+specific rules but cannot choose semantics or guarantee solution existence.
+Conflict check must include read-write, write-write, and semantic invariants
+across distinct keys (e.g. global capacity, unique item ownership). Resource
+execution contention (GPU) is not world action conflict. The platform may
+schedule disjoint computations concurrently; domain resolver decides semantic
+conflict. A global lock around all resolution is safe but unnecessarily blocks
+unrelated Host work; a conservative group solver may optimize later, subject to
+exact equivalence with reference domain semantics.
+Important failure mode: already published provisional movement to player then
+recompute because groups merge. Either avoid public publication until coherent
+acceptance, present explicitly tentative view with correction/retraction
+semantics, or define accepted substeps whose effects are never undone by later
+discovery. A UI label "pending" is not sufficient if other consumers treat it
+as world authority.
+
+07.05 Alternative C - discrete-event simulation with domain clock and event
+queue
+    frozen intentions -> schedule initial domain events
+    event calendar (simulation substep, priority, stable key)
+      -> take all simultaneous interacting events
+      -> apply domain transition / emit new events
+      -> repeat until end-of-turn or pending decision
+      -> accept
+A discrete-event model can naturally create encounters at actual time/location
+and support different movement/attack durations. Simulation queue is domain
+data, not runtime task queue. The resolver defines event ordering and
+collision/interaction rules, not generic FIFO arrival order. Events at the same
+time that semantically interact need a joint rule or explicit stable
+precedence; processing them one by one in arbitrary heap tie order may bias
+results. If one event at time t creates another at the same t, define
+microstep/fixed-point policy and termination; zero-duration self-trigger loop
+otherwise prevents turn progress.
+A snapshot of event queue, processed event IDs, random draws, provisional state
+and exact ruleset is a continuation. Restart can resume pending events without
+replaying accepted ones; replay from W_T plus complete immutable inputs can
+alternatively recompute pure events. In either case distinguish domain events
+describing simulated action from actual external calls. Replaying a simulated
+shot is not replaying a physical side effect, unless an action handler
+incorrectly coupled them. External player notifications are outside the
+reducer, delivered after relevant acceptance or through an explicitly tentative
+protocol.
+Cost: event calendar complexity and time model; useful when timings matter,
+excessive for simple cell-step rules. A simultaneous reducer is often easier to
+reason about than event ordering. This option is fundamentally different from
+pipeline hooks: domain time determines the execution graph, not completion of
+infrastructure stages.
+
+07.06 Alternative D - actor processes with a turn protocol
+----------------------------------------------------------
+
+Actors operate independently, each consumes a planning request for epoch T,
+produces sealed intention to controller, waits for next epoch or encounter
+request. A controller gathers envelopes (actor ID, epoch, basis, plan version,
+result status); it rejects stale/duplicate responses or recognizes same logical
+response. Each actor may maintain its own private memory, but controller/world
+authority alone resolves shared physical state. A distributed actor
+architecture without a world authority needs a conflict/consensus protocol and
+is substantially harder; for one Application, keep world authoritative
+centrally even if planners are separate Jobs.
+Optional optimistic time-warp simulation: each local region simulates ahead,
+detects late causal messages, rolls back speculative states and sends
+anti-messages. This can be correct only if events, rollback histories, global
+safe time and external publication are carefully controlled. Player-visible
+outcomes cannot be undone casually. For a turn-based paused world with hidden
+information, its complexity and memory cost are unjustified unless
+scale/latency measurements show a real need. It is a radical option explored,
+not selected.
+An actor mailbox gives durable availability and independence, not automatic
+simultaneous resolution. Actor arrival order must not become simulation order.
+Separate actor plan authority, message delivery authority and turn seal
+authority.
+
+07.07 Acceptance alternatives and a pending encounter
+-----------------------------------------------------
+
+Option whole-turn atomic visibility:
+    committed W_T -- private continuation W* --> W_(T+1) [accept]
+                         |
+                    encounter request E
+                         |
+                    await player decision
+The controller persists a turn continuation in a separate recoverability scope
+(or durable speculative branch), with base W_T, sealed manifest, provisional
+deltas, pending encounter ID, allowed decision view, rules/version and RNG
+outcomes. Public world reads W_T; player may receive a controlled
+encounter-specific provisional observation if necessary. A player decision
+names exact E and continuation version. On restart, reoffer same pending E, not
+ask NPCs to plan again. If base world changes unexpectedly, reject or reconcile
+under domain policy, never apply stale delta blindly. This does not require
+holding an in-memory transaction open for hours.
+Need a coherent continuation store: it is authoritative about the existence of
+pending work, not authoritative about final world. If using MVS committed
+records, namespace/type/grants prevent provisional world content from resolving
+as current world. A final short acceptance checks W_T version, turn identity,
+all invariants, terminal required encounters or authorized pending states, then
+publishes W_(T+1), clock advance and receipt together. If crash before final
+acceptance, recover W_T and pending continuation; after, exact turn receipt
+prevents advancing T twice.
+Option accepted substeps:
+    W_T -> accepted movement epoch T/movement
+        -> accepted encounter-pending epoch T/encounter
+        -> accepted final state and advance clock
+This can allow the player to observe real intermediate effects and release
+resources. It is valid only if domain defines authoritative within-turn phases,
+disallows incompatible background mutations, and accepts that cancellation of
+turn no longer reverts movement. Every consumer knows what intermediate
+authority means; "paused at T" alone no longer uniquely identifies world phase.
+Final clock advance is separate from intermediate commit. A later encounter
+failure cannot silently erase accepted movement. If domain requires an
+all-or-nothing turn, this option fails that requirement, even though it is
+operationally convenient.
+Option world advances with explicit pending encounters: if rules permit
+asynchronous encounters across turns, the accepted W_(T+1) contains pending
+encounter obligations and constrained actor states. This changes game
+semantics; it is not automatically equivalent to completing turn after
+encounter. Controller decides which dependencies must settle before next turn
+and what actors may do. Catalog permits establishing pending encounters but
+does not decide whether clock may advance with them.
+
+07.08 Timing and recovery example
+---------------------------------
+
+    wall t0   W_T accepted; planning epoch open
+    wall t1   NPC N1 intention stored; N2 unavailable
+    wall t2   N2 timeout policy -> explicit no-action OR wait
+    wall t3   NPC manifest sealed, player offered permitted view
+    wall t4   player submits move; total manifest sealed
+    wall t5   movement yields new encounter E
+    wall t6   continuation durably retained; process stops
+    wall t7   restart; W_T + same E restored, no new NPC plans
+    wall t8   player decision for E@v accepted; resolve remainder
+    wall t9   W_(T+1) and turn receipt accepted once
+Across t0..t8, wall time progresses but simulation time can remain T.
+Independent Application work (e.g. save, UI, other applications, offline
+calculations) may proceed under its own authority. A missing NPC cannot be
+silently assumed to stand still unless domain has that fallback. If an actor is
+permanently removed, controller explicitly revises membership/turn basis under
+domain rule. Player decision before t3 is rejected or queued as provisional
+input, not admitted as final plan contrary to scenario order.
+Cancel turn before final acceptance: may discard provisional state, but retain
+required evidence and accepted plan/continuation records with abandoned status.
+Whether rerun same turn reuses plans or requests new ones is domain policy;
+preserve identity distinction between logical turn and attempt. RNG
+preservation: store seed+algorithm/version and deterministic draw ordering, or
+exact draws per event/actor. Parallel workers sharing one mutable RNG makes
+replay depend on scheduling. LLM decisions are non-deterministic; preserve
+exact returned plans, not just seed. Rules upgrade during a suspended turn
+needs version pin or explicit migration; do not recompute with a new ruleset
+silently.
+
+07.09 Tests and open issues
+---------------------------
+
+[T] Hidden example yields empty-cell attack and P1 encounter; assert player
+planning input lacks hidden plans and leakage through diagnostics. Reverse
+arrival/worker completion order; result invariant except explicit domain
+tie-break. Three actors compete for one capacity and groups initially separate
+become connected after route change: final result matches simple reference
+reducer; tentative incompatible deltas cannot publish. Simultaneous crossing
+paths at different substep times exercise detector. NPC absent, late duplicate,
+invalid choice, membership replacement and player early response: join obeys
+declared policy. Pause for encounter, restart with new ApplicationRun; same
+turn, E, basis and RNG evidence; no clock advance twice. Inject crash
+before/after each seal, before acceptance, after acceptance before response.
+Run unrelated Host work while simulated time paused. Test both whole-turn and
+substep models against their explicit visibility promises.
+[Q] Domain must decide simulation timing, target/geometry semantics, whether
+actor decisions see others, missing-plan policy, encounter settlement, accepted
+substep boundaries and whether world changes outside turn. These are not
+missing generic orchestration algorithms. A separate investigation of domain
+conflict resolution and visibility projection is necessary before parallel
+resolver design.
+[C] Use A as semantic reference. B can be valuable if real performance pressure
+or independently reusable resolution work justifies it. C is an alternative
+domain model if time/event semantics require it. D enables independent decision
+makers but not automatic world consistency. Centralized authoritative
+resolution is compatible with autonomous participants.
+
+
+===============================================================================
+08. CROSS-CASE DISCOVERIES - SEPARATE THE GRAPHS
+===============================================================================
+
+
+08.01 The six cases identify different shapes, not a progression from simple to
+one universal graph.
+    SC-01 : fan-in of material + select
+    SC-02 : request/response + conditional continuation
+    SC-03 : staged mutation + acceptance-dependent projection
+    SC-04 : deliberation + conditional effect admission
+    SC-05 : negotiation + mutual consent + settlement
+    SC-06 : epoch collection + emergent interaction resolution
+A material-flow edge says B consumes A's response. It does not say A may
+command B, that they share a transaction, that they run concurrently, or that B
+can read all of A's internal state.
+
+08.02 Candidate decomposition into separate graphs
+--------------------------------------------------
+
+- Material graph: values, immutable revisions, result references, derivation
+  and data availability. Edge says which material is needed and what basis.
+- Progress graph: work dependencies, barriers, admitted attempts, dynamic
+  requests, continuations. Edge says what condition enables another operation
+  (success, settlement, result available, time, explicit owner action).
+- Authority graph: owners, delegated permissions, domain acceptance scopes,
+  resource grants, allowed visibility. Edge means a specific power, not trust
+  in every output.
+- Consistency/interaction graph: operations sharing invariants, reads/writes,
+  domain resources and conflicting effects. Edge/hyperedge means joint
+  resolution or validation may be required.
+- Observation/obligation graph: who requires what evidence, when notification
+  is due, acknowledgement and retention. Edge may outlive work and transport.
+- Temporal graph: actual causal order, simulation order, deadlines and clock
+  domains. One clock cannot encode all of them.
+These are analytical projections, not six proposed mandatory stored graph
+engines. A normal sequential function has implicit progress graph; a local
+database transaction supplies consistency for declared state; a plain read
+returns material. Only represent edges durably when promises require it.
+Counterexample: two search providers both read immutable corpus. They share
+material, but have no consistency conflict. Two buyers use different input
+values but conflict on one stock unit. Two actor plans are dependent on
+readiness but their result bodies must not flow to player. An observer depends
+on root acceptance but may have no access to the staged result. A streaming
+provider holds GPU lease despite owner cancelling semantic work. Each would be
+misrepresented by a single untyped edge.
+
+08.03 Suggested vocabulary (candidate, not required classes)
+------------------------------------------------------------
+
+Value: content with meaning under a schema. Reference: locator or identity with
+explicit resolution semantics. Observation: recorded perception/evidence under
+a basis. Candidate: material offered for consideration. Description: specifies
+a possible call or action but not authority. Intention: owner-approved
+prospective undertaking or request with constraints. Admission: authoritative
+decision to allow a particular attempt under current capability/resource
+conditions. Attempt: one actual execution identity. Result: material
+returned/observed, which may be incomplete. Disposition: authority's decision
+about a named subject (accepted/rejected/discarded/superseded, or unresolved).
+Fact: domain assertion in specified authority scope. Obligation: outstanding
+promised work, delivery, cleanup or reconciliation with owner, scope and
+settlement condition.
+Do not turn every word into a platform class. Distinctions matter when
+observable promises differ. A single record can carry several facts, but each
+must retain meaning. For example, an exchange receipt can prove effect and
+commit in one authority; a generic result returned by an untrusted callback
+cannot.
+
+08.04 An operation is not necessarily one unit of anything
+----------------------------------------------------------
+
+    logical undertaking U
+        -> decision D1
+        -> request R1 -> attempt A1 -> response Z1
+        -> request R2 -> attempt A2 -> unknown
+                      -> attempt A3 (only if separately authorized)
+        -> domain acceptance K
+        -> delivery obligation O
+The undertaking can outlive all attempts and even original relationship. An
+attempt can outlive a cancellation request until cleanup. Acceptance K can be
+smaller or larger than one attempt; e.g. purchase transfers multiple values in
+one K, simulation accepts a complete manifest, retrieval may return Z with no
+domain mutation. Delivery obligation can persist after successful K. A Job
+terminal status cannot encode the cross-product of all these facts.
+Identity questions: operation ID scopes retries and dedup; attempt ID scopes
+physical execution and evidence; result ID scopes exact material; revision ID
+scopes basis; acceptance ID scopes authority disposition; observer registration
+ID scopes delivery. Minimal local program may derive some IDs from existing
+records rather than allocating all separately. Do not deduplicate two
+legitimate independent requests based on equal payload or equal timestamp.
+
+08.05 Boundaries of sameness
+----------------------------
+
+The memory-search request and NPC offer request share a request/result shape,
+but offer may bind consent or hold resources while search is observational. A
+simulated action and real speech both look like actions; a pure deterministic
+reducer has no external unknown-effect problem, unlike speech. "All
+contributors complete" in prompt preparation often allows missing optional
+input; "all participants prepared" in distributed exchange can be a strict
+safety requirement. Treat similar topology as a reason to compare, not to unify
+semantics.
+
+
+===============================================================================
+09. MATERIAL AND REFERENCES - A SMALL CONTRACT SURFACE
+===============================================================================
+
+
+09.01 [D] A consumer must know whether its input is by-value, fixed revision or
+current resolution. Candidate approaches:
+A. Pass immutable content by value with source metadata. Easy across languages
+and short local calls; memory/copy overhead and disclosure risks.
+B. Pass scoped immutable revision or result reference. Efficient for large
+material and provenance; requires retention/pin, resolvability, access check
+and explicit failure if unavailable.
+C. Pass live semantic identity to be resolved later. Useful for current stock
+or current world observation, unsafe for reconstructing exactly submitted
+prompt or sealed plan unless resolved revision recorded.
+D. Pass query/recipe and recompute. Useful for pure deterministic derivation
+over retained inputs and versioned algorithm. A nondeterministic model call or
+changing corpus cannot be treated as same result by rerunning recipe.
+These can coexist within one I/C/R boundary. References do not confer grants.
+An exact identity can be meaningful even after content intentionally removed;
+consumers get an explicit unavailable status, not fabricated content. For
+cross-process material, schema/version and serialization are contracts;
+in-process Python objects may be valid within a bounded lifetime, not durable
+portable continuation.
+
+09.02 Basis and manifest
+------------------------
+
+[C] An optional basis descriptor records owner scope, logical
+epoch/revision(s), rule/provider versions, constraints and visibility. A
+manifest records named exact input/result references, selection decisions and
+missing/partial inputs. For SC-01 it freezes prompt basis; SC-02 recall result
+attachment; SC-06 sealed intention set. A manifest need not duplicate all
+content. Use explicit identity and immutable revision pins; retention owner
+protects material while manifest is active/required. At consumption, validate
+scope and manifest identity, not mutable global current state unless contract
+requests that.
+Freshness belongs to domain. "Prepared against v" can remain valid as
+historical coherent work, or admission can require current v. A read basis is
+not a write lock. To prevent stale mutation, authoritative acceptance verifies
+expected revisions/predicates within its serialization boundary. Predicate
+about absence or aggregate membership may require range/version validation, not
+just checking IDs that were actually found.
+[Q] Separate investigation: fine-grained snapshot and predicate conflict
+semantics; retention/grant lifetime and what happens on revocation; schema
+evolution of persisted call/material descriptors; provenance linking raw
+experience and interpreted value without making every transient intermediate
+permanent.
+
+09.03 Material delivery and retention
+-------------------------------------
+
+Classify:
+- ephemeral scratch (can discard with scope);
+- reproducible derived cache (independent validity and retention);
+- durable continuation (needed for unfinished obligation);
+- historical evidence (needed for audit, exact prior result or dedup);
+- authoritative domain state (current accepted fact).
+A durable continuation is a committed fact about ongoing work, but its embedded
+proposal is not authoritative about the domain target. A cache entry can be
+valid while the parent prompt was rejected. Evidence need not be retained
+forever; retention horizon must cover promised restart, reconciliation,
+duplicate recognition and referenced material. Garbage collection must account
+for references/obligations, not assume all bytes tied to rejected transaction
+should disappear. Conversely, keeping all raw private prompts indefinitely is
+not a free solution.
+The source/derived separation can be applied to simulated world vs actor
+observation as well as raw inference vs interpreted memory. Neither material
+visibility nor derivation establishes authority.
+
+
+===============================================================================
+10. ACCEPTANCE, TRANSACTIONS AND OUTCOME KNOWLEDGE
+===============================================================================
+
+
+10.01 Separate disposition dimensions rather than invent a single terminal
+enum.
+    execution: not admitted / admitted / observed return / error / unknown
+    domain:    proposed / accepted in scope / rejected / superseded
+    storage:   volatile / required durability established / degraded
+    effect:    none known / occurred / failed / unknown / partial
+    delivery:  not requested / pending / acknowledged / unresolved
+    cleanup:   not needed / pending / confirmed / unknown
+The names are illustrative projections, not a mandatory cross-product state
+machine. Several may be irrelevant to a pure function. "Failed" at one level
+cannot imply failure at all levels. A returned child transaction commit may
+still be provisional, accepted domain state may survive later I/O failure, and
+a result may exist while promised durability is degraded.
+
+10.02 Compact acceptance unit rule
+----------------------------------
+
+[C] Choose the smallest set of facts whose independent publication would
+violate the declared domain invariants. This may be one remembered item plus
+provenance, one purchase with paired transfers, or entire simulation tick. If a
+parent explicitly promises all-or-nothing interpretation of several actions,
+that larger scope is coherent. Do not split it for convenience without design
+decision. Conversely, do not wrap an hours-long undertaking in a transaction if
+earlier coherent accepted facts can be safely published. Recoverable
+provisional work is a separate concern.
+Atomicity requires an actual authority. Within one local state store,
+validation and publication can serialize expected revisions, predicates and all
+related writes. Nested overlay commit promotes to parent view only. Across
+independent stores, either use an authority/protocol with demonstrated
+guarantees, or expose independently accepted effects and obligations.
+"Transaction ensures consistency" without naming the state it controls and its
+failure model is not a solution.
+Candidate implementation patterns:
+- Overlay transactions: stage, validate, merge/abort; inexpensive local branch
+  isolation; need recovery distinction if intermediate work durable.
+- Immutable candidate branches + atomic pointer/manifest publish: durable
+  speculative state and cheap snapshot; need conflict check, retention/GC,
+  exact authority and no orphan promotion.
+- Append-only accepted domain events + deterministic read model: excellent
+  provenance and recovery where transitions pure; need atomic acceptance of
+  event batch, projector consistency/watermark, versioning and no side effects
+  on replay.
+- Ordinary compare-and-set on aggregate record: sufficient for small coherent
+  state and receipt; contention and large aggregates limit scale.
+None universally replaces another. The authority boundary is conceptual,
+storage mechanics are choices.
+
+10.03 Why PP-R04 is not simply a final hook
+-------------------------------------------
+
+A participant can have any of several needs:
+- consume a prior result within parent scope;
+- propose a mutation before owner accepts;
+- veto under explicitly delegated authority before acceptance;
+- learn the child's local completion;
+- learn parent acceptance/discard or final root authority;
+- observe a subsequently delivered external effect;
+- be told its resource must be cleaned up on cancellation;
+- react after accepted change, independent of original run.
+A finalize-stage hook addresses the first three in defined ordering but cannot
+prove what happens afterward. Ordinary local staged mutation addresses SC-03
+without a callback. An indexer needs accepted revision visibility, not every
+run failure. Host presentation needs exact acceptance fact before showing
+committed changes. A reservation worker needs exact hold release/settlement. An
+unknown external action requires reconciliation, not merely notification that a
+run ended.
+Do not bind reaction execution to the observed transaction after it has closed.
+A reaction requiring mutation is a separately admitted operation with own
+transaction and grants, unless owner explicitly incorporated it as
+pre-acceptance work. A subscriber cannot retroactively veto already accepted
+authority. Notification failure does not alter source disposition; it creates
+an obligation failure.
+
+10.04 Four candidate ways to learn outcomes
+-------------------------------------------
+
+A. Owner returns/propagates explicit receipt. A synchronous parent or caller
+that owns progression can use the actual accepted/rejected outcome (not
+callback return alone). Minimal. If caller crashes before seeing receipt, need
+query by stable ID where promise requires recovery.
+B. Query authoritative disposition registry/change feed. Owner records
+acceptance ID and subject IDs at authority boundary, reader polls or consumes
+cursor. No arbitrary callback. Useful when interest is ongoing (indexer) or
+when a later invocation can inspect exact committed token (AI Buddy HostLink).
+Requires authoritative record retention, consistent snapshot/cursor, access
+grants and no inference from absent record. Non-authoritative trace is not
+enough.
+C. Scoped outcome registration with durable notice. Observer registers interest
+in subject, scope and condition before or during work. Registry belongs to a
+lifetime surviving the target abort if failure/discard notification is
+promised. Source authority records terminal disposition; dispatcher emits exact
+fact per registration; receiver acknowledges or retrieves by ID. Stronger
+independent availability, but adds durable delivery/recovery and privacy
+policy.
+D. Owner-owned reaction list/commands. Participant returns a description of
+desired follow-up with trigger and rationale; owner decides accept, defer,
+reject and records an intention if appropriate. Ordinary domain state machine
+advances from known disposition. This avoids giving all participants an
+implicit independent subscription or automatic execution grant. Owner cannot
+hide an unresolved obligation by ignoring a required follow-up; required versus
+optional must be in contract.
+A and B may suffice for many cases; C and D are complementary, not mutually
+exclusive. None implies a mandatory generic condition language. A call
+description is ordinary data until explicitly admitted.
+
+10.05 Concrete notice contract if C is selected
+-----------------------------------------------
+
+Registration I: watcher/owner identity; exact subject (run, attempt, child
+transaction, ancestor/root acceptance, value revision, exchange, turn);
+requested fact kind and authority scope; visibility grant and redaction;
+lifetime/deadline; delivery guarantee; duplicate handling; registration ID;
+optional allowed reaction descriptor. Record an authorized registration before
+promising notice. If registration concurrent with settlement, use atomic
+snapshot+cursor or atomic register-and-check against authority to avoid lost
+terminal transition. If already settled, return recorded fact or explicit
+unavailable. Registering after a historical fact was garbage-collected cannot
+guarantee notification.
+Source disposition producer: owner of the actual boundary records immutable
+fact with subject, authority scope, disposition, evidence reference and
+sequence/epoch. For local atomic state, commit receipt/outbox in same authority
+transaction. For abort, an abort record must live outside discarded overlay if
+promised; crash between abort and notice record needs reconstruction from
+authoritative attempt/disposition state, not assumption. If persistence fails,
+report degraded/unresolved notice, do not falsely deliver accepted fact. If
+sources have distinct stores, a durable change stream or reconciliation
+protocol must establish which records are complete; no magic co-commit.
+Dispatcher: reads authoritative fact or durable outbox, evaluates exact
+registration match, persists pending delivery or derives it deterministically
+from fact+registration+cursor, delivers under permitted transport, retains
+until acknowledgement/expiry per contract. Registration can be cancelled
+separately; define race with already admitted delivery. A cancelled watcher
+need not receive new notifications, but cleanup/reconciliation obligations of
+actual source work may remain. Receiver deduplicates by fact/registration ID
+and decides reaction. A delivery ACK is not reaction success. A reaction is a
+new intent/admission/attempt with its own dedup policy. If receiver
+unavailable, source acceptance remains true.
+Observer must not accidentally gain access to all staged values by watching a
+transaction. Minimal receipt can name opaque subject ID and disposition, or a
+permitted subset of material. Hidden NPC intentions must not leak through
+notification metadata. Watcher lifetime separate from short-lived invocation
+context; durable references do not retain invalid Pack contexts or resource
+handles.
+Ordering: require per-subject causal sequence where promised; global total
+order not needed. If watcher requests both child accepted-into-parent and root
+discarded, it may receive both; they do not contradict. A late outcome notice
+carries its historical scope/revision, not current authority automatically.
+Source terminal facts immutable; correction is a new reconciled fact with
+evidence, not silent rewrite.
+[T] Register watcher before abort in child overlay, cancel parent, restart
+dispatcher; promised discard arrives even if registration's target was
+destroyed, no mutation in closed transaction. Register concurrently with root
+commit; exactly the same fact can be retrieved, no lost notice. Duplicate
+notice cannot trigger duplicate external effect without admitted repeat policy.
+Crash after commit before enqueue; recovery finds obligation via authoritative
+outbox/cursor. Drop receiver ACK; redelivery identity unchanged. Observer
+without grant gets no private payload. An index subscriber interested only in
+accepted values need not receive run-abort notifications at all.
+
+
+===============================================================================
+11. EXECUTION ADMISSION, LIFETIMES AND SCHEDULING
+===============================================================================
+
+
+11.01 Candidate distinction between description, intention and attempt
+----------------------------------------------------------------------
+
+A description identifies capability/interface version, arguments or references,
+expected response shape, effect class if known. It does not authorize anything
+and can be copied, compared, presented to user or proposed by a model.
+An intention/request identifies owner and authorized principal, description,
+logical request ID, conditions, dependency outcome references, deadline/expiry
+clock, cancellation policy, basis/freshness, retry policy and
+destination/result visibility. Some intentions are domain data not yet
+requested to executor; admission request is an explicit step.
+An attempt identifies one actual execution reservation/admission, grant/fence,
+target identity, start/outcome evidence, resource claims, provider correlation,
+cleanup/reconciliation state. Attempts never inherit authority from an
+arbitrary stored description. One intention may permit multiple attempts under
+policy; a new intention may intentionally repeat same description.
+For a simple function inside one Job, most distinctions can remain ordinary
+variables and caller return. Persist only the identities needed by promised
+durability/effect/recovery. Do not introduce a mandatory generalized call-value
+type merely to represent recall or movea.
+
+11.02 Readiness is not admission
+--------------------------------
+
+A scheduler candidate needs:
+- pending requests with identity, owner, priority/eligibility and lifetime;
+- completed dependency facts of the exact required kind and scope;
+- resource capacity/availability, grant and conflict constraints;
+- cancellation, stale basis and revocation status;
+- fairness/ordering policy and budget.
+Domain determines meaning of dependency (e.g. wait for all NPC plans versus
+wait for any optional result; accepted inventory versus callback returned).
+Scheduler may evaluate supplied predicates/decisions or ask owner, but not
+invent domain semantics. Resource authority admits scarce resources
+independently of domain choice. If readiness changes while queued, revalidate
+at admission. Admission atomically claims slot/request (or checks fencing
+token), records required intent evidence before side-effect boundary, and
+passes scoped execution context. Completion reports result and cleanup facts;
+release resources only when guarantee permits. A scheduler must not mark
+request complete merely because cancellation requested.
+An Application-owned simple scheduler (ready list + timer + current work
+revision) may be enough. A platform shared-resource broker is needed only for
+cross-Application scarcity, not to interpret a game turn. Priority/preemption
+policy needs explicit owner and consequences; a higher priority request cannot
+conjure provider cancellation capability. Bounded queue and starvation policy
+are requirements if long-lived shared service is promised.
+Time contracts identify monotonic vs wall vs simulation clocks. Persisted wall
+deadlines require handling restart and clock changes; simulation deadlines
+advance only under simulation owner. A sleep/idle state waits for defined wake
+causes, not a tight poll loop. It can receive input while work otherwise
+quiescent.
+
+11.03 Cancellation protocol as a race, not a boolean
+----------------------------------------------------
+
+    requested -> queued -> admitted -> running -> observed terminal
+          |          |          |
+       revoke     revoke     request cooperative stop
+       before      before       |
+       admission   entry        v
+                       cleanup known or unresolved
+If admission and cancellation race, serialize their relevant decision or use a
+fence: cancellation before admission prevents new attempt; after admission it
+is a stop request with possible effect already happened. Target-specific
+cleanup and confirmation follow. Semantic discard of a speculative result may
+occur earlier than physical cleanup, but resource authority must still prevent
+unsafe concurrent reuse. A late result after discard may be retained as
+evidence, not automatically accepted. Children can be cancelled on parent
+cancellation if owned by parent, but independent index/search cache work may
+survive under its own owner. Cancellation propagation is policy tied to
+ownership/lifetime, not graph reachability.
+Suspending an undertaking is not cancellation. A suspended simulation awaiting
+player decision may release compute resources while retaining turn
+continuation. Relationship absence is not termination. Temporary context,
+thread, open socket and model resource cannot be reconstructed from a stored
+object pointer. Durable logical identity needs rebind mechanism to fresh
+runtime handles, with revocation/authorization checks.
+
+11.04 Dynamic progression alternatives
+--------------------------------------
+
+- Direct owner code: calls next operation based on current result. Simple,
+  transparent domain semantics; difficult to resume if state exists only in
+  call stack.
+- Persisted owner state machine: explicit phase, pending IDs, events/receipts.
+  Supports indefinite waiting and restart without universal engine. Needs
+  version migration and state transition invariants.
+- Graph interpreter: ready nodes with typed dependencies, graph revision,
+  dynamic expansion rules, identity/admission and join policies. Good for
+  independent work and inspection; graph mutation must be authorized and
+  acyclic only where DAG required. Loops use new iterations/epochs or explicit
+  state machine; not a static topological sort.
+- Actor/message protocol: independent participants with mailboxes and
+  lifetimes. Handles availability/asymmetric knowledge; domain
+  barriers/consistency still need explicit owner. Reliable delivery requires
+  outbox/inbox, dedup and retention contract.
+- Event-driven domain reducer/calendar: deterministic simulation order; not
+  host execution order. Domain events may be pure. Useful for SC-06,
+  inappropriate to impose on retrieval or external-effect retry.
+A generic executor can run attempts for each, but need not own selection,
+progress graph or domain decision.
+
+
+===============================================================================
+12. DURABILITY AND RECOVERY WITHOUT REPLAY MAGIC
+===============================================================================
+
+
+12.01 Minimal recovery record depends on promise
+------------------------------------------------
+
+For pure optional search, input snapshot and policy may suffice; for a
+submitted model call, exact attempt identity, provider/model, request material,
+observed result and repeat policy matter. For purchase, agreement and receipt
+in authoritative ledger; for turn, epoch, manifests, basis, phase, random
+choices, pending encounter and acceptance receipt. Retain the smallest
+sufficient recovery information, not entire transient object graph. An accepted
+committed state and an uncommitted but recoverable continuation may coexist.
+A durable workflow engine can serialize a program's logical history and replay
+deterministic orchestration code, supplying recorded call outcomes rather than
+rerunning effects. This is a legitimate alternative to explicit phase machine,
+but needs deterministic replay discipline, stable command identity across
+versions, event/result retention, nondeterminism capture and effect admission.
+Ordinary arbitrary Python code, clocks, randomness, thread scheduling and side
+effects cannot be replayed blindly. A log is evidence only unless it is
+explicitly the authoritative state model with validation and single disposition
+rules. Trace output is not a recovery command.
+
+12.02 Failure matrix (common qualitative cases)
+-----------------------------------------------
+
+F0 before intent durable: no promised execution; can reject or re-establish.
+F1 intent durable, no admission: pending; owner may cancel, expire or admit.
+F2 admission durable, effect boundary not known crossed: unknown unless
+evidence proves no entry; policy may authorize repeat, not infer.
+F3 observed result available, acceptance not established: result evidence
+usable within policy; domain remains provisional.
+F4 authoritative acceptance established, response not delivered: query/replay
+receipt or redeliver notice; do not reapply mutation.
+F5 external effect happened, local receipt missing: reconcile target if
+possible; otherwise uncertainty and explicit disposition.
+F6 cancellation requested, physical cleanup unresolved: semantic result may be
+discarded, resource not safely reusable yet.
+F7 storage degraded: expose available volatile result and absent guarantee;
+refuse actions whose required durable precondition cannot be met.
+F8 conflicting evidence: contain/quarantine and investigate; do not choose
+latest timestamp as truth.
+A crash before durable admission does not prove no execution if provider
+bypassed the admission boundary; that is a broken contract. Correct
+implementation must ensure the action cannot cross before required evidence.
+Conversely durable admission alone does not prove effect. This gap is intrinsic
+unless target supplies an atomic effect+receipt or trustworthy reconciliation.
+Retry matrix: pure repeatable calculation -> repeat authorized under same input
+or explicit new basis; idempotent target -> repeat same logical ID within
+supported horizon; dedup unknown/expired -> attention or new authorized action
+with duplicate risk; deterministic local mutation -> transaction
+receipt/conditional reapply; non-idempotent external effect -> no blind repeat.
+User authorizing a repeat is a decision, not evidence that earlier effect
+failed.
+Every obligation has a retention horizon, owner and resolution: known
+successful, declined/failed as defined, cancellation with cleanup, or
+unresolved needs attention. Terminal caller status need not close all
+obligations. Recovery must expose attention reason and exact work/effect
+identity; do not keep silently retrying forever.
+
+12.03 Recoverable but not authoritative
+---------------------------------------
+
+A useful thought experiment replaces long open transactions with a committed
+"work package" that contains proposed deltas and exact inputs, plus an
+authoritative fact that the package is pending. This uses a small durable state
+write to preserve speculative material. A separate final acceptance validates
+base and publishes domain facts. Aborting package marks it abandoned and allows
+GC while preserving required evidence. This is compatible with nested overlays
+or immutable branches; it is not a permission to make every staged domain value
+authoritative. Access through a distinct scope/type is essential.
+For SC-06, world W_T stays accepted while pending turn has W* and encounter.
+For SC-04, generated inference can be durable evidence before processing. For
+SC-03, rejected memory proposal need not be searchable. For SC-02, recall
+response can survive prior to attachment. These are related shapes but domains
+choose retention. SC-05 reservation differs: it is already authoritative about
+held resources; aborting later negotiation requires an explicit release
+transition, not just deleting pending package.
+
+12.04 Open subsystem: recovery authority
+----------------------------------------
+
+Inputs: durable logical records, actual authority receipts, external provider
+evidence, current grants, availability, recovery policy/version.
+Responsibilities: restore known facts; find outstanding obligations; establish
+whether exact attempted action is known, unresolved or safe to repeat; expose
+contradictions/degradation; arrange authorized reconciliation and notify owner;
+preserve progress while unrelated work continues. Outputs: recovered
+continuation, evidence-backed disposition, newly authorized attempts only via
+normal admission, attention records. It cannot invent target receipts or decide
+domain compensation. Storage retention, external reconciliation protocols,
+migration of pending requests, and recovery-time permission changes require
+design work. A general recovery registry may be justified, but a small
+Application state machine with appropriate receipts is enough for some cases.
+
+
+===============================================================================
+13. COHERENT ARCHITECTURAL ALTERNATIVES
+===============================================================================
+
+
+13.01 Alternative L - small local authority kernel plus domain programs
+-----------------------------------------------------------------------
+
+Core facilities: scoped invocation/admission, value/revision access and
+conditional local mutation, exact attempt/result identity where needed,
+persistence of domain-defined continuation, resource grants, queryable
+disposition. Domain programs implement SC-01 query composition, SC-02 recall,
+SC-03 staging, SC-04 move state machine, SC-05 ledger exchange, SC-06 turn
+reducer. Reusable Packs provide retrieval/indexing, material selection,
+optional participant collection. No mandatory persistent workflow graph.
+Conceptual merit: smallest common surface; domain semantics remain explicit;
+easy to establish reference behavior; minimizes framework overhead for local AI
+Buddy and simulation. Weakness: repeated application glue around independent
+availability, notification, dynamic fan-out and recovery. If each app invents
+incompatible receipt and retry logic, shared guarantees erode. Mitigate with
+reusable libraries and tests, promote only demonstrated recurring needs.
+Compatibility: relatively close to current ownership and MemoryValueSystem/Flow
+conceptual boundaries, though durability/admission surfaces may need new
+materialization. Migration cost low for local composition, medium for durable
+receipts/continuation. No assumption existing implementation already offers all
+contracts.
+Use when one Application owns domain state, participants are mostly synchronous
+or owner can explicitly coordinate.
+
+13.02 Alternative O - owner-centered durable operation / obligation runtime
+---------------------------------------------------------------------------
+
+Core adds an explicit logical operation record with
+request/attempt/result/acceptance references, typed dependencies and durable
+pending obligations. Owner provides transition policy; execution runtime admits
+actions, records attempt/outcome, and wakes owner on named facts. Optional
+scoped watcher/notice and barrier collector. Domain policy remains owner code,
+not inferred from generic call graph. Each operation may create further
+operations; graph emerges from durable decisions. Resource broker independent.
+    owner -> operation record -> request admission -> attempt
+      ^                               |              |
+      |                               v              v
+      +-- scoped evidence/obligations <- fact/result registry
+      -> decide next / accept domain unit / wait / abandon
+A durable state machine is a concrete implementation option. It need not use
+one global journal; each owner/authority can supply stable disposition records
+and a recoverable relationship to obligations. Exact atomic local
+acceptance/outbox where promised; cross-store reconciliation otherwise.
+Merit: directly handles SC-02 asynchronous recall, SC-04 long-running move,
+SC-05 negotiation/waits and SC-06 epoch/pending encounters. Makes PP-R04
+independent outcome participation explicit. Costs: identities, retention,
+recovery protocol, admission race, dynamic dependencies, authoring burden and
+risk of making every pure function a Job. Adopt optional profile, not mandatory
+ceremony. Requires precise ownership of registry and storage guarantees, plus
+observer grant policy.
+Compatibility: likely can be expressed with Tertalis Flow contracts for
+cross-boundary communication, Application executor for progress and MVS for
+authority, but does not imply Flow is the operation owner. Existing accepted
+areas do not settle exact unified operation API. Migration medium to high
+depending on current Job/continuation identities and storage; avoid duplicate
+authoritative state. Could implement incrementally as domain-owned operation
+records + reusable receipt service, later generalize.
+
+13.03 Alternative G - declarative graph and participation engine
+----------------------------------------------------------------
+
+Define nodes with input contracts, named outputs, dependency/collection
+policies, effects, owner and allowed mutation scope. Graph compiler validates
+schema/dependencies and admission policy; runtime tracks graph revision, node
+IDs/attempts, ready set, retries, joins and cancellation. Hook participants
+contribute data or proposed effects under stage contract. Dynamic expansion
+requests are mediated by graph owner and validated; loops require explicit
+iteration IDs. Graph interpreter itself should not choose relevance, memory
+semantics, price or encounter.
+Merit: clear inspectable processing composition, replaceable participants,
+parallel preparation, repeatable experiments. Excellent for SC-01 and fixed
+subgraphs of SC-02/03/04. Can represent planning fan-out of SC-06. Weakness:
+negotiated SC-05 and emergent interaction SC-06 are not necessarily DAGs;
+authority and dynamic domain rules cannot be encoded just as edges. Long-lived
+arbitrary graph revisions, conditional branches, cycles, joins, and recovery
+substantially increase complexity. Generic graph can degenerate into obscure
+programming language or hide domain decisions in opaque nodes. A graph of
+actions is not a consistency protocol.
+Compatibility: Processing Pipeline candidate can be a specialized graph/stage
+profile. Replacing all Job/Flow/MemoryValue interfaces with graph nodes would
+be high cost and likely lose distinctions. A specialized processing composition
+engine can coexist with L/O. Migration cost medium for bounded stage
+participation, high for universal runtime.
+[C] Reject a mandatory universal graph engine on current evidence. Preserve
+bounded graph composition where it solves concrete participant contribution
+needs. Dynamic graph expansion is useful only with explicit owner and
+validation.
+
+13.04 Alternative E - event-sourced/branch-based authority and actor protocols
+------------------------------------------------------------------------------
+
+Replace mutable transactional state as primary domain representation with
+immutable accepted events, or speculative versioned branches with manifest
+publication. Participants process messages independently; authoritative event
+sequencer validates aggregate invariants, records accepted
+transitions/receipts, and read models project state. Domain simulation can use
+pure reducer; side-effect outbox separate. Branch isolation supports
+speculative world alternatives and prompt revisions.
+Merit: excellent for reconstructing simulated turns, preserving
+proposal/acceptance history, comparing alternatives, change feeds and
+provenance. Actor protocol handles independently unavailable participants. Can
+avoid holding open memory transactions while waiting. Costs: change to how
+values resolve, event schema migration, replay/projector semantics,
+retention/compaction, cross-aggregate consistency and read lag. Event logs
+alone do not ensure exactly-once effect or conceal private plans. An actor
+runtime does not make all states mutually consistent.
+Compatibility: MVS semantics of logical values/revisions and authority could
+potentially be realized with immutable event/branch storage rather than
+overlays, but accepted contracts and implementation need careful review. Full
+replacement high to very high cost; years of work may be displaced, which is
+not conceptual disqualification. Migration path: prototype one domain
+(simulation or experiment) using append-only accepted facts within existing
+MVS, compare behavior, then decide whether underlying representation should
+change. Do not run two independent authoritative stores for same logical value
+without explicit authority transfer/consistency contract. A read projection can
+coexist if not independently authoritative.
+Reject radical rewrite as immediate direction due to absent comparative
+evidence, not because forbidden. The immutable continuation/acceptance idea
+remains valuable even without event sourcing.
+
+13.05 Comparison axes
+---------------------
+
+L: conceptual simplicity high; local authority strong; dynamic work
+owner-coded; independent availability requires additional contracts;
+implementation cost low to medium.
+O: long-lived continuity and outcome handling strong; authoring complexity
+medium; domain conflict still external; implementation cost medium to high.
+G: fixed participant/data composition strong; dynamic semantic interactions
+awkward; scope-limited cost medium, universal cost high.
+E: provenance/replay/branching strong under deterministic authority;
+distributed effects still difficult; full migration cost very high.
+These are not mutually exclusive stacks. A practical architecture could use L
+as authority foundation, O for long-lived requests/obligations, G for
+stage-based material processing, and domain reducer/event calendar in SC-06,
+optionally E as storage realization for selected domains. Shared semantics do
+not force one execution model. Conversely, a pure actor/event system could
+implement L/O/G contracts without retaining today's classes. The test is
+behavior, not names.
+[C] Leading investigation direction: begin with owner-centered authority and
+explicit evidence/continuation; add narrowly scoped participant collection and
+outcome connection where pressure proves need. Compare against a simple
+reference implementation before adopting generic engine. This is a proposed
+research path, not an accepted architecture.
+
+
+===============================================================================
+14. RESPONSIBILITY AND MISSING SUBSYSTEMS
+===============================================================================
+
+
+14.01 Application/domain owner
+------------------------------
+
+Owns purpose, meaning of candidate/intention, relevance policy and budgets,
+memory semantics, decision/continuation conditions, acceptable partial outcome,
+consent, world timing/rules, conflict resolution, visibility of domain facts,
+semantic acceptance units, and domain compensation policy. May delegate bounded
+decision authority to another participant. Domain code cannot bypass platform
+authority/capability or falsely report external facts.
+Participant owns production of declared material/results under its grants,
+local computation, explicit resource/cleanup obligations it created, and
+accurate outcome evidence. It may return a desired next action, not silently
+acquire authority to execute it. Independent service owns its cache validity
+and retention, not parent's acceptance. The owner decides if contribution
+required/optional and how to merge.
+Platform core candidates: scoped identity and invocation, grant enforcement,
+conditional authoritative value publication, lifecycle/resource arbitration,
+durable intent/admission when required, truthful
+attempt/disposition/reconciliation evidence, recovery and retention primitives.
+Reusable Pack/library candidates: retrieval/ranking, contribution manifests,
+barrier collector, accepted-change projection, operation state machine helper,
+stage participation, outbox receiver/dedup helper. Avoid making a domain policy
+hard-coded core merely because more than one example uses it.
+
+14.02 Explicit unresolved mechanisms and boundaries
+---------------------------------------------------
+
+M1 - Evidence/disposition authority and retention. Inputs exact subject, owner,
+authority scope, transition and supporting evidence. Produces queryable
+fact/receipt and completeness/retention guarantees. Must reconcile scope
+distinctions and missing records, not conflate trace with authority. Questions:
+which records in MVS, which in Flow or separate authority; atomic publication
+with relevant domain change; history expiry and durable-before-effect
+implementation.
+M2 - Outcome connection / delivery. Inputs authorized registration, exact fact
+kinds, source/recipient lifetime and grant; produces notices or retrieval and
+explicit pending/unavailable states. Guarantees no lost promised terminal fact
+across registration/settlement race within contract, dedup identity,
+independent recipient obligations. Questions: ephemeral vs durable
+registrations, root/ancestor scope mapping, cancellation races, cross-store
+failure, reaction admission. Section 10 gives a candidate, not solved design.
+M3 - Recoverable operation/continuation. Inputs logical identity, versioned
+phase/basis, pending requests, exact evidence, owner policy; produces resumed
+state or visible attention. No automatic effect repeat. Questions: storage
+namespace/window, schema migration, pinning and garbage collection, owner
+recovery hooks, how to avoid duplicated authority with application state.
+M4 - Admission/resource/cancellation. Inputs explicit request, current grant,
+resource requirements, readiness, priority policy, cancellation and repeat
+policy. Produces admitted attempt or explicit wait/decline, cleanup evidence
+and resource release. Questions: durable attempt record boundary, cancellation
+vs entry fencing, provider correlation, cross-app fairness and preemption.
+Scheduler cannot solve target semantics.
+M5 - Snapshot, manifest and conflict validation. Inputs scoped revision basis,
+reads/writes/predicates, expected values, proposed acceptance; produces valid
+commit or conflict/unknown with evidence. Questions: range/predicate locks or
+validation, nested view isolation, version reference lifetime, cross-authority
+consistency. Simulation geometric interactions and purchase consent remain
+domain.
+M6 - Material projection/index service. Inputs accepted change records with
+revisions, source visibility and index method/version; produces index mapping,
+coverage watermark, query response and explicit degradation. Questions:
+deletion/revocation, backlog, fallback, rebuild, external side-effect dedup.
+Optional reusable Pack, not platform semantic memory truth.
+M7 - Domain turn and negotiation protocols. Inputs actor memberships,
+world/rule basis, plans, resource terms, visibility; outputs domain manifest,
+resolution, accepted facts and pending interactions. Questions: simultaneous
+resolution, emergent graph, clock and consent. Not generic platform core;
+reference domain implementations needed to pressure-test shared facilities.
+M8 - Durable effect reconciliation. Inputs exact attempt/target IDs, external
+evidence, repeat/compensation authority and retention; produces established
+effect fact or unresolved status, authorized next action. Questions: target
+receipts/dedup horizon, external cleanup, absent provider. No mechanism can
+guarantee knowledge of an unobservable external effect.
+M9 - Authoring/composition and debugging. Inputs scoped domain operation
+definitions, stage/participant contracts and version; outputs understandable
+inspection, breakpoints, intervention record and safe next action. Questions:
+how to inspect pending decision without granting mutation, invalidate stale
+prompt/plan after edit, expose proposed vs accepted state, avoid revealing
+hidden data. Not a reason to require a universal graph.
+These mechanisms need separate design where selected. They can be partly domain
+libraries rather than core. No claim that a scheduler, transaction or
+notification service already solves them.
+
+
+===============================================================================
+15. ARCHITECTURAL TEST PROGRAM AND COUNTEREXAMPLES
+===============================================================================
+
+
+15.01 A small reference oracle is valuable. For retrieval, deterministic tiny
+corpus and explicit owner allocation. For purchase, single ledger conservation
+reducer. For turn, single-thread reference rule implementation that resolves
+given manifest with recorded draws. Test more concurrent/dynamic alternatives
+against same declared semantics rather than only testing happy-path graph
+execution. Different domain policy choices require different expected outcomes,
+not "whichever implementation passes".
+
+15.02 Candidate cross-scenario tests
+------------------------------------
+
+AT-01 Material identity: same content, distinct origins and revisions; preserve
+provenance and permission; frozen manifest reconstructs exact selected bytes
+after source update or reports unavailable.
+AT-02 Staleness and visibility: replace basis between proposal and admission;
+enforce explicit snapshot vs freshness policy. Actor/player receives no
+unauthorized hidden plan, including progress metadata or cache hit.
+AT-03 Result versus acceptance: child returns success; parent vetoes. No
+authoritative staged memory/turn deltas, but required evidence and discard
+notification survive. A previously accepted independent fact stays accepted.
+AT-04 Notification race: registration concurrent with commit/abort, duplicate
+delivery, receiver absence, crash before dispatch and after delivery before
+ACK. Exact disposition queryable; no lost promised notice within retention.
+Reaction is separate admission, not closed-context callback.
+AT-05 Admission versus cancellation: inject cancellation before durable
+admission, before effect entry, during execution, after effect and before
+receipt, after commit. Verify no unpermitted attempt, correct unknown facts and
+resource cleanup ownership.
+AT-06 Recovery and retry: crash at each matrix boundary in section 12; same
+logical request can query result/receipt; nondeterministic generation or
+purchase not blindly repeated. Explicit repeat permission distinct from outcome
+evidence.
+AT-07 Join contract: fixed required membership, optional absent contributor,
+duplicate/late wrong-epoch response, dynamic required dependency. Barrier
+closure requires specified terminal fact and owner policy, not count or arrival
+order.
+AT-08 Conflict: concurrent non-overlapping values accepted independently;
+overlapping inventory or aggregate predicate protected. For simulation,
+initially separate groups become connected; reference reducer equality. A
+global lock is correctness baseline, not required optimization.
+AT-09 External partial truth: state accepted, I/O publication fails; provider
+result available while durability failed; physical effect unknown. System
+reports all facts without retroactive false rollback or false success.
+AT-10 Recovery scopes: durable turn continuation with W* never resolves as
+current world before acceptance; same pending encounter after restart;
+simulation clock advances once, unrelated Application work allowed.
+AT-11 Cache/index: aborted memory not indexed as authoritative; accepted source
+update indexed after crash; stale watermark explicit; source removal/revocation
+denies unauthorized old index material.
+AT-12 Version and lifetime: persisted request names exact
+capability/schema/rules version; restoration with missing/incompatible version
+enters explicit attention/migration rather than executing substituted code.
+Stale invocation context rejected, fresh scoped rebind possible.
+AT-13 Multi-owner settlement: local atomic exchange versus prepared distributed
+exchange versus saga tested against their own promises. Drop one authority
+response after effect; no duplicate transfer or pretend rollback. Include
+fee/third party and partial-fulfillment policy.
+AT-14 No universal engine requirement: run SC-03 simple mutation and SC-01
+local pure retrieval with no durable graph or observer; satisfy all relevant
+semantics. More elaborate mechanisms must provide measurable extra guarantees,
+not mandatory scaffolding.
+AT-15 Dynamic external wait: owner stores explicit pending obligation, releases
+ordinary resources, restarts while target absent; no long in-memory transaction
+required. On response, validate basis and apply only admitted continuation.
+AT-16 Model/actor independence: model output cannot call ungranted capability;
+decision maker cannot commit target domain state without authority; a transport
+retry does not admit a fresh effect. Same description under two authorized
+intentions may execute twice legitimately.
+AT-17 Determinism and nondeterminism: reverse order of independent workers,
+vary host time, repeat domain simulation from fixed recorded manifest/draws;
+stable result where promised. Non-deterministic decisions are retained rather
+than regenerated. Test explicit tie-break where order is domain-significant.
+AT-18 Retention and GC: remove unreferenced scratch, preserve pinned
+input/receipt under active obligation; after contractual horizon, explicit
+unknown/unavailable on duplicate instead of false not-executed. Cache dedup
+cannot confer cross-scope visibility.
+
+15.03 Proposed evaluation method
+--------------------------------
+
+Use deterministic fault injection at named boundaries, not only timing-based
+sleeps. Model fake provider can record exact invocation and simulate response
+loss, cancellation acknowledged or not, and duplicate delivery. Simulation test
+can enumerate permutations of actor arrival and small conflict sets, compare to
+oracle. Purchase tests track conservation and allowed partial transfers.
+Observe actual committed state, result records, obligations, and physical
+resource state separately. Where provider behavior is physical (speech, native
+LLM cleanup), a simulated test establishes logic only; real provider test
+required for real guarantee. No runtime tests were executed in this analysis.
+A useful experiment compares three prototypes of PP-R04: explicit owner
+receipt; accepted-change feed; durable watcher. Measure how much code and
+recovery evidence each needs for SC-03 indexer, SC-04 host presentation and
+SC-05 delayed settlement notice. If queryable receipts suffice, avoid
+subscription machinery. If independent observers must reliably learn rejection
+even after parent abort, test why simple receipt polling cannot meet that
+contract. Use cases distinguish choices.
+
+
+===============================================================================
+16. COMPARISON TO EXISTING TERTALIS - AFTER EXPLORATION
+===============================================================================
+
+
+16.01 [F] Existing conceptual Flow area (R4) owns contractual communication,
+identity, attempts, acknowledgements, progression and obligations. Domains own
+intention, processing meaning, business success and independent Jobs. It
+explicitly distinguishes callback return from domain confirmation/commit,
+admits effectful work only after required durable evidence, preserves unknown
+outcomes and independent listener obligations, and says no mandatory shared
+ledger/co-commit with MVS. This is strongly aligned with several derived needs.
+It does not define a universal domain workflow engine, resource scheduler,
+graph DSL, offer settlement or simulation resolver. Flow can provide
+communication/evidence for independent participants where its contract applies;
+local direct function/transaction need not become Flow invocation merely
+because a diagram has arrows.
+16.02 [F] MVS area (R5) separates logical value, revision, physical copies,
+authority, staged/committed state, ValueRef and storage, and states no silent
+last-writer-wins; SaveBundle persists committed values only. This supports
+local staging, scoped material references and accepted value projection.
+Detailed concurrency, predicate/snapshot behavior, cross-store atomicity and
+recovery mechanisms are not settled by citing the conceptual area. A durable
+provisional work package is a candidate representation; it must not publish
+proposed domain values as authoritative. Do not claim current code implements
+every evolving design guarantee.
+16.03 [F] PP checkpoint rev4 (R6, working status) records distinct attempts,
+explicit repeat policy, visible attention, nested transactions and compact
+acceptance units, and says veto ends run/discards transaction, later hooks do
+not run. PP-R04 remains open. Its candidate distinction of call description,
+execution intention and attempt is compatible with sections 05, 10 and 11. This
+analysis independently expands the problem to domain negotiation, visibility
+and emergent interactions. The important outcome is not "store callback in
+memory": a call-shaped value is merely description; an observer can need
+accepted state changes without any callback; a parent owner can decide
+follow-up; a durable notice may require a separate authority/lifetime. In
+particular, child completion, parent merge, root authoritative commit and later
+delivery are different facts.
+16.04 [F] The checkpoint's implementation summary and Integration's
+design-reconciliation record (R7) describe current fixed LlmProcessingPipeline
+and older direct root-commit divergence, plus limited managed I/O behavior.
+These are recorded implementation facts at their stated refs, not a fresh
+independent runtime verification. They caution against promising atomic
+arbitrary filesystem publication or assuming generic hook registration already
+exists. The AI Buddy source directly inspected demonstrates concrete separate
+prepare/execute/process and host confirmation, not necessarily generic pipeline
+usage. No migration of AI Buddy is proposed or authorized here.
+16.05 [F] AI Buddy at R2/R3 uses a combined experience/memory material
+collection, deterministic local retrieval, committed work/inference records and
+a host-facing provisional batch/confirmation mechanism. A HostLink token is
+compared against committed evidence on later invocation; host inspection can
+force confirmation if no later step runs. HostLink is run-scoped/in-memory,
+with bounded backlog. This demonstrates that success of an invocation returning
+and authoritative acceptance must be separated. It does not prove a general
+durable cross-participant notification service. The outbox/watermark is a
+concrete delivery pattern with admitted possible repeated delivery after
+restart, not exact-once external speech. Current code has a generated output
+stored before interpretation; this is a useful recovery checkpoint but source
+inspection alone cannot establish crash-before-provider-response behavior or
+all desired admission guarantees.
+
+16.06 Existing architecture assessment separated from conceptual merit:
+-----------------------------------------------------------------------
+
+- Preserve domain ownership and explicit authority distinctions even if
+  storage/runtime implementation is replaced.
+- Existing Flow/MVS conceptual split is promising; avoid gratuitous universal
+  ledger or replacing domain programming with a graph. Check detailed contracts
+  and implementation at exact revision before selecting migration.
+- Generic ProcessingPipeline stage participation can be a reusable composition
+  profile for material preparation/processing. It should not be burdened with
+  negotiation/turn resolution, nor must every action be modeled as a hook.
+- Application execution/step facilities can host owner state machines; durable
+  operation/receipt/watcher contracts may extend them or remain independent.
+  Actual implementation compatibility needs source/test review beyond this
+  read-only exploration.
+- Radical alternatives (event-sourced authority, branch-based speculative
+  state, actor protocols) remain conceptually viable if they preserve exact
+  guarantees; migration cost is separate and substantial. No rewrite is
+  selected simply to pursue novelty.
+[Q] Before an implementation plan, reconcile current authoritative DA/IS and
+accepted checkpoint details for any chosen mechanism. This report read targeted
+current area documents and checkpoint sections, not exhaustive legacy corpus or
+full implementation tree. It makes no claim to have resolved every design
+precedence question.
+
+
+===============================================================================
+17. SOURCES, COORDINATION, LIMITS AND NEXT QUESTIONS
+===============================================================================
+
+
+17.01 Exact source references (paths as retrieved)
+--------------------------------------------------
+
+R1. Scenario catalog rev2, source tree and blob in preamble. All six scenarios
+read in full. SC-05/06 are owner-provided hypothetical domain cases; no
+existing PostApocalypse code or tests assumed.
+uri: https://github.com/Tertalis/Tertalis/blob/49c1996dbd46aada2f29e1bb1ea4c284aeafba52/design/working/processing-orchestration-scenarios-01.txt
+R2. Tertalis/Tertalis-AI-Buddy integration, inspected remote tree:
+9bfd07c4bc940fa78299211b344e1511306c7e08
+Blob: 6b5d1829cd80d34719f795b97d4830bb26049abd
+file: first-party/applications/aiBuddy/pack/codeEntry.py
+uri: https://github.com/Tertalis/Tertalis-AI-Buddy/blob/9bfd07c4bc940fa78299211b344e1511306c7e08/first-party/applications/aiBuddy/pack/codeEntry.py
+Relevant ranges: 790-844 material/retrieve; 1015-1133 buildPrompt; 1134-1205
+interpretResult; 1291-1375 receiveInput; 1401-1617 preparation, recorded inputs
+and intervention; 1618-1750 interruption and execution; 1751-2075
+processing/recall/memory/continuation/outbox; 2124-2163 outbox ACK; 2323-2420
+stepApplication and HostLink; 2484-2564 resolve and host start.
+R3. Same AI Buddy tree; blob 4bc51e7f1a4c632ece3ecdc12edb5490a41d9279
+file: first-party/applications/aiBuddy/host/buddyLoop.py
+uri: https://github.com/Tertalis/Tertalis-AI-Buddy/blob/9bfd07c4bc940fa78299211b344e1511306c7e08/first-party/applications/aiBuddy/host/buddyLoop.py
+Ranges 450-695: confirmation, presentation, outbox delivery, acknowledgement.
+Source inspection at remote HEAD, not assertion of a locally accepted
+application+platform pair or real-model test.
+R4. Tertalis/Tertalis pinned source tree in preamble; blob:
+4758fbbf79eb40576f355be858c91dfec9257ecf
+file: design/area/flow.txt
+R5. Same tree; blob 3820cfdd8da93e0896088c54da1af94dfbadfcf3
+file: design/area/memory-value-system.txt
+R6. Same tree; blob 74e631a20f7bc81e6fbf17aedca5288fbebcef65
+file: design/working/processing-pipeline-checkpoint-01.txt
+Read status, purpose, implementation summary and section 12 (rev4), not other
+scenario analyzers' files. References to checkpoint #11 are through the area
+documents and PP checkpoint; no independent complete audit of #11 is claimed.
+R7. Canonical integration coordination/design reconciliation record:
+file: ai-workflow/state/design-reconciliation.txt
+Historical implementation observations and acceptance refs as recorded; not
+retested.
+
+17.02 Coordination and work status
+----------------------------------
+
+Direct user assignment, unique analyzer ID and exclusive output path. This is a
+bounded independent analysis, not a new sustained implementation workstream or
+acquisition of Integration/AI Buddy ownership. Read repository AGENTS.md,
+README.md, SETUP.md, design/index.txt, canonical ai-workflow index/protocol,
+coordination state, integration-sharing instructions and relevant Integration
+state/handoff/reconciliation orientation. Canonical coordination ref is
+Tertalis/Tertalis integration; migration freeze lifted, file-based coordination
+remains authoritative per state. Checked actual integration ref and source
+blob, scoped target-path absence and relevant mailbox routing. There is no
+dedicated registered inbox/STATE/HANDOFF for this analyzer. Integration inbox
+filenames were inspected for task-specific processing/orchestration/scenario
+mail; no such current message identified. Did not take ownership of or handle
+unrelated Integration assignments/mail. No new workstream, shared capability,
+adoption, or implementation claim. No other analyzer document contents fetched.
+The source catalog and existing design/implementation/other analyses remain
+outside write scope.
+The report itself is the durable completion/continuation record for this
+bounded analysis; design owner is next actor. No need inferred for an
+independent continuing workstream or changes to shared Integration
+STATE/board/registry for this user-directed exploratory artifact. Coordination
+ownership remains with existing owners. No outstanding assignment beyond
+delivery; candidate investigations are for design-owner selection, not assigned
+implementation.
+Read CMR-01/02/03 authoring guidance and use ASCII-79 style, numbered sections
+and plain-text diagrams; omit authoritative doc-meta because this is unindexed
+non-authoritative working material. No canonical index amendment, no accepted
+contract, no changes to source catalog/PP checkpoint/implementation.
+Execution environment: repository access through GitHub connector, no local
+Windows setup or embedded Python test run. No runtime, real-model, crash,
+performance or comparative test claimed. Architectural Tests in section 15 are
+proposals. Source and documentation comparisons are static and deliberately
+bounded. Relevant start/resume checks for any follow-on work must be repeated
+at actual refs.
+
+17.03 Questions for design owner, ordered by distinguishing power
+-----------------------------------------------------------------
+
+- For PP-R04, is there a real participant requiring reliable negative
+  disposition (discard) independent of owner, or only accepted-value change
+  observation? Compare receipt, feed and watcher prototypes.
+- Which coherent facts in AI Buddy should become authoritative per accepted
+  step, and which are working continuation? What exactly does "shown" and
+  "communication experience" mean before delivery?
+- Does the platform need a generic durable intention/operation identity, or can
+  owner state machines plus Flow/admission receipts cover current pressure?
+  Test asynchronous recall and lost external effect first.
+- Which guarantees for recoverable provisional work and exact basis are needed
+  independently of MVS root commit? Compare durable work package, overlays and
+  branch snapshot.
+- For purchase, who is the actual common resource authority? Are offers
+  reserved or quotes, and does buyer allow partial? Do not decide distributed
+  transaction mechanism before this.
+- For simulation, define reference domain rule semantics, actor visibility and
+  turn acceptance model; exercise emergent multi-party interactions before
+  optimizing with parallel components.
+- Which responsibilities warrant platform core versus reusable Pack/library?
+  Select by recurring need, authority necessity, and evidence of authoring
+  burden, not by whether one general graph could express them.
+
+17.04 Closing position
+----------------------
+
+The most general recurring problem is not executing a sequence of steps. It is
+coordinating independently owned decisions and material across changing
+execution, acceptance and availability boundaries while retaining truthful
+knowledge of what occurred. The most useful shared architecture may consist of
+a small number of interoperable guarantees (identity, scoped authority, exact
+results, admission, accepted disposition, continuation, evidence and resource
+lifecycle) plus multiple domain execution styles. A pipeline is excellent for
+some parts, a direct program or state machine for others, an exchange ledger
+for purchases, and a domain reducer/calendar for simulation. The ability to
+combine these without confusing their boundaries is more valuable than forcing
+a single universal orchestration representation.
+This finding remains a candidate for comparison with independent analyses. No
+final architecture selected.
+
+
+===============================================================================
+END OF TERTALIS - INDEPENDENT PROCESSING AND ORCHESTRATION EXPLORATION
+===============================================================================
