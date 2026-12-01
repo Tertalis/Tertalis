@@ -1,0 +1,358 @@
+TERTALIS - PROCESSING AND ORCHESTRATION SCENARIO CATALOG #1
+=========================================================
+Date: 2026-12-01
+Status: NON-AUTHORITATIVE WORKING MATERIAL, revision 2.
+Related: design/working/processing-pipeline-checkpoint-01.txt (PP-R04),
+         design/working/memory-value-system-flow-checkpoint-11.txt.
+
+PURPOSE
+=======
+Preserve domain examples independently of a proposed implementation. Use
+these examples repeatedly to explore decomposition, ordinary execution
+flow graphs (not a prescription to use the Flow subsystem), data exchange,
+intentions, coordination, authority, synchronization, timing, recovery and
+permanence. The graphs are candidate decompositions, not accepted designs.
+No API, universal graph engine, transaction arrangement, storage type,
+Pack boundary or scheduling algorithm is mandated by this catalog.
+
+WHY THIS CATALOG EXISTS
+=======================
+The goal is to discover reusable Tertalis platform capabilities from real
+Application needs, rather than invent a general orchestration mechanism
+first and then force Applications to fit it. The initial motivation is
+PP-R04 (outcome-dependent participation), but the exploration is not
+limited to that finding or to ProcessingPipeline.
+
+Keep the original scenarios stable and reusable while exploring several
+possible decompositions of each. Start with existing AI Buddy behavior
+where available, identify responsibilities currently coupled together,
+and examine how they could cooperate as independent parts. Use the
+PostApocalypse cases to challenge assumptions derived only from LLMs.
+
+For each candidate decomposition, draw ordinary execution/data-flow graphs,
+sequence and timing diagrams, and cooperation/dependency relationships.
+Identify input, call and response material; intentions versus admitted
+execution; how data and outcomes pass between parts; ownership, visibility,
+synchronization and acceptance boundaries; and what must become permanent,
+remain recoverable, or be discarded. Include failure, cancellation,
+interruption and recovery paths, not only successful execution.
+
+Then compare and combine the graphs across scenarios. Identify recurring
+needs, distinguish domain policy from shared platform responsibilities,
+check what existing Tertalis contracts already provide, and identify
+actual missing capabilities. Explore alternatives before selecting common
+abstractions, interfaces or implementation mechanisms. A single scenario
+may use several different mechanisms, and not every scenario needs all
+of them. Do not equate ordinary graph flow with the Flow subsystem.
+
+The intended result is a collection of concrete implementation-pressure
+cases and evidence-backed design proposals, eventually suitable for
+Architectural Tests. This is not an implementation plan, an instruction
+to migrate AI Buddy, or a decision to create a universal workflow engine.
+
+Notation:
+  A -> B        B consumes an output or depends on A.
+  A || B        Potentially independent work; concurrency is optional.
+  [join]        Required input/outcome collection before proceeding.
+  [?]           Domain decision or unresolved alternative.
+  [accept]      Candidate semantic acceptance boundary, not necessarily
+                a root transaction commit or a persistence operation.
+  I / C / R     Input / call description / response material.
+An intended action is not an executed call. A call description is not an
+execution request. A response is not proof of transaction acceptance.
+
+SC-01 - AI BUDDY: AUTOMATIC EXPERIENCE SEARCH
+============================================
+Owner-supplied scenario:
+Automatically search experiences for things that were said, including
+communications not saved as memories, and add relevant material to the
+prompt. Experiences and deliberate memories remain distinguishable.
+
+Current baseline and pressure:
+AI Buddy prepares a fresh inference prompt from recent experiences,
+retrieved memories and other selected material. This example explicitly
+extends exploration to search over experiences as a separate source;
+do not assume the proposed automatic experience search already exists.
+See AI Buddy pack/codeEntry.py prepareCycle, buildPrompt and retrieval.
+
+Candidate graph:
+  current undertaking / user input / topic
+       -> establish experience search input
+       -> search experience collection
+       -> select relevant matches and provenance
+       -> contribute experience items to prompt preparation
+       -> cull / render -> model call
+
+Independent memory and experience retrieval may form parallel branches:
+  context -> (experience search || memory search) -> [join] -> selection.
+Selection may deduplicate overlapping references without erasing origin.
+
+I: Search subject, scope, limits, exclusions and relevant context.
+C: Search experiences, with an explicit source/collection contract.
+R: Matches, scores if applicable, source references, explicit absence
+   or error; the absence of matches differs from search failure.
+
+Questions:
+- Who derives search input and selects relevance? Can another participant
+  consume the response without knowing the search implementation?
+- Are results snapshots, revision references or current resolutions?
+- Can search/cache results be retained independently of prompt acceptance?
+- If new experiences arrive before generation, should this run rebuild?
+- Which results enter prompt, evidence or durable domain memory?
+
+SC-02 - AI BUDDY: EXPLICIT MEMORY RECALL
+======================================
+Owner-supplied scenario:
+Search memories on an explicit recall request. Returned information is
+available to subsequent thinking and prompt construction.
+
+Current baseline:
+AI Buddy interpretResult recognizes recall actions; processInference
+performs retrieval with exclusions and continuation limits, records
+found/no-further/no-match outcomes and updates shown-memory references.
+It can continue an undertaking with another fresh inference.
+
+Candidate graph:
+  inference response -> parse recall candidate -> establish search input
+       -> memory retrieval -> recall response
+       -> attach working information to undertaking [accept]
+       -> owner decides whether to prepare another inference.
+  Multiple recall requests may be independent, ordered, or share an
+  exclusion set; the domain contract determines that relationship.
+
+I: Recall query, scope, exclusions, limits, requesting work reference.
+C: Memory search operation.
+R: Matching values/revisions and retrieval outcome.
+
+Questions:
+- Can the exact retrieval response be referred to by a later inference?
+- When does a recall count as shown to the model: selected, rendered,
+  submitted, generated, or accepted? These are distinct facts.
+- If recall is rejected or the parent aborts, what happens to working
+  information, retrieval history, and reusable cache material?
+- Does an unavailable retrieval provider stop, defer or degrade recall?
+- Is follow-up inference a call intention, a direct owner decision, or
+  both? Do not mandate automatic continuation.
+
+SC-03 - AI BUDDY: ADDING TO MEMORY
+=================================
+Owner-supplied scenario:
+AI Buddy establishes a memory as a result of thinking or processing.
+
+Current baseline:
+processInference creates deliberate memory records with origin, inference
+and undertaking references in the transaction. Existing code already
+handles the basic memory mutation without a lifecycle callback.
+
+Candidate graph:
+  response -> parse remember candidate -> validate / interpret [?]
+       -> stage memory value and provenance -> [accept].
+  Optional: embedding / retrieval-index update before acceptance,
+  alongside acceptance, or after the relevant authoritative acceptance.
+
+I: Proposed memory content, type, origin, source references.
+C: Establish memory (or mediated mutation operation).
+R: Memory identity/revision or rejection/error; acceptance is a separate
+   fact established by the transaction owner.
+
+Questions:
+- Is the memory a new value, revision or duplicate? Domain policy decides.
+- Which index/cache work can be discarded or rebuilt independently?
+- Does the participant need a connection to acceptance/discard, or does
+  ordinary transactional staging already provide the desired semantics?
+- If a later hook vetoes the run, memory must not become authoritative.
+- If external indexing already occurred, what is the reconciliation rule?
+
+SC-04 - AI BUDDY: MOVEA
+======================
+Owner-supplied scenario:
+Make one move, called movea: thinking, choosing what to do, and performing
+the chosen action. This is a composite domain operation, not necessarily
+ a single LLM inference or a single transaction.
+
+Candidate graph:
+  observe current state -> think -> candidate actions
+       -> choose action -> validate current applicability
+       -> perform selected action -> observe response -> [accept].
+  Thinking may contain recall, experience search or multiple inferences.
+  A chosen action may be a deterministic operation, a further processor
+  call, a memory mutation, or communication.
+
+I: Current situation, task, available actions, applicable constraints.
+C: movea; subcalls for thinking, choosing and performing as appropriate.
+R: Chosen action, execution result, observed new state, or explicit
+   inability/interruption. Selection does not establish performance.
+
+Questions:
+- Is the choice a stored intention that can be inspected or revised?
+- Can another Pack contribute candidate actions or evaluate them?
+- Can choice become stale before performance? Who revalidates it?
+- Which intermediate work is independently acceptable, and what must be
+  accepted together? Long thinking must not imply a long transaction.
+- What happens if an action succeeds but its response is unavailable?
+- Is one movea complete on performance, observation, acceptance or some
+  domain-specific combination? Which owner determines that?
+
+SC-05 - POSTAPOCALYPSE: AGENT PURCHASE FROM NPC
+=============================================
+Owner-supplied scenario:
+An agent wants to buy several things from an NPC. This is a non-AI-Buddy
+example; it does not require that either participant use an LLM.
+
+Candidate graph:
+  buyer's need -> select items / quantities -> request offer
+       -> NPC evaluates stock, prices and willingness -> offer
+       -> buyer evaluates offer -> accept / counter / abandon [?]
+       -> validate stock, funds and offer applicability
+       -> exchange goods and payment -> [accept] -> purchase response.
+
+Alternative decomposition: offer, counteroffer and final agreement can
+be independent calls with their own inputs and responses. A batch may
+be all-or-nothing or permit partial purchase; not yet decided.
+
+I: Buyer/NPC references, wanted items, quantities, terms, available funds.
+C: Query offer, negotiate, accept or execute exchange as separate calls.
+R: Offer/decline/counteroffer; actual exchange outcome, quantities,
+   payment and relevant resulting state.
+
+Questions:
+- Who owns each participant's inventory, money and decision authority?
+- Is NPC participation synchronous, asynchronous or temporarily absent?
+- Can other agents buy the same stock while an offer is outstanding?
+- Is an offer a reservation, an intention, or only information?
+- What is the smallest coherent acceptance unit for goods and payment?
+- Are participants within one Application or separated by a boundary?
+  Do not assume distributed transactions are necessary.
+- What happens if one side disappears or exchange outcome is unknown?
+- Can a purchase be partially fulfilled? Who chooses and reports this?
+
+SC-06 - POSTAPOCALYPSE: ADVANCE SIMULATION
+========================================
+Owner-supplied scenario:
+The paused map world advances by one simulation time unit. Agents and GM
+choose intentions first. Bandits choose movement/staying and activities;
+governments choose unit movements and plans; other actors and the GM
+choose their actions. Only after these choices does the player choose
+what the player's group will do. Then the world executes/resolves the
+collected intentions together. Isolated actions may be simple. Actions
+that interact must be resolved against each other, potentially involving
+three, four or more actors. Encounters can arise from executed movement
+rather than from explicit encounter intentions at planning time.
+
+Concrete hidden-information example (preserved):
+  Initial positions along an illustrative line of cells:
+       Assassin adjacent to P0; player at P0; P1; bandits at P2.
+  Assassin unit is invisible to the player and intends to attack P0.
+  Bandits are two cells from the player, outside player visibility, and
+  intend to move toward the player. The player independently chooses to
+  move toward P1, unaware of both plans.
+  When movement is resolved, player leaves P0. Assassins attack the empty
+  position. The bandits move from P2 toward P1 and the player moves from
+  P0 toward P1. The two parties meet and an encounter must occur.
+  Exact geometry, action timing and rules are domain decisions; the
+  required illustrative outcome is the one above, not a universal rule
+  that all attacks always follow movement or target map cells.
+
+Candidate top-level graph:
+  paused world state at time T
+       -> establish planning context / visibility per actor
+       -> (bandit plans || government plans || other agents || GM plans)
+       -> [join: NPC/GM intentions ready under applicable policy]
+       -> player plans using only player-visible information
+       -> [join: intention collection closed for this turn]
+       -> validate intentions and resolve interactions
+       -> resolve isolated actions and interacting groups
+       -> detect emergent interactions / encounters
+       -> resolve required encounters or establish pending encounters
+       -> reconcile resulting world state -> [accept]
+       -> world at T+1, paused for next turn.
+
+Candidate detailed graph (illustrative, not a required global phase order):
+  actor observation -> plan -> intention
+  intention collection -> dependency/conflict discovery
+       -> independent action groups || interacting action groups
+       -> domain resolution -> provisional movement/other outcomes
+       -> encounter detection -> additional resolution where required
+       -> [join] -> world-state acceptance / publication.
+  Newly discovered interactions may connect groups previously thought
+  independent. The graph may need additional work or revised grouping.
+
+I: World/time identity and planning basis; actor-specific observation;
+   actor/GM/player intentions; applicable simulation rules.
+C: Advance simulation, plan actor action, resolve action group, resolve
+   encounter, and any domain-specific operations needed.
+R: Plans, provisional action outcomes, interactions, encounter outcomes,
+   accepted world changes, and explicit unresolved conditions.
+
+Questions:
+- What is paused: simulated time, player interaction, or all background
+  Application work? The example requires paused simulated time, not a
+  frozen Host or universally blocked ApplicationRun lane.
+- What facts are shared by all planners and what facts are private?
+  NPC plans must not accidentally become visible to player planning.
+- Which planning basis is immutable, versioned or revalidated? Does a
+  planner see other NPC plans, or are their choices independent?
+- How do missing, cancelled or invalid actor intentions affect the join?
+- Are intentions locked at the barrier, replaceable before it, or
+  subject to revalidation? Who may change them?
+- Who determines an action interaction? Spatial overlap is one case;
+  resource competition, timing, dependencies and indirect consequences
+  may also connect actions.
+- Does an intention target an entity, position, path, time or condition?
+  The assassin example depends on this domain distinction.
+- How are simultaneous actions and newly emerging encounters resolved?
+  Avoid accidental dependence on arbitrary iteration or completion order.
+- Can an encounter suspend turn resolution for a player decision? If so,
+  what is preserved and which state is visible while waiting?
+- Does the whole turn need atomic authoritative acceptance, or can
+  coherent parts commit independently under a domain contract? Simulated
+  time advancing and intermediate recoverability are separate facts.
+- What needs to survive restart before/after each barrier? Are random
+  choices, inputs and outcomes preserved sufficiently to avoid blind
+  repetition? What can be recomputed under explicit policy?
+- How are final world facts distinguished from each actor's observations?
+
+CROSS-SCENARIO EXPLORATION MATRIX
+================================
+Scenario | Main shape                 | Principal pressure
+SC-01    | automatic contribution    | data selection and provenance
+SC-02    | explicit request/response  | continuation and reuse
+SC-03    | staged mutation            | acceptance and discard
+SC-04    | composite decision/action  | intention vs execution
+SC-05    | exchange between actors    | mutual agreement and consistency
+SC-06    | fan-out/join/resolution    | barriers, interactions, visibility
+
+Reusable questions to apply to every candidate graph:
+1. Who owns the work, the decision, the transaction and the outcome?
+2. What is the I/C/R material at each operation boundary? What is passed
+   by value, by immutable revision, or by current-value reference?
+3. What is an observation, a candidate, an intention, an admitted
+   execution attempt, a response, or an authoritative domain fact?
+4. Which operations depend on prior results, and which are independent?
+5. What must wait for all required participants, and what may proceed?
+6. What outcomes must be exposed to owners and ambient participants?
+   Can the relevant entity expose a mediated connection to its state?
+7. What must be discarded together? What should become authoritative
+   promptly? What may be retained as non-authoritative continuity?
+8. What is the recovery boundary, and what permits another attempt?
+9. What is private to an actor, Pack or Application? Who may read or
+   change it? Do not infer access from graph connectivity.
+10. Which work is domain-specific, and which platform facility could be
+    reused without prescribing domain behavior?
+
+NEXT EXPLORATION
+================
+Develop alternative graphs for each scenario, beginning with current
+AI Buddy paths where available. Annotate data, call/response, ownership,
+execution order, optional concurrency, join conditions, time, acceptance,
+retention, failure and restoration. Compare the graphs before selecting
+shared abstractions. Prefer simple correct mechanisms and compact units of
+acceptance; do not make a universal workflow engine a prerequisite.
+
+Current implementation evidence for SC-01 through SC-04:
+Tertalis/Tertalis-AI-Buddy, integration, first-party/applications/aiBuddy/
+  pack/codeEntry.py (prepareCycle, interpretResult, processInference,
+    receiveInput, recordInterrupted, HostLink.resolve)
+  host/buddyLoop.py (step presentation, confirmation and outbox delivery)
+SC-05 and SC-06 are owner-provided hypothetical domain scenarios, not
+claims about an existing implementation.
