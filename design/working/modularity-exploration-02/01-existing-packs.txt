@@ -1,0 +1,556 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+EXISTING PACK CATALOG
+===============================================
+Date: 2026-12-01
+Status: NON-AUTHORITATIVE WORKING MATERIAL, draft 1.
+Related: 00-assignment.txt, 02-core-tasks.txt
+
+PURPOSE
+=======
+Describe the independently authored Packs available to the analyzer during
+constrained integration. These are hypothetical products with supplied
+behavior, not claims about the existing Tertalis implementation.
+
+Their creators have different purposes, programming styles, and ideas about
+what constitutes a useful interface. Some expose convenient operations;
+others expose only what their original creators needed. They do not have a
+shared application architecture beyond the contracts stated here.
+
+The analyzer writes the missing Pack code that makes use of these products.
+There is no requirement to reimplement their internal algorithms. Show the
+relevant integration code, and where necessary the mapping between their
+public behavior and the proposed architectural mechanisms.
+
+01. INTERPRETATION OF THE CATALOG
+=================================
+01.01. The pseudocode signatures describe the supplied creator-facing
+       contracts. They do not prescribe Tertalis API syntax, transport,
+       language, object representation, or implementation of a scheduler.
+
+01.02. A named capability denotes an operation exposed by a Pack. A service
+       is the supporting runtime functionality, not necessarily an object
+       directly accessible by every consumer. Existing Tertalis distinguishes
+       Services from mediated Capabilities; consult DA-16 and the current
+       design orientation when mapping these examples to that architecture.
+
+01.03. Object notation is deliberate. Some creators expose objects with
+       properties, methods, or callbacks. In the constrained exercise,
+       preserve their observable semantics. Whether a platform can support
+       them through native objects, mediated handles, proxies, or another
+       representation is part of the investigation. Do not equate an object
+       returned by a Pack with unrestricted access to its implementation.
+
+01.04. A callback is callable behavior that can be registered or passed.
+       A subscription is a relationship that may deliver multiple events.
+       An operation handle represents a particular activity. Do not assume
+       they are interchangeable, persistent, or universally cancellable.
+
+01.05. Unless explicitly stated, no supplied Pack promises participation in
+       a caller's transaction, rollback, idempotency, durable callbacks,
+       replay, exactly-once execution, stable remote handles, or atomic
+       cooperation with other Packs. These are not implicit platform magic.
+       A proposed platform facility may supply additional guarantees only
+       when its prerequisites can actually be established.
+
+01.06. Missing interface details are not automatically permission to add
+       useful operations to a supplied Pack. Make consequential assumptions
+       explicit. For harmless presentation choices, use a reasonable local
+       interpretation. If a necessary guarantee is absent, identify it.
+
+01.07. Pack names below identify examples, not reserved Tertalis names or
+       prescribed package identifiers. Capability names and their stated
+       behavior are fixed for the constrained exercise. Version identifiers,
+       registration syntax and ordinary wiring are left to the analyzer.
+
+01.08. All Packs are available to choose as appropriate to the assigned task.
+       They do not all need to be installed in one Application or used by
+       every solution. New application-specific Packs can be created.
+
+02. LLM DRIVER PACK
+===================
+Creator context:
+  A developer maintains access to a model server. The driver is intended
+  to be useful to many Applications, not specifically AI Buddy.
+
+Public behavior:
+  llm.infer(prompt, options) -> response
+
+  The caller supplies the material to submit to the model and applicable
+  generation options. The response contains generated text and an outcome.
+  An operation may take time. Errors and unsuccessful generation are
+  distinguishable from ordinary generated text.
+
+  The signature is a logical request/result contract; it does not prescribe
+  blocking calls, async syntax, streaming, or a particular job API. Show how
+  the proposed architecture exposes ongoing execution where needed.
+
+Contract boundaries:
+  - The driver performs model inference. It does not own conversation
+    history, prompt assembly, recall, game state, or response interpretation.
+  - Each inference receives the material supplied for that inference.
+    The driver does not automatically reconstruct an Application's context.
+  - The driver may serve more than one Application using a shared model
+    server. Separate calls are not automatically separate model processes.
+  - No application-specific priority, model switching, cancellation, or
+    resumable token generation guarantee is supplied by this minimal
+    contract. Where relevant, distinguish proposed facilities from given
+    behavior.
+  - Actual inference internals are outside this exercise.
+
+03. AUDIO.CPP PACK
+==================
+Creator context:
+  An audio developer provides text-to-speech (TTS) and automatic speech
+  recognition (ASR). Audio.cpp knows about audio, not assistant intentions,
+  conversation ownership, or human identity.
+
+03.01. Text-to-speech capability:
+
+  say.loud(text: string) -> Speech
+
+  Speech.abort()
+  Speech.onFinish(handler: callable)
+
+  Calling say.loud starts a speech operation and returns its handle.
+  Calling abort() on an ongoing Speech immediately stops that operation's
+  TTS. The operation is then finished, not paused. Already played sound
+  cannot be taken back.
+
+  onFinish registers a handler to receive the terminal reason:
+    success | abort | error
+
+  The terminal reason describes the speech operation, not the success of
+  the larger activity that requested it. Abort is a terminal outcome, not
+  permission to treat the speech as if it never happened.
+
+  For the exercise, assume registration on an already finished Speech
+  also delivers its terminal reason while the handle remains valid. This
+  is a supplied convenience of this particular driver, not a platform-wide
+  callback rule. Callback execution timing and durability are unspecified.
+
+03.02. Speech recognition capability:
+
+  audio.asr.subscribe(handler: callable) -> Subscription
+  Subscription.unsubscribe()
+
+  The handler receives chunks containing:
+
+    ASRChunk:
+      start: timestamp
+      end: timestamp
+      text: string
+      who: int
+
+  start and end identify the interval of recognized audio on the source's
+  timeline. who is a numeric speaker distinction, e.g. 0 or 1. It is not a
+  person's name, account identifier, or established human identity. The
+  same number is useful for distinguishing speakers within the current
+  recognition source/session; no permanent identity is promised.
+
+  Recognition is a continuing source of input. Each chunk may arrive
+  independently of currently running inference or speech operations.
+  Unsubscribing ends this consumer's subscription; it is not a request to
+  shut down the audio driver or other consumers' subscriptions.
+
+  Do not assume the provider supplies partial-transcript revisions, a
+  separate speech-start event, speaker names, durable replay, or a global
+  order with other sources. If earlier speech detection is required, show
+  how it is supported or identify the limitation.
+
+04. MEMORY PACK
+===============
+Creator context:
+  A human developer wrote a small searchable memory service. Its public
+  interface is intentionally much simpler than the platform's underlying
+  MemoryValueSystem, and is not that system's public API.
+
+  search.memory(query: string) -> list[string]
+
+  save.memory(text: string, reason: string, date: string,
+              metadata: object)
+
+  search.memory returns matching memory texts. An empty list means no
+  matches were returned. A failed operation is not an empty list.
+
+  save.memory establishes a deliberate memory. On successful completion,
+  the memory is saved by the provider, with the supplied reason, date and
+  metadata. It returns no useful memory identifier or structured result.
+  The provider's ordinary failure reporting remains available.
+
+Contract boundaries:
+  - The search result does not expose identity, score, reason, date,
+    metadata, source reference or revision for individual matches.
+  - Different saved memories may have identical text.
+  - There is no supplied delete, update, undo or reservation operation.
+  - Repeated successful saves may create separate memories. The contract
+    supplies no deduplication or caller-assigned operation ID.
+  - The provider does not know what an inference, prompt, or parent
+    processing activity is. A successful save is not promised to remain
+    provisional until some unrelated caller accepts its own work.
+  - Date is a string supplied by the caller. The format is a matter of
+    the caller/provider agreement; the Pack exposes no time service.
+
+05. EXPERIENCE PACK
+===================
+Creator context:
+  Another creator collects experiences for later retrieval. The Pack is
+  intended for general event collection, not only an AI's memories.
+
+  experience.record(source, content, timestamp, metadata) -> Experience
+  experience.search(query: string) -> list[Experience]
+  experience.getRecent(count: int) -> list[Experience]
+  experience.subscribe(handler: callable) -> Subscription
+  Subscription.unsubscribe()
+
+  Experience:
+    id: provider-assigned opaque identity
+    source: string
+    content: string
+    timestamp: timestamp
+    metadata: object
+
+  record establishes an experience and returns its record. Recorded
+  experiences are immutable. The Pack does not decide which experiences
+  are significant enough to become deliberate memories.
+
+  Indexing for search takes place independently of record creation.
+  A newly recorded experience may be available through getRecent and to
+  subscribers before it is discoverable through search. getRecent returns
+  up to count records from the latest recorded experiences, most recent
+  first in provider record order. search returns matching records, without
+  a promised ranking score.
+
+  Subscribers receive newly recorded experiences. No indexing-completion
+  event or wait-until-indexed operation is provided. There is no supplied
+  historical subscription replay or universal duplicate suppression.
+
+06. MINESWEEPER PACK
+====================
+Creator context:
+  This developer wanted to let an LLM play Minesweeper. The Pack contains
+  its own game logic and expects to participate in processing, rather than
+  merely supplying a callable operation for changing a square.
+
+  The Pack recognizes input containing /minesweeper. It starts a game if
+  no unfinished game exists for the selected game scope, or continues the
+  saved game. It initializes, stores and loads its own game state.
+
+06.01. Prompt material:
+
+  minesweeper.visibleBoard
+    F     flagged square
+    #     unexplored square
+    M     exploded mine
+    E     empty revealed square
+    1-8   revealed number of adjacent mines
+
+  minesweeper.rules
+    Rules for winning and losing, valid moves, and the coordinate
+    convention used for the current board.
+
+  The Pack supplies these named pieces of material for relevant inference
+  activities. The analyzer must demonstrate how they enter such an
+  activity under the proposed architecture. The Pack owns the hidden board
+  and game state; the visible board does not expose unrevealed mines.
+
+06.02. Response interpretation:
+
+  <flag>x,y</flag>      place a flag at x,y
+  <reveal>x,y</reveal>  reveal a square at x,y
+  <unflag>x,y</unflag>  remove a flag at x,y
+  <stop>               stop playing
+
+  One move is requested per move response. The paired tags carry one pair
+  of coordinates; <stop> is a standalone tag. The spelling is illustrative
+  but fixed for this exercise. Coordinate and board validity are the
+  responsibility of the Minesweeper Pack. Revealing an empty region may
+  automatically reveal adjacent squares according to its game rules.
+
+06.03. Continuation:
+
+  After a successful nonterminal move, the Pack adds the next move to the
+  processing queue. It supplies a simple result message such as:
+
+    Your move revealed square (3,2).
+
+  The next move uses the updated visible board and rules. The Pack itself
+  decides when to request continuation; it is not necessary for the LLM to
+  explicitly request a new processing activity for every move.
+
+  If the response contains <stop>, or the game is lost or won, the Pack
+  stops scheduling moves. It requests a simple inference with a status
+  message, such as:
+
+    Minesweeper session stopped; board saved for next time.
+    Minesweeper game won.
+    Minesweeper game lost.
+
+  This gives the LLM an opportunity to see the outcome and decide what
+  to do next, outside the finished Minesweeper move sequence.
+
+06.04. Contract boundaries:
+
+  - The Pack owns the rules, state, move validation and game outcomes.
+  - It can request additional work through the processing queue but does
+    not own the entire Application's scheduling policy.
+  - The Pack has no general memory-retrieval, conversation or speech
+    implementation of its own.
+  - The supplied behavior describes one current unfinished game within a
+    game scope. No multiple-game selection interface is provided.
+  - Game state is saved for continuation. The creator does not specify
+    a persistence format or a crash-atomic relationship between saved
+    moves, their messages and scheduled continuations.
+  - The invalid-response policy is left unspecified. Do not silently
+    assume arbitrary malformed output is an accepted move.
+
+07. TIME PACK
+=============
+Creator context:
+  A developer wanted to expose the current time and a simple alarm.
+
+  what.is.the.time(format: string) -> string
+
+    format = "UTC" | "local" | "unix"
+
+  For UTC and local, the returned string represents the corresponding
+  current wall-clock time; for unix, it represents Unix seconds as text.
+  This is actual time, not simulation time. The exact date formatting for
+  UTC and local is a provider convention.
+
+  set.alarm(handler: callable, time: string) -> callable
+
+  The handler is called when the specified time is reached. The creator
+  exposes the returned callable as a way to cancel the alarm before it
+  fires. Calling it after firing does not reverse the handler's effects.
+  This interpretation of the supplied returned callback is an explicit
+  exercise convention, not a required pattern for Tertalis alarms.
+
+  The time argument represents an absolute wall-clock time in a format
+  accepted by the Pack. The creator supplies no recurrence, persisted
+  alarm registry, list operation, or guarantee that alarms survive a
+  provider restart. No ordering relative to unrelated sources is promised.
+
+08. MAP PACK
+============
+Creator context:
+  This Pack was created for a game with a grid world. Its author liked
+  object-oriented interfaces and made decisions convenient for that game.
+  Other creators have to use its existing API.
+
+  Map.getLocations() -> list[Location]
+
+  Location:
+    x: coordinate, read-only
+    y: coordinate, read-only
+    units: mutable collection of Unit objects
+
+  A consumer may obtain locations, iterate through their units and alter
+  membership of the units collection. A location's x and y cannot be
+  changed. Moving a unit between locations uses their unit collections.
+  These collections are not detached lists whose modifications are ignored:
+  permitted modifications affect the map's membership state. No particular
+  native object/reference representation is prescribed.
+
+  Unit:
+    battle(otherUnit: Unit)
+
+  Calling Unit.battle(otherUnit) does not fight immediately. It adds an
+  orchestration unit named UnitBattle for that encounter to the tail of
+  the processing queue. Work already queued ahead of it executes before
+  the battle begins, under the queue's ordinary execution conditions.
+  The call does not return the result of the future battle.
+
+  The UnitBattle work carries the two involved units. The analyzer must
+  demonstrate how an independently created battle implementation is made
+  available to process that work. The Map creator has not supplied combat
+  rules, combatant statistics, a character implementation, or a specific
+  mechanism for binding battle processing. Do not move combat logic into
+  Map merely because it introduced the work.
+
+  Contract boundaries:
+  - Unit represents a map unit, potentially containing a party of several
+    characters. Map does not define the character composition of a unit.
+  - Collection mutation is part of the supplied interface. It cannot be
+    silently replaced by an atomic move capability in constrained work.
+  - There is no supplied map transaction, reservation, version check,
+    compare-and-swap, or battle cancellation operation.
+  - No guarantee is supplied that a battle request's units are still
+    present, or still in the same position, when its queued work starts.
+  - The queue behavior is observable. A mechanism which runs battle
+    immediately changes the supplied contract.
+  - The analyzer may introduce additional coordinating Packs, but must
+    identify any requirement that cannot be met through the existing API.
+
+09. INVENTORY PACK
+==================
+Creator context:
+  A human author made an inventory implementation for a different game.
+  It supports adding and removing items but has no concept of a trade.
+
+  inventory.get(ownerId) -> Inventory
+
+  Inventory.getItems() -> list[ItemStack]
+  Inventory.getWeight() -> number
+  Inventory.add(item: Item, quantity: int) -> int
+  Inventory.remove(item: Item, quantity: int) -> int
+
+  Item:
+    id: item kind identifier
+    name: string
+    weight: number per item
+
+  ItemStack:
+    item: Item
+    quantity: int
+
+  getItems returns a read-only observation of the current contents.
+  The item kind identifies the units eligible for addition and removal.
+  Item pricing is not owned by Inventory; a merchant can price an item
+  differently from another merchant.
+
+  add and remove return the number of items actually added or removed.
+  That number may be zero, less than requested, or the full request.
+  It is never negative or greater than the valid requested quantity.
+  A weight limit may prevent adding all requested items. Insufficient
+  stock may prevent removing the full requested amount.
+
+  A completed mutation affects the provider's authoritative inventory
+  state immediately. There is no supplied transfer, all-or-nothing batch,
+  reservation, external transaction participation or undo operation.
+  Calling add to compensate for remove is a new operation and is subject
+  to the same limitations as any other addition.
+
+10. WALLET PACK
+===============
+Creator context:
+  Another human developer prefers to keep money separate from inventory.
+
+  wallet.getBalance(ownerId) -> int
+  wallet.withdraw(ownerId, amount: int) -> bool
+  wallet.deposit(ownerId, amount: int) -> bool
+
+  Amounts are positive integer currency units. Balances cannot be negative.
+  withdraw returns false for insufficient funds. A true result means the
+  whole requested amount was withdrawn. deposit returns true when the
+  whole amount was credited, false if it was rejected. No partial success
+  is reported for an individual completed wallet operation.
+
+  Completed successful operations immediately affect the provider's
+  authoritative balance. Wallet does not know about Inventory, merchants,
+  purchases, or the caller's processing activity.
+
+  There is no reservation, transfer, cross-Pack transaction or undo API.
+  Depositing to compensate for a withdrawal is a separate operation.
+
+11. DICE PACK
+=============
+Creator context:
+  A creator offers ordinary randomness utilities for games and other uses.
+
+  dice.roll(minimum: int, maximum: int) -> int
+  dice.shuffle(items: list) -> list
+
+  roll returns a random integer within the inclusive specified interval.
+  shuffle returns a randomly ordered permutation of the supplied items;
+  it does not mutate the caller's input list.
+
+  Calls consume the provider's internal random generator. No seed,
+  generator-state access, or replay interface is exposed. Calling again
+  is another random operation, not a request for the previous result.
+  The Pack does not implement initiative, damage, success or failure rules.
+
+12. USER INTERACTION PACK
+=========================
+Creator context:
+  A UI developer supplies a reusable way to ask a person a question.
+  The Pack has no knowledge of the caller's domain or why it needs input.
+
+  interaction.ask(question: string, choices: list) -> Request
+
+  Request.onAnswer(handler: callable)
+  Request.cancel()
+  Request.getStatus() -> status
+
+  The returned Request identifies a particular question. The user can
+  answer immediately, later, or never. Several requests may coexist.
+  Choices describe the available responses; the handler receives the
+  chosen response. An answer is not automatically acceptance of any
+  domain operation that depends on the response.
+
+  getStatus distinguishes pending, answered and cancelled. A request can
+  be cancelled while pending. A terminal answered request is not undone
+  by cancel(). The provider decides which terminal transition occurred
+  first when cancellation and response compete.
+
+  onAnswer registered while the handle remains valid also receives an
+  already supplied answer. No separate cancellation callback, answer
+  history API, persisted request registry, or delivery across provider
+  restart is supplied. The caller cannot treat a pending question as a
+  completed decision or an absent answer as consent.
+
+13. NOTIFICATION PACK
+=====================
+Creator context:
+  A developer provides a general notification service. Recipients can be
+  people, external services or other Applications.
+
+  notification.send(recipient, message: string) -> Job
+
+  The Job represents a notification operation. The caller can observe its
+  completion or failure through the operation's exposed outcome. A sent
+  notification cannot be undone. Notification does not participate in the
+  caller's transaction or interpret the purpose of the message.
+
+  The external delivery may have occurred even when the caller observes
+  an error. Success reports what the provider has confirmed under its
+  delivery contract; it does not establish that a human read the message.
+  There is no supplied recipient-side deduplication key, external delivery
+  query, recall operation, or automatic safe-retry guarantee.
+
+14. DOCUMENT PROCESSING PACK
+=============================
+Creator context:
+  A developer offers document access and text extraction for general use.
+  The Pack is independent of language models and game processing.
+
+  document.getPages(documentId) -> list[Page]
+  document.getMetadata(documentId) -> object
+  document.extractText(page: Page) -> Job
+
+  Page:
+    documentId: opaque document identity
+    pageNumber: int, one-based
+    source: opaque page reference
+
+  getPages returns the pages of the selected document in document order.
+  The supplied page reference denotes the source material for extraction.
+  Consumers cannot mutate the underlying document through this reference.
+
+  extractText performs the appropriate extraction, including OCR where
+  required. It returns an ongoing Job whose successful result contains
+  the extracted text. Extraction of a page may take several seconds;
+  individual pages can be processed independently. Some pages may fail.
+
+  A completed extraction result can be used by more than one consumer.
+  The Pack does not decide whether a consumer wants a translation,
+  summary, searchable index or other result. It supplies no automatic
+  shared cache, aggregation, or complete-document success criterion.
+  Reuse, retention and coordination of results are part of the exercise.
+
+15. SCOPE OF THE SUPPLIED CONTRACTS
+==================================
+The catalog describes public behavior rather than complete Pack source.
+Where existing Pack internals are not specified, do not implement them
+merely to make the exercise longer. Illustrate what would need to happen
+at their boundaries, including any registration required by the proposed
+architecture. Distinguish an assumed implementation from a guarantee
+actually supplied by the contract.
+
+The tasks may combine these Packs with newly created domain Packs. The
+analyzer determines how much functionality belongs in each new Pack and
+which contracts allow that functionality to cooperate with other creators.
+The objective is not the largest possible number of Packs, but meaningful
+modularity with understandable dependencies and ownership.
+
+END OF EXISTING PACK CATALOG
+============================

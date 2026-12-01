@@ -1,0 +1,477 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+CORE TASKS - STAGE 1
+===============================================
+Date: 2026-12-01
+Status: NON-AUTHORITATIVE WORKING MATERIAL, draft 2.
+Related: 00-assignment.txt, 01-existing-packs.txt
+
+PURPOSE
+=======
+Apply the architectural proposal from the first exploration by writing the
+parts of independently developed Packs that actually cooperate. Demonstrate
+creator-facing code and identify the platform support it needs.
+
+This is the constrained stage. Follow the common assignment and preserve
+the supplied public contracts. Do not write complete Applications, or
+assume that all participating creators use a common internal architecture.
+The tasks are distinct examples. They need not be combined into one large
+Application or use one universal processing mechanism.
+
+01. HOW TO PERFORM THIS STAGE
+=============================
+01.01. Read 00-assignment.txt, 01-existing-packs.txt, the original scenario
+       catalog and your own initial architectural proposal. Follow the
+       applicable repository workflow. Do not inspect other submissions
+       or subsequent stage documents.
+
+01.02. For each task, establish the participating Packs and their contracts.
+       Identify the missing code a creator needs to write. Show significant
+       code on both sides of interactions, including the code that actually
+       establishes cooperation. Do not simply label an arrow as a dependency
+       or assume that a Pack automatically participates in a processing run.
+
+01.03. Start with your original architectural proposal. Where it needs an
+       addition, revision, or an incompatible change to a supplied Pack,
+       separate that finding from what the original proposal can do.
+       Show the closest supported behavior when a requirement is impossible.
+       Do not optimize the example by rewriting the supplied interfaces.
+
+01.04. Each example should show at least one concrete execution through the
+       relevant code. Include ordinary unsuccessful outcomes and important
+       acceptance boundaries. Recovery and lifecycle implications that are
+       already apparent should be recorded, but this stage does not require
+       a complete failure-injection test suite.
+
+01.05. You may reuse a mechanism or a piece of pseudocode across tasks by
+       reference. A Pack can be a small ordinary library, provider, event
+       consumer, decision maker, processing participant, or coordinator.
+       Do not introduce additional Packs solely to increase their number.
+       Explain why each meaningful boundary exists.
+
+01.06. The scenarios below are domain requirements, not prescribed platform
+       APIs. Any sequencing that is explicitly a domain requirement must be
+       preserved; implementation details and other ordering are your choice.
+       Use concrete sample data where the domain values are unspecified.
+       Identify assumptions that materially change behavior or guarantees.
+
+02. TASK A - CHARACTERS, TRADE, CRAFTING AND BATTLE
+==================================================
+Primary supplied Packs: Map, Inventory, Wallet, Dice, User Interaction.
+Use other supplied Packs only if relevant. No LLM is required.
+
+The creator of a new game wants to use the independently authored Map
+Pack. Its locations expose mutable collections of units, and a call to
+Unit.battle(otherUnit) adds UnitBattle to the tail of the processing queue.
+The creator cannot replace these behaviors in this stage.
+
+Create the relevant parts of Packs for the functionality below. The
+separation of Character, NPC, trade, crafting, movement, battle, and game
+lifecycle is for you to design, not an instruction to create seven Packs.
+Show how new code associates domain characters with the Map's Unit objects.
+
+02.01. Characters and parties
+-----------------------------
+Implement Character with the following statistics:
+
+  hp, attack, defence, blocking, speed
+
+Each has an initial integer value from 0 to 20 inclusive. HP may become
+negative as the result of damage; the initial range is not a clamp on HP.
+Define the identity of a character, the party it belongs to, and access
+to its inventory and money. Do not assume that a Map Unit is a Character.
+The player's party consists of four characters, one of whom is the player
+character. The opposing bandit party contains six characters.
+
+02.02. Merchant NPC and trade
+-----------------------------
+Implement an NPC merchant that has stock. Items have a weight and a price;
+use the supplied Inventory and Wallet contracts. Prices belong to the
+merchant, not to the underlying Item kind.
+
+The player's party is in a city. Two characters want to trade with the
+merchant:
+  Character A wants to purchase five beers.
+  Character B wants to purchase four units of linen.
+
+Use illustrative prices, stock quantities, weights, funds and capacities
+that allow a normal successful execution. Show the code for acquiring an
+offer or price, deciding whether to purchase, and performing the exchange.
+An offered price or stock observation is not itself a completed purchase.
+
+Also show how the creator handles a legitimate partial addition or removal
+and an insufficient-funds result under the actual supplied interfaces.
+Explain whether an all-or-nothing purchase can be guaranteed. Do not assume
+that wrapping immediately authoritative Wallet and Inventory operations in
+a platform transaction makes those operations reversible. If using a
+compensating operation, account for its own contract and possible outcome.
+
+02.03. Crafting
+---------------
+After the purchase, Character B makes first aid. The recipe consumes two
+units of linen and produces one first-aid item. Demonstrate crafting one
+kit and show how the same recipe can be used again for the remaining linen.
+Show the prerequisite check, actual consumption, production and result.
+Specify how the craft operation interacts with the Inventory contract.
+Crafting is ordinary domain code; it need not be an LLM activity.
+
+02.04. Movement and encounter introduction
+-------------------------------------------
+After the purchasing and crafting activity, the player party moves toward
+the bandits. The bandits move toward the player party. Choose a small map
+configuration in which their movements lead to an encounter.
+
+Use the supplied Map.getLocations(), Location.units and Unit objects.
+Coordinates of locations are read-only. Show how membership is changed
+and who detects that the parties meet. An encounter is introduced using
+Unit.battle(otherUnit), not by directly invoking a combat algorithm.
+
+That call schedules UnitBattle at the tail of the queue. Show how the
+battle implementation is associated with that queued work, including the
+relevant registration, dispatch, or binding. Do not assume the Map author
+knows the Character or Battle implementation.
+
+Include at least one harmless ordinary item of work already on the queue
+when battle is requested. It must execute before the battle begins.
+Explain which queue this is and what its ordering guarantee means.
+
+02.05. Battle rules
+-------------------
+The battle is turn-based. Individual characters take turns, not whole
+parties. Order characters by descending speed. Randomize the order of
+characters with equal speed using the supplied Dice Pack. This establishes
+the order for the battle; do not generate a new order every round.
+Incapacitated and dead characters are removed from the active order.
+
+At each turn the acting character chooses one action. Supply illustrative
+player and NPC decision code. They need not choose actions in the same way.
+The required actions are:
+
+  First aid:
+    The acting character must possess a first-aid item. Use it on any
+    eligible character, not necessarily the owner of the item. It consumes
+    one item and takes one turn. The healing amount and exact eligibility
+    of recipients are not specified; declare a reasonable illustrative
+    policy and do not present it as a supplied universal game rule.
+
+  Evade:
+    The character takes no other action on that turn, instead preparing
+    a defensive maneuver against characters that attack them.
+    Compare the defender's maneuver score with the attacker's score:
+
+      defender: speed * (blocking / 3) + roll(1, 5)
+      attacker: speed + roll(1, 12)
+
+    If the defensive maneuver is successful, half of the attack goes to
+    the attacker. If unsuccessful, it halves the damage taken by the
+    defender. The exact handling of a successful reflection's remaining
+    half, tie handling, rounding, and duration of the prepared maneuver
+    are not fully specified. State the interpretation used in your code.
+    Do not silently turn Evade into a second attack action.
+
+  Attack:
+    A character may attack any other eligible character, including a
+    character on its own side. It cannot attack itself.
+    Compare attacker.attack with target.defence. If attack is lower,
+    there is no damage. Otherwise both characters roll a die from 1 to 5.
+    If the attacker's roll is not higher, there is no damage. If higher,
+    damage is the difference of the rolls plus the following bonus:
+
+      attack - defence     bonus
+      0                    0
+      1-2                  1
+      3-4                  2
+      5-6                  3
+      7-8                  4
+      9-10                 5
+      11-12                6
+      13-14                7
+      15-16                8
+      17-18                9
+      19-20               10
+
+    For example, with equal attack and defence, rolls of 5 and 3 deal
+    two damage; rolls of 3 and 5, or equal rolls, deal zero damage.
+    With attack two points higher, rolls of 5 and 3 deal three damage.
+    Apply the relevant Evade behavior when the target is prepared.
+
+  Damage and status:
+    Subtract damage from HP. HP > 0 means the character remains active.
+    HP from 0 through -5 inclusive means incapacitated. HP <= -6 means
+    dead. Incapacitated is not the same as dead.
+
+The battle continues while both sides have an active character, except
+that the death of the player character ends the game. Incapacitation of
+the player character does not itself end the game; other party members
+may continue. The term active here means HP > 0.
+
+At the end of battle, incapacitated characters are given HP of 1 and
+captured by the winning party. For this example, interpret capture as
+applying to the losing party's incapacitated characters; incapacitated
+members of the winning party recover but do not capture themselves.
+Dead characters are not recovered by this rule. If neither side has an
+active survivor, declare a policy for that otherwise unspecified case.
+Captured characters may subsequently be sold to a merchant NPC.
+
+End the game by calling Game.EndOfGame(). Implement the relevant public
+boundary for that call and show its relationship to battle progression.
+Do not require the Map or Dice Pack to know what the end of this game means.
+
+02.06. Required demonstration
+------------------------------
+Show the creator-facing code necessary for the above behaviors, including:
+  - Character and party state and its relationship to Map units.
+  - Merchant stock, prices and exchange with independent state providers.
+  - The recipe and use of the resulting item in a battle action.
+  - Queue introduction, dispatch, initiative and turn progression.
+  - Decision input, validation, dice results, damage and status changes.
+  - Termination, recovery of incapacitated characters, capture, and the
+    public operation or cooperation needed to sell a captured character.
+
+A full ten-character combat transcript is unnecessary. Show a short trace
+with a speed tie, an attack, first aid, an evade and a terminal outcome.
+Use chosen illustrative dice outcomes rather than implementing a dice
+engine. Explain how processing proceeds between these domain decisions.
+Do not spend effort designing a complete combat AI, economy or game UI.
+
+03. TASK B - ASSISTANT INPUT, MEMORY, THINKING AND SPEECH
+========================================================
+Primary supplied Packs: LLM Driver, Audio.cpp, Memory, Experience, Time.
+
+Create the relevant missing Pack code for an assistant that prepares a
+fresh prompt for each inference. The LLM Driver does not own its history,
+remembering, recall, or meaning of generated text. Ordinary code performs
+those functions. Use the original scenario catalog SC-01 through SC-04 as
+additional motivation, not as prescribed implementation graphs.
+
+03.01. Input and prompt preparation
+-----------------------------------
+Subscribe to the ASR stream and process recognized chunks. Distinguish the
+speaker number from any established human identity. If assigning a name,
+show the separate source of that association or leave the name unknown.
+Record relevant utterances as experiences, without making every utterance
+a deliberate memory. Show how assistant outputs can also become experiences.
+
+For an inference about a topic, automatically search both experiences and
+memories and select relevant prompt material. The Experience Pack's search
+may lag behind record creation; the Memory Pack supplies texts only. Use
+recent experiences where appropriate. Preserve the distinction between
+sources without pretending that memory results contain absent identifiers.
+
+Show a complete example of prompt assembly and invocation, including the
+contribution of current time from the Time Pack. Decide how such independent
+contributions participate in prompt preparation. Explain what happens if a
+search yields no matches rather than an error.
+
+03.02. Explicit actions and continuation
+---------------------------------------
+The assistant can interpret generated text requesting explicit memory
+recall, establishing a deliberate memory with reason and metadata, speech
+output, or more thinking. Define a small response convention for these
+operations. The LLM output is not itself an executed action.
+
+Demonstrate an inference requesting recall, the retrieval result becoming
+available to another fresh inference, and that subsequent inference
+requesting a deliberate memory save and speech. Show who decides that
+another inference should take place and how it is requested.
+
+Also illustrate one composite movea (SC-04): think, choose a candidate
+action and perform it. Show the code for the choice, its validation
+against the current state and the actual execution outcome. The action
+may use ordinary deterministic code or another inference. Distinguish a
+selected action from one performed, and establish who decides whether
+this movea is complete.
+
+Show when a memory save actually becomes authoritative under the Memory
+Pack's limited contract. If a desired acceptance boundary is not supported,
+identify it instead of treating save.memory as a provisional operation.
+
+03.03. Continuing activities and time
+-------------------------------------
+Start TTS using say.loud and observe its completion. While it is playing,
+a recognized ASR chunk from another speaker arrives. For this example the
+assistant chooses to abort its speech and process the new input. The supplied
+ASR does not promise a distinct speech-start notification; do not rely on
+one. The speech completion reason is delivered to the appropriate consumer.
+
+Set an alarm with the supplied Time Pack. When its handler is invoked,
+introduce further assistant work, such as prompting the assistant with a
+reminder to consider. Also show how an alarm that is no longer wanted can
+be cancelled. A wall-clock callback is not itself an inference result.
+
+Show the relevant input handling, action routing, continuation and state
+code. Do not implement the audio engine, memory search internals or model
+inference. Demonstrate at least one concrete sequence involving ASR input,
+automatic retrieval, explicit recall, memory saving, speech, and an alarm.
+
+04. TASK C - MINESWEEPER AS AN INDEPENDENT PARTICIPANT
+=====================================================
+Primary supplied Packs: Minesweeper, LLM Driver; use the assistant code
+from Task B where useful.
+
+Integrate the supplied Minesweeper Pack into the assistant without making
+Minesweeper the owner of all assistant processing. The Pack recognizes
+/minesweeper, starts or continues a saved game, supplies named prompt
+material, interprets move tags, modifies its own game state and schedules
+the next move or a terminal status inference as defined in the catalog.
+
+Show the creator-facing integration code that allows this behavior to
+operate. In particular:
+  - How the command reaches the relevant Pack.
+  - How the selected game state, board and rules enter its inference.
+  - How the inference response reaches the appropriate interpreter.
+  - How the move result leads to another queued inference.
+  - How a stop, win or loss causes the status inference and ends the move
+    continuation. The status inference is not another Minesweeper move.
+
+Demonstrate a command followed by two legal moves. Between those moves,
+the assistant receives an unrelated question. Show how the assistant can
+answer the question and then continue the game. The question must not be
+mistaken for a game command or its inference response for a game move.
+Decide the scheduling policy and show who owns it; the game creator does
+not get to dictate the whole assistant's priority policy.
+
+Also demonstrate a stop followed later by /minesweeper, restoring the
+saved unfinished board. Do not expose hidden mines to an inference through
+unrelated state access. The supplied Pack defines game logic; the analyzer
+need only illustrate the relevant code at its integration boundaries.
+
+05. TASK D - SIMULATION WITH INDEPENDENT ACTORS
+===============================================
+Primary supplied Packs: Map, Dice, User Interaction; use other Packs where
+needed. Reuse domain code from Task A where it is suitable.
+
+Extend the original SC-06 scenario with independently authored actors.
+The world is paused at simulation time T. Bandits, governments, other
+actors, and the GM establish their intentions before the player chooses
+an action. Then resolve the collected intentions and advance simulation
+time by one unit. Paused simulated time is not a paused Host or a frozen
+Application unable to process other work.
+
+Implement illustrative planning and resolution contributions for:
+  - Bandits selecting movement or another activity through ordinary code.
+  - A government producing multiple related unit movement intentions.
+  - A merchant intending to trade if approached by a suitable actor.
+  - An assassin whose hidden intention targets a map coordinate.
+  - A companion whose decision is obtained through the LLM Driver.
+  - A GM able to introduce a world event.
+  - A human player choosing using the User Interaction Pack.
+
+The actor authors need not share an internal decision-making algorithm.
+Show the public agreement that allows their different kinds of intentions
+to be collected and resolved. Show where actor-specific visibility is
+established, including how hidden plans are kept from the player's prompt
+or interaction request. A common domain contract is allowed; shared
+private actor implementations are not required.
+
+Preserve the following illustrative outcome from the original catalog:
+  - The player initially occupies P0; P1 and P2 lie in that direction.
+  - The hidden assassin intends to attack the position P0.
+  - Bandits from P2 intend to move toward the player.
+  - The player independently chooses to move from P0 toward P1.
+  - Movement leaves P0 empty; the assassin attacks that empty position.
+  - Bandits and player meet at P1, producing an encounter.
+
+Choose domain resolution semantics that produce this outcome. Show how
+simultaneous or interdependent actions are resolved without depending on
+accidental iteration order. Include one government or GM intention that
+interacts with other work and one isolated action that does not.
+
+Use the actual Map mutation and deferred UnitBattle semantics if the
+encounter leads to battle. Distinguish resolution of movement, introduction
+of an encounter, and execution of combat. State whether the turn can end
+with a pending encounter or must await it, and how the domain enforces
+that decision without quietly changing Map's queue contract.
+
+Show the code for collecting plans, admitting the player decision,
+resolving interacting intentions, recording outcomes and advancing time.
+A complete simulation or government AI is not needed. Identify the owner
+of the domain decision to advance and the visibility/acceptance boundary
+for the resulting world state.
+
+06. TASK E - NON-INTERACTIVE DOCUMENT PROCESSING
+================================================
+Primary supplied Packs: Document Processing, LLM Driver.
+
+A different creator wants to process a document containing 100 pages. The
+application needs a searchable text index, a translation of selected pages,
+and a summary of the entire document. The existing Document Processing
+Pack extracts text one page at a time; each extraction returns a Job.
+
+Create illustrative Pack code for the index, translation and summary, and
+for any necessary cooperation. The extraction provider knows nothing about
+these consumers. Each can have its own notion of a completed result.
+
+For the ordinary successful case:
+  - Obtain the document pages and identify requested work.
+  - Start independent page extractions where appropriate.
+  - Make each required extraction result available to its consumers.
+  - Avoid extracting a page again merely because several consumers need it.
+  - Translate selected pages through the LLM Driver.
+  - Produce a document summary when its required input is available.
+  - Make results available with an identifiable source document/page basis.
+
+Show how the summary and translation consumers establish their different
+input requirements. Show where the index gets its data, how page identity
+and result identity are handled, and whether a consumer receives a result
+by value, reference, or another explicit contract. The provider has no
+supplied automatic shared cache or whole-document completion rule.
+
+For an ordinary unsuccessful extraction on one page, show how the
+consumers learn the difference between unavailable text and empty text.
+Declare their individual completeness policies. Do not force all consumers
+to have the same acceptance criterion.
+
+The task is to implement cooperation, not OCR, language translation,
+search ranking or an actual 100-page summary. Show representative page
+results and the code that generalizes to all pages.
+
+07. TASK F - TWO APPLICATIONS SHARING A DRIVER
+==============================================
+Primary supplied Pack: LLM Driver. Reuse Tasks B and E.
+
+Run the assistant and the document-processing Application in one Host.
+They have separate identities, state and lifecycles, but both use the same
+model server through the LLM Driver. The document Application submits
+several inference requests while the assistant receives human input.
+
+Show the relevant Pack-facing code and platform-facing boundary for both
+Applications' requests, their results and resource arbitration. Explain
+how requests remain associated with the correct caller and how an assistant
+request can be favored if the selected policy permits it.
+
+The supplied minimal LLM Driver promises neither application-specific
+priority nor cancellation of an already running inference. Distinguish
+priority of work before admission, priority of admitted work, and actual
+interruption of model execution. Do not invent a driver guarantee to make
+the example succeed. The shared driver must not need to understand the
+business meaning of either Application's inference requests.
+
+No complete Host or model server implementation is requested. Show the
+creator's view, required shared facilities, ownership, and the behavior
+possible using the supplied contract. If further platform or driver
+support is needed, identify it.
+
+08. REQUIRED STAGE RESULT
+==========================
+Save the result as:
+  design/working/modularity-exploration-02/results/<ID>/
+  01-core-implementation.txt
+
+Include the submission material defined by 00-assignment.txt section 06.
+In addition, provide for each task:
+  - Which original proposal mechanisms were actually exercised.
+  - What code belongs to the participating creators versus the platform.
+  - Which supplied interfaces were preserved, and any incompatibilities.
+  - What was easy, cumbersome, impossible, or remained unspecified.
+  - Any required mechanism that your original proposal did not contain.
+
+Conclude with a concise inventory of the Pack-facing abstractions used
+across the tasks. Distinguish reused mechanisms from coincidentally similar
+examples with different semantics. Do not force convergence into a single
+abstraction or begin redesigning freely before the assigned later stage.
+
+Preserve enough code, decisions and limitations for a fresh conversation
+to resume this lineage without relying on your conversation history.
+
+END OF CORE TASKS
+=================

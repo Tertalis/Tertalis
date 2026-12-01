@@ -1,0 +1,251 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+===============================================
+Date: 2026-12-01
+Status: NON-AUTHORITATIVE WORKING MATERIAL, draft 1.
+Related: design/working/processing-orchestration-scenarios-01.txt
+
+PURPOSE
+=======
+The first exploration investigated processing and orchestration from domain
+scenarios and developed independent architectural proposals. This second
+exploration tests those proposals under the pressures of a modular platform.
+
+The central question is not whether one creator can design a coherent
+Application. It is whether independently developed Packs can cooperate,
+remain independently understandable, and be extended or replaced without
+requiring their creators to design the entire Application together.
+
+Investigate from the perspective of a creator writing Packs for Tertalis.
+Show the code such a creator would actually need to write, rather than only
+explaining what the platform could theoretically make possible.
+
+This exercise is architectural exploration, not implementation work, an
+accepted design decision, or an instruction to migrate existing Applications.
+Discover where further platform design is needed. A demonstrated limitation
+or failure is as valuable as a demonstrated success.
+
+01. ASSIGNMENT AND COORDINATION
+===============================
+01.01. Repository: Tertalis/Tertalis. Reference branch: integration.
+       Follow AGENTS.md and applicable AI workflow, coordination, ownership,
+       start/resume and finish procedures. This assignment does not exempt
+       the analyzer from those rules or authorize unrelated changes.
+
+01.02. The owner supplies an Analyzer ID and the stage to perform. The ID
+       identifies the lineage of an architectural proposal, not a particular
+       model instance or conversation. The same lineage may be resumed in
+       a fresh conversation.
+
+01.03. The initial proposal is the corresponding file:
+       design/working/processing-orchestration-scenarios-01-<ID>.txt
+       The initial domain scenario catalog is:
+       design/working/processing-orchestration-scenarios-01.txt
+
+       Established Analyzer IDs:
+       - Opus55High
+       - Opus55NewExtra
+       - ChatGPTActualHigh
+       - ChatGPTNewHigh
+
+       Read only the initial analysis corresponding to the assigned ID.
+       Do not read another analyzer's analysis, drafts or submissions.
+
+01.04. Read the current Tertalis design orientation and the relevant Pack,
+       execution, state, communication and other contracts under design/
+       and docs/. Observe their status and authority. Do not equate an
+       existing specification, an implementation, and a tested guarantee.
+       Current design is relevant evidence, not a requirement to preserve
+       every existing mechanism in an architectural proposal.
+
+01.05. On resume, read the assigned lineage's own completed submissions,
+       their assumptions, contracts and unresolved findings. Do not rely on
+       conversation history alone. If a conversation contains additional
+       relevant assumptions, make them explicit in the submission.
+
+01.06. Perform only the stage assigned by the owner. Do not inspect later
+       stage documents, even if they are available. Do not begin a later
+       stage until the owner releases it and assigns it. Repository workflow
+       obligations remain applicable; they do not authorize reading other
+       analyzers' architectural findings.
+
+02. INDEPENDENT AUTHORSHIP AND MODULARITY
+========================================
+02.01. Treat supplied Packs as products of independent creators. They may
+       have been written by humans or assistants, at different times, for
+       different purposes, without knowledge of the present Application.
+       Do not assume cooperation beyond what their supplied contracts offer.
+
+02.02. Not every participant is an LLM, uses inference, uses the same
+       language, or follows the same processing model. Ordinary synchronous
+       code, callbacks, ongoing work, human interaction and domain-specific
+       orchestration must be considered on their own terms.
+
+02.03. Preserve modularity. Examine independent authorship, explicit
+       dependencies and contracts, encapsulation, replaceability, optional
+       participation, extension, scoped authority and language independence.
+       A Pack may deliberately depend on another Pack. Modularity does not
+       mean zero dependencies, universal compatibility or no coordination.
+
+02.04. A coordinating Pack is a legitimate participant. Show what knowledge
+       and authority it needs, where these originate, and what must change
+       when a new participant appears. Distinguish application-specific
+       coordination from reusable platform responsibilities.
+
+02.05. A Pack should not be required to expose unrelated implementation
+       details or know an entire Application's processing structure simply
+       to offer its own functionality. Identify any cases where the proposed
+       design requires such knowledge, and the reason it is necessary.
+
+03. CONSTRAINED EXPLORATION
+===========================
+03.01. Begin from the architectural proposal produced in the first exercise.
+       Demonstrate it through creator-facing pseudocode before redesigning
+       it to fit the assignments. Summarize the relevant starting proposal
+       and identify the mechanisms on which the demonstration relies.
+
+03.02. Supplied Pack contracts and specified behavior are fixed during the
+       constrained stages. An inconvenient interface is not permission to
+       replace it with a more convenient one. Do not add capabilities,
+       guarantees, callbacks or transaction participation to an existing
+       Pack without explicitly identifying that as a required change.
+
+03.03. Use new Packs, adapters, wrappers and coordinating components where
+       appropriate. Show their code and dependencies. A wrapper cannot
+       promise a guarantee that its underlying operations cannot establish.
+       Distinguish an integration possible under the supplied contract from
+       one that would require changing the original Pack or its contract.
+
+03.04. If the starting architectural proposal is incomplete, inconsistent
+       or unsuitable, record that finding. Additions or revisions may be
+       explored explicitly, with their rationale, impact and prerequisites.
+       Do not silently attribute the revised behavior to the original
+       proposal. Preserve the difference between original and revised design.
+
+03.05. Where an assignment omits a detail, distinguish harmless illustrative
+       assumptions from assumptions affecting compatibility, authority,
+       guarantees or functional behavior. State consequential assumptions.
+       Where alternatives materially change the findings, explore them.
+
+03.06. Do not force a successful integration. Explain the exact missing
+       contract, authority, information or facility when a requirement is
+       impossible. A precise limitation is a valid result. Do not conceal
+       it behind an abstract helper or an assumed future implementation.
+
+04. CREATOR-FACING PSEUDOCODE
+=============================
+04.01. Write small, illustrative pieces of Packs, not complete Applications.
+       Do not implement incidental algorithms, interfaces, graphics, model
+       internals or boilerplate that does not inform the exploration. Include
+       enough relevant domain logic to demonstrate the required behavior.
+
+04.02. Pseudocode may use invented APIs, notations and languages. Identify
+       which facilities exist in the current platform, which are proposed,
+       and which are domain code. Do not present invented interfaces as
+       existing Tertalis APIs or pseudocode as tested executable code.
+
+04.03. For each important participating Pack, show relevant declarations,
+       dependencies, public contracts, activation or registration, and the
+       code implementing its part of the cooperation. Show both sides of
+       meaningful interactions where needed to understand their behavior.
+
+04.04. Show how data, identities, references, decisions, requests, results,
+       and further work move across boundaries. Make ownership and access
+       visible. Show the code that establishes any participation, ordering,
+       selection, waiting, continuation or acceptance behavior on which
+       the solution depends. Do not assume that those relationships exist
+       merely because they appear in a diagram.
+
+04.05. Distinguish Pack-facing code from the platform mechanisms that support
+       it. When a proposed primitive does substantial work, explain the
+       source of its knowledge, responsibilities, guarantees and limitations.
+       Provide sufficient illustrative semantics to establish that it is
+       plausible; a complete runtime implementation is not required.
+
+04.06. There must be no implicit deus ex machina. If a mechanism requires a
+       separate investigation, identify its inputs, expected contract, owner
+       and outstanding questions. Do not write a helper that silently
+       performs the entire difficult part of an assignment.
+
+04.07. Explain what happens when relevant work does not succeed. Address
+       lifecycle, mutation, interruption and recovery where they are material
+       to the stage. Distinguish domain success, an observed response and
+       authoritative acceptance. Do not infer universal rollback or retry
+       behavior from the existence of a transaction or a callback.
+
+04.08. Evaluate the burden on the Pack creator: required knowledge, amount
+       of relevant code, necessary platform concepts, and dependence on
+       other Packs. Favor concrete evidence over claims of simplicity.
+
+05. STAGED INVESTIGATION
+=========================
+05.01. The exercise is progressively released. Later stages may add
+       requirements not known when earlier submissions were written.
+       Do not anticipate their exact content or attempt to read ahead.
+
+05.02. The first stage uses 01-existing-packs.txt and 02-core-tasks.txt
+       in the same directory as this assignment. Additional stage documents
+       are supplied or released by the owner when appropriate.
+
+05.03. Preserve earlier submissions. When a later requirement changes a
+       previous conclusion, identify the change in the new submission.
+       Explain what remains unchanged, what must be revised and why.
+       Do not retrospectively make an earlier design appear to have already
+       anticipated later information.
+
+05.04. A later stage will permit free architectural design. Only when
+       explicitly released from the constrained rules may the analyzer
+       redesign the supplied interfaces or abandon the starting proposal
+       as the primary design for the exercise. Preserve the stated domain
+       requirements and modularity even when changing the mechanisms.
+
+05.05. The goal is exploration, not defense of an earlier answer. Do not
+       optimize for quick completion, short output, universal abstraction,
+       or convergence with other proposals. Explore materially different
+       approaches when doing so clarifies the architecture. Avoid expanding
+       illustrative code into implementation work that does not serve the
+       questions being investigated.
+
+06. SUBMISSIONS AND CONTINUITY
+===============================
+06.01. Save the stage result under:
+       design/working/modularity-exploration-02/results/<ID>/
+
+       The stage document or owner specifies the exact result filename.
+       The first stage uses 01-core-implementation.txt.
+       Do not overwrite another lineage's files or earlier stage results.
+       Do not modify the common assignment or supplied task documents.
+       Correct earlier findings in later submissions or in a separately
+       authorized correction, preserving the original evidence.
+
+06.02. Each submission must be independently resumable with the common
+       assignment, released stage documents and that lineage's earlier
+       submissions. It does not need to duplicate all earlier text.
+       Use explicit references to the relevant files and sections.
+
+06.03. Include, as applicable:
+       - Analyzer ID, stage, status and source file references.
+       - The starting proposal or prior-stage design being exercised.
+       - Relevant assumptions and interpretations of supplied contracts.
+       - Participating Packs, ownership, dependencies and interfaces.
+       - Illustrative pseudocode and explanations of the cooperation.
+       - Observations, limitations and unsupported requirements.
+       - New or revised mechanisms and the reasons for their introduction.
+       - Open questions and information required by a later conversation.
+
+06.04. Use meaningful status distinctions: demonstrated in pseudocode,
+       conditional on a stated assumption, dependent on a proposed facility,
+       incompatible with a supplied contract, or unresolved. Do not treat
+       pseudocode demonstrations as implementation or test evidence.
+
+06.05. Preserve relevant decisions and sufficient pseudocode to reproduce
+       the reasoning in another conversation. Record exact repository refs
+       or revisions used where relevant, and comply with the applicable
+       workflow handoff requirements. If submission is blocked, report the
+       blocker accurately and preserve the available partial findings.
+
+06.06. Only the assigned exploration and its authorized documentation are
+       in scope. No platform, Application or Pack implementation changes are
+       requested by this assignment.
+
+END OF COMMON ASSIGNMENT
+========================
