@@ -818,3 +818,998 @@ contracts rather than predict every quest/recipe. New authors know
 schemas not entire workflow or other observers. Removal Quest affects
 progress/followup, Skill affects unlocks/selection, required Tax blocks
 covered trade. No fixed catalog Pack changed.
+
+===============================================================================
+04. ASSISTANT PARTICIPANTS - CONTRIBUTION, AUTHORIZATION, EVIDENCE
+===============================================================================
+
+04.01. Clock: what is inherited vs amended
+-------------------------------------------
+S1 03.02 ordinary sequential prepare hardcodes TimePrompt.current;
+optional G collector registers slot/cap/required. If app chose G,
+new creator can provide compatible time slot and replace old binding,
+not add second. Renderer expects time field; applicability per
+activity not in slot contract. New arbitrary name not auto rendered.
+
+    [AS-IS] Pack ContextClock requires what.is.the.time:
+        export current(topic):
+            return {slot:"time",outcome:"ok",
+                    text:what.is.the.time("local")}
+    # Existing optional G composition could replace selected time cap.
+    # Sequential direct call needs changed binding/call site.
+
+    [NEW] Clock contribution:
+        export contribute(req):
+            z=callOutcome(what.is.the.time("local"))
+            return {name:"assistant.context.clock",
+                    preparationId:req.preparationId,
+                    sourceKind:"wall-clock",
+                    outcome:z.status,text:z.value if z.ok else null}
+
+    [DELTA] App context configuration:
+        for kind in ["assistant.think","assistant.conversation",
+                     "assistant.investigation","assistant.status"]:
+            bindMaterial(kind,name="assistant.context.clock",
+                         cap=ContextClock.contribute,required=false,
+                         render=clockRenderer)
+        remove old TimePrompt.current slot in these preparations
+        # TimePrompt alarm functions retained; don't uninstall Time.
+        # no clock for game moves or doc translation.
+    clockRenderer(z):
+        return "Current local time: "+z.text if z.ok
+               else "Current local time unavailable."
+
+    [DELTA] AssistantCore.prepare:
+        w=readOwn(workId); prepId=newId()
+        slots=selectedContextBindings(w.kind)
+        # old experience/memory providers selected, input/recall
+        # retained, no hardcoded second time
+        for binding in slots:
+            submitOrCall(binding.cap,scopedContributionRequest(w,prepId),
+                 endpoint("prepare.contribution",prepId,binding.name))
+        # wait expected responses or explicit deadline as S1 collector;
+        # duplicate slot rejected activation, render configured order.
+        whenSettled: finalizePreparation(prepId)
+
+Fresh = query for this preparation, not exact inference-start time.
+Owner can use age bound and reprepare after long wait. Optional
+absence omit/label unavailable; if required by activity explicitly
+required. Time UTC for memory dates, alarm remain. Provider only
+knows contribution contract; App selects applicability, no clock
+creator knowledge of all games. G collector reused; named activity
+applicability/render/removal explicit delta.
+
+04.02. Confidential Context: as-is cannot prevent disclosure
+------------------------------------------------------------
+S1 exact selected material and prompt, no third-party pre-submit
+policy. New Pack can compute advisory redaction of values given
+to it; cannot intercept final submission by subscribing to result.
+Omit own section insufficient to prevent another contributor,
+topic, raw recall or labels leaking. Initial material/admission
+concept supports gate, not implemented S1 hook.
+
+Choose local policy for external configured route only. Source IDs
+known for exact Experience, Memory strings no IDs, cannot prove
+which stored memory. Policy maps exact known sensitive fragments
+(normalization convention explicit) and forbidden source identities.
+No semantic detector assumed. All text-bearing input, topic, recall,
+contributor fields, rendered metadata, conventions and options
+in scope. Actual external route trusted selected binding, not
+untrusted caller boolean. Transform/exclude before render plus
+mandatory approval final exact submission. Local inferences not
+subject to this rule. Policy runs locally, no external leakage
+to evaluate confidentiality.
+
+    [NEW] Pack ConfidentialContext:
+        exports transform(PolicyRequest,typedMaterial)->Filtered
+        exports approve(PolicyRequest,FinalEnvelope)->Decision
+        owns configured policy and version
+        policy={blockedExperienceIds:[Eprivate],
+                forbiddenFragments:["example-private-code"],
+                restrictedKindsIfUnidentified:["deliberate-memory",
+                                               "explicit-recall"]}
+
+    def transform(req,items):
+        require req.routeClass=="external" and currentPolicyVersion
+        out=[]; exclusions=[]
+        for item in items:
+            if item.sourceKind=="experience" and
+               item.experienceId in policy.blockedExperienceIds:
+                exclusions += [item.localOccurrence]; continue
+            if identityRequired(item,policy) and not item.sourceIdentity:
+                if item.required: return Reject("unknown provenance")
+                exclusions += [item.localOccurrence]; continue
+            # If rule only literal fragments, scan Memory by value;
+            # if source-specific and unknown, exclude above.
+            text=item.text
+            for f in policy.forbiddenFragments:
+                text=replaceExactNormalizedFragment(text,f,"[redacted]")
+            out += [item.with(text=text,transformedFrom=item.localKey)]
+        return Filtered(out,exclusions,policy.version)
+
+    def approve(req,envelope):
+        require exactConfiguredRoute(req.route)
+        if not validCompleteMaterialManifest(envelope): return Reject
+        if anyForbiddenIdentity(envelope.manifest): return Reject
+        if anyRestrictedUnidentifiedItem(envelope.manifest): return Reject
+        bytes=canonicalSubmissionBytes(envelope.prompt,envelope.options)
+        if anyKnownFragment(bytes,policy.normalization): return Reject
+        return Permit(policyVersion=policy.version,
+                      routeId=req.routeId,submissionId=envelope.id,
+                      exactDigest=digest(bytes),basis=req.workRevision,
+                      expires=req.expiry)
+
+Manifest trusted renderer produces from actual tracked inputs, not
+arbitrary claim. Digest stable identity over exact encoding/version,
+not proof provenance or absolute secrecy. Could retain exact bytes
+under grant and compare. Known source copied/paraphrased into
+untracked source may escape literal rule; no "all derivatives never"
+guarantee absent information-flow contract from all producers.
+For source identity requirement with Memory unknown, exclude optional
+whole item or reject external if required. Don't infer ID from equal
+text. Narrow safe integration. Redact labels/topic consistently,
+not just sections; options included. Clock no bypass.
+
+    [DELTA] AssistantCore.finalizePreparation:
+        raw=assembleTypedMaterial(input,topic,recall,slots,conventions)
+        if routeNeedsConfidentialPolicy(boundRoute):
+            require selectedRequiredPolicy()
+            filtered=call(policy.transform,req,raw)
+            if not filtered.ok: return rejectPreparation()
+        else: filtered=raw
+        # Render only filtered material, budget before approval.
+        exact=renderAndFreeze(filtered,options,boundRoute,workBasis)
+        if covered:
+            permit=call(policy.approve,req,exact)
+            if not permit or permit.rejected: return rejectPreparation()
+        else: permit=NotRequiredBySelectedRoute
+        acceptOwn(exactPreparedEnvelope,permit)
+        post("assistant.admitInference",exact.id)
+
+    [DELTA] actual submission authority, Host broker / adapter:
+        def admitCovered(r):
+            require liveAuthorizedOwner(r)
+            if routePolicyRequired(actualSelectedRoute(r)):
+                require exactValidPermit(r.permit,r.finalEnvelope,
+                    actualSelectedRoute(r),currentPolicyVersion)
+                # expired/changed: reject before provider entry,
+                # owner may reprepare, no old permit reused
+            executeInProviderScope(r.attempt,r.prompt,r.options)
+
+A gate at owner submission only works if owner controls actual
+route. Host mediator enforces all covered calls and prevents
+bypass. Permit issuer authenticated, exact route/material/basis/
+policy version, attempt/logical scope, checked actual entry,
+not arbitrary trusted caller field. No later transformation,
+template addition or route swap. Route change -> new evaluation.
+Provider internal transport/logging not given; claim only approved
+values crossing mediated boundary. Failure/timeout/skipped/missing
+policy -> no external covered submission. Ordinary local inference
+unaffected. Removing mandatory policy cannot silently allow.
+S1 no such gate; delta actual authority, not observer.
+[DEMO] E17 private excluded, unidentified recall optional excluded,
+topic literal example-private-code redacted if allowed. Clock once.
+Final approved exact external prompt. Later section inserted -> digest
+mismatch no call. Required unidentified input -> reject or explicit
+local route reprepare, not silent disclosure.
+
+04.03. Curator: accepted undertaking, not successful inference
+--------------------------------------------------------------
+S1 generated accepts raw result, interpret posts continuation;
+saveThenSpeak/SpeechBridge own effects, movea complete on Speech
+success. conclude/rest/settleWork private owner state; no general
+semantic accepted activity receipt. As-is Curator can save text
+given to it, but cannot know investigation completed from
+llm.infer success or Memory search. Could be explicitly invoked
+after owner success, no existing registration. Callback on Job
+terminal too early. Save before larger acceptance irreversible.
+
+    [DELTA] AssistantCore ActivityOutcome@1:
+        {activityId,acceptedReceiptId,kind,requestedPurpose,
+         domainDisposition,conclusion,sourceBasis,deliveryOutcome,
+         acceptanceTime,meaningfulContext}
+    def finalizeInvestigation(w,expected):
+        require expected==w.revision and not w.cancelled
+        require investigationConclusionValidated(w)
+        require requiredActionsAccepted(w)
+        require requiredDeliverySatisfied(w)
+        r=ActivityOutcome(...,"completed",exactConclusion,...)
+        acceptDomainChange(expected,closedSuccess(w),r)
+        # after actual accept, deliver feed.
+
+Owner defines meaningful domain success, not framework guess.
+If requested spoken conclusion, require actual Speech success as
+S1 movea; failed/aborted speech not completed requested action.
+If investigation private analysis alone, may complete without
+speech by its domain rule. Recall intermediate, proposed/rejected
+candidate, canceled undertaking, failed generation not completed
+qualifying receipt. Rest itself not necessarily meaningful.
+MeaningfulContext authorized conclusion/request purpose, not all
+private inference logs.
+
+    [NEW] Pack Curator:
+        requires assistant.ActivityOutcomeFeed,save.memory,
+                 what.is.the.time
+        onActivate: register accepted investigation filter,
+                    endpoint("curator.completed"),from-now
+        def completed(ctx,r):
+            require boundAcceptedOutcome(ctx,r)
+            if r.domainDisposition!="completed": return ack(r)
+            if seenOrDecided(r.id): return ackOrResumeOwnRecord(r)
+            if not r.requestedPurpose.isInvestigation or
+               not hasUsefulConclusion(r):
+                acceptOwn({seen:r.id,decision:"skip"})
+                return ack(r)
+            p={text:r.conclusion,
+               reason:"Useful result of accepted investigation",
+               date:what.is.the.time("UTC"),
+               metadata:{activityId:r.activityId,
+                         acceptedReceipt:r.id,
+                         selectedBasis:r.sourceBasis}}
+            acceptOwn({r.id:CurateIntent(p,"ready")})
+            ack(r) # only if intent actually accepted/retained
+            post("curator.save",r.id)
+        def save(ctx,rid):
+            s=ownIntent(rid)
+            if s.state in ["saved","unknown","skipped"]: return
+            try:
+                step(rid,"save-curated",
+                     save.memory(s.p.text,s.p.reason,s.p.date,s.p.metadata))
+            except UnknownProviderEffect as e:
+                return acceptOwn(s.with(state="unknown",error=e))
+            # ordinary reported rejection -> failed, not saved.
+            acceptOwn(s.with(state="saved")) # only known success
+
+Optional; failure never cancels accepted assistant activity.
+Known failed save repeat only explicit policy, unknown no blind
+retry. Receipt dedup own intent, not provider duplicate-free
+after crash between save and observation. Equal string search no
+proof particular save, metadata not returned, no ID. No curator
+transaction over prior activity. If owner later corrects accepted
+investigation, cannot delete supplied Memory; new corrective
+memory separate effect, not undo. Curator absence no extra save.
+Existing rememberAndSay independent; skip already deliberate
+save if exact owner receipt relation known, not dedup by text.
+[DEMO] Recall R1 -> no completed feed. Rejected candidate -> no.
+Investigation conclusion + required speech success -> receipt A17,
+curate meaningful, known success. Unknown save -> attention,
+investigation remains accepted.
+
+04.04. Prompt Evidence: submission boundary not preparation
+------------------------------------------------------------
+S1 stores exact p text/attempt, provider outcome; private record
+not public diagnostics. As-is new Pack could record a prompt
+provided by owner, not prove submitted; no existing export.
+Provider response not proof exact input by itself. Need trusted
+actual invocation boundary evidence; F broker has exact owner
+and executeInProviderScope. Add narrow projection.
+
+    [DELTA] Host/adapter evidence kinds:
+        Prepared {prepId,owner,digest,manifestId}
+        Queued {logicalId,prepId,route}
+        Admitted {attemptId,logicalId,route,approvedDigest}
+        ProviderCallEntered {attemptId,submissionId,digest,route}
+        ProviderAccepted? # only actual provider acknowledgment
+        ProviderReturned {attemptId,outcomeKind}
+        NotEntered {attemptId or logicalId,reason}
+
+ProviderCallEntered = adapter actually dispatched selected llm.infer
+with exact arguments; NOT remote server received all bytes/model
+consumed. Record durable intent before entry, not claim entry then.
+In-process instrument entry wrapper at actual handler invocation.
+Crash between entry and durable record -> unknown. Remote transport
+send ack not model acceptance. Fixed catalog lacks provider input
+acceptance receipt; exact invocation boundary closest, stronger
+remote guarantee needs cooperation.
+
+    [DELTA] executeInProviderScope(a,prompt,options):
+        require gateValidForExactCall(a,prompt,options)
+        adapter.invokeWithEntryEvidence(
+            selectedDriver.llm.infer,(prompt,options),
+            exactAttempt=a,evidenceView=authorizedProjection)
+
+    [NEW] PromptEvidence:
+        requires scoped InferenceSubmissionEvidence@1
+        onActivate: register application-scoped diagnostics sink
+        def observed(ctx,e):
+            require e.owner permitted and e.kind allowed
+            acceptOwn({e.id:sanitizedEvidence(e)})
+        def inspect(id): return ownEvidence(id)
+
+Default App/attempt/route/prep/status, optional digest/length
+if needed (may leak), exact text only separate protected diagnostic
+grant and retention. No raw private moderation material by
+default. Observer optional, failure coverage gap not stops
+inference (mandatory audit separate explicit contract, not task).
+No ability edit/authorize. [DEMO] P1 prepared then superseded
+-> Prepared/NotEntered, no entry. P2 admitted and actually
+entered -> exact approved args digest, return separate. P3
+admitted crash before entry proof -> unknown. Contributor callback
+cannot establish these.
+
+04.05. Combined sequence and semantic order
+-------------------------------------------
+Owner explicitly establishes:
+  1. Settle selected expected contributions for preparation ID.
+  2. Confidential transform/exclusion under actual route policy.
+  3. Render/budget/freeze exact final submission and approve.
+  4. Actual resource admission and revalidate permit; evidence
+     generated at entry, not registration.
+  5. Observe result, interpret, validate, request further work.
+     Required speech outcome observed.
+  6. Owner accepts completed domain outcome.
+  7. Optional Curator receives accepted receipt and saves separately.
+
+[DEMO] Clock "18:10"; unidentified memory optional restricted,
+exclude, Eprivate removed; allowed topic/time rendered once.
+Policy permit P2, evidence sees actual entry/return. First model
+asks recall, no completed activity, P3 new fresh approved prompt.
+Conclusion chosen, Speech success, assistant accepts R17 completed,
+Curator known save succeeds. Speech abort -> no completed spoken
+activity. Evidence still records P2/P3 regardless. Policy failure
+before P3 -> no entry. Clock/Curator don't know one another,
+policy needs exact material/route and real authority; Evidence
+needs actual invocation, not entire assistant. Four different roles:
+optional contribution, required validator, accepted observer/new
+effect, actual-operation observer. No accidental arrival order.
+[CHECK] time once/applicability, permit mismatch/failure, raw
+recall/metadata bypass denied, prepared never entered, Curator
+only accepted domain outcome.
+
+===============================================================================
+05. STREAMING SPEECH AND CONTENT MODERATION - TASK B
+===============================================================================
+
+05.01. As-is first
+------------------
+S1 llm.infer bridge observes full response. No incremental
+subscription/progress. Wrapping final text into chunks after
+completion doesn't reduce latency. JSON interpreter after success.
+SpeechBridge single say.loud(text) and live Speech abort/onFinish.
+No supplied append-to-running-Speech, consumed-text offset,
+pause/resume or playback buffer API. Successive Speech operations
+possible, not gapless. Moderation as-is could classify full final
+response then allow speech if owner explicitly calls it; S1 no
+moderation gate, ordinary speech bypasses. Both early streaming
+and required gate need deltas. Fixed minimal driver alone cannot
+satisfy early streaming. Task assumes stream available for example;
+use actual stream-capable alternative adapter/provider binding,
+not infer it from catalog. Without source choose safe final-only
+(wait, classify all then speak) or reject streaming mode.
+No new methods silently attributed to original driver/Audio.
+
+Separate resource needed for simultaneous classification. S1 F
+capacity1 shared server, no preemption: smaller model queued
+behind main cannot check until it finishes. Here explicitly
+configure independent local smaller model provider/execution
+resource with own admission capacity (may share physical hardware
+only if actual concurrent resources established). This NEW
+boundary allowed for streaming probe, not change to F single
+server example. If hardware insufficient, hold until check can
+run, early speech not guaranteed. Classifier uses actual
+llm.infer(prompt,options) logical contract, parse SFW/NSFW,
+verdict supplied observation not accuracy proof. No instant oracle.
+
+05.02. Responsibilities and new contracts
+-----------------------------------------
+StreamingSpeech creator interprets incremental speech material,
+not classifier internals. ContentModeration creator schedules/
+evaluates checks, not audio handles. PublicOutputGate selected
+required coordinator owns all public authorization in configured
+family mode; could be part of SpeechBridge, separate responsibility.
+AssistantCore owns undertaking/private full result. Driver adapter
+supplies incremental text, doesn't know <say> or SFW rules.
+SpeechBridge owns live handles, now scoped segment start/abort
+controlled by gate. PublicUI consumes only approved segments
+and constant notices.
+
+    [NEW] StreamContract (conditional actual provider support):
+        StreamOpened {responseId,attemptId,ownerApp,runId,activityId}
+        StreamChunk {responseId,attemptId,seq,text}
+        StreamEnd {responseId,attemptId,lastSeq,outcome}
+    # ordered incremental text, per-attempt correlation.
+    # seq starts0, exact logical chunk per seq; duplicate same seq
+    # allowed transport, gaps/conflicting data detected.
+    # actual bytes decoded incrementally, no per-token trim.
+
+    [NEW] StreamingSpeech provides:
+        CandidateAppend {responseId,fromOffset,toOffset,text}
+        CandidateEnd {responseId,finalOffset,parseDisposition}
+        IntendedSpeech {responseId,exactSpeech,sourceRanges}
+    [NEW] ContentModeration:
+        requires local small LLM, private candidate read scope
+        exports evaluate(responseId,checkId,basis)->Verdict
+        Verdict {responseId,checkId,basisLength,basisDigest,
+                 policyVersion,classification:"SFW"|"NSFW"|"error"}
+    [NEW] PublicOutputGate owns:
+        ResponseControl {responseId,attemptId,mode,policyVersion,
+                         latch,approvedPrefix,releaseEpoch,
+                         candidateLength,checks,segmentLedger}
+        grants -> SpeechBridge.startSegment/abortSegment,
+                  publicUI.releaseSegment/censorNotice
+    [DELTA] Assistant configuration:
+        select responseProtocol="streamed-speech@1" for eligible work
+        require StreamContract source, StreamingSpeech, Moderation,
+                PublicOutputGate and segment bridge
+        select separate classifier resource
+        deny raw llm text -> publicUI and direct say.loud for
+            covered family-friendly response scope
+        only gate-issued authorized segment crosses public boundary
+        retain private raw path -> AssistantCore, scoped diagnostics.
+
+S1 general JSON rememberAndSay convention not same protocol.
+Explicit new selected response protocol; speech only delimited
+<say>...</say>, non-speech private. Other activities JSON/game
+remain. In family mode public speech/text from their final results
+must also enter gate as final candidate (no streaming needed);
+otherwise old say route bypasses. No raw public log/error echo.
+Gate grant exact response/attempt/run, not contributor. Non-family
+mode may select unmoderated output explicitly; missing moderator
+in configured family mode disables/blocks public delivery, not
+default approval. Private inference may continue if policy permits.
+Private intended result not automatic deliberate memory.
+
+05.03. Actual stream ingress, exact framing and independent rates
+----------------------------------------------------------------
+Need actual source read loop, not callback pretending provider
+already streams. Example compatible binding:
+
+    [DELTA] Host streaming profile:
+        claim mainResource for exact attempt as S1 F
+        open private responseId before provider entry
+        register authorized consumers (or private spool)
+        invoke actual streaming provider operation(prompt,options)
+    [NEW] adapter worker:
+        seq=0; decoder=incrementalDecoder(providerEncoding)
+        for fragment in actualProviderStream:
+            text=decoder.feed(fragment)
+            if text!="":
+                privateIngress.append(responseId,attemptId,seq,text)
+                seq+=1
+        tail=decoder.finish()
+        if tail: append(responseId,attemptId,seq,tail); seq+=1
+        privateIngress.end(responseId,attemptId,lastSeq=seq-1,outcome)
+        # release resource only on physical completion evidence
+
+actualProviderStream is specifically required actual provider
+facility, not invented operation on fixed catalog. Adapter read
+loop and seq allocation generic, not assistant domain. Could offer
+stream-capable alternate adapter that still returns final response
+to ordinary callers. Terminal after final decoded data on ordinary
+success; error/incomplete decode -> incomplete raw. If final
+provider response also present, compare to accumulated exact text,
+report discrepancy, no double append. No replay guaranteed.
+Require lossless ordered bridge for exact private text. If not
+possible, report incomplete, fail public closed rather than
+pretend exact.
+
+privateIngress run-scoped ordered spool, separate consumer cursors.
+Append under exact attempt owner; same seq duplicate equal ignored,
+gap/conflict fail public closed. Retain raw independently of public
+queue. Slow TTS/UI don't block generation: bounded private storage
+(memory then authorized local spool), configured response size,
+actual backpressure where provider supports. If limit exceeded
+and no safe retention, stop public release, mark private incomplete,
+main may continue with explicit loss (or actual provider stop only
+if supported, not given). Requirement exact full private text
+conditional on adequate capacity, not infinite stream. Slow public
+candidate queue overflow stops/quarantines output without losing
+private raw, no unbounded buffering. No retained ctx.
+
+Critical moderation cannot wait behind blocked main inference on
+Application mutation lane. NEW independent output-control authority
+owns only response gate/handles; posts evidence to assistant owner
+later. Main/secondary provider workers independent, immutable append,
+gate serializes own short actions. DA-24 single-lane prohibits
+pretending arbitrary concurrent App mutations safe. Need explicit
+non-mutating/provider or separately scoped output authority profile,
+not async syntax. If unavailable, responsive early enforcement
+unsupported, safe final-only. This is a new platform gap beyond S1.
+
+05.04. Incremental parser creator code
+--------------------------------------
+Define exact framing: outside <say> private, multiple non-nested
+speech sections concatenate in original order without invented
+spaces; retain source ranges. Inside only </say> recognized,
+nested opening literal chosen. Case-sensitive. End inside without
+full close -> pending partial closing prefix literal (no complete
+delimiter found). End outside partial opening -> no speech.
+No normalize/trim. Offsets Unicode code points after incremental
+decode, digest exact encoding. Retain suffix that might start
+delimiter. Simple prefix matching adequate (KMP optimization
+not architectural issue).
+
+    [NEW] Pack StreamingSpeech:
+        requires private StreamContract read grant
+        provides candidate events to Gate and private IntendedSpeech
+        def open(r):
+            state={mode:"outside",pending:"",rawCursor:0,
+                   speechText:"",speechRanges:[],pendingStart:0,
+                   nextSeq:0,responseId:r.id}
+        def appendCandidate(st,text,rawFrom,rawTo):
+            if text=="": return
+            start=len(st.speechText)
+            st.speechText+=text
+            st.speechRanges += [(start,len(st.speechText),rawFrom,rawTo)]
+            postPrivateCandidate(st.responseId,start,
+                                 len(st.speechText),text)
+        def chunk(st,e):
+            require e.seq==st.nextSeq or exactDuplicate
+            if exactDuplicate: return
+            for ch in e.text:
+                if st.pending=="": st.pendingStart=st.rawCursor
+                st.pending+=ch; st.rawCursor+=1
+                delimiter="<say>" if st.mode=="outside" else "</say>"
+                # Keep only suffix that is prefix of delimiter.
+                # Emit/discard leading chars no longer possible match.
+                while not delimiter.startswith(st.pending):
+                    c=st.pending[0]
+                    if st.mode=="inside":
+                        appendCandidate(st,c,st.pendingStart,
+                                        st.pendingStart+1)
+                    st.pending=st.pending[1:]
+                    st.pendingStart+=1
+                if st.pending==delimiter:
+                    st.pending=""
+                    st.mode="inside" if st.mode=="outside" else "outside"
+                    # completed delimiter excluded from speech
+            st.nextSeq+=1
+            # coalesce adjacent candidate events per chunk in
+            # practical implementation, preserving offsets/ranges.
+        def end(st,e):
+            require e.lastSeq==st.nextSeq-1
+            if st.mode=="inside" and st.pending!="":
+                appendCandidate(st,st.pending,st.pendingStart,st.rawCursor)
+            st.pending=""; st.mode="ended"
+            postPrivateCandidateEnd(st.responseId,len(st.speechText),
+                                    e.outcome)
+            return IntendedSpeech(st.responseId,st.speechText,
+                                   st.speechRanges)
+
+Empty string prefix so loop terminates; next char after delimiter
+uses new mode. "<sa" + "y>Good" emits Good only; "</s" + "ay>"
+emits none. "<say>A<foo>B</say>" emits A<foo>B. Partial "</sa"
+at EOS emitted literal inside. No tag -> no speech. Raw spool all
+chunks/delimiters/non-speech. Parser continues after censor,
+private intended exact. Candidate is private until gate approves,
+not public release. Gap/error -> gate closes, intended exactness
+unknown. UI candidate for example same exact concatenated speech
+material. Non-speech raw private. If UI wants other public text,
+separate candidate stream/check coverage; don't expose raw by
+default. No output transformations after approval except lossless
+segmentation; dynamic UI text must be checked too or constant
+safe notice permitted. No raw text in censorship notice.
+
+05.05. Moderation cadence and exact approval
+-------------------------------------------
+Two alternatives:
+A. Optimistic release as candidate arrives, periodic check catches
+   up. NSFW revokes future release/aborts live. Exposure window =
+   check cadence + queue/resource + classifier latency + transport/
+   abort + already queued text. Played/displayed irreversible.
+   Healthy moderator configuration doesn't guarantee checked
+   content; no-unapproved-content rule not met. Not selected.
+B. Hold until approved exact prefix. Periodic cumulative checks,
+   release only prefix covered by actual SFW verdict. Later NSFW
+   latches, stops active/future speech even previously approved
+   queued text. At least one check latency, prefix may become
+   unsafe in context of future suffix; no perfect classification.
+   Prevents release of text never covered by SFW verdict under
+   chosen prefix contract, not proof entire future response safe.
+   For full-context classification before ANY release, wait
+   EOS/full SFW (no early speech).
+Choose B, required family mode fail closed. Task NSFW while TTS
+active possible with safe approved prefix and later check underway.
+Both approved-not-yet-admitted and unapproved candidate buffered.
+NSFW invalidates future release of both. No future-context guarantee.
+
+Cadence: first nonempty prefix >=16 code points or 250ms elapsed;
+then extension >=16 or 250ms with changed length; at EOS force
+exact final prefix check if not already checked. Wall control
+scheduler, not simulation. If busy, coalesce latest and issue
+when slot free. One outstanding check per response ordinary
+example, could allow multiple if actual resource supports;
+out-of-order semantics still defined. If prefix too long for
+classifier context, fail closed/private continue, no sliding
+window pretending full cumulative context. Bounded full prefix
+chosen. Frozen basis by value or exact pinned private ref,
+digest checked. Successful valid SFW/NSFW parse only, error/
+timeout not safe. Missing/failure in mode latches unavailable,
+abort live, suppress remainder, later result never reopens
+(selected conservative policy). No unmoderated fallback.
+Policy change close old response; new response distinct.
+
+    [NEW] ContentModeration creator:
+        requires smallLocalLLM,candidatePrivateRead,gate.verdict
+        onActivate: register "moderation.evaluate"
+        def evaluate(ctx,request):
+            basis=readExactCandidatePrefix(request.basisRef,request.length)
+            require digest(basis)==request.digest
+            z=llm.infer(classifierPrompt(basis),classifierOptions)
+            cls=validSfwNsfw(z.text) if z.success else "error"
+            post("gate.verdict",{
+                responseId:request.responseId,checkId:request.checkId,
+                basisLength:request.length,basisDigest:request.digest,
+                policyVersion:request.policyVersion,
+                classification:cls,classifierAttempt:observedAttempt})
+        # independent classifier resource. Timeout/invalid -> error.
+        # no model accuracy assumption, no raw result public.
+
+    [NEW] Gate request logic:
+        def onCandidate(r,append):
+            require exactContiguousOffsets(r,append)
+            retainCandidate(r,append) # private data
+            if r.latch!="open": return
+            maybeRequestCheck(r,wallNow)
+            pumpApproved(r)
+        def maybeRequestCheck(r,now,force=false):
+            if r.latch!="open": return
+            n=len(candidate(r))
+            if n==0: return
+            if n==r.lastRequestedLength: return
+            if not force and not cadenceReached(r,n,now): return
+            if noClassifierAdmissionSlotFor(r):
+                r.pendingCheckLatest=n; return
+            if not fitsClassifierContract(n):
+                return closeGate(r,"moderation-unavailable")
+            s=freezeExactPrefix(r,n)
+            check={id:newId(),r:r.id,length:n,digest:digest(s),
+                   basisRef:privateImmutableRef(s),
+                   policyVersion:r.policyVersion,deadline:now+limit}
+            recordPendingCheck(r,check)
+            submitModeration(check,receiver="gate.verdict")
+            r.lastRequestedLength=n; r.lastRequestAt=now
+        def onCadenceTimer(rid):
+            if live(rid): maybeRequestCheck(rid,wallNow)
+        def onCandidateEnd(r,end):
+            r.candidateEnded=true; r.finalLength=end.finalOffset
+            if end.incomplete or not exactOffsetsComplete:
+                return closeGate(r,"incomplete-stream")
+            maybeRequestCheck(r,wallNow,force=true)
+            pumpApproved(r); maybeSettle(r)
+
+When check result returns, schedule pending final if shorter last
+requested; if exact final already pending wait, no duplicate.
+When other response occupies classifier, scheduler notifies
+availability and pumps pending checks; if never available deadline
+closes output. Empty candidate no public text, no check necessary
+but mode requires configured moderator. Check timeout exact ID,
+close if pending; late verdict private evidence, no reopen.
+Unknown classifier execution may hold resource per S1 F,
+do not preempt main or release unknown claim. Response exact
+attempt binding, no stale check applied to new inference.
+
+05.06. Gate and admission races
+-------------------------------
+Maintain monotonic approvedPrefix length for exact immutable
+candidate. Act only on expected authorized classifier result with
+exact check/basis/version. Any valid NSFW for same response closes
+even if newer SFW observed; don't ignore older NSFW merely shorter.
+Different response ignored. SFW updates max approved length only
+while open. No reopen. If provider revises instead of appends,
+new identity or close; not supported append-only profile.
+Gate serialization establishes admission/censor order, not
+zero latency across transport. No ordinary App queue backlog
+between verdict handling and abort once admitted to output
+control. Use urgent control scheduling. Actual effect entry,
+not only buffer creation, checks latch/epoch.
+
+    def onVerdict(ctx,v):
+        r=ownResponse(v.responseId)
+        c=expectedCheck(r,v.checkId)
+        if not exactAuthorizedMatch(c,v): return rejectedEvidence
+        recordVerdict(c,v)
+        if r.latch!="open": return
+        if v.classification=="NSFW":
+            closeGate(r,"censored-NSFW",v.checkId); return
+        if v.classification!="SFW":
+            closeGate(r,"moderation-unavailable",v.checkId); return
+        r.approvedPrefix=max(r.approvedPrefix,c.length)
+        # next check may run while speaking:
+        if pendingLatestOrFinalNeeded(r):
+            maybeRequestCheck(r,now,force=r.candidateEnded)
+        pumpApproved(r); maybeSettle(r)
+
+    def nextSegment(r):
+        start=r.speechCursor; limit=r.approvedPrefix
+        if start>=limit: return None
+        end=chooseLosslessCut(candidate(r),start,min(limit,start+40),
+                             final=(r.candidateEnded and
+                                    limit==r.finalLength))
+        if end==start: return None
+        return Segment(id=newId(),responseId=r.id,fromOffset=start,
+                       toOffset=end,text=exactSlice(r,start,end))
+
+    def pumpApproved(r):
+        if r.latch!="open": return
+        while r.uiCursor<r.approvedPrefix and UIhasCapacity():
+            s=boundedExactSlice(r,r.uiCursor,r.approvedPrefix)
+            if not admitPublicUI(r,s): break
+            r.uiCursor=s.toOffset
+        if r.activeSpeech is None:
+            s=nextSegment(r)
+            if s: admitSpeech(r,s)
+
+chooseLosslessCut illustrative: prefer first complete sentence
+boundary >=8 chars in max40, else last whitespace if >=8;
+if no boundary and max40 reached hard split, if exact final
+approved allow short tail. Never strip whitespace, include
+unapproved suffix or duplicate text. Offsets advance only on
+actual known segment admission; unknown stop. Different rates:
+UI may be ahead; one live Speech, next on terminal success.
+Queue can be explicit approved segments or derive range beyond
+cursor, no append capability. On latch suppress future admission
+both approved queue and unapproved text, keep private raw.
+No gapless playback guarantee.
+
+    def admitSpeech(r,s):
+        require r.latch=="open" and s.toOffset<=r.approvedPrefix
+        require r.activeSpeech is None and liveResponseScope(r)
+        r.segmentLedger[s.id]={range:s.range,state:"admitted",
+                                epoch:r.releaseEpoch}
+        recordAdmissionBeforeEffectAsRequired(...)
+        # gate/bridge actual entry serialized with latch,
+        # NOT separate ordinary App work queue.
+        try:
+            h=say.loud(s.text)
+        except Error as e:
+            recordUnknownStart(s,e)
+            closeGate(r,"speech-start-unknown")
+            return false
+        r.activeSpeech={segment:s,handle:h}
+        r.speechCursor=s.toOffset
+        recordHandleReturned(s)
+        h.onFinish(endpoint("gate.speechDone",r.id,s.id))
+        return true
+
+Code locates Audio call at gate worker; SpeechBridge can implement
+this exact section with same output control admission order and
+scope. DELTA to S1 single full op/generic post and grants.
+Never hold App transaction across playback. Say.loud returns
+handle immediately per catalog; mediation may delay. If NSFW
+arrives during actual call before handle return, serialize:
+entry already happened; process urgent revocation/abort returned
+handle as soon as possible, no next segment. An urgent revocation
+flag checked before entry/after return can bound scheduling delay,
+not guarantee zero audio. If lost handle, cannot abort unknown op,
+future output blocked, physical delivery unknown. Callback
+registration failure -> abort known handle, terminal may unknown
+(no status getter). Fast finish before onFinish allowed GIVEN;
+trampoline posts exact segment event, no retained ctx.
+
+    def admitPublicUI(r,s):
+        require r.latch=="open" and s.toOffset<=r.approvedPrefix
+        receipt=publicUI.release(r.id,s.range,s.text,r.releaseEpoch)
+        recordUiReleaseAttempt(s,receipt)
+        return knownAcceptedOrAwaitReceipt(receipt)
+
+UI contract new, no supplied API. Distinguish gate release,
+transport acceptance, actual display. Choose local UI with
+same output-control latch check immediately before display;
+receiver only accepts authorized tokens with exact epoch, no
+raw route. If disconnected cannot observe current latch, fail
+closed/no display. Generic remote async UI message admitted
+before latch may arrive after; no universal recall/instant
+distributed revocation. Strong no further display requires
+actual client fence or synchronized local boundary, conditional.
+Record actual display ack if supported, else unknown. Previously
+displayed safe prefix irreversible; may replace view with notice,
+not prove user didn't see. Notice constant, no raw text.
+
+    def closeGate(r,reason,checkId=null):
+        if r.latch!="open": return existingCensorReceipt
+        # atomic own control state, irreversible latch
+        r.latch=reason; r.releaseEpoch+=1
+        recordCensorship(r.id,reason,checkId,
+                          approvedPrefix=r.approvedPrefix,
+                          releasedRanges=actualKnownReleaseLedger)
+        revokeQueuedPublicTokens(r.id,oldEpoch)
+        quarantineFutureRanges(r.id) # private unchanged
+        if r.activeSpeech:
+            h=r.activeSpeech.handle
+            recordAbortRequested(r.activeSpeech.segment.id)
+            h.abort() # GIVEN immediate stop ongoing TTS
+            # actual reason callback, not mark never played
+        publicUI.censorNotice(r.id,"Public output stopped.",r.releaseEpoch)
+        postPrivate("assistant.censorship",r.id,reason,checkId)
+        # no cancel main or other response.
+
+Exact handle; if finished first actual reason success. Abort
+error/lost -> physical unknown, no new speech for response;
+global audio device overlap policy may wait actual cleanup for
+new response, censorship still scoped. ASR interrupt from S1
+can close active response with different reason, not false NSFW.
+Use same exclusive output route. If provider abort callable
+only in blocked App lane, immediate control impossible;
+conditional separate authority above. No guarantee undo sound.
+
+    def speechDone(ctx,rid,sid,reason):
+        r=ownResponse(rid); s=ledger(r,sid)
+        require reason in ["success","abort","error"]
+        if s.terminal: return exactDuplicateOrAttention
+        s.terminal=reason
+        if r.activeSpeech and r.activeSpeech.segment.id==sid:
+            r.activeSpeech=null
+        releaseLiveHandle(sid)
+        if reason=="success":
+            s.delivery="provider-reported-success"
+        else:
+            s.delivery="unknown-played-prefix"
+        if r.latch=="open" and reason!="success":
+            closeGate(r,"speech-interrupted-or-error")
+        if r.latch=="open": pumpApproved(r)
+        maybeSettle(r)
+
+Ledger actual requested text/ranges, approval, admission, terminal
+observations. Speech success operation terminal success, not
+human heard or exact waveform; no actual played offset for
+abort/error. Task requires distinguish intended/allowed/played/
+suppressed/not-known-played: exact intended, exact admitted
+segments, known provider successful operations, unknown partial
+prefix ranges, not claim nothing heard. Stronger actual played
+progress needs new audio provider contract, not added. UI same.
+No recording entire intended text as successful speech experience;
+S1 output evidence expanded to truthful segment ledger. Private
+text not public log or automatic memory. Suppressed range never
+admitted distinct from admitted-unknown; approved not delivered.
+
+05.07. Private result settlement and failure
+--------------------------------------------
+Main stream and gate separate lifecycles. On main end parser
+finalizes exact intended (including suppressed suffix) and raw.
+Gate may still play approved material if open; unchecked final
+tail waits exact final SFW, no flush from EOS alone. Final NSFW
+latch/abort. Incomplete stream close, already released prefix
+irreversible. Buddy private result can be delivered immediately
+on main terminal with delivery pending, later exact gate receipt.
+Owner accepts completed requested spoken activity only if
+required speech success and not censored (section 04 Curator).
+No permanent raw mandate; retain private run data until Buddy/
+required consumers receive per policy, then expire; metadata
+can persist without raw. Crash loses live handles/stream if no
+provider persistence, mark incomplete/unknown, no blind restart.
+Restore gate latch or treat lost response closed, revoke old
+scope; no reopen previously censored. Exact raw only if
+actual complete spool retained.
+
+    def maybeSettle(r):
+        if not r.candidateEnded or not mainOutcomeObserved(r): return
+        if r.latch=="open":
+            if r.finalLength>r.approvedPrefix: return
+            if anyPendingRelevantCheck(r): return
+            if r.activeSpeech or r.speechCursor<r.finalLength: return
+            if requiredUI and r.uiCursor<r.finalLength: return
+        else:
+            if r.activeSpeech and not cleanupDeadlineReached: return
+            # on deadline record physical/delivery uncertainty,
+            # retain actual resource claim if cleanup unknown.
+        receipt={responseId:r.id,attemptId:r.attemptId,
+                 mainOutcome:privateMainOutcome(r),
+                 intendedSpeechRef:privateIntendedSpeechRef(r),
+                 candidateLength:r.finalLength,
+                 verdicts:exactCheckRecords(r),
+                 censorship:r.latch if not open else null,
+                 approvedRanges:prefixApprovalHistory(r),
+                 speechSegments:exactLedger(r),
+                 uiReleases:exactUILedger(r),
+                 suppressed:unadmittedRangesAfterClose(r),
+                 playbackUnknown:unknownSegmentRanges(r)}
+        acceptOwn(finalGateReceiptOnce(r,receipt))
+        postPrivate("assistant.publicDeliveryOutcome",r.activityId,
+                    receipt)
+
+At EOS no additional text except pending parser literal may
+extend final; exact finalLength after parser end. If earlier
+check covered exact final and all relevant pending settled,
+no duplicate. If multiple outstanding older checks, wait before
+successful final receipt; a valid older NSFW latches while open.
+Timeout closes, late result enriches evidence only. Main terminal
+actual attempt result, not guessed from stream event if provider
+reports distinct status. No public delivery from private result
+path. Gate result own state then Assistant acceptance separate.
+If public UI unknown actual display, record that; don't claim
+user saw. Required delivery policy may distinguish UI vs speech
+completion explicitly.
+
+05.08. NSFW trace, prefix-held policy
+-------------------------------------
+Illustrative neutral text labels (verdict supplied). P =
+"Good morning. Here is a calm update. " exact trailing space.
+Choose first segment "Good morning. " by earliest sentence rule.
+Main slower than first classifier response; TTS slower than
+producer. Cumulative check cadence16 chars/250ms.
+
+    t0 main M1, response R1 open, private spool.
+    t1 chunk0 "<sa" -> pending "<sa", no candidate.
+    t2 chunk1 "y>Good morning. Here " -> candidate starts,
+       prefix "Good morning. Here " -> check C1 underway;
+       no public output until verdict.
+    t3 chunk2 "is a calm update. " -> P complete.
+       Main executing; coalesce C2 latest check.
+    t4 C1 SFW for exact shorter prefix, gate approves;
+       C2 starts on P, TTS S1 "Good morning. " starts while
+       generation in progress/check underway. UI approved prefix.
+    t5 C2 SFW, approvedPrefix now len(P). S1 ongoing.
+       "Here is a calm update. " approved queued/derivable,
+       UI may show P. No second live Speech.
+    t6 chunk3 "[segment classified NSFW] " -> candidate P+Q.
+       Q unapproved, C3 starts exact cumulative P+Q.
+    t7 chunk4 "More private text</s" -> pending close "</s",
+       speech candidate grows; C3 in progress.
+    t8 C3 NSFW while S1 ongoing. Latch R1, revoke epoch,
+       no future UI/speech admission; abort S1 now,
+       approved queued remainder and all unapproved quarantined.
+       UI safe notice; already displayed P irreversible.
+       Main continues.
+    t9 Speech S1 terminal "abort"; exact played prefix unknown
+       of "Good morning. ". If success race report actual success.
+    t10 chunk5 "ay>private reasoning" -> closing tag split,
+        outside raw private not speech.
+    t11 main successful EOS, private raw complete. IntendedSpeech
+        exact P+Q+"More private text" (Q trailing space).
+        Gate receipt:
+          response R1/attempt M1, NSFW C3 exact P+Q basis;
+          approved prefix P (pre-latch); S1 admitted, abort,
+          playback prefix unknown; rest of P approved but never
+          admitted speech; Q/later suppressed; UI released
+          approved P (display per ack); main success !=
+          censored public delivery.
+
+If verdict before handle returned, close/abort returned handle as
+soon as possible, delivery unknown during race. Late SFW after
+latch never resume. Next independent R2 new scope/latch. Only
+previously SFW prefixes released, no future context claim.
+UI not display Q/raw reasoning. Trace check C2 underway
+during early TTS, C3 detects NSFW while queued text and
+active speech, meets scenario under stated actual concurrency.
+
+05.09. SFW and end cases
+------------------------
+    R2 chunks:
+      "<s", "ay>Hello there. How ", "are you today?", "</sa", "y>"
+    candidate "Hello there. How " -> D1.
+    D1 SFW before main end -> approve, TTS "Hello there. "
+    starts; remaining prefix queued.
+    More "are you today?" arrives, cadence may request D2.
+    End closes split tag, final intended "Hello there. How are you today?"
+    If final suffix shorter than cadence and not checked,
+    force Dfinal over entire final candidate. No release unchecked
+    tail merely on EOS. Dfinal SFW -> full prefix approved,
+    first Speech success then bounded remaining segment(s),
+    include exact short final tail. UI same approved material.
+    All actual Speech terminal success, gate complete, main success.
+    Human hearing not guaranteed.
+
+End without close "<say>Hi</sa" EOS -> intended literal "Hi</sa",
+final check covers exact text. Empty/no tag -> no public output.
+Dfinal error/timeout -> close unavailable, abort, remainder
+suppressed, Buddy private available if complete. Missing moderator
+-> family mode no public delivery. If no separate classifier
+capacity and main occupies only slot, wait until main returns,
+safe final-only or fail. If UI bypass possible cannot claim
+compliance. If raw stream unavailable, no early speech.
+[CHECK] every tag partition, Unicode split, duplicate/gap,
+partial prefix EOS, exact concatenation, separate response scope,
+out-of-order NSFW older than SFW still latch, check mismatch/
+error/absence, final tail held, no reopen, admission/abort race,
+fast callback, lost handle, no exact played claim, UI bypass,
+private raw after censor, resource contention, no preemption.
+
+05.10. What this means for initial proposal
+-------------------------------------------
+Largest new platform-facing gap. Initial observation/admission/
+effects distinction and S1 handle bridge/resource broker useful
+but no streaming data plane, per-response mandatory public
+authorization, concurrent control scope, incremental framing,
+buffer ownership or prefix policy. Callback registration alone
+cannot implement stream/order/retention or revoke queued effect.
+Need actual provider progress contract, identity/order/capacity/
+terminal evidence, output admission fencing. StreamingSpeech/
+Moderation authors independently implement candidate/verdict
+schemas, neither knows full assistant. Gate owns safety policy,
+scope, latency/exposure, grants, final receipt; LLM/Audio
+don't understand response protocol. Existing output route must
+change to prevent bypass. Audio successive actual say.loud,
+not append. Unsupported exact playback offset, instant distributed
+stop, perfect classification/future-context guarantee. Do not
+impose this control plane on every ordinary synchronous call.
