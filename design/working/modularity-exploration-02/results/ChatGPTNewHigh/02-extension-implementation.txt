@@ -1813,3 +1813,778 @@ change to prevent bypass. Audio successive actual say.loud,
 not append. Unsupported exact playback offset, instant distributed
 stop, perfect classification/future-context guarantee. Do not
 impose this control plane on every ordinary synchronous call.
+
+===============================================================================
+06. CHESS AND GAME STATISTICS - TASK C
+===============================================================================
+
+06.01. As-is Chess attempt
+---------------------------
+S1 command registration genuinely open: register /chess match,
+typed ActivityRequest, named board/rules provider. But executeActivity
+literal mine/status/default, response route default assistant.
+One currentGameScope can collide. Actual failure:
+
+    [AS-IS] Chess activation:
+        registerInputParticipant("chess-command",contains("/chess"),
+                                 Chess.input)
+        bindActivity("chess.move",owner=Chess,prepare=Chess.material,
+                     interpret=Chess.response,
+                     allowedMaterialNames=["chess.visibleBoard",
+                                           "chess.rules"])
+        grant queue.post for chess.move/status
+    Chess.input -> queue.post(ActivityRequest("chess.move",...))
+    # S1 enqueueActivity accepts compatible binding.
+    # S1 executeActivity(kind!="minesweeper.move" &&
+    #                    kind!="assistant.status")
+    #     -> prepareGeneralQuestion, WRONG.
+    # S1 inferenceReturned default -> assistant.interpret, WRONG.
+
+Config alone insufficient. Cannot modify Mine or misuse its kind.
+Smallest one-off add chess branches/scopes, but repeats every
+new game. Choose explicit generalization of existing typed
+ActivityRequest/binding for compatible inference activities, not
+retroactive S1 extension. Existing behavior preserved via mapping
+Mine-specific renderer/handler, separate status/general route.
+
+06.02. Revised activity binding and per-owner correlation
+----------------------------------------------------------
+    [DELTA] ActivityBinding@2:
+        kind,owner,prepareEndpoint,promptRenderer,
+        interpreterEndpoint,requiredMaterialNames,
+        allowedMaterialNames,priorityClass,allowedOrigin,
+        activityScopeResolver,maxOutstandingPerScope
+    ActivityKey=(appId,kind,ownerPack,localScope,generation)
+    Work={id,key,basis,message,bindingVersion,state,attemptIds}
+    # generation activity identity, not necessarily board revision
+
+    [DELTA] App Assistant:
+        bindActivity("minesweeper.move",oldPrepare,oldInterpreter,
+            promptRenderer=oldMineRenderer, # move branch code
+            requiredMaterial=["minesweeper.visibleBoard",
+                              "minesweeper.rules"],
+            priorityClass="game",maxOutstanding=1)
+        bindActivity("chess.move",Chess.material,Chess.response,
+            Chess.renderPrompt,
+            requiredMaterial=["chess.visibleBoard","chess.rules"],
+            priorityClass="game",maxOutstanding=1)
+        bindActivity("assistant.status",oldStatusPrepare,
+            oldStatusRenderer,oldStatusResponse,
+            allowedOrigin=[Minesweeper,Chess],priorityClass="status")
+        # explicit general-question binding; unknown kind error,
+        # not fallback conversation.
+
+Renderer owner-supplied pure endpoint receives only permitted
+named material/message, no arbitrary global mutation. Assistant
+owns final privacy/budget/admission. Status separate interpreter
+owner, origin records which game. Game cannot choose another
+game interpreter. Validate binding/version/origin. Generation
+allocated by activity owner or adapter for supplied Mine; no
+new Mine state API. If actual Mine adapter lacks stable board
+revision, one outstanding per scope/run identity remains,
+no stronger guarantee (S1 compatibility assumption).
+
+    [DELTA] routeInput(input):
+        matches=[b for b in selectedInputParticipants if b.match(input)]
+        if len(matches)==1:
+            b=matches[0]
+            offer=InputOffer(input.text,input.id,
+                     scope=b.scopeResolver(input.authorizedUserScope))
+            if call(b.endpoint,offer).handled: return
+        elif len(matches)>1: return askWhichActivity()
+        enqueueGeneralQuestion(input)
+
+    [DELTA] enqueueActivity(request,origin):
+        b=selectedBinding(request.kind)
+        require authorizedOriginAndRoute(origin,b,request)
+        key=deriveAuthorizedActivityKey(origin,b,request)
+        require noConflictingOutstanding(key) or explicit continuation
+        acceptOwn(Work(...,key,basis=request.correlation,
+                       bindingVersion=b.version,message=request.message))
+        queue.add(work.id,priority=ownerPriority(b.priorityClass))
+
+    [DELTA] executeActivity(workId):
+        w=ownWork(workId); b=exactSelectedBinding(w)
+        if w.closed or activitySuperseded(w.key): return
+        m=call(b.prepareEndpoint,w.key.localScope,w.basis)
+        require exactRequiredNamesPresent(m,b) and grantsAllow(m)
+        prompt=call(b.promptRenderer,m,w.message)
+        require validBudgetAndSelectedSubmissionPolicy(prompt)
+        submitInferenceFor(w.id,prompt,route=b.interpreterEndpoint)
+    [DELTA] inferenceReturned(workId,attempt,z):
+        w=ownWork(workId); require exactAttempt(w,attempt)
+        recordRawOutcome(w,z)
+        if w.closed or activitySuperseded(w.key): return notApplied
+        if not z.success: return markWorkFailed(w)
+        b=exactSelectedBinding(w)
+        call(b.interpreterEndpoint,w.key.localScope,w.basis,z.text)
+
+Outstanding queued/admitted/current response. During interpreter
+allow one authorized next continuation associated with current
+work; mark old closed before dispatch, or defer next until old
+return. Don't reject legitimate post just because current
+interpreting. New Chess exact correlation; Mine only S1 adapter
+semantics, no crash-atomic move+post. App owner priority human100,
+status50, game10, round robin among ready game keys, FIFO within.
+No globally active game. Already running inference nonpreemptible,
+between-work priority suffices. Status may not get board material.
+
+06.03. Chess creator
+---------------------
+    [NEW] Pack Chess:
+        requires ActivityRequest/Contribution@2,ownGameStorage
+        exports chess.input,chess.material,chess.renderPrompt,
+                chess.response
+        owns board,sideToMove,revision,gameId,generation
+        onActivate: declare "/chess",own scope resolver, binding
+
+    def input(offer):
+        if "/chess" not in offer.text: return NotHandled
+        if exactCommand(offer.text)=="/chess stop":
+            stopOwnedGame(offer.scope); return Handled
+        g=startOrResumeOwnGame(offer.scope)
+        queue.post(moveRequest(g))
+        return Handled
+    def moveRequest(g):
+        return ActivityRequest("chess.move",Chess.owner,g.scope,
+            Chess.material,Chess.response,"Choose one legal move.",
+            correlation=(g.id,g.generation,g.revision))
+    def material(scope,basis):
+        g=ownGame(scope)
+        require basis==(g.id,g.generation,g.revision) and g.active
+        return [("chess.visibleBoard",renderBoard(g.board,g.side)),
+                ("chess.rules","Return e2e4 style source/destination "
+                               "or <stop>; legal current side move.")]
+    def renderPrompt(named,msg):
+        return render([msg,named["chess.visibleBoard"],
+                           named["chess.rules"]])
+    def response(scope,basis,raw):
+        g=ownGame(scope)
+        if basis!=(g.id,g.generation,g.revision) or not g.active:
+            return rejected("stale")
+        if raw=="<stop>": return stopOwnedGame(scope)
+        m=parseExactlyOneSquarePair(raw)
+        if not legalMove(g.board,g.side,m): return invalidNoMove()
+        nextBoard=applyLegalMove(g.board,m)
+        status=gameStatus(nextBoard)
+        r=ChessOutcome(newId(),g.id,g.revision+1,
+                       kind="accepted-move",move=m,status=status)
+        # accepted board and continuation intent, owned by Chess
+        acceptDomainChange(g.revision,{board:nextBoard,
+            revision:g.revision+1,side:otherSide(g.side),
+            continuation:nextMoveOrStatusIntent(status)},r)
+        if status.terminal:
+            acceptTerminalStatusOnce(g,status)
+            queue.post(statusRequest(g,status))
+        else: queue.post(moveRequest(currentOwnGame))
+    def stopOwnedGame(scope):
+        g=ownGame(scope)
+        if not g.active: return existingStopOrNotActive
+        acceptDomainChange(g.revision,{active:false,saved:true,
+                  generation:g.generation+1,continuation:null},
+                  ChessOutcome(newId(),g.id,kind="stopped"))
+        queue.supersedeOwnActivity(g.key)
+        queue.post(statusRequest(g,"Chess stopped; board saved."))
+
+Private chess engine functions incidental. Model plays both sides
+illustratively e2e4 then e7e5 from initial board. Stop via <stop>
+or user /chess stop (NEW Chess, not Mine). queue.supersedeOwnActivity
+NEW scoped owner request: validate exact key/generation, queued
+not eligible, late result not applied, not physical model stop.
+Without queue supersede, Chess handler revalidates, no stale
+mutation but wasted call. New Chess local accepted continuation
+can reconcile unsent request with exact ID/dedup if owner offers;
+do not impose on supplied Mine. Terminal status separate.
+Removal between Runs cancels/unavailable Chess work, Mine
+unchanged, saved Chess own retention.
+
+[DEMO] Mine M1 reveal(1,1) legal -> M2. Before M2, /chess
+-> C1, both ready. Round robin chooses C1 e2e4 -> C2.
+Unrelated "What time is it?" while M2,C2 ready -> high priority
+general prompt/no boards, general output. C2 e7e5 -> C3.
+User /chess stop -> saved board, generation++, C3 superseded,
+Chess status queued, M2 remains. Status inference outside moves,
+then M2 flag(3,3) legal. If C3 already running, discard stale
+result by exact work ID, no driver preemption. No global
+most-recent game. Ambiguous command containing both -> ask,
+not registration priority. [CHECK] wrong kind response, stale
+generation, hidden Mine board not exposed, stop one not other.
+
+06.04. Statistics: accepted outcome availability differs
+--------------------------------------------------------
+New Chess can deliberately publish exact accepted outcomes
+as part local commit. S1 Mine adapter notation
+existingInterpretAndApplyOneMove and branches on internal result
+represent supplied behavior, NOT public callable API; no public
+accepted move receipt schema/stable ID/feed. Do not treat raw
+tag or queue post/status string as proof exactly one accepted
+move. Next continuation may be evidence of successful nonterminal
+behavior under narrow mapping, but no guaranteed unique receipt/
+replay. Closest as-is Stats counts observed attempts/continuation
+requests/status messages AS SUCH, explicit coverage. Exact accepted
+stats unsupported absent actual postaccept evidence and identity.
+
+    [NEW] GameStatistics:
+        requires selected GameOutcomeFeed@1 adapters
+        normalized={producer,gameKind,gameId,receiptId,
+                    acceptedMovesDelta,terminal:"win"|"loss"|"stop"|null}
+        onActivate: register compatible feeds,from-now
+        def observe(ctx,o):
+            require trustedBoundAdapter(ctx,o)
+            if seen(o.producer,o.receiptId): return ack(o)
+            totals=ownTotals(o.gameKind,o.gameId)
+            totals.moves+=o.acceptedMovesDelta
+            if o.terminal: totals[o.terminal]+=1
+            acceptOwn(totals+seen(o.producer,o.receiptId))
+            ack(o)
+    [NEW] ChessOutcomeAdapter:
+        requires Chess accepted feed
+        def onAcceptedChess(r):
+            if r.kind=="accepted-move":
+                emitNormalized(r.id,delta=1,terminal=null)
+            if r.kind=="terminal":
+                emitNormalized(r.id,delta=0,terminal=r.result)
+            if r.kind=="stopped":
+                emitNormalized(r.id,delta=0,terminal="stop")
+
+Chess terminal separate receipt, accepted winning move one move
+plus terminal with separate identity, status inference no count.
+Win/loss relative designated side, draw separate category if
+desired; trace stop. Terminal receipt in same local move commit
+or explicit idempotent followup using accepted continuation,
+not general provider guarantee.
+
+    [CONDITIONAL DELTA] MineOutcomeAdapter:
+        # ONLY if actual provider/creator offers authorized
+        # postaccept typed result and stable accepted outcome ID.
+        def onAcceptedMine(r):
+            require r.provesAcceptedMoveOrTerminal
+            emitNormalized(r.actualReceiptId,
+                delta=1 if r.acceptedMove else 0,
+                terminal=mapExplicitMineOutcome(r))
+
+Additional cooperation absent fixed catalog. Constrained stage
+does not amend Mine; exact stats for both therefore NOT fully
+supported. If actual boundary gives reliable postaccept result
+without stable ID, run-scoped best effort observed-event counts
+conditional, not duplicate-safe/history. Display Chess exact
+covered totals, Mine accepted outcomes unavailable, optionally
+observed attempts. No shared superclass. Invalid inference no
+accepted count, status no extra move. Removal Stats no effect
+on validation/continuation. O receipt/adapter reuse; C typed
+binding direction useful but S1 implementation not fully generic.
+
+===============================================================================
+07. WEATHER AND INDEPENDENT MOVEMENT RULES - TASK D
+===============================================================================
+
+07.01. As-is weather provider vs execution
+------------------------------------------
+[GIVEN new] weather.at(x,y,simulationTime)->clear|rain|storm.
+Weather knows coords/time, no Map mutation. New creator exposes
+cap; actors granted read may consider visible weather. S1 resolvePure
+checks terrain/GM closure/adjacency/group, no weather/points.
+Installing provider alone doesn't change execution. Planner can
+choose not move, another actor ignore; no authoritative rule.
+Post-mutation observer too late.
+
+    [AS-IS] Pack WeatherMoveRules:
+        requires weather.at
+        def advice(unitType,points,dest,t):
+            z=weather.at(dest.x,dest.y,t)
+            return z!="storm" and ...
+        # S1 resolvePure never calls it.
+
+07.02. Explicit rule contract and basis
+---------------------------------------
+Weather independent utility; movement rule creator depends on
+Weather or frozen observations and GameMovementRule schema.
+Type/points/exceptions domain-owned, not Map Unit properties.
+WorldTurn owns resolver/clock, precedence. Pure proposals,
+similar pattern as effects, distinct legality/budget/group semantics.
+
+    [NEW] MovementRule@1:
+        evaluate(MoveCandidate,frozenMovementBasis)
+            -> {denyReasons,pointCostDelta,ruleId,evidenceRef}
+    MoveCandidate={unitAlias,fromXY,toXY,unitType,limited,
+                   remainingPoints,exceptions,turnId}
+    MovementBasis={worldBasisId,T,unitDomainDataRevision,
+                   weatherByCell,weatherObservationIds,
+                   selectedRuleVersions}
+    # base cost1 if limited, zero bookkeeping for unlimited;
+    # additive nonnegative deltas; deny dominates; owner checks
+    # cost availability after sum. Exceptions domain-authorized.
+
+    [NEW] Weather exports weather.at as supplied.
+    [NEW] WeatherMovementRule:
+        requires weather.at,MovementRule@1
+        exports observe(cells,T),evaluate(candidate,basis)
+        def observe(cells,T):
+            results={}
+            for xy in unique(cells):
+                z=callOutcome(weather.at(xy.x,xy.y,T))
+                if not z.ok: return RequiredBasisUnavailable(xy)
+                require z.value in ["clear","rain","storm"]
+                results[xy]={weather:z.value,observationId:newId(),T:T}
+            return results
+        def evaluate(c,basis):
+            z=basis.weatherByCell[c.toXY]
+            if z.weather=="storm" and c.unitType=="ordinary-land" and
+               not c.exceptions.stormTravel:
+                return {denyReasons:["storm-entry"],pointCostDelta:0,
+                        evidenceRef:z.observationId}
+            if z.weather=="rain" and c.limited:
+                return {denyReasons:[],pointCostDelta:1,
+                        evidenceRef:z.observationId}
+            return {denyReasons:[],pointCostDelta:0,
+                    evidenceRef:z.observationId}
+
+No weather version/persistence guarantee. Observe once per
+relevant cell at T, freeze values; owner selects exact observations
+as authoritative rule basis for resolution. Same T repeated query
+may differ; don't pretend provider snapshot. For small map choose
+all relevant cells at turn start before NPC planning, coordinator
+only. Alternative lazy destination queries after seal may make
+planning weather stale; exact execution basis still owner.
+Failure required cell -> pause, no default clear. IDs owner
+observation IDs, not provider revision. Simulation clock not Time.
+
+    [DELTA] WorldTurn.freezeBasis:
+        b=oldFrozenMapAndTerrain()
+        b.unitDomainData=copyOwnedTypesAndPointBudgets()
+        if WeatherRule selected:
+            w=WeatherRule.observe(allRelevantMapCells(b),b.T)
+            require w.ok # required configured law
+            b.weather=w.values
+            b.ruleVersions=selectedRulesManifest
+        return b
+    [DELTA] project(b,actor):
+        v=oldActorSpecificView(b,actor)
+        if weatherRuleSelected:
+            v.weather={xy:b.weather[xy].weather
+                       for xy in allowedVisibleCells(v)}
+        return v
+
+No player full weather map or hidden destination counts/actor
+plans; only visible cells. Weather itself coordinates/time only;
+not unrestricted actor query grant if hidden info. Companion LLM
+gets projected view, not full basis. Planning optional use,
+execution mandatory selected rule.
+
+07.03. Resolver delta before final occupancy
+--------------------------------------------
+    [DELTA] replace S1 resolvePure R2:
+        for m in moves:
+            baseLegal=oldFromAdjacentExistsAndNotGMClosed(m,b)
+            c=makeMoveCandidate(m,b.unitDomainData)
+            deny=[] if baseLegal else ["base-or-GM-rule"]
+            cost=1 if c.limited else 0
+            for r in selectedMovementRules:
+                z=checkedCall(r.evaluate,c,projectRuleBasis(b,r))
+                deny+=z.denyReasons
+                cost+=z.pointCostDelta if c.limited else 0
+            if c.limited and cost>c.remainingPoints:
+                deny+=["insufficient-movement-points"]
+            decisions[m.id]={allowed:not deny,cost:cost,reasons:deny}
+        for group in declaredGroups:
+            if allOrStay(group) and anyDenied(group):
+                for m in group:
+                    decisions[m.id].allowed=false
+                    decisions[m.id].reasons += ["group-held"]
+        final=copy(b.positions); pointChanges={}
+        for m in moves: # unique unit validated
+            if decisions[m.id].allowed:
+                final[m.unit]=m.toXY
+                if limited(m.unit):
+                    pointChanges[m.unit]=-decisions[m.id].cost
+        occupants=groupByXY(final)
+        # OLD R4/R5 on final proposed occupancy, not intent:
+        attacks=resolveCellAttacks(occupants,seal)
+        encounters=discoverEncounters(occupants,seal)
+        offers=discoverApprovedActualApproaches(final,decisions)
+        return Proposal(final,decisions,pointChanges,attacks,
+                        encounters,offers,exactRuleBasis=b.id)
+
+GM closure and storm denials union, no last override. Rain adds
+one to base1; not unspecified multiply all other results. Further
+precedence e.g. exemptions explicit owner phase/new version.
+Group all-or-stay after all legality/cost; held no points.
+Budget per simulated tick configured domain data, replenish
+separate policy. Actual cost deducted on accepted tick, not
+proposal/denied/failed. If Map apply partially succeeds before
+local accept, record actual known moves/point obligations,
+freeze clock attention, no atomic rollback. Actual remove/append
+and Unit.battle tail unchanged. Only encounters from recomputed
+final occupancy; >2 hostile groups unresolved as S1, not platform
+automatic. Poison rule section02 if composed, after actual Map
+effects then local HP/clock/points accept. No posthoc mutation veto.
+
+[DEMO] Required original clear-weather scenario unchanged:
+P0 player, P2 bandits, both allowed P1, P0 empty assassin attack
+empty, encounter P1, GM group held as before.
+Weather sample independent:
+  P0 player limited points2, P1 rain, P2 bandits points1.
+  Both intend P1. Player cost2 allowed; bandit cost2 insufficient
+  stays P2. Government g1 intends (3,1) storm (may also GM close),
+  g2 (4,1) clear; ordinary land g1 prohibited, all-or-stay
+  both hold, no points spent. Companion isolated west move clear.
+  Assassin target P0 empty since player moved; no player/bandit
+  co-location at P1, formerly anticipated encounter NOT queued.
+  Final occupancy recomputed after denial.
+  Alternative player1 stays P0, bandits2 allowed P1, assassin
+  targets occupied P0, different encounter per S1 explicit cell
+  attack rule, no stale P1 pair. Actual approved moves mutate Map;
+  known success then deduct cost/advance/introduce only actual
+  discovered encounters under FIFO.
+Weather provider alone no behavior change. Rule independent for
+compatible games with selected schema. Absent rule -> base law
+only if App explicitly chooses; mandatory storm/rain law missing
+blocks turn/activation. Actor authors no change for execution,
+may choose weather-aware plans. WorldTurn author changes basis/
+projection/resolver, not Map. [CHECK] permutation arrival/rule
+order, group failure, no points denied, hidden visibility, failure,
+partial map attention, changed encounter. ORIG pure reducer
+helps localize delta, S1 no prior rule binding.
+
+===============================================================================
+08. DOCUMENT ANALYSIS AND EXPORT - TASK E
+===============================================================================
+
+08.01. Entity Extraction: strongest genuinely existing extension
+----------------------------------------------------------------
+S1 PageTextBroker.need/getResult already public demand contract,
+late registration and exact result reuse. New Entity author uses
+without changing extractor/Broker/index/translate/summary. Needs
+App grant and basis manifest (retained open return, not invent
+getBasis public API; S1 acknowledged shorthand). New result type
+with exact source IDs, candidates not facts.
+
+    [AS-IS+NEW] Pack EntityExtraction:
+        requires PageTextBroker.need/getResult,own result store
+        exports entities.start(basisManifest,pageNumbers)
+        exports entities.result(entityResultId)
+        registers "entities.page"
+        def start(ctx,b,numbers):
+            req=newId(); require subset(numbers,b.pageNumbers)
+            acceptOwn({req:{basis:b.id,expected:numbers,slots:{}}})
+            broker.need(b.id,numbers,endpoint("entities.page"),req)
+        def page(ctx,req,key,resultId):
+            r=broker.getResult(resultId); e=ownRequest(req)
+            require r.key==key and key.basis==e.basis
+            if slotAlreadyAccepted(req,key,resultId): return
+            if r.status!="ok":
+                return acceptOwn(slotUnavailable(req,key,resultId))
+            candidates=recognizeNamesAndDates(r.text)
+            z={id:newId(),basis:key.basis,page:key.page,
+               sourceResultId:r.id,algorithmVersion:"entities-r1",
+               candidates:[{kind:c.kind,text:c.text,
+                            start:c.start,end:c.end} for c in candidates]}
+            acceptOwn({z.id:z,slot(req,key):z.id})
+            if allExpectedSettled: acceptOwn(coverageSummary(req))
+
+Empty successful -> zero candidates covered, unavailable not empty.
+No wait translation/mutate page, no claim actual names/dates true
+or OCR correct. New output access scoped. [DEMO] Late install
+B1 page2 R2 retained, need2/7/50 -> same R2/R7/R50, no new OCR.
+R7 "" -> zero candidates, R2 "Alice ... 12 May" illustrative,
+offsets exact, R50 unavailable -> coverage gap. If prior
+retention evicted result, terminal slot may reference lost data;
+no claim reused. Closest as-is getResult error/unavailable.
+Small explicit Broker delta: terminal slot retention status, need
+delivers Unavailable(retention-gap,oldResultId) rather than
+dangling ref. Never create different text under same ID.
+If stable live Page ref and authorized new attempt, new result
+identity and basis compatibility explicit; if no stable source,
+new open B2, no claim same revision. Old exact IDs not overwritten.
+Retention without demands not guaranteed. Entity absence no effect.
+G/O shared demand genuinely reusable, no new central "entity stage".
+
+08.02. Privacy analysis: exact material and scope
+-------------------------------------------------
+As-is Privacy can request page text as Entity. But index/
+translation/summary outputs own stores, not public generic
+export catalogue. No private access by platform magic. Page text
+export only existing Broker getResult with authorized demand.
+Derived results need explicit output read contracts from producers,
+new compatible exports, not all state. New Entity offers from
+start. Index query hits/coverage not full snapshot; export index
+requires specific selected snapshot contract. No mandate expose all.
+
+    [DELTA] selected producers opt-in read:
+        translation.readAccepted(translationResultId)->Artifact
+        summary.readAccepted(summaryResultId)->Artifact
+        entities.result(entityResultId)->Artifact (new)
+    Artifact={id,producer,kind,exactContent,contentEncoding,
+              sourceManifest,acceptanceDisposition,coverage,
+              derivationVersion}
+    # authorized immutable accepted value/ref; App supplies
+    # selected IDs or opt-in scoped result manifest.
+
+Old consumers unchanged; producers need small explicit public
+mapping from accepted receipt. If not offered, inaccessible
+result cannot included. Privacy analyze exact material actually
+exported, not OCR findings automatically cover translated/
+summarized text; derivation introduces/recombines metadata etc.
+Entity findings may inform but not mandatory algorithm.
+Choose exact final payload including metadata and recipient
+context as object. Source basis exact IDs even if text equal
+across revisions. No OCR correctness claim.
+
+    [NEW] Pack PrivacyAnalysis:
+        exports privacy.evaluate(AnalysisRequest)->Findings
+        owns policy version and finding records
+    AnalysisRequest={analysisId,policyId,policyVersion,
+                     recipientClass,materialId,exactPayload,
+                     sourceManifest,contentDigest}
+    Findings={id,materialId,contentDigest,sourceManifest,
+              policyVersion,recipientClass,
+              status:"allow"|"deny"|"unavailable",reasons}
+    def evaluate(req):
+        require grantForExactMaterial(req) and policyMatches(req)
+        require digest(req.exactPayload)==req.contentDigest
+        candidates=recognizeRestrictedFragments(req.exactPayload)
+        deny=[c for c in candidates if policyProhibits(c,req.recipientClass)]
+        status="deny" if deny else "allow"
+        if analysisIncompleteOrPolicyUnavailable: status="unavailable"
+        z=Findings(newId(),req.materialId,req.contentDigest,
+             req.sourceManifest,req.policyVersion,req.recipientClass,
+             status,safeReasonCodes(deny))
+        acceptOwn(z); return z
+
+Actual recognition algorithm incidental; configured decision
+not proof no private fact or OCR correct. Local evaluation, no
+leak to external classifier. Scope recipient/policy version,
+exact payload/manifest IDs. R2 allow not automatically T2;
+could establish domain preservation proof, not supplied,
+choose exact payload analysis. Changed selection/serialization/
+redaction/destination/policy -> new analysis. No broad access
+by install. Internal page analysis optional; Export requires
+actual payload analysis. Index internal granted scope not blocked.
+
+08.03. Export: gate at actual Notification action
+-------------------------------------------------
+    [NEW] Pack Export:
+        requires selected producer read caps,PrivacyAnalysis,
+                 notification.send,UserApproval if configured
+        owns export intent,exact selected artifact manifest,
+             final payload,approval,delivery attempt
+        onActivate: require privacy binding and authorized
+                     external recipient class grant
+    def prepare(ctx,selection,recipient):
+        artifacts=[]
+        for s in selection:
+            a=call(boundReadCapability(s.producer),s.resultId)
+            if unavailable: return decline("selected result unavailable")
+            require a.id==s.resultId and authorizedAcceptedResult(a)
+            artifacts+=copy(a)
+        payload=serializeExactExport(artifacts) # include metadata as chosen
+        e={id:newId(),manifest:[exactArtifactBasis(a) for a in artifacts],
+           payload:payload,digest:digest(payload),recipient:recipient,
+           recipientClass:trustedRecipientClass(recipient),
+           policyVersion:currentPrivacyPolicy}
+        acceptOwn(e.with(phase="await-privacy"))
+        submit("privacy.evaluate",AnalysisRequest(e),
+               receiver="export.privacyResult",correlation=e.id)
+    def privacyResult(ctx,id,z):
+        e=ownExport(id)
+        require exactAuthorizedFinding(z,e.id,e.digest,e.manifest,
+                                       e.policyVersion,e.recipientClass)
+        if z.status!="allow":
+            return acceptOwn(e.with(phase="declined",finding=z.id))
+        acceptOwn(e.with(phase="approved",finding=z.id))
+        post("export.publish",id)
+    def publish(ctx,id):
+        e=ownExport(id)
+        require e.phase=="approved" and stillAuthorizedRecipient(e)
+        require actualSelectedPolicyVersion==e.policyVersion
+        require exactApprovedDigestAndManifest(e,e.payload)
+        # changed -> reprepare/re-evaluate, not silent publish
+        a=recordAdmittedPublication(e)
+        try:
+            j=notification.send(e.recipient,e.payload)
+            keepLiveJob(a,j)
+            watchJob(j,endpoint("export.delivery",id,a.id))
+        except Error as err:
+            return attention(id,"delivery may have occurred",err)
+    def delivery(ctx,id,attempt,z):
+        require exactAttempt(id,attempt)
+        if z.success:
+            acceptOwn(exportReceipt(id,"provider-confirmed",z))
+        else:
+            acceptOwn(exportReceipt(id,"delivery-unknown-or-failed",z))
+
+Actual Notification signature; no external tx/dedup key. Exact
+payload/destination approval at actual entry, queued policy
+change reject/re-evaluate. If other Pack granted unrestricted
+Notification for protected data, cannot guarantee no bypass;
+selected grants restrict external publication to trusted gated
+owners. Privacy observer alone too late. Once sent no undo,
+success not human read, error may still deliver, no blind
+retry. Missing/failure privacy decline, no send. User rejection
+also no publish if selected. If prior producer retention lost
+after exact payload frozen, may export retained payload if
+policy permits; if payload missing cannot reconstruct under
+same digest. Partial/redacted export selected and analyzed as
+actual content, no reuse of prior finding.
+
+[DEMO] B1 R2, E2 entity, T2 translation selected. R2 finding
+allow not enough for T2/E2. X1 payload names/dates prohibited,
+F1 deny exact digest -> declined, zero send; index complete/
+searchable. User selects redacted/new payload X2, new digest,
+Privacy allow v1, publish revalidates, notification.send starts
+Job; success provider-confirmed not read. Error unknown,
+no retry. Entity late demand reused retained data. Privacy
+internal optional, required Export dependency. Remove Entity
+leaves index/translation/summary; remove Privacy blocks
+covered export. [CHECK] same text/different basis, changed
+payload, missing policy, stale finding, lost retention,
+no extra extraction retained, deny no send, unknown delivery.
+
+08.04. Burden
+--------------
+S1 material demand genuinely passes extension without changing
+extraction workflow. New author knows PageTextResult, not
+other consumers. Need public accepted derived read and publication
+authority. Privacy domain decision about exact material/recipient/
+policy, not extraction success. O/G material/receipt reuse.
+Optional analysis vs required release policy distinct. Creator
+burden small for Entity, substantial for export authority and
+retention. No supplied provider changed.
+
+===============================================================================
+09. HOST RESOURCE POLICY AND USAGE OBSERVER - TASK F
+===============================================================================
+
+09.01. As-is policy already exists, not arbitrary plugin
+--------------------------------------------------------
+S1 07.01/07.03 Host broker selected policy, authenticated App/Run,
+class grant, capacity1, chooseReady interactive-first with burst3.
+Operator can configure existing policy as-is:
+
+    [AS-IS] Host:
+        bind A.llm.infer and D.llm.infer to same broker/resource
+        grants A interactive,D batch
+        capacity=1,hostSelectedPolicy=interactiveFirstBurst3
+    # existing chooseReady selects oldest batch after3 interactive
+    # admissions if batch waiting; driver only prompt/options.
+
+Creator class request, Host validates max allowed (S1 reject
+unauthorized interactive, not trust). Meets preference. But
+independent ResourcePolicy Pack cannot install arbitrary chooser:
+S1 chooseReady inline, no plugin ABI/permission. If operator
+wants new component, small explicit Host interface. Host retains
+physical claim, policy selects candidate only, no cancellation.
+No second server in F probe.
+
+    [NEW] Host PolicySelector@1:
+        ReadyView={resourceId,epoch,candidates:[
+            {opaqueRequestId,appClass,authorizedWorkClass,
+             admissionSequence,readySince}],fairnessState}
+        -> Choose(opaqueRequestId,viewEpoch)
+        # no prompt/options/response/domain data
+    Pack InteractiveResourcePolicy (or Host config library):
+        exports policy.choose
+        def choose(v):
+            batch=oldest(v.candidates where class=="batch")
+            inter=oldest(v.candidates where class=="interactive")
+            if batch and v.fairnessState.interactiveBurst>=3:
+                return Choose(batch.id,v.epoch)
+            if inter: return Choose(inter.id,v.epoch)
+            return Choose(oldest(v.candidates).id,v.epoch)
+
+    [DELTA] Host broker.chooseReady:
+        v=buildAuthorizedReadyView() # authenticated classes/grants
+        if optionalPolicy absent: return builtInFifoOrS1Default(v)
+        z=boundedCallSelectedPolicy(v)
+        if failed or z.id not in v.candidates or z.epoch!=v.epoch:
+            recordPolicyFailure()
+            return safeDefault(v)
+        return exactReadyRequest(z.id)
+
+Host final eligibility and fairness. Fallback deterministic FIFO
+or selected S1 built-in, not privilege grant. Host enforces burst
+bound even if selector malicious/buggy: actual admissions count,
+oldest eligible batch after3 while waiting; reset when none
+waiting, canceled/not-ready not block. Progress conditional
+resource eventually idle, not absolute latency. Pure bounded
+selector on copied snapshot outside lock, revalidate epoch and
+eligible candidate under lock, retry/fallback if changed.
+Actual claim/durable admission S1. May be Pack if platform
+Host-owned activation/grant scope exists, not ordinary App
+Pack implicitly accesses all Apps; or Host policy library.
+Explicit new boundary, not current runtime guarantee.
+Optional absence leaves default. No domain knowledge of move/
+conversation/summary. App priority B/C separate from Host.
+
+[DEMO] D1 batch admitted, D2/D3 queued; A1 interactive arrives,
+waits. D1 success/physical release -> A1 next. A2/A3 if ready
+may follow until burst3, then D2 before A4. If D2 already
+admitted A4 cannot preempt. Cancel queued D3 -> not entered.
+Cancel admitted only semantic discard, claim retained until
+physical completion/cleanup. Driver receives no priority or stop.
+Bypass/unknown cleanup limitations unchanged.
+
+09.02. Usage observer: metadata evidence, no content
+-----------------------------------------------------
+As-is S1 private intent/attempt/result/claim; ordinary App
+observes own request/result, separate observer no public feed.
+Generic all-trace access inappropriate. Add strict projection
+of actual broker transitions, not domain callback.
+
+    [DELTA] Host InferenceUsageEvidence@1:
+        event kinds:
+          RequestAccepted {appId,runId,logicalId,class,sequence}
+          RequestNotAdmitted {key,reasonCode}
+          AttemptAdmitted {key,attemptId,resourceId}
+          ProviderEntered {key,attemptId}
+          ProviderOutcomeObserved {key,attemptId,outcomeKind}
+          AttemptOutcomeUnknown {key,attemptId,reasonCode}
+          ResourceCleanup {attemptId,state}
+        # unique event IDs, no raw text/options or content digest
+    def projectUsage(privateEvent,grant):
+        require permittedApp(grant,privateEvent.appId)
+        return strictSchemaAllowlist(privateEvent,fieldsForUsageKind)
+    # emit actual enqueue/admit/entry/return/error/cancel;
+    # don't call observer in admission lock.
+
+    [NEW] UsageObserver:
+        requires Host.usageFeed read grant selected Apps
+        onActivate: register scope/from-now or retained
+        def observe(ctx,e):
+            require boundHostUsageEvidence(e)
+            if seen(e.eventId): return ack(e)
+            row=ownUsage[e.appId]
+            if e.kind=="RequestAccepted": row.requests+=1
+            if e.kind=="RequestNotAdmitted": row.notAdmitted+=1
+            if e.kind=="AttemptAdmitted": row.admittedAttempts+=1
+            if e.kind=="ProviderEntered": row.enteredAttempts+=1
+            if e.kind=="ProviderOutcomeObserved":
+                row.observedOutcomes[e.outcomeKind]+=1
+            if e.kind=="AttemptOutcomeUnknown": row.unknown+=1
+            acceptOwn(row+seen(e.eventId)); ack(e)
+
+Counts logical requests distinct from physical attempts. Same
+logical request dedup existing receipt, not second count.
+Observed success/error distinct, completed inference only
+actual provider outcome semantics, not queued/admitted/canceled.
+Uncertain physical error count observed error and unknown cleanup,
+not success. Unknown later observed same attempt: maintain exact
+per-attempt status plus event counts, compute completed attempts
+as unique observed terminal results, not sum duplicate event types.
+Report coverage start/gaps, not lifetime total late join.
+No arbitrary error strings (may contain prompt); sanitize codes.
+No token counts supplied, don't invent compute time; optional
+observed wall duration not model time. App identity authenticated
+binding. Observer cannot choose admission/cancel. Failure/absence
+doesn't stop ordinary execution; bounded metadata/due/gaps,
+no lock-block. Mandatory audit separate contract not asked.
+[DEMO] D3 logical requests, two admitted and one canceled queued:
+requests3, admitted2, notAdmitted1. D1 success, D2 returned error
+unknown physical: observed success1/error1, cleanupUnknown1,
+not three completions. A1 own success separate; equal local IDs
+distinct. Removal no policy change. [CHECK] grant scope, no
+content even errors, queue not completion, optional failure
+fallback, late result not release wrong claim, fairness.
+Host-owned components or Pack with explicit Host scope; App
+business queue different. Original O admission survives;
+new selector ABI and evidence projection explicit.
