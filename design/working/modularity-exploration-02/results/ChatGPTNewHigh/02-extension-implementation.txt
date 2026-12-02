@@ -1,0 +1,820 @@
+===============================================================================
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2 - STAGE 2
+===============================================================================
+
+Status: INCOMPLETE WRITE - NON-AUTHORITATIVE CONSTRAINED EXPLORATION
+Analyzer: ChatGPTNewHigh
+Date: 2026-12-02
+Repository: Tertalis/Tertalis, integration
+Read basis: 75bd439284ebd28ecf9e474c2c6a15958f7b2df5
+
+The task is to extend the actual Stage 1 pseudocode, not a retrospectively
+generalized version. First demonstrate what a new creator can do with
+existing public contracts. Then explicitly amend missing integration
+contracts. The supplied Packs are fixed. No runtime implementation,
+tested guarantee, accepted platform design or migration is proposed.
+
+Sources (exact blobs):
+file: design/working/modularity-exploration-02/00-assignment.txt
+9cab0d2d7518e5ed688d80675223cc061583d110 (draft 1)
+file: design/working/modularity-exploration-02/01-existing-packs.txt
+c5d93077293a1af413d3ac419015dc065b4438e4 (draft 1)
+file: design/working/modularity-exploration-02/02-core-tasks.txt
+c321db8f30b562c44852ed65b1138b3fba13cc25 (draft 2)
+file: design/working/modularity-exploration-02/03-extension-tasks.txt
+4ff745dd746999a7c33eb2032bfb591160d70bc2 (draft 3)
+file: design/working/modularity-exploration-02/results/ChatGPTNewHigh/01-core-implementation.txt
+e2e12deec2d6cf7ae1510536f62fd24b151f92a5 (3619 lines)
+Stage 1 commit: 0b0ef18cf191f11188723aef4a62ee807f41d5b2
+file: design/working/processing-orchestration-scenarios-01-ChatGPTNewHigh.txt
+f79661c31e4e58d901a6d4c6a3d022a7dfd2e069
+Initial proposal commit: a0b10fd155c0ea91833dd1aa0ec74e7749b48d52
+
+Notation:
+[S1] Actual prior pseudocode or public agreement.
+[ORIG] Initial analysis, not necessarily exercised in Stage 1.
+[GIVEN] Fixed supplied contract.
+[AS-IS] New creator code using existing public surfaces only.
+[NEW] New Pack or contract.
+[DELTA] Explicit amendment to prior code, composition or mechanism.
+[ASSUME] Material conditional prerequisite.
+[DEMO] Illustrative trace, not executed.
+[LIMIT] Unsupported guarantee or unresolved contract.
+[CHECK] Proposed architectural check, not executed.
+
+All API notation is illustrative except given signatures. See S1 section
+01 for call, submit, acceptOwn, endpoint, step, watchJob, mediation, queue,
+and uncertain external effects.
+
+===============================================================================
+01. BASELINE AUDIT AND METHOD
+===============================================================================
+
+01.01. What really exists
+------------------------
+Initial analysis compared L (small authority kernel + owner programs),
+O (owner-centered operation/obligation runtime), G (bounded declarative
+participation) and E (event/branch based authority). S1 exercised L and O,
+some G, no replacement of provider authority by E. S1 ADD-01..07
+concretized object/callback bridge, typed queue/work binding, effect
+attempts, result demand broker, Host inference admission, domain authority
+agreements, outcome-connection selection. Hypothetical facilities, not
+claims about installed runtime. No universal pipeline selected.
+
+- A: Battle reads base fields, owns choices, computes damage, hands turn
+  patch to CharacterParty. The latter can accept local HP/cursor/capture
+  in an expressly shared domain scope. TradeCraft privately calculates
+  price, settles stock/payment, hardcodes one craft recipe. Operation
+  receipts and Party battle receipts are evidence, not public feeds.
+  Wallet, Inventory and Map immediately mutate their own authority.
+  No beer-drink action.
+- B: sequential prepare calls fixed TimePrompt and renderers. Optional
+  selected-slot collector in S1 03.02 exists, but no final authorization
+  gate. Full prompt in, full response out. JSON interpreter, sometimes
+  waits for Speech. No accepted-undertaking feed or stream.
+- C: registerInputParticipant and bindActivity exist, but actual
+  executeActivity and inferenceReturned have literal branches for
+  minesweeper.move, assistant.status and default assistant. Scope and
+  game scheduling assume one current game scope. No generic outcome feed.
+- D: resolver hardcodes event/legality/group/movement/occupancy sequence.
+  Actor plan contract extensible for actors with existing intent types,
+  not new rules. Map lacks transaction. WorldTurn accepts clock and
+  projection after actual effects; encounters deferred. No public tick feed.
+- E: PageTextBroker already exports open, need, getResult, cancelDemand.
+  Exact immutable results by value, terminal demand handoff and
+  independent consumer policies designed. Derived outputs not publicly
+  enumerated by a general catalogue.
+- F: broker already has App/Run, authenticated class grant, capacity,
+  chooseReady with interactive preference and burst limit, exact attempt
+  correlation. No public independent selector ABI/usage feed, no
+  running model cancellation.
+
+Original analysis proposed durable outcome relationships, but this does
+not prove S1 producers published semantic receipts or registered them.
+No arbitrary access to another Pack's state or right to insert code in
+another creator's domain decision. acceptOwn does not automatically
+publish everything. A successful capability call does not prove a
+purchase. A typed work envelope is not a pluggable algorithm.
+
+01.02. Explicit accepted receipt agreement (new)
+-------------------------------------------------
+Several probes need accepted outcomes. Introduce a narrow NEW producer
+contract using O, not universal observation of all private state.
+
+    AcceptedFeed<T> owned by specific producer:
+        register(sinkEndpoint, authorizedFilter, startPolicy)
+            -> {registrationId, coverageStart}
+        read(receiptId) -> scoped immutable T
+        acknowledge(registrationId, receiptId)
+        # optional retained replay, not default global history
+
+Producer's own accepted record contains typed receipt and identity.
+For new local-domain state it may store state + receipt in same scope.
+For opaque effects, receipt describes observed effects and owner's chosen
+settlement, not rollback of them. Separate delivery can fail without
+changing receipt.
+
+    def register(ctx, filter, endpoint, start):
+        require grantedReceiver(ctx,filter,endpoint)
+        # serialized with accept in producer lane
+        r=newRegistration(ctx.caller,endpoint,filter)
+        boundary=lastAcceptedReceiptSequence()
+        acceptOwn(r.with(start=boundary+1, coverage="from-now"))
+        if start=="retained-history":
+            # if enabled, select actual retained receipt interval;
+            # report gaps, register due notices before posting
+            registerRetainedReplay(r,boundary)
+        return actualRegistrationReceipt(r,boundary)
+
+    def acceptDomainChange(expected,changes,typedOutcome):
+        receipt=newReceipt(typedOutcome,nextSequence)
+        due=[(r.id,receipt.id) for r in activeRegistrations
+             if permits(r,receipt) and matches(r,receipt)]
+        acceptOwn(expected,changes+receipt+due)
+        # only AFTER authoritative disposition confirmed:
+        for d in due: post("feed.deliver",d)
+        return confirmedReceipt
+
+    def deliver(registrationId,receiptId):
+        r=liveAuthorizedRegistration(registrationId)
+        if not r: return "revoked"
+        post(r.endpoint,receiptId,scopedProjection(r,receiptId))
+        # retain due until ack or explicit coverage-gap policy
+
+    def consumerAccept(rid,view):
+        if alreadySeen(rid): return acknowledge(...)
+        acceptOwn(progressChanges(view)+seen(rid))
+        post("feed.acknowledge",registrationId,rid)
+
+No live ctx retained (S1 01.03). Ack proves durable acceptance only if
+persistence established, otherwise run-scoped best effort. Register/check
+race settled by serialized producer admission, delivery may duplicate.
+Retention real obligation: bounded retention + explicit coverage gaps,
+not indefinite blocking of unrelated domain mutations for optional
+observer. Lost coverage not invented history. Producer or trusted
+adapter must actually know outcome; subscriber cannot infer from generic
+trace. O distinction between observed/accepted/delivered concretized.
+Not all producers must implement feed; query can suffice.
+
+For required pre-action participation, select domain operation whose
+caller owns policy and checks response before effect admission. Pure
+transforms operate on copied values, explicit merge; no arbitrary
+mutation. For local atomicity use express shared scope as in S1, not
+cross-provider transaction. Required collaborator failure rejects
+covered operation; optional absence defined per domain. Installation
+between Runs only. No assumed hot reload or binary compatibility.
+
+===============================================================================
+02. STATUS EFFECTS - TASK A AND THE WORLD CLOCK
+===============================================================================
+
+02.01. As-is attempt
+--------------------
+    [AS-IS] StatusEffects:
+        requires party.character
+        def displayStats(id):
+            c=party.character(id)
+            return computeEffective(c,ownEffects(id))
+
+A UI may display this if granted capability. Battle.begin still sorts
+c.speed, attackDamage uses c.attack/t.defence, choices/perform ignore
+table. party.applyDelta cannot turn these reads into virtual stats;
+overwriting base values unacceptable. No Battle turn-completed public
+callback. Buying beer not consumption; count decrease doesn't identify
+cause. WorldTurn clock private, no poison hook. Wall alarm not clock.
+Integrated effects impossible as-is; advisory Pack possible. No
+replacement Battle needed if owner agrees to specific new seams.
+
+02.02. New domain agreement and ownership
+-----------------------------------------
+    [NEW] Consumables:
+        requires inventory.get, character authorization
+        exports drinkBeer(characterId,requestId)
+        exports consumedFeed<ConsumptionReceipt>
+    [NEW] StatusEffects:
+        requires compatible RuleContract and scoped character view
+        provides effect.rules@1
+        exports effect.introduce(id,kind,source,instanceId)
+        owns effect records and optional effect.view
+    [DELTA] App Game:
+        select optional EffectRules=[StatusEffects,...compatibleRules]
+        bind CharacterParty.turnRules and Battle.stats/actionRules
+            to same exact rule manifest
+        grant selected participants necessary character view and
+            proposal authority for own effect namespace only
+        bind consumption -> effect admission
+        if compatible simulation game: bind WorldTurn clock rule
+
+Choose explicit shared game-domain acceptance scope for NEW local HP,
+cursor and effect substore, compatible with S1 A's conditional shared
+CharacterParty/Battle scope. Effect author owns semantics and records;
+domain owner validates/commits combined patch. No arbitrary character
+writes. This is a new cooperation agreement, not automatic. Separate
+authority alternative: accepted receipt + required progression barrier,
+no atomic HP/counters; failure pauses with partial effect. S1 A/D
+separate examples, combining them explicitly new.
+
+    StatModifier={providerId,instanceId,stat,add}
+    RuleView={characters,effectsByProvider,phase,actorId,
+              turnId,battleId,revision}
+    RuleResult={modifiers,forbiddenActions}
+    AfterTurnPatch={effectChanges,hpDeltaByCharacter,
+                    basisRevision,sourceRuleId}
+    statAndActions(view,characterId) -> RuleResult
+    afterTurn(view,actionReceiptDraft) -> AfterTurnPatch
+    afterTimeAdvance(view,clockReceiptDraft) -> AfterTurnPatch
+
+Owner validates schema, finite integer deltas/bounds, source grant,
+exact basis. Rule trusted only for explicit semantics. Sum valid
+additive deltas against immutable base, clamp once 0..20 for these
+stats; union forbidden actions. HP not clamped below zero, healing
+cap as before. Multiple contributors don't overwrite base or each
+other. Multipliers/override precedence require another explicit rule
+version; reject unsupported modifier instead of registration-order
+override. Clock receives proposed accepted T->T+1, not every step.
+These are domain contracts, not global platform hooks.
+
+02.03. Actual drinking
+----------------------
+    def drinkBeer(ctx,id,requestId):
+        require authorizedCharacterAction(ctx,id)
+        op=ownedOrNewDrink(requestId,id,beer)
+        inv=inventory.get(id)
+        if stock(inv,beer)==0: return reject(op,"no beer")
+        n=step(op,"consume-beer",inv.remove(beer,1))
+        # unknown provider effect -> attention as S1, no proof.
+        if n!=1: return reject(op,"not consumed")
+        # Action semantics define known removal as drinking.
+        r=ConsumptionReceipt(op.id,id,"beer",quantity=1,
+                             disposition="consumed")
+        return commitConsumed(op,r)
+
+    [NEW] commitConsumed(op,r):
+        patch=selectedConsumptionRule.onConsumed(r)
+              if selected else emptyPatch
+        acceptOwnedDomainChanges(r,patch,opDone)
+        publish accepted consumption receipt after accept
+    [NEW] StatusEffects.onConsumed(r):
+        if r.itemKind=="beer" and r.quantity==1:
+            return upsertOwnEffect(r.character,"Drunkenness",
+                                   turnsRemaining=2,source=r.id)
+
+Actual Inventory removal authoritative even if local commit fails.
+Known persisted result resumes local receipt/effect acceptance, not
+second remove. Unknown removal no confirmed drink/effect, attention.
+No atomic Inventory+effect. Configured Drunkenness mandatory for this
+drink -> before battle schedule wait for actual introduction.
+Separate effect scope alternative: receipt then required introduction
+with explicit unsettled drink state and admission barrier, not optional
+observer. With optional provider absent, beer consumption returns
+receipt without effect only when composition explicitly permits it.
+Missing required rule is activation failure. Purchase/request/failed
+remove not drinking. Consumption feed may count drinks independently.
+
+02.04. Effects and Battle amendments
+-------------------------------------
+Effects keyed character/kind/instance. Drunkenness/Bleeding nonstacking
+within provider (refresh), Adrenaline conditional trait, Poison persists
+until explicit cure/removal, Exhaustion two own turns unless authorized
+grant specifies otherwise. Bleeding introduced by authorized scenario/
+weapon rule, not every attack. Introduction validates source.
+
+    def introduce(id,kind,source,instance):
+        require authorizedSource(ctx,kind,id)
+        if introductionSeen(instance): return receipt(instance)
+        record=match kind:
+            Bleeding: {remainingApplications:3}
+            Adrenaline: {conditional:true}
+            Poison: {damagePerTick:1}
+            Exhaustion: {remainingTurns:2}
+        acceptEffectIntroduction(id,record,source,instance)
+
+    def statAndActions(view,id):
+        c=view.characters[id]; es=view.effectsByProvider[me,id]
+        mods=[]; banned=set()
+        if es.drunkenness.remaining>0:
+            mods += [mod("defence",-2),mod("speed",-3)]
+        if es.adrenaline and 1<=c.hp<=5:
+            mods += [mod("attack",+3)]
+        if es.exhaustion.remaining>0:
+            banned.add("attack")
+        return RuleResult(mods,banned)
+
+    [DELTA] Battle.effective(view,id):
+        c=view.characters[id]
+        rs=[checkedCall(r.statAndActions,project(view,r,id))
+            for r in selectedEffectRules]
+        # selected required rule failure -> pause, not empty.
+        total=groupAndSum(rs.modifiers,byStat,default=0)
+        return {id:id,hp:c.hp,
+                attack:clamp(c.attack+total["attack"],0,20),
+                defence:clamp(c.defence+total["defence"],0,20),
+                blocking:clamp(c.blocking+total["blocking"],0,20),
+                speed:clamp(c.speed+total["speed"],0,20),
+                banned:union(rs.forbiddenActions)}
+
+    [DELTA] Battle.begin replaces sort input:
+        view=freezeRuleViewForBattleStart(parties)
+        members=[effective(view,c.id) for c in activeCharacters]
+        order=sortDescendingAndShuffleTies(members,dice.shuffle)
+        acceptBattleStart(id,exactOrder=order,ruleBasis=view.revision)
+        # originalOrder fixed, no automatic later reorder.
+
+    [DELTA] Battle.choices:
+        opts=oldChoicesUsingCurrentHPAndInventory(b,actor)
+        e=effective(currentRuleView,actor.id)
+        return [o for o in opts if o.kind not in e.banned]
+
+    [DELTA] Battle.answer/perform:
+        # Keep S1 decision ID, choice and action revalidation.
+        view=freezeCurrentRuleView(b)
+        if selected not in choices(view,actor):
+            return repromptSameTurn(b,decisionId)
+        if attack:
+            a=effective(view,actor.id)
+            t=effective(view,targetId)
+            d,draws=attackDamage(a,t) # old formula unchanged
+            # old Evade: current effective target speed*blocking
+            # +3*droll vs 3*(attacker.speed+aroll).
+            patch=resolveAttackWithEffectiveStats(b,a,t,d,draws)
+        elif aid:
+            # old actual remove(aid,1); must be known exactly 1
+            patch=oldAidPatchAfterKnownConsumption(...)
+        elif evade:
+            patch=oldEvadePatch(...)
+        party.commitBattleTurn(b.id,patch.with(ruleBasis=view.revision))
+
+Initiative effective only at begin; attack/evade current effective.
+Rule provider gets necessary copied fields, no Inventory/model grant.
+Check rule basis before aid consumption and at local commit; if kit
+consumed and commit fails, S1 attention. New introduction during
+pending question can invalidate offered Attack; revalidate before
+action. Invalid Attack not converted to Evade/success, no turn tick.
+
+Turn boundary = one legal action actually accepted by Party (including
+Evade), not offer/rejection, inference or failed aid removal. End-of-turn
+effects in same NEW local accept after action HP patch, before cursor/
+terminal evaluation. Successful first aid clears Bleeding on recipient,
+including another character. If actor incapacitated by reflection but
+not dead, still took turn, bleed applies; if dead skip extra bleed.
+Incapacitated who never takes turn doesn't bleed until recovered, or
+cure. Preserve S1 reentry at original initiative slot when HP positive.
+No duration tick on rejection; bleeding not attack.
+
+    [NEW] StatusEffects.afterTurn(viewAfterAction,r):
+        require r.turnId matches view
+        es=copyOwnEffectSlice(viewAfterAction)
+        if r.kind=="aid" and r.consumedAid==1 and r.healingApplied:
+            es[r.target].removeIfPresent("Bleeding")
+        a=r.actor; loss={}
+        if not dead(viewAfterAction.characters[a]):
+            if es[a].bleeding.remainingApplications>0:
+                loss[a]=-2
+                decrement(es[a].bleeding)
+                if exhausted(es[a].bleeding): remove it
+        else: es[a].removeIfPresent("Bleeding")
+        for kind in ["Drunkenness","Exhaustion"]:
+            if es[a].has(kind):
+                decrementOwnTurns(es[a,kind])
+                if remaining==0: remove it
+        return AfterTurnPatch(diff(es),loss,viewAfterAction.revision)
+
+    [DELTA] CharacterParty.commitBattleTurn(bid,patch):
+        if receiptExists(patch.actionId): return receipt
+        require oldAuthorizationAndExpectedBattleRevision(...)
+        require currentRuleRevision==patch.ruleBasis
+        draft=applyOldActionHpAndEvadePatchToCopy(patch)
+        rulePatches=[]
+        for r in selectedTurnRules:
+            rulePatches += checkedCall(r.afterTurn,
+                 project(draft,r),actionReceiptDraft(patch))
+        # same post-action basis, sum additive HP losses,
+        # only provider-owned effect changes; clear dead effects
+        draft.hp=applySumOfRuleDeltas(draft.hp,rulePatches)
+        draft.effects=applyValidatedNamespaces(rulePatches)
+        draft.activeOrder=[id for id in b.originalOrder
+                           if draft.hp[id]>0]
+        draft.cursor=nextIndexAfter(actor,b.originalOrder)
+        acceptOwnedDomainChanges(draft,receipt=exactTurnReceipt(
+            patch,rulePatches,finalHp=draft.hp))
+        # confirmed accept returns receipt to existing Battle
+        # which posts battle.advance and checks terminal as in S1.
+
+Draft not authoritative accepted action to effect Pack. Pure rules
+cannot do external writes. Required failure stops local commit
+(already consumed kit irreversible). Optional accepted observers
+receive actual receipt, no veto. New joint boundary necessary
+because applying bleed after terminal/capture could be too late.
+Separate accepted receipt + barrier alternative changes terminal
+check, tolerates transient inconsistency. No retroactive S1 hook.
+
+02.05. Poison
+-------------
+    [NEW] StatusEffects.afterTimeAdvance(view,clockDraft):
+        assert clockDraft.newT==clockDraft.oldT+1
+        deltas={}
+        for c in view.characters:
+            if not dead(c) and ownEffects(c).has("Poison"):
+                deltas[c.id]=-1
+        return AfterTurnPatch({},deltas,view.revision)
+
+    [DELTA] WorldTurn.apply final owner accept (S1 05.06):
+        # after known Map effects and battle enqueue call returns
+        require expectedClock==T
+        clockDraft={turnId:id,oldT:T,newT:T+1}
+        hpDraft=applyClockRulePatches(currentGameDomainView,clockDraft)
+        acceptOwnedDomainChanges(clock=T+1,acceptedWorld=proposal,
+            characterHp=hpDraft,pendingEncounters=knownPending,
+            receipt=TurnReceipt(id,T,T+1,poisonDeltas=hpDraft.delta))
+        # dispatch after accept, as in S1
+        if playerDeadInAcceptedHp:
+            post required Game.EndOfGame obligation
+        # battle admission checks authoritative death.
+
+Clock+HP shared scope new; Map effects remain independent. Separate
+scope: accepted TickReceipt feed, idempotent application per
+(worldId,turnId,character), wait for poison disposition before
+UnitBattle dispatch/further tick; T may already advance with poison
+pending. Gate actual FIFO binding rather than race separate queue.
+Failure after Map mutation -> attention; no tick on failed map apply.
+Non-engaged living including incapacitated poisoned per accepted tick,
+not wall alarm or battle turn. Player death prevents deferred battle
+starting. No tick double-count on repeated receipt.
+
+02.06. Trace, removal and creator burden
+----------------------------------------
+Illustrative stats/HP use S1 formulas and explicit new effect inputs.
+A buys5 beer; known drink removes1 before battle queued -> Drunkenness2.
+A base speed10/defence10, effective7/8; B speed10, K9, C/L8, A joins
+M/N speed7 tie. Illustrative shuffle -> N,A,M, so B,K,C,L,N,A,M,D,O,P.
+Fixed for battle. Other +1 speed combines vs base, result8 not
+overwrite7. K attack12 vs drunk A defence8 with rolls5/3 -> diff4
+bonus2 +2=4, HP12->8. C gets Bleeding HP10, takes Evade; accepted
+action then bleed2 ->8, two applications remain. L attacks C with
+base damage4 and successful Evade split2 each; C HP6, L HP5. Uses
+current effective speeds/blocking, not initiative index. No bleed
+for being attacked. A own first turn -> duration1; second -> expiry,
+speed10/defence10 later, same order. Adrenaline A HP4 attack12+3=15,
+vs defence10 rolls5/3 diff5 bonus3 ->5. Healed to8 -> bonus gone.
+B known kit remove1 aid on C HP6->10 clears Bleeding. Alternate C HP1
+after action, bleed2 -> -1 incapacitated; HP-5 after action and bleed2
+-> -7 dead, no capture. Aid from -1->3 earlier restores original slot
+and cures. Exhaustion on A: no Attack, stale Attack rejected/re-prompt,
+no decrement; legal aid/Evade, two own turns expire. Poison D outside
+battle HP10 at T, ordinary combat/alarm no change, accepted T+1 ->9,
+duplicate no change.
+
+[CHECK] absent provider effective==base; failed drink no effect; sum then
+clamp; post-turn before terminal; aid cure target; poison exact clock;
+required failure no omission. Existing authors must amend stat reads,
+choices/validation, commit and clock boundary. New creator needs view/
+rule schema, not dice/queue/full Battle. S1 L/O authority/receipt reused,
+G-like rule composition new. Optional absence base behavior only if
+composition permits; selected mandatory rule unavailable pauses.
+Without cooperation advisory only. Deliberate typed game seams better
+than generic after-action hook lacking semantic/acceptance guarantee.
+
+===============================================================================
+03. QUEST, TAX AND CRAFTING SKILL
+===============================================================================
+
+03.01. Quest: actual outcome observation
+----------------------------------------
+S1 TradeCraft.buy/makeKit returns receipts to caller; Party.finishBattle
+returns terminal receipt; D posts specific receipt to WorldTurn. No
+arbitrary Quest subscriber, public accepted trade/craft/capture feed.
+As-is new Quest can expose update for authorized caller who forwards
+actual receipt, but no existing forwarding binding:
+
+    [AS-IS] Quest.updateFromAuthorizedCaller(receipt):
+        require knownLegitimateCallerAndReceipt
+        recordIfKnownQualifyingReceipt(receipt)
+
+Polling stock/HP insufficient (gifts, consumption, partial unsettled
+trade, captivity sold); generic Inventory.add success not proof. Private
+receipt store not public. Need producer delta.
+
+    [DELTA] TradeCraft exports AcceptedFeed:
+        PurchaseAccepted {opId,buyer,seller,itemKind,delivered,
+                          unitPrice,netPaid,settlement,acceptedAt}
+        CraftAccepted {opId,character,recipeId,outputKind,quantity,
+                       inputActual,acceptedAt}
+    [DELTA] CharacterParty:
+        CaptureAccepted {battleId,captureReceiptId,captorParty,
+                         captured:[{character,formerParty,hpBefore,
+                                    hpAfter,captureDisposition}]}
+
+Quest counts actual delivered settled purchases including legitimate
+partial, not attempted/unknown/unsettled-partial. If initially unsettled
+later settled, one final receipt for op, total qualifying quantity.
+Craft after actual remove/add and completion, not proposal/failed
+restore. Capture exact custody change, HP before [-5,0], HP after1,
+dead not captured. Do not equate any terminal battle with capture.
+
+    [DELTA] TradeCraft.finish:
+        receipt=oldExactSettlementReceipt(op,status,steps)
+        if status in ["full","partial"] and op.kind=="purchase":
+            acceptDomainChange(...,PurchaseAccepted(...))
+        elif status=="crafted" and op.kind=="craft":
+            acceptDomainChange(...,CraftAccepted(...))
+        else: acceptOwn(...,receipt)
+        return actualReceipt
+    [DELTA] Party.finishBattle:
+        oldCaptureChanges=computeOldRecoveryAndCapture(...)
+        captured=actualCustodyDeltas(oldCaptureChanges)
+        acceptDomainChange(...,CaptureAccepted(...captured...))
+
+Publish after confirmed accept, observer no veto. Old callers same
+result or compatible version, no required subscription.
+
+Delivery new functionality. NEW Delivery requires Inventory, actor/NPC
+authorization and GameClock read. No supplied transfer API. Choose
+world T, strict deadline T<12. WorldTurn.clockView() -> {worldId,T,
+revision} new export. Composition serializes delivery settlement/
+clock acceptance or checks clock revision in shared local receipt
+scope; if separate scopes, define time observed by Delivery, not claim
+exact authoritative deadline. Judge final known settlement/receipt,
+not initiation.
+
+    [NEW] Delivery.deliver(actor,npc,item,q,requestId):
+        require authorizedDelivery(actor,npc) and observedCoLocation
+        fromInv=inventory.get(actor); toInv=inventory.get(npc)
+        if stock(fromInv,item)<q: return reject("insufficient")
+        n=step(requestId,"remove",fromInv.remove(item,q))
+        a=step(requestId,"add",toInv.add(item,n)) if n>0 else 0
+        returned=step(requestId,"restore",fromInv.add(item,n-a))
+                 if n>a else 0
+        # unknown step stops at attention as in S1
+        if n-a-returned>0: return recordUnsettled(...)
+        if a==0: return reject("nothing delivered")
+        time=GameClock.readAccepted()
+        r=DeliveryAccepted(id=requestId,actor=actor,npc=npc,
+             itemKind=item.id,quantity=a,worldId=time.worldId,T=time.T)
+        acceptDomainChange(expectedClockRevision=time.revision,
+                            localDeliveryDone,r)
+        # if clock changed, re-observe; don't repeat inventory calls.
+
+Known transfer quantity, no claim recipient consumed. Unknown cannot
+blindly repeat. New DeliveryAccepted feed. Objective one kit to city
+merchant before T12.
+
+    [NEW] Quest activation:
+        require PurchaseAcceptedFeed,CraftAcceptedFeed,
+                CaptureAcceptedFeed,DeliveryAcceptedFeed
+        register(each,filtersForSelectedQuestOwners,
+                 endpoint("quest.observe",questId),from-now)
+        # no Wallet or unrestricted character mutation grant
+    objectives=[
+      {id:"beer",kind:"PurchaseAccepted",actor:"A",
+       item:"beer",required:5},
+      {id:"aid",kind:"CraftAccepted",actor:"B",
+       item:"aid",required:2},
+      {id:"capture",kind:"CaptureAccepted",party:"players",
+       formerParty:"bandits",required:1},
+      {id:"delivery",kind:"DeliveryAccepted",npc:"cityMerchant",
+       item:"aid",required:1,worldId:"W",beforeT:12}]
+
+    def match(obj,r):
+        if r.kind!=obj.kind: return 0
+        if obj.id=="beer":
+            return r.delivered if exactActorItemAndSettled(obj,r) else 0
+        if obj.id=="aid":
+            return r.quantity if exactActorAndOutput(obj,r) else 0
+        if obj.id=="capture":
+            return count(c for c in r.captured
+                if r.captorParty==obj.party and
+                   c.formerParty==obj.formerParty and
+                   -5<=c.hpBefore<=0 and c.hpAfter==1 and
+                   c.captureDisposition=="accepted")
+        if obj.id=="delivery":
+            return r.quantity if r.npc==obj.npc and
+                r.itemKind==obj.item and r.worldId==obj.worldId and
+                r.T<obj.beforeT else 0
+    def observe(ctx,questId,r):
+        q=ownQuest(questId)
+        require acceptedReceiptFromBoundProducer(ctx,r)
+        if seen(q,r.producerId,r.receiptId): return ack(r)
+        progress=copy(q.progress)
+        for obj in q.objectives: progress[obj.id]+=match(obj,r)
+        complete=all(progress[o.id]>=o.required for o in q.objectives)
+        changes={progress:progress,seen:receiptKey(r)}
+        if complete and not q.completed:
+            changes += {completed:true,
+                        followUp:{id:newId(),kind:"offer-next-quest"}}
+        acceptOwn(q.revision,changes)
+        ack(r)
+        if newlyCompleted: post("quest.followUp",q.id,changes.followUp.id)
+    def followUp(ctx,questId,activityId):
+        require ownQuestCompleted(questId)
+        acceptOwn(createOfferOnce(activityId,"Visit the healer"))
+        post authorized gameUI questOffer activity
+
+Quest owns offers, not money minting. Reward alternative new
+GameRewards authorization, Wallet.deposit may fail/unknown. Chosen
+followup own next quest; crash before post rediscover stored intent.
+Optional observer failure progress/coverage only. Late join from-now
+coverageStart; retained replay only if offered and actual records
+exist, otherwise past progress unknown. Removal between Runs leaves
+other observers/game facts. [DEMO] settled partial purchase2 beer,
+then3 ->5; rejected5 ->0. B actual crafts2 ->2; K capture HP-1->1 ->1,
+HP-7 death not. B delivers kit W,T11 -> complete; T12 not before.
+Duplicate delivery no increment; one followup. Unknown transfer or
+failed settlement not count.
+
+03.02. Tax: before consent AND after actual quantity known
+----------------------------------------------------------
+As-is creator may compute ceil(q*unitPrice/10) advisory. Existing
+merchant.offer does not call it; buyer consent only quantity/price;
+buy withdraws q*price, seller gets a*price. No terms/treasury.
+Post-purchase observer too late to inform/obtain consent; independent
+charge lacks authorization and may fail. Need merchant cooperation.
+
+    [NEW] CityTax:
+        requires merchant ChargeContract (new public version)
+        exports charge.quote(city,itemKind,q,unitPrice) -> Terms
+        exports charge.settle(Terms,actualDelivered) -> ChargeDue
+        # no Wallet authority, calculates rather than collects
+        def quote(city,item,q,p):
+            if city!="City0": return NotApplicable
+            return {policy:"city-tax-v1",city:city,rateNumerator:1,
+                    rateDenominator:10,rounding:"ceil",
+                    treasury:"City0Treasury",maximum:ceilDiv(q*p,10)}
+        def settle(terms,a,p):
+            require terms.policy supported and a>=0
+            return {beneficiary:terms.treasury,
+                    amount:ceilDiv(a*p,10),policy:terms.policy}
+
+Freeze/display before consent; merchant selects policy, checks allowed
+beneficiary/nonnegative/max/version. Multiple charges require explicit
+base/precedence (no accidental compounding). City0 law requires Tax
+binding; missing/fail blocks offer. Other city NotApplicable. Removal
+permissive only if explicitly different law; pending old accepted terms
+honored or reoffer before effects, not silent downgrade.
+
+    [DELTA] TradeCraft.offer:
+        o=oldStockPriceQuote(...)
+        terms=callBoundChargeQuote(city,o.item,o.maximum,o.unitPrice)
+        require knownPolicyEvaluationOrNotApplicable
+        return acceptOffer(o.with(chargeTerms=terms,
+                                  termsRevision=chosenPolicyVersion))
+    [DELTA] buyerDecision(o,desired):
+        q=min(desired,o.maximum)
+        charges=chargeForQuantity(o.chargeTerms,q,o.unitPrice)
+        total=q*o.unitPrice+charges
+        show "Goods q x price; tax charges; maximum total total;
+              final charge based on actual delivered quantity."
+        if balance<total or buyerRejects: return Decline
+        return Consent(o.id,q,o.unitPrice,allowPartial=true,
+                       chargeTermsId=o.termsId,maxCharge=charges,
+                       maxTotal=total)
+    [DELTA] buy(ctx,consent):
+        o=exactAuthorizedOffer(consent.offerId)
+        require consent matches exact frozen terms and policy valid
+        q=consent.maxQuantity; p=o.unitPrice
+        taxMax=charge.settle(o.chargeTerms,q,p).amount
+        require taxMax<=consent.maxCharge
+        total=q*p+taxMax
+        require total<=consent.maxTotal
+        if not step(op,"withdraw-buyer",wallet.withdraw(o.buyer,total)):
+            return finish(op,"insufficient-funds",delivered=0,taxPaid=0)
+        r=step(op,"remove-stock",seller.remove(item,q))
+        a=step(op,"deliver-stock",buyer.add(item,r)) if r else 0
+        back=step(op,"return-unsold",seller.add(item,r-a)) if r>a else 0
+        due=charge.settle(o.chargeTerms,a,p)
+        require due.amount==ceilDiv(a*p,10) and due.amount<=taxMax
+        sellerPaid=true if a==0 else step(op,"pay-seller",
+                              wallet.deposit(o.seller,a*p))
+        taxPaid=true if due.amount==0 else step(op,"pay-treasury",
+                              wallet.deposit(due.beneficiary,due.amount))
+        refund=total-(a*p+due.amount)
+        refunded=true if refund==0 else step(op,"refund-buyer",
+                              wallet.deposit(o.buyer,refund))
+        gaps={missingGoods:r-a-back,
+              sellerCreditDue:0 if sellerPaid else a*p,
+              treasuryDue:0 if taxPaid else due.amount,
+              refundDue:0 if refunded else refund}
+        return finishTaxed(op,delivered=a,
+            goodsPrice=a*p,taxCalculated=due.amount,
+            taxCollected=due.amount if taxPaid else 0,
+            taxStatus="collected" if taxPaid else "unsettled",
+            knownGaps=gaps)
+
+All steps actual calls, no distributed tx. Unknown -> S1 attention,
+retain known results, no repeat. Could avoid service call after
+mutation: quote includes verifiable pure settlement formula (rate,
+base, rounding, beneficiary), merchant computes locally under frozen
+terms; above settle denotes deterministic computation or fail into
+attention. Tax author knows price, actual quantity, law, treasury;
+merchant consent/settlement. Known treasury false = withheld but not
+collected, explicit obligation. Refund/stock restoration may fail.
+Zero delivered zero tax/refund all subject to failure. Reject quote no
+withdraw. No atomic goods/payment/tax. Old clients cannot buy taxed
+offers without displaying/accepting new terms; version or reject.
+
+[DEMO] 5 beer at3 goods15 tax2 total17, A balance25->8;
+4 linen at4 goods16 tax2 total18, B25->7. Partial2 beer from max5:
+goods6 tax1, withdraw17, seller6 treasury1 refund10, net7.
+Treasury false -> taxDue1 collected0, unsettled; Quest doesn't count
+until final settlement. Balance16 <17 no purchase. Tax unrelated craft
+and battle. Calculated vs collected explicit.
+
+03.03. Skill: observation plus new domain functionality
+--------------------------------------------------------
+As-is Skill stores points if authorized receipt forwarded, but S1
+hardcoded makeKit, no feed/recipe selector. Can implement own one-linen
+craft but duplicates semantics/bypasses original selection. Need
+CraftAccepted feed + new availability/entitlement interface.
+
+    [NEW] CraftingSkill:
+        requires CraftAcceptedFeed
+        exports skill.availableRecipes(characterId)
+        exports skill.entitled(characterId,recipeId,revision)
+        owns points, processedReceiptIds, unlocks
+        onActivate: register craft feed -> skill.crafted
+        def crafted(ctx,r):
+            require boundProducerAccepted(r)
+            if seen(r.id): return ack(r)
+            n=r.quantity if r.outputKind=="aid" else 0
+            total=ownPoints(r.character)+n
+            acceptOwn({points:total,seen:r.id,
+                       unlock:"efficient-aid" if total>=5
+                             else previousUnlock})
+            ack(r)
+        def availableRecipes(id):
+            if ownPoints(id)>=5:
+                return [{recipeId:"skill/efficient-aid@1",
+                         inputs:[(linen,1)],outputs:[(aid,1)],
+                         unlockBasis:ownProgressRevision(id)}]
+            return []
+        def entitled(id,rid,revision):
+            return ownPoints(id)>=5 and rid exact and
+                   revision compatibleWithCurrentUnlock(id)
+
+Progress actual produced quantity; monotonic unlock; duplicate no
+second point. Unavailable observer -> not unlocked yet, craft still
+successful. Retained replay only; no invented history.
+
+    [DELTA] TradeCraft:
+        recipeProviders=App.selectedOptionalRecipeProviders
+        builtin={id:"basic-aid@1",inputs:[(linen,2)],outputs:[(aid,1)]}
+        def listRecipes(id):
+            rs=[builtin]
+            for p in recipeProviders:
+                z=callOutcome(p.availableRecipes,id)
+                if z.ok: rs+=validateRecipeDescriptors(z.value,p)
+                else: markProviderUnavailable(p)
+            return rs # exact qualified IDs
+        def craft(id,recipeId,requestId):
+            r=uniqueById(listRecipes(id),recipeId)
+            if r missing: return reject("recipe unavailable")
+            if r.provider:
+                require boundProvider.entitled(id,r.id,r.unlockBasis)
+            # freeze validated recipe description/entitlement
+            require r.outputs==[(aid,1)] and
+                    r.inputs exactly one positive linen quantity
+            return makeKitWithAmount(id,r.inputs[0].quantity,
+                                    r.id,requestId)
+        def makeKit(id):
+            return craft(id,"basic-aid@1",newRequestId())
+
+    [DELTA] makeKitWithAmount(id,n,recipeId,op):
+        inv=inventory.get(id)
+        if stock(inv,linen)<n: return reject("missing linen")
+        removed=step(op,"consume",inv.remove(linen,n))
+        if removed!=n:
+            restored=step(op,"restore-partial",inv.add(linen,removed))
+                     if removed else 0
+            return finish(op,"not-crafted",linenOwed=removed-restored)
+        produced=step(op,"produce",inv.add(aid,1))
+        if produced!=1:
+            restored=step(op,"restore-input",inv.add(linen,n))
+            return finish(op,"not-crafted",linenOwed=n-restored)
+        return acceptDomainChange(...,CraftAccepted(
+                    op,id,recipeId,"aid",quantity=1,inputActual=n))
+
+Unknown -> attention S1. Not generic recipe engine: two linen->aid
+shapes, future multi-input needs contract. Provider proposes recipe,
+no Inventory grant. Selected owner validates quantities/IDs and
+entitlement before effect. Missing/failed provider rejects its
+recipe, basic unaffected. Removal retains basic and previous kits;
+points own retention, efficient unavailable until selected again.
+
+[DEMO] B linen4 ->2 basic kits, points0->1->2, Quest same receipts
+independently completes craft objective. Later 6 linen and three
+basic crafts ->5 unlock. One linen later: list basic2 and efficient1;
+choose efficient actual remove1/add1 -> point6. No linen -> reject no
+point. Quest never calls Skill; Skill never calls Quest. Failure one
+observer doesn't veto craft or other observer. Duplicate receipt no
+double credit. Late coverage as above.
+
+03.04. Comparison
+-----------------
+Quest: observation plus scoped new work, actual Delivery/clock new.
+Tax: mandatory pre-consent and settlement participation, not observer.
+Skill: optional observation plus selected recipe provider/entitlement.
+Feed fanout reuses O. Different authority/order meanings, same callback
+syntax not enough. Original authors expose specific intentional
+contracts rather than predict every quest/recipe. New authors know
+schemas not entire workflow or other observers. Removal Quest affects
+progress/followup, Skill affects unlocks/selection, required Tax blocks
+covered trade. No fixed catalog Pack changed.
