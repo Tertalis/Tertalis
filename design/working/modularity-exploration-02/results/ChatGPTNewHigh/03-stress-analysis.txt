@@ -1604,3 +1604,1048 @@ minimal Mine interface unless new cooperation given. Not
 retroactively add. Weak safe fresh resume preferable to fake
 exact replay, user informed of uncertainty.
 
+===============================================================================
+05. TASK D - SIMULATION AND INDEPENDENT ACTORS
+===============================================================================
+
+05.01. Missing and late intentions
+-----------------------------------
+S1 05.04 requires all expected NPC/GM plans accepted before seal
+and player question. Invalid/error -> planning-attention, no
+implicit fallback. S2 07 freezes weather observations and applies
+rules before occupancy. Task explicitly pressures unavailable actor
+and GM desire to proceed. S1 prose allows explicit fallback if
+domain rules permit, ordinary chosen policy does not. Distinguish
+waiting as-is from NEW rule-authorized substitute. GM is a domain
+participant, not platform timer authority or automatic access to
+all mutation. WorldTurn owns clock and seal, GM can request fallback
+under its authorized role, not change another actor's response.
+
+[TRACE] T=10, basis B10 frozen, actor set includes B bandits,
+X assassin, G government, M merchant, C companion, GM. Consider
+B and X already returned, others (G/M/GM) ready or required
+subsequently, C planning provider unavailable. No T advance.
+GM wants proceed; as-is cannot seal all expected actor responses.
+Timeout only evidence C unavailable, not actor consent. If rules
+require C because decision indispensable, hold at T indefinitely
+or cancel entire unaccepted turn (no Map effects yet). Unrelated
+assistant/document/maintenance work can run; not a lock held.
+No automated "skip" in platform.
+
+[CHANGE S3-11] select explicit missing-actor fallback policy for
+this stress variant: optional companion may substitute Stay for
+all its owned units, only if GM requests and domain WorldTurn
+rules allow; required bandits/assassin/government/merchant/GM
+no substitute in this fixture. A default is an OWNER-generated
+plan, not fabricated actor response. Do not silently drop actor
+from membership; Stay preserves position, affects occupancy.
+
+    WorldTurn policy manifest:
+        fallbackAllowed={C:"stay"}
+        fallbackRequires="authorized GM decision"
+        requiredActors={B,X,G,M,GM}
+        planningDeadline=optional wall time, no T advancement
+    def gmProceed(ctx,turnId,missing):
+        require GM decision grant and exact active turn/basis
+        t=ownTurn(turnId)
+        require t.phase in ["npc-planning","planning-attention"]
+        for a in missing:
+            require a in t.expected and a not in t.plans
+            require a in fallbackAllowed
+            ownPlan=PlanRecord(actor=a,turn=t.id,basis=t.basis.id,
+                       source="WorldTurn authorized fallback",
+                       intent=[Stay(u) for u in t.basis.actorUnits[a]],
+                       reason="planner unavailable")
+            acceptOwn(t.withPlan(a,ownPlan))
+        if allExpectedSettled:
+            sealNpc(t.id) # ordinary actual owner seal
+        else: return "still waiting for required actors"
+
+PlanRecord retains actual unavailable/timeout evidence distinct
+from substitute, exact rule version and GM request. Need handle
+phase planning-attention from original failure: owner validates
+new policy allowed recovery, returns to npc-planning for
+remaining actual plans, no automatic retry of all actors.
+Barrier membership sealed under owner lane. Race between fallback
+and C result: if valid actual C response accepted first, don't
+substitute; if fallback accepted first, later C response retained
+late-only, not conflicting actor accepted response. S1 code
+conflicting second response -> attention; S3 explicit distinction
+owner fallback already closed slot vs conflicting duplicate of
+same accepted actor invocation. Seal freezes membership/plans,
+player only sees authorized projection.
+
+    [TRACE] C1 actual response arrives after NPC seal but before
+        player choice: record late, no replace Stay.
+    C2 earlier delayed invocation arrives at T=11: exact turnId/
+        basis mismatch, not accepted into new turn. Even if same
+        actor/unit position, old T and weather basis not current.
+    GM may request new advance at T=11 using new basis only after
+        pending encounters settled (S1 policy).
+
+If no fallback and owner wants restart, abandon B10 (pre-effect),
+new turn ID B10b at same T, fresh actual Map/terrain/weather
+basis and all required intents; no arbitrary mixing across bases.
+Cached actor plan text advisory only; reuse explicitly if exact
+basis and actor policy permits, not automatic. No player view
+of private reason missing assassin, etc. Public status "planning
+unavailable" safe. Required fallback validation/authority domain,
+platform deadline only fact. If S1 original full barrier adequate,
+prefer wait rather than introducing fallback machinery.
+
+05.02. Newly connected conflict groups
+----------------------------------------
+S1 selected whole-world pure reducer (05.05), not independent
+parallel resolution groups. Initial ORIG SC-06 discussed dynamic
+component merge; S1 explicitly chose conservative whole-state
+calculation, so no claimed built-in graph merge. Distinguish
+two kinds of "new actor enters":
+A. Additional sealed actor intention creates an edge discovered
+   during pure resolution, no physical effects yet.
+B. Actual Map writer alters membership during physical application,
+   violating frozen exclusive basis. Not merely another pure edge.
+
+Concrete clear-weather base fixture preserved:
+    P0=(0,0) player; P1=(1,0) empty; P2=(2,0) bandits.
+    X hidden assassin (0,1) targets CELL P0.
+    C companion (0,-1) -> (-1,-1) independent.
+    GM closure and G group held as in S1.
+    P moves P0->P1, B P2->P1, X attack P0 empty.
+    final P1 contains P+B -> one encounter, T+1 pending.
+This baseline no weather changes, no added actor, or added actor
+stays outside; original result exactly preserved.
+
+Stress arrangement: additional independently authored Scout S
+ordinary land at (1,1) with move to P1, friendly to player,
+limited points2. Weather at P1 rain; player points1, bandits2,
+Scout2. Rain cost2. Additional Scout belongs previously unrelated
+spatial group Gs; its move enters P1 and connects to group
+Gp/bandit encounter. Player movement denied due cost, stays P0;
+bandits and Scout reach P1. Hidden assassin attack P0 now finds
+player still there; target cell not former identity. To make
+groups actually connected across locations choose Scout owns two
+units s1 at (1,1) and s2 at (0,-1) (replace isolated companion
+or add separate co-located neutral s2) with group all-or-stay,
+s2 intends P0 (clear, sufficient points), hostile to bandit,
+friendly to player. Thus Scout's group couples P1 and P0:
+    Gp: player, bandit, assassin target P0/P1
+    Gs: scout s1->P1, s2->P0
+Initially a naive grouping by actor/source might separate;
+after final occupancy + group constraints, both interact.
+Player denied, bandit/s1 P1, player/s2 P0, assassin targets
+occupied P0, multiple allied defenders at P0. If rule treats
+s2 neutral or friendly, still changes occupancy relevant to
+cell attack. S1 two-unit combat can't represent combined
+defense if >2 units required; mark unresolved rather than
+pairwise damage or arbitrarily choose target. For a variant
+where s2 only observes (not combat), exact domain rule may
+allow assassin vs player and bandit vs s1 (new supported pair
+only if domain defines hostility), no player-bandit encounter.
+Choose conservative unresolved when multiple eligible targets.
+No extra actor in clear original fixture, no changed original
+assassin result. Weather and actor variations explicit.
+
+    [TRACE] pure resolver on sealed B10:
+      R1 event closures applied.
+      R2 player rain cost2>1 -> deny; B cost2<=2, s1 cost2<=2,
+         s2 clear cost1<=2 -> allow both group members.
+      R3 final occupancy computed over ALL actors.
+      R4 X target P0 occupants={player,s2}, classify interaction
+         under exact supported domain rule; ambiguous -> hold.
+      R5 P1={B,s1}, hostile if declared relation; not original P/B.
+      If multi-target conflict unresolved, no physical application,
+         T unchanged, domain attention.
+If no rule for Scout battle (S1 hardcodes player/bandit), don't
+pretend arbitrary hostile pair supported. [CHANGE S3-12] domain
+resolver must generalize encounter relation to explicitly declared
+supported two-unit pairs, actual hostility/allowed combatants,
+not all pairs. More-than-two group unresolved. Owner rule can
+choose multi-party redesign only outside this exercise; no Map
+signature amendment. Show code validating actual occupancy:
+
+    def interactions(b,seal,final):
+        occupants=groupByXY(final)
+        edges=[]
+        for i in seal.attackCells:
+            targets=permittedHostileTargets(i.actor,
+                                             occupants[i.targetXY])
+            if not targets: recordEmptyOrNoHostileTarget(i)
+            elif len(targets)==1 and supportedPair(i.actor,targets[0]):
+                edges += [(i.actor,targets[0],i.targetXY)]
+            else: return unresolved("multi-target attack")
+        for xy,units in occupants:
+            conflicting=declaredHostilePairs(units)
+            if intersectsMultipleCombatUnits(conflicting):
+                return unresolved("multi-party conflict")
+            for pair in conflicting:
+                if not supportedPair(*pair): return unresolved(...)
+                edges += [(*pair,xy)]
+        return uniqueSupportedEdgesOrConflict(edges)
+
+Cell attack may introduce encounter with attacker at distinct
+location (S1 ordinary hidden assassin attacks from (0,1)).
+Map/Battle.begin requires same valid location. S1 classifyCellAttack
+nonempty case was illustrative, not fully realized. This is a
+real gap revealed here: no supplied attack-at-distance operation.
+Do not enqueue pair that will be rejected as stale and claim
+attack resolved. If actual domain rules define a move/approach
+for assassin to reach P0 and then battle, must explicitly
+incorporate it in new pure rule and apply actual Map effects,
+revalidate conflicts; task only requires original empty-cell case
+and demonstrate uncertainty. We choose mark "occupied-cell attack
+requires encounter rule/approach" if attacker not co-located.
+Cannot infer damage or automatic move. If X at P0 after separately
+authorized movement (not original case), validate same-cell
+supported pair. Clear original empty-cell result unaffected.
+This gap is domain semantics, not generic conflict graph.
+
+Owner is WorldTurn with authorized full basis, not independent
+actor private planner. Whole-state reducer sees merged occupancy
+already, so no need actual two independently executed groups.
+If optimization chooses speculative components later, explicit
+new algorithm could partition by read/write footprints including
+group membership/attack targets/weather cells, compute proposals
+by value, recombine, detect overlapping footprints/occupancy,
+union affected components and recompute from SAME sealed B10
+before effect admission. Never publish component result as final
+until combined validation. S1 did not implement component
+optimization. For this fixture prefer full reducer rather than
+complex dynamic merge; no implicit platform detection. If asked
+to request player new decision, produce projection of current
+authorized basis, not reveal hidden assassin/Scout plans or
+why blocked from private info. A redecision that uses hidden
+plan results can leak via choices; policy exposes only public
+rule reasons (rain visible), not private actor counts. If new
+basis requires reseal, old player choice obsolete.
+
+Case B, effects already visible:
+    after pure clear proposal P->P1, B->P1 accepted for apply,
+    actual remove P0, append P1 known, direct reader sees P1.
+    independently authorized writer moves Scout into P1 or
+        changes Bandit membership while apply in progress.
+    recheck discovers unexpected occupancy; cannot just throw
+        away proposal and run reducer on original B10 again.
+    S1 exclusive writer assumption violated; Map actual P1
+        authoritative, clock still T, last accepted public W_T
+        remains projection with "resolving/attention".
+
+    [CHANGE S3-12] apply revalidation:
+        before each effect batch:
+            if observed membership != expectedAfterKnownEffects:
+                freezeDependentTurnAndRecordActualObservation()
+        after actual effect:
+            recordKnownEffectAndObservedMembership()
+            if unexpected third-party difference:
+                stopFurtherEffects; attention
+        # recheck isn't CAS; writer can race even between calls.
+
+Recovery: if stable identity and exclusive writer scope now
+established, choose explicit domain reconciliation to restore
+known moves via actual remove/append (new effects can fail) or
+accept a separately authorized corrected world basis incorporating
+already moved player, then replan at same T with explicit
+partial-step record. Do not retroactively label previous Map
+effects provisional/unperformed. Reusing B10 would duplicate
+remove/append or advance inconsistent T. If already queued
+UnitBattle, no Map retract; dispatch gate checks active turn/
+current actual membership and exact pending identity, possible
+unmatchable pair -> attention. If player had moved before
+weather denial discovered, no silent overwrite; attempted
+reversal can be observed independently, no atomic rollback.
+If not exclusive/stable identity, can't guarantee consistent
+repair; freeze affected game advancement, allow unrelated work.
+Full authoritative atomic map+clock impossible under supplied
+contract. Original architecture's pure conflict detection helps
+only before physical effects; explicitly retain distinction.
+
+05.03. Human decision during interrupted turn
+-----------------------------------------------
+S1 05.04 stores basis, NPC seal, decisionId, phase await-player,
+asks actual Request, callback carries decisionId; no transaction
+held. S1 Battle similarly per decision. User may wait hours.
+Domain T remains frozen, no player consent from timeout.
+Background unrelated work (assistant reminders/doc extraction)
+can progress under separate scopes; other WorldTurn cannot
+advance or mutate protected basis. If normal shared lane,
+return after registering Request, no synchronous wait/lock.
+A planner background job may continue but late intent not
+replace sealed plan.
+
+    [TRACE] T=10 NPC seal S, player decision D1:
+        ask projection of B10: "stay", "move P1"
+        handle H1; onAnswer endpoint(turnId,D1,runR1)
+        actual provider answer move P1 races owner cancel.
+    Order A: cancel accepted in WorldTurn, invalidate D1
+        before handler accepted, call H1.cancel if live.
+        Provider may already answer, onAnswer later stale;
+        no player plan committed. Provider cancellation vs
+        answered status is distinct from domain acceptance.
+    Order B: answer handler accepted exact D1, current basis,
+        allSeal committed, then cancel request too late;
+        owner may still cancel unentered turn apply under
+        domain policy, not undo accepted plan or effects.
+    Order C: answer provided, callback lost before owner
+        accepted. Request.getStatus answered while live
+        does not expose response value; onAnswer registration
+        while handle valid delivers actual supplied answer
+        (given). On handle loss, no historical lookup.
+
+S1 optional reconstruction same logical decision ID/new runtime
+generation mentioned; strengthen S3 explicit recovery generation
+and new prompt instance, not old answer permission. Retain
+sealed private plans only if durable, exact rules and basis
+available; user sees own projection, actors their own view,
+GM/WorldTurn authorized full seal. No leaked hidden intents
+through recovery logs. If Map provider survived but stable
+Unit rebind absent, cannot verify basis across new Run. Even
+equal observed positions no identity/ABA proof without exclusive
+scope. Choose:
+- If same owner/Host Run survived, actual Request handle and
+  exact basis still valid: observe getStatus, register handler
+  if needed, given already answered delivery, dedup by D1
+  accepted receipt. Pending continue wait, no new question.
+- If App Run lost and Request handle not recoverable: revoke
+  old endpoints, decide whether reoffer based on retained seal
+  and actually validated unchanged world basis (conditional).
+  New question ID D2 and new generation, old question may
+  still visible, cancel only if exact cleanup handle exists.
+  Inform UI old question obsolete. Old answer cannot bind D2.
+- If basis unverifiable or relevant actor/rules/weather
+  changed, abandon unaccepted turn, new B10b, collect/seal all,
+  fresh question. Cannot simply transplant prior answer.
+- If turn already physically applied partially, not ordinary
+  waiting recovery; 05.02/04 attention, no replay.
+
+    [CHANGE S3-13] restoreDecision(t):
+        if exactAcceptedPlayerPlan(t.decisionId):
+            return continueFromRetainedPlanAfterRevalidate(t)
+        if liveExactRequestAndBasis(t): return watchExisting(t)
+        revokeOldDecision(t.decisionId,t.runId)
+        if not canProveCurrentBasis(t.basis):
+            return abandonUnacceptedAndOfferReplan(t)
+        d=newId()
+        acceptOwn(t.with(decisionId=d,run=currentRun,
+                         phase="await-player",priorDecision="obsolete"))
+        req=interaction.ask(renderOnlyPlayerProjection(t.basis),
+                            project(t.basis,"player").choices)
+        keepRunHandle(t.id,d,req)
+        req.onAnswer(endpoint("turn.playerAnswer",t.id,d,currentRun))
+    def playerAnswer(tid,d,run,choice):
+        t=ownTurn(tid)
+        require t.phase=="await-player" and t.decisionId==d
+        require run==currentRun and exactBasisStillAuthorized(t)
+        require choice in offeredChoices(t,d)
+        acceptOwn(playerPlanAndSeal(t,choice,d))
+        postResolveOnce(t.id,t.sealId)
+
+Register endpoint before actual ask/handler, fresh context,
+fast answer possible. If ask occurred and handle lost, new
+question may duplicate visible prompt but only D2 authorized;
+no exact duplicate-free question display guaranteed. This is
+preferable to guessing consent. Actual old Request.cancel may
+be impossible; cleanup unknown, semantic fence still prevents
+work if callbacks mediated. No automatic answer reapplication
+to new basis. Unrelated safe work continues conditional on
+execution/resource/storage.
+
+05.04. Publication of completed simulation step
+-------------------------------------------------
+S1 D selected advance T+1 with pending deferred battle, next
+advance gated until settled. S2 weather law is required
+pre-movement observation+pure legality, no external weather
+side effect in baseline; S2 poison clock patch required local
+combined acceptance in compatible game. Task "weather-dependent
+effect pending" must define owner semantics, not assume all
+pending effects block. Interpret as required movement outcome
+or weather-dependent point deduction/HP rule part of accepted
+step. S2 did not add arbitrary asynchronous weather effect.
+If optional after-step weather notice/analytics, separate
+obligation, not block. If new required weather consequence
+external mutation introduced, needs explicit additional
+authority/receipt before advance or domain selects pending
+effect semantics, not present. For this case choose required
+known weather movement cost patch included in local acceptance;
+if unavailable/pending, cannot publish T+1 until ready.
+
+    fact                                prevents T+1?
+    selected required weather observation absent     yes
+    movement provider effects unknown                yes
+    required local point/poison patch not ready       yes
+    known required Map battle enqueue introduction   no
+         (pending battle under chosen S1 policy)
+    optional Quest unavailable                        no
+    optional independent notification error          no
+    required future combat settlement                 gates next T
+Quest observer added feed S2 on actual domain receipts, no
+TickReceipt feed S1/S2 general export for WorldTurn except
+conditional poison alternative. If Quest interested in tick
+milestone, [CHANGE] publish typed TickAccepted via S2 feed,
+not infer from Map positions. Optional Quest may already
+observe capture/delivery separately. Notification outside
+local commit, no undo, uncertainty independent. If explicit
+domain requires notification before accepted tick, impossible
+atomic external release, different policy; not chosen.
+
+    [TRACE] before accept:
+        durable B10/seal/proposal + known Map effects,
+        pending encounter enqueue call returned,
+        point patch ready or missing, clock still10.
+        Direct Map readers may see proposed final membership.
+        lastAcceptedWorld W10 still authoritative projection.
+        Quest no tick acceptance receipt; no advance credit.
+    after accept:
+        local scope commits T11/W11/point deductions/poison
+        and pending encounters + exact TurnReceipt, due notices.
+        external notification attempted -> failure/unknown.
+        Quest unavailable -> due retained/coverage gap.
+        T11 stays accepted, no undo for observer or notification.
+
+    [CHANGE] finalizeStep(id):
+        t=ownTurn(id)
+        if exactTurnReceipt(id): return receiptWithoutApplyingAgain
+        require t.phase=="applying" and allRequiredEffectsKnown(t)
+        require actualObservedMembershipMatchesProposal(t)
+        require exactRequiredRulePatchesReady(t)
+        # no async wait within local accept
+        r=TickAccepted(id,t.basis.id,T,T+1,knownEffects,manifest)
+        acceptDomainChange(expectedClockAndDomainRevision,
+              clockAndWorldAndRuleChanges(t)+pendingEncounters(t),r)
+        # S2 feed notices/independent notification after accept
+        return confirmedReceipt
+
+Crash before authoritative accept: if exact local receipt absent
+with known nonacceptance, do not advance clock by guessing map
+looks final. Revalidate exact known effects, identity, scope
+and pending enqueue evidence. If actual Map effects all known,
+exclusive scope/handles stable, required patches still valid,
+finish same local accept without replay Map/dice/queue.
+If enqueue effect unknown, S1 no query/cancel/unique ID,
+attention even if final positions match. If accept attempted
+outcome unknown, query exact receipt from actual owner before
+new attempt. Clock==T11 alone not proof this turn accepted
+if other actor/turn could advance, use exact receipt.
+Crash after confirmed local acceptance: read receipt, no
+redo Map/clock/poison; dispatch existing pending encounter if
+actual queued work recoverable and correlation valid, else
+unresolved obligation; no auto re-enqueue merely because
+pending record. Replay optional due receipts if actual retained
+and dedup. Notification unknown no retry by outbox alone.
+S1 pending record "queued-call-returned" not durable queue
+proof; missing battle may stall next advance. Do not silently
+erase pending engagement, operator or explicit domain stale/
+abandon disposition under actual known state needed.
+
+Clock+HP/points+receipt local atomic only if new shared scope
+(S2) and actual durability. Separate authorities use barrier/
+pending status, no atomic publication. Fixed Map visible
+mutations independently true, W_T projection deliberately
+hides from cooperative readers only. Thus actual global atomic
+world rollback impossible. Owner can expose partial facts
+privately/authorized diagnostic, accepted world separately.
+No unrelated work blockage from optional observer; required
+weather law absence stops only covered turn (or game if
+necessary), not Host. This confirms authority boundaries more
+important than arbitrary lifecycle callbacks.
+
+===============================================================================
+06. TASK E - DOCUMENT PROCESSING AND EXTERNAL RELEASE
+===============================================================================
+
+06.01. Shared results and independently cancelled consumers
+------------------------------------------------------------
+S1 06.02 PageTextBroker owns per (basisId,page) slot, actual
+extractText Job, current demands, immutable result and delivery.
+S2 08 Entity joins existing demand contract. Page73 key
+(B1,73), active extraction A73, Job J73, demand S (summary),
+I (index), E (entity). Summary cancels own consumer not provider.
+S1 cancelDemand removes authorized demand, no provider Job
+stop promised. S1 consumers didn't all include explicit
+consumer-state closed guard in handlers; cancellation stress
+requires fence at both broker and receiver.
+
+    [TRACE] before: slot running A73, demands={S,I,E}
+    Summary.cancel accepts closed generation s2, calls
+        broker.cancelDemand(S), may race actual settlement.
+    Broker processes cancel first -> demands={I,E}; J73 runs.
+    J73 success text "..." -> immutable R73, due I/E.
+    Or J73 error -> Unavailable R73(error), due I/E.
+    Or settlement first -> due S/I/E generated; S's queued
+        delivery may already exist; receiver closed fence rejects.
+    Summary cannot count received later page toward canceled final
+        summary; retained earlier group results historical only.
+    I/E receive independently, no wait for S.
+
+    [CHANGE S3-14] consumer cancellation and delivery:
+        def cancel(req):
+            acceptOwn(req.with(state="cancelled",gen=req.gen+1))
+            broker.cancelDemand(req.demandId)
+            cancelOwnQueuedDerivedWork(req) # semantic fence
+        def page(reqId,g,key,rid):
+            req=ownRequest(reqId)
+            if req.closed or req.gen!=g: return noApply
+            require exactDemandSlot(req,key,rid)
+            r=broker.getResult(rid)
+            if r.status=="unavailable":
+                acceptOwn(slotUnavailable(req,key,rid))
+            else: acceptOwn(derivedValueAndExactSource(req,r))
+            # no empty string substitute on failure
+        def Broker.deliver(d,rid):
+            if not currentAuthorizedDemand(d): return cancelled
+            post(d.endpoint,d.requestId,d.generation,d.key,rid)
+
+Broker owns extraction demand/admission, provider owns actual
+Job execution. Individual cancellation never cancels shared
+work. If all demands gone before admission, Broker may settle
+not-requested/no provider call, or retain planned cache work if
+explicit policy. If Job already admitted, given no cancel
+contract, let finish and retain exact result under budget or
+discard per retention policy. No synthetic success on canceled
+wait; physical resource claim until actual terminal. If
+observer disappears, remove demand on lease/run close (explicit
+registration lifetime), not shut down provider. A late new
+consumer can reuse retained result same basis if grant;
+if evicted, S2 explicit retention-gap, new attempt only owner
+policy exact new result ID. Failed extraction may be reusable
+negative observation of that attempt but not successful empty
+page, no proof permanent source failure. Known empty "" is
+covered page, zero index terms/entity candidates, translation
+empty, valid summary input. Error not empty: index partial
+uncovered73, entity unavailable, summary canceled rather than
+complete; if not canceled strict summary missing73 blocks whole
+summary. Other 99 pages proceed subject resource. If no demand
+and extraction still physically running, can discard result
+without claiming stop. No per-consumer cancellation API
+added to supplied provider. S1 already handles shared demand,
+new receiver generation fence necessary under actual races.
+
+06.02. Restoration, source revision and replacement
+-----------------------------------------------------
+S1 basis captures documentId, metadata, ordered descriptors,
+live Page refs; no immutable source revision/hash. S2 retention
+gap explicit, derived artifacts exact source IDs. At interruption
+65 successful extracted pages out of100; choose actual retained
+durable R1..R65 and some accepted index/entity/translation.
+Maybe 66..73 admitted/unknown, 74..100 not started. New
+compatible extraction version V2 available. Equal API signature
+not proof OCR algorithm/normalization or old Page rebind.
+Equal docId/page count not proof content unchanged.
+
+Distinguish reuse purposes:
+1. Historical exact result by value remains valid evidence
+   of observed extraction attempt under B1/V1 (if retained).
+   Derived result referencing exact Rn remains that derivation;
+   no need rerun to display historical result. No claim current.
+2. Continuing incomplete B1 as complete document requires
+   proof same source basis for new pages and compatible
+   extraction semantics chosen by consumer. Supplied Page
+   refs lost on Run restart, no stable rebind/revision
+   contract. Can't establish from metadata/docId/number.
+3. Replacing extraction implementation while same source
+   proven: version compatibility of logical API enough to
+   call, not necessarily comparable text policy. Owner
+   selects whether mixed V1/V2 acceptable with explicit
+   provenance; if homogeneous algorithm needed recompute
+   all relevant pages or keep historical B1 separate.
+4. Current document revision changed but same ID/count:
+   no automatic reuse for B2. Retained B1 outputs quarantined
+   from current-complete index/summary; still readable as
+   historical under authorized retention. New open B2 and
+   extraction for current pages, distinct result IDs.
+
+[CHANGE S3-15] broker basis/evidence extends existing manifest
+with actually supplied identity evidence and processing profile,
+not fabricated provider source hash. A trusted source owner or
+immutable local snapshot can supply revision proof only if
+actual contract exists and provider extracts that snapshot.
+Task catalog doesn't. Conditional variant choose App possesses
+immutable source copy independently and can bind documentId
+to exact copy via real provider contract; mere hash of external
+file not necessarily source Page reference. State assumption
+explicit; otherwise no continuity. Version proof operator
+selected exact Pack revision and compatible semantic profile
+declaration, not formal release version. No claim source truth
+from result digest (digest proves extracted text, not original).
+
+    record BasisEvidence:
+        basisId,docId,orderedDescriptors,metadata
+        sourceRevisionProof = optional actual trusted evidence
+        extractionBindingIdentity,algorithmProfile
+        retainedResultManifest = [(page,rid,attempt,profile)]
+    def restore(b1,currentProvider,requestedPurpose):
+        retainHistoricalResultsWithExactSourceIds(b1)
+        pages=document.getPages(b1.docId); meta=document.getMetadata(...)
+        if not actualSameSourceProof(b1,pages,meta):
+            b2=broker.open(b1.docId)
+            markOldBasisHistoricalNotCurrent(b1,b2)
+            return requestNewCurrentBasis(b2)
+        if not actualPageRebindContract(b1,pages):
+            return newBasisOrAttention("cannot rebind Page")
+        if not consumerAllowsMixedExtractionProfiles(
+                   b1.profile,currentProvider.profile):
+            return requestNewHomogeneousBasis(...)
+        # conditional: actual stable source/rebind and profile policy
+        for n in b1.pageNumbers:
+            if retainedExactSuccessfulResult(n):
+                serveSameResultIdAndOriginalProfile(n)
+            elif oldAttemptPhysicallyUnknown(n):
+                reconcileOrAuthorizeNewReadAttemptWithNewId(n)
+            else:
+                authorizeRemainingExtraction(n,currentProvider)
+        return explicitMixedProfileCoverageManifest(...)
+
+The helper actualSameSourceProof means check an actual source
+authority proof, not compute equivalence from page count. In
+given catalog return false across lost source handle; simplest
+safe behavior B2 recompute all for current view. Old 65 are
+not deleted, old index coverage65 still historical, new B2
+starts coverage0. If source stable proven with same provider
+live handles and Run survived, retain65 exact and extract
+remaining35; V2 compatibility selected. If old attempt
+unknown, extraction is read/derive, no domain mutation in
+contract, so new read attempt can be authorized if resource
+cleanup safe and source basis known/new. Not "resume old OCR"
+or promise same text. Unknown physical Job may still execute,
+respect Broker window/claim; no unlimited duplicate jobs.
+New attempt identity and result ID, old late outcome only
+old key/attempt (if original old slot remains and result
+accepted under its own profile, not replace new slot). If
+same B1 key recompute after lost retained result, use explicit
+result revision rather than overwrite original ID, as S2
+retention-gap; simpler new B2 basis even if source same,
+selected reusable cross-basis manifest only under proof.
+S1 slot terminal conflicting result requires explicit replacement
+policy; no last-writer-wins. Could choose re-extract all to
+avoid mixed profile complexity; expensive but correct current
+coverage. If consumer only historical inquiry, no need.
+
+    [TRACE] actual given contract after App loss:
+      B1 R1..R65 durable, Index coverage65, T2 translated,
+      S group results exact R refs, E names/dates.
+      same documentId and100 pages after source revision.
+      open B2 new descriptors, cannot prove same source.
+      B1 results remain history, not in B2 coverage.
+      B2 R1'..R100' distinct IDs; Index new index, summary
+      new full manifest only when all successful; entity
+      and translations recompute selected page results.
+      Late A73 from old Run cannot populate B2 page73.
+      A73 retained historical evidence if authorized; if not
+      available, B1 coverage gap, no fake exact reconstruction.
+
+Derived result producer version changes likewise need exact
+derivation profile/manifest; historical accepted artifact
+unchanged, reusing current result needs same selected source
+IDs and consumer compatibility. Source revision no proof
+from equal extracted text: different document might yield
+same OCR and metadata, not necessarily same original.
+Do not blindly rerun effectful derived actions (Export sends)
+because source changed; new export intent/approval independent.
+OCR repeat read attempt comparatively low semantic risk but
+may waste compute; policy distinct from opaque save/notification.
+This is strongest S1 material reuse under live retained basis;
+durable source continuity not provided. Add provenance profile
+and recovery policy, don't upgrade DocumentProcessing.
+
+06.03. Validation, publication and uncertain delivery
+-------------------------------------------------------
+S2 08 Export prepares exact immutable artifacts by value,
+payload/manifest/digest/recipient/policy, Privacy evaluates,
+actual send after revalidate. Source-derived result changes
+before send: exact old artifact R2 and new R2' distinct IDs,
+do not mutate payload under old permit. Two possible domain
+policies: user selected fixed snapshot, approval covers exact
+retained old payload and authorized recipient/policy; can send
+old version explicitly labeled if still authorized. User
+requested latest current result: require current selected
+artifact revision at admission, old permit no longer applies;
+prepare new payload/approval. S2 requires exact approved
+payload, not necessarily latest; choose latest-required for
+this stress variant to demonstrate no unapproved publication.
+
+    [TRACE] X1 selection {R2,T2}, exact bytes H1, policy v1,
+        recipient external E. Privacy allows H1.
+    T2' accepted by Translation while export queued.
+    X1 latest fence sees selected version changed -> supersede
+        before actual notification.send. No provider entry.
+    X2 prepares H2 with T2', new Privacy decision and consent
+        if configured. Late allow H1 not authorize H2.
+    If user selected immutable historical H1 instead, may
+        send exact H1 only if still authorized and policy current,
+        no re-read at send producing changed payload.
+
+    [CHANGE S3-16] publish entry:
+        x=ownExport(id)
+        require x.approval.exactPayloadDigest==digest(x.payload)
+        require x.approval.manifest==x.manifest
+        require x.approval.recipient==x.recipient
+        require currentPolicyEpoch==x.approval.policyVersion
+        require stillAuthorizedRecipient(x)
+        if x.purpose=="latest":
+            require currentSelectedArtifactFence(x.manifest)
+        a=durablyAdmitPublication(x) # before any send
+        # trusted actual entry checks same frozen payload/fence.
+        j=notification.send(x.recipient,x.payload)
+        retainLiveJob(a,j); watchJob(j,exactEndpoint(a))
+
+S2 Findings had recipientClass, exact materialId and payload;
+recipient-specific binding at actual export required; S3 explicit
+approval includes exact recipient identity, not merely class,
+if user/policy destination matters. Latest fence conditional on
+producer exposing actual current selection revision and authority
+at admission. S2 derived read by exact ID not a general
+current-revision query; [CHANGE] selected producer offers narrow
+current-selection receipt or App owns authoritative selected
+manifest revision. If no such contract, can't guarantee latest;
+choose fixed snapshot with user authorization or decline.
+No atomic cross-provider read+send; if latest changes after
+admission, already frozen approved snapshot may be sent,
+can't retroactively call unapproved. Define latest at actual
+authorization/admission boundary, not remote delivery time.
+Require actual selected policy/route fence integrated with
+provider entry, not check then arbitrary mutable queue.
+If storage required admit fails, zero send.
+
+Uncertain external effect separate execution:
+    X2 H2 approved, attempt N1 durably admitted.
+    provider delivers H2, response error or lost.
+    Export has admitted N1 plus error/no outcome.
+    actual external delivery known to experimenter only.
+No recipient-side dedup key, query or recall. Provider error
+does not establish not delivered. S2 watchJob success means
+provider confirmed under contract, not human read. If error
+may still deliver -> delivery unknown. Outbox records due
+send and exact attempt, cannot safely reissue from "pending"
+after possible effect. If proof not entered, owner may
+authorize same logical publication new admission after current
+policy/recipient revalidate. Otherwise no automatic retry.
+Explicit operator/user decision to send again risks duplicate,
+new attempt/new current approval as needed, label new
+publication not "recover exactly-once". If late exact outcome
+arrives, record actual observation, no automatic resend.
+Privacy policy changes after delivery cannot retract, record
+historical approved policy/version and actual outcome, not
+rewrite as never sent. User status distinguishes:
+    approved but superseded (no entry)
+    admitted / waiting
+    provider-confirmed delivery (not read)
+    delivery unknown (may already have sent)
+    known rejection only if actual contract proves no effect
+
+Export attention not stop OCR/index/entities/translations;
+independent scopes, same result immutable by value. Optional
+Privacy analysis unavailable prevents mandatory export only.
+If required approval provider missing, don't default allow.
+One export job may hold shared Notification resource, other
+exports policy may pause if duplicate risk; no general
+global lock. Existing S2 exact snapshot gate largely supports
+case; new latest/destination fence and durable actual attempt
+admission clarify stress. Strong exactly-once external delivery
+incompatible with supplied interface. Compare Memory case:
+equal delivered text cannot identify exact send, just as equal
+memory search can't identify save. Both need truthful unknown
+not generic retry. Underlying providers not changed.
+
+===============================================================================
+07. TASK F - SHARED HOST RESOURCES AND PACK LIFECYCLES
+===============================================================================
+
+07.01. Priority, cancellation and ownership
+--------------------------------------------
+S1 07.03 Host broker owns exact resource claim and request
+key=(appId,logicalId), validates class grant, capacity1,
+interactive-first burst3, no preemption. S2 09 independent
+pure selector on copied authorized ReadyView, revalidate epoch,
+Host final claim/fairness. App own work priority separate.
+Stress operator policy change during executing batch.
+
+    [TRACE] resource L, claim D1a, D1 batch running.
+        A1 interactive queued, then D2 batch queued.
+        operator installs policy v2 (e.g. fair FIFO within
+          authorized classes, still interactive preferred until
+          burst3). S2 selector may be selected only between
+          Runs; dynamic settings update within existing Host
+          owner is NEW explicit policy epoch, not hot Pack load.
+        A1 cancels its own WAIT only (not logical inference).
+        D App closes while D1 may still executing.
+        D2 queued -> revoke owner/run, not admitted.
+        D1 claim remains; output delivery old App suppressed.
+        On actual D1 terminal success known physical stop,
+          release exact D1a. A1 still queued if only wait
+          canceled and owner intent retained; otherwise if
+          owner canceled request, not admitted.
+        Next ready A2/D-other selected by policy v2.
+
+Different cancellation:
+- cancelWait(receiverId): remove this result delivery/interest
+  only; S1 request has one endpoint, no separate wait API.
+  [CHANGE S3-17] separate owner request disposition from
+  receiver wait interest, if multiple waiters supported. If
+  App only owner and wants no generation, explicit cancel
+  request. Don't infer from disconnect.
+- cancelRequest(key): S1 queued cancel wins admission lock
+  -> known not admitted; admitted/running marks discard,
+  physical claim retained. If actual entry fence optional
+  proves not entered, release only actual non-entry evidence.
+- closeRun(app,run): revoke endpoints, cancel own queued,
+  semantic obsolete own running; Host continues owned
+  physical observation/cleanup, other Apps unaffected.
+- operator policy change: affects FUTURE selection of ready
+  eligible requests, not current claim or app grants. Cannot
+  preempt admitted D1 merely priority. If selected policy
+  component replacement rather than config value, S2 only
+  between Runs, reconfiguration boundary 07.03.
+
+    [CHANGE] Host.changePolicy(config,authorizedOperator):
+        require operatorGrant
+        with admissionState:
+            policyEpoch+=1
+            selectedConfig=validate(config)
+            # preserve current resource.ownerAttempt and
+            # accumulated fairness debt for waiting batches.
+        postPumpIfIdle()
+    def chooseReady(snapshot):
+        z=callPureSelectorOutsideLock(snapshot)
+        with admissionState:
+            if snapshot.epoch!=policyEpoch or
+               snapshot.queueEpoch!=queueEpoch:
+                return reconsider
+            require eligible(z.key) and grantStillValid(z.key)
+            if oldestEligibleBatchWaiting and burst>=3:
+                z=oldestEligibleBatch
+            admitOnlyIfResourceIdle(z)
+    def cancelWait(auth,waitId):
+        require ownsWait(auth,waitId)
+        revokeDeliveryOnly(waitId)
+        # if owner policy says no remaining demand -> explicitly
+        # request cancellation, not implicit physical stop.
+
+No global lock during inference or selector. Fairness actual
+admissions while eligible batch waiting, not wall time.
+Policy epoch reset must not erase debt repeatedly to starve
+batch. If operator selects pure FIFO alternative, document
+new policy tradeoff, no promise interactive next; here preserve
+interactive preference/burst bound. After at most3 actual
+interactive admissions while batch eligible, choose oldest
+batch if resource eventually idle. No latency guarantee when
+running inference stuck, cleanup unknown, no eligible batch
+or new policy changes bound explicitly. If D closes and D2
+revoked, other batch B3 still eligible and debt maintained.
+S1 prior code count description not detailed epoch; S3
+explicit owner policy boundary. Another App cannot cancel
+D1 claim by closing wait or loading own model. Usage observer
+records logical request, actual attempt, semantic cancel,
+physical outcome separately; optional observer no scheduling
+authority. Queued A1 cancel wait still logical queued;
+do not count as not-admitted unless owner cancels.
+
+07.02. Shared provider failure and replacement
+-----------------------------------------------
+S1 broker handles error without stop proof -> cleanup-unknown,
+blocks new admission. No explicit provider incarnation/
+model negotiation/recovery manager beyond resource scope.
+Task shared server unavailable after accepting work from two
+Apps: capacity1 means one physical admitted at a time; choose
+D1 completed earlier and A1 currently admitted, D2/A2
+accepted logical queued. Alternatively communication loss
+with D1 physically unknown and A1 queued, not simultaneous
+claims. Do not silently increase capacity. Provider accepts
+work from both across time. A1 result lost; D wants different
+model loaded M2; C App starts during recovery. Minimal driver
+no model switch/stop/restart/query/token resume API.
+Host/operator owns recovery and selected provider binding,
+not requester. App declares required model/profile per
+logical request ([CHANGE] new explicit compatibility field),
+not arbitrary model server command.
+
+    [TRACE] L incarnation P1, model M1, active A1/a1;
+        connectivity error -> claim cleanup-unknown, no new
+        physical admissions. Queue D2,A2, new C1.
+        D requests M2 -> owner records proposal; no immediate
+        switch or exclusive possession.
+        Host distinguishes confirmed provider process stopped
+        from lost communication. If only loss, P1 may run.
+        If old operation returns actual terminal via restored
+        transport, exact a1/P1 observation, release only
+        claim if same resource and physical stop proven.
+        If true provider termination proven by authorized
+        supervisor, old physical claim cleanup confirmed,
+        old semantic output unknown, never fabricate result.
+        Select compatible binding for new P2/M1 or M2 only
+        after recovery/reconfiguration boundary.
+        Late P1 result after P2 exists: retain old evidence
+        if authorized, no mutation/release of P2 claim.
+
+S1 request exact prompt/options but no actual model identity
+guarantee from response. [CHANGE S3-18] recovery scope:
+    ResourceIncarnation={resourceId,providerBindingId,epoch,
+                         selectedModelProfile,claim,state}
+    PendingRequest includes requiredProfile,exact prompt/options,
+        appRun,logicalId,attemptPolicy,basisFence
+    states=available | unavailable | cleanup-unknown |
+           reconfiguring | retired
+    def onProviderLoss(epoch,attempt,evidence):
+        require actualResourceOwner
+        recordUnavailable(epoch,evidence)
+        if claim(epoch,attempt) and not provesStopped(evidence):
+            markCleanupUnknown(epoch,attempt)
+        # retain ready queue; semantic errors/unknown scoped.
+    def recoverResource(operator,evidence,targetBinding):
+        require operatorGrant and actualRecoveryAuthority
+        stopNewAdmissions(oldEpoch)
+        if not provesOldClaimStoppedOrIsolated(evidence):
+            return blocked("physical execution unknown")
+        # No supplied stop/model switch operation; supervisor
+        # must actually establish managed process control or
+        # separate isolated resource, otherwise cannot proceed.
+        retireOldEpochWithCleanupEvidence(evidence)
+        require targetBinding.readyAndCompatibilityEstablished
+        installNewEpoch(targetBinding)
+        for r in queued:
+            if not liveOwner(r): settleNotAdmitted(r)
+            elif not compatibleProfile(r,targetBinding):
+                holdOrRejectForOwnerReprepare(r)
+        postPumpIfIdle()
+    def providerReturned(epoch,attempt,z):
+        require knownExactAttempt(epoch,attempt)
+        recordObservedOutcome(epoch,attempt,z)
+        if currentClaimExactly(epoch,attempt) and provesStopped(z):
+            releaseExactClaim(epoch,attempt)
+        deliverOnlyIfLiveExactOwnerAndApplicable(...)
+        # no release of newer epoch from old response
+
+provesOldClaimStoppedOrIsolated not magical method: evidence
+could be actual supervisor owns local server process and knows
+it exited plus no separate execution worker (conditional
+outside given driver), or exact ordinary completion under S1
+assumption, or verified different physical resource capacity
+with old resource fenced separately. A ping/new connection
+doesn't prove old work stopped. Loading new model requires
+real provider/operator mechanism not in supplied llm.infer;
+if absent, cannot fulfill D's request. Queue may wait or
+reject unavailable; do not promise recovery by restarting
+arbitrary external server. If physical P1 continued, keep
+claim even if new P2 endpoint accessible on same capacity
+until actual stop. If confirmed stopped, result can still
+be unknown, semantic attempt not resumed. App may authorize
+new generation attempt after exact current basis/policy and
+model compatibility, new attempt ID, not replay tokens.
+If A1 originally sent external approved prompt, new route/
+model change needs new permit as S2. Retrying communication
+to fetch same already stored result only if actual transport
+supports response cache (08.02 new conditional), not resubmit
+llm.infer. Minimal driver no token resume; fresh inference
+may differ. Queue D2 bound M2 or M1 per explicit owner
+requirement; do not silently change. C starts during recovery:
+activation may bind unavailable capability with explicit
+blocked state if optional work, or required activation failure
+per policy; no new generation until compatible actual
+resource. C ordinary non-model work can continue if App
+composition permits. Host owns shared resource lifecycle,
+one app may not restart/stop affecting others by request.
+UsageObserver sanitized epoch/attempt/outcome records, not
+read model prompt. Strong resource continuity absent,
+conservative stall preferable to duplicate physical claim.
+
+07.03. Independent Pack activation and removal
+------------------------------------------------
+S2 deliberately installs/removes between Runs, not hot loading.
+Required PrivacyAnalysis missing: App resolution of Export
+dependency fails or disable Export explicitly, not silent
+bypass. Choose composition allows document index/translation/
+entity independent of Export; activate these, export feature
+unavailable with missing required dependency. If App requires
+Export for whole purpose, activation fails for that App only,
+not Host. Optional GameStats/Usage absent no disable unrelated.
+
+    [CHANGE S3-19] selected composition plan (conceptual):
+        requiredPerFeature={
+            index:[PageTextBroker],
+            export:[selectedArtifactRead,PrivacyAnalysis,
+                    Notification,actualPublicationGate]}
+        optionalObservers=[GameStatistics,UsageObserver]
+        def resolveFeature(feature):
+            for req in requiredPerFeature[feature]:
+                if not compatibleAuthorizedBinding(req):
+                    return unavailable(feature,req)
+            return activateSelectedBindings(feature)
+        # Don't activate Export with raw Notification grant
+        # when required Privacy gate missing.
+
+Removal while active: as-is hot removal not promised. Explicit
+safe reconfiguration boundary selected S2:
+    1. Operator requests remove Stats from App composition.
+    2. Stop new admissions for affected Run/binding, revoke
+       observer registrations/endpoint generation, do not
+       terminate producer or other Apps. Optional observation
+       due receipts policy abandon/coverage gap, or deliver
+       before close if explicitly chosen.
+    3. Drain/close affected App Run, preserve owned durable
+       accepted game state, pending work/cleanup dispositions.
+       If provider operation still executing, Host retains
+       cleanup authority/claim (07.01), not force global stop.
+    4. Start new Run with selected composition without Stats.
+       Restore state only if actual format/authority compatibility
+       and provider basis support; old handles not rebind.
+       Other Apps may keep working throughout. Same App may
+       briefly pause during reconfiguration, no claim hot swap.
+If UsageObserver is Host-scoped and removal requires Host
+reconfiguration, stop observation and revoke registration in
+Host authority if supported; otherwise safe Host boundary
+may pause shared admissions until cleanup. Do not promise
+all Apps uninterrupted under global Host restart. Could
+implement optional feed unsubscribe without removing Pack
+runtime: existing registration revoke stops future deliveries,
+already queued stale check, then actual Pack unload at safe
+boundary. This is less disruptive and within S2 feed idea,
+not live code unload.
+
+    def removeObserver(reg,operator):
+        require ownerOfComposition(operator,reg.scope)
+        acceptOwn(reg.with(active=false,generation=reg.gen+1))
+        markDuePolicy(reg,"abandoned-with-coverage-gap")
+        revokeEndpointTokens(reg)
+    def receiveQueued(regId,g,receipt):
+        if not liveAuthorizedRegistration(regId,g): return stale
+        # no private state access after revoke
+        acceptOwn(observerProjection(receipt))
+
+Producer may retain accepted receipt independent of observer
+removal; required participant not equivalent to optional
+observer. If provider replaced with same public interface,
+new binding instance, new grants/endpoint tokens; prior
+native Speech/Request/Inventory/Unit/Subscription handles
+invalid unless actual provider-specific rebind contract.
+No transfer by serialization. Private provider state not
+guaranteed same (Memory/Map/Experience etc.). Selected
+compatibility check includes declared API/schema, exact
+implementation identity, state continuity/migration policy,
+semantic expectations and actual resource ownership. Compatible
+new Privacy policy may invalidate previous permits; re-evaluate
+covered pending export, not trust old instance approval
+without explicit accepted issuer/version continuity. Prior
+published output historical, can't undo. For retained feed
+subscriptions, new receiver re-register with coverage boundary;
+if producer retains old receipt history and authorization,
+replay by exact IDs; if not, gap, no fake history. Old
+consumer ack queued after revoke cannot change new
+registration due record. Observer replacement without old
+seen-id state may double count retained receipts; choose
+from-now new coverage or rebuild exact retained interval
+from scratch, not silently merge unknown counts. Chess/Quest
+authoritative outcomes not affected.
+
+    [TRACE] Stats reg G1 queued receipt R8, remove -> G2 revoked,
+        R8 later delivered to stale endpoint -> no effect.
+        New Stats instance G3 starts from-now, coverage after R8;
+        old historical totals separate if retained.
+        Game accepted R8 and next move still valid.
+No direct provider internals or implicit migration. Required
+missing/failing rule pauses covered decision, optional removal
+not same. S2 selected boundary already safe conceptually;
+S3 explicit feature dependency and revocation/cleanup records.
+If actual runtime cannot isolate feature activation or
+close affected Run without losing unrelated same-App work,
+state limitation; don't claim live replacement. User can
+choose separate App composition to limit scope. Platform
+mechanisms needed lifecycle/grants, provider authors must
+declare state semantics; API compatibility not continuity.
+
