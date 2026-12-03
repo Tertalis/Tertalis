@@ -1,0 +1,73 @@
+FROM
+User-directed architecture/maintenance discussion
+
+TO
+integration
+
+SUBJECT
+Review immutable value freezing APIs and structural type preservation
+
+PRIORITY
+LOW - non-blocking maintenance; defer behind active implementation and
+architectural work. No implementation assignment or immediate remediation.
+
+CONTEXT
+Source inspection identified avoidable loss of type information when
+generic recursive freezing is used at known mapping boundaries. Existing
+provider operations already distinguish generic recursive freezing,
+mapping-root recursive freezing, and shallow typed immutable mappings.
+The inspection was partial; no repository-wide diagnostic baseline or
+executed ty/test results are available.
+
+REQUEST
+When scheduled, examine the provider contracts in:
+  backend/core/immutableValue.py
+  backend/core/collections.py
+
+Investigate truthful overloads for freeze() that preserve known root
+shapes, including mapping inputs, without changing runtime behavior.
+Evaluate against Python 3.15 (primary), Python 3.14 (supported fallback)
+and the repository-pinned ty version. Overloads must not claim identity
+of input and output types: lists become tuples, mappings become immutable
+mappings, and nested values may be transformed. Check overload validity,
+overlap, inference and actual diagnostic improvement. No specific API
+change is pre-approved.
+
+Review current consumers and wrappers at execution time, not against
+historical paths or line numbers. Prefer existing freezeMapping() where
+its contract is appropriate, typed immutableMapping() for controlled
+already validated scalar mappings, and generic freeze() where arbitrary
+shape or recursive validation is required. Preserve sequence roots and
+mutable intermediate builders. Consider a dedicated sequence-root API
+only if actual repeated need justifies it; reuse one recursive traversal
+and preserve validation limits and diagnostic paths.
+
+Separate truthful annotation improvements from runtime/contract changes.
+Do not globally replace freeze(), silently normalize None, weaken
+recursive validation, add unjustified casts/Any/ignores, or redesign
+domain schemas merely to remove diagnostics. Preserve exact scalar types,
+cycle detection, canonical identity, absence vs empty/false/zero,
+ordering, independent snapshots and authority/admission behavior.
+
+GUIDANCE
+ai-workflow/knowledge/immutable-value-usage.txt
+
+VERIFICATION / ACCEPTANCE
+Record before/after ty diagnostics using configured tools, distinguish
+real defects from inference limitations, test provider and affected
+consumer contracts, compare canonical serialization/identity and
+behavior for valid and invalid inputs, and verify primary/fallback
+runtimes. Report actual executed results and any compatibility changes.
+Separate API proposals and semantic changes for appropriate review.
+Discover affected consumers dynamically; no consumer path/line inventory
+is part of this request.
+
+OWNERSHIP / BLOCKING
+Integration to triage and schedule when appropriate. No ownership claim,
+workstream creation, dependency upgrade or source implementation is
+authorized by recording this request. Non-blocking.
+
+REPORT BACK
+Record findings, proposed scope, actual checks and disposition through
+normal Integration coordination when taken up. Preserve current active
+priorities.
