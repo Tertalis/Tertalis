@@ -51,7 +51,7 @@ def verifyTools() -> dict[str, object]:
     with tempfile.TemporaryDirectory(prefix="tertalis-tool-check-") as temporary:
         directory = Path(temporary)
         sample = directory / "sample.py"
-        sample.write_text('value: int = 1\n', encoding="utf-8")
+        sample.write_text("value: int = 1\n", encoding="utf-8")
         for name, version in versions.items():
             executable = scripts / (name + ".exe")
             if not executable.is_file():

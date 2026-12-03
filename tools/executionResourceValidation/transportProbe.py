@@ -45,8 +45,8 @@ class _ProbeSocket:
 
     def makefile(self, mode):
         """Return a real BufferedReader, preserving its normal close/read lock."""
-        if mode != 'rb':
-            raise ValueError('This diagnostic supports only binary HTTP reads.')
+        if mode != "rb":
+            raise ValueError("This diagnostic supports only binary HTTP reads.")
         return io.BufferedReader(self.raw)
 
 
@@ -88,8 +88,8 @@ def probe_close():
         try:
             response.readline()
         except Exception as error:
-            errors.append({'phase': 'read', 'type': type(error).__name__,
-                           'functions': [frame.name for frame in traceback.extract_tb(error.__traceback__)]})
+            errors.append({"phase": "read", "type": type(error).__name__,
+                           "functions": [frame.name for frame in traceback.extract_tb(error.__traceback__)]})
         finally:
             response.close()  # Only the owning reader performs buffered close.
             read_done.set()
@@ -100,40 +100,40 @@ def probe_close():
         try:
             signal.request()
         except Exception as error:
-            errors.append({'phase': 'stop', 'type': type(error).__name__,
-                           'functions': [frame.name for frame in traceback.extract_tb(error.__traceback__)]})
+            errors.append({"phase": "stop", "type": type(error).__name__,
+                           "functions": [frame.name for frame in traceback.extract_tb(error.__traceback__)]})
         finally:
             stopped.set()
 
     workers = []
     try:
-        peer.sendall(b'HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\n')
+        peer.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 1\r\n\r\n")
         response.begin()
         raw.armed = True
         reader = Thread(target=read, daemon=True)
         workers.append(reader)
         reader.start()
         if not entered.wait(2):
-            raise RuntimeError('The controlled HTTP read did not enter.')
+            raise RuntimeError("The controlled HTTP read did not enter.")
         closer = Thread(target=stop, daemon=True)
         workers.append(closer)
         closer.start()
         if not stopping.wait(2):
-            raise RuntimeError('The stop worker did not enter.')
+            raise RuntimeError("The stop worker did not enter.")
         returned_before_release = stopped.wait(0.2)
         read_done.wait(0.2)
         result = {
-            'scope': 'model-free-socketpair-controlled-HTTPResponse',
-            'signalRequested': signal.requested,
-            'adapterStopMarked': session.stopped,
-            'stopReturnedBeforePeerRelease': returned_before_release,
-            'readReturnedBeforePeerRelease': read_done.is_set(),
-            'providerQuiescence': 'not-tested',
+            "scope": "model-free-socketpair-controlled-HTTPResponse",
+            "signalRequested": signal.requested,
+            "adapterStopMarked": session.stopped,
+            "stopReturnedBeforePeerRelease": returned_before_release,
+            "readReturnedBeforePeerRelease": read_done.is_set(),
+            "providerQuiescence": "not-tested",
         }
     finally:
         # Release only our synthetic peer; never terminate any provider/process.
         try:
-            peer.sendall(b'\n')
+            peer.sendall(b"\n")
         except OSError:
             pass
         peer.close()
@@ -141,12 +141,12 @@ def probe_close():
             worker.join(4)
         channel.close()
         if any(worker.is_alive() for worker in workers):
-            raise RuntimeError('Diagnostic worker did not exit within its IO guard.')
+            raise RuntimeError("Diagnostic worker did not exit within its IO guard.")
         response.close()
         session.transport.close()
     result.update(workersExited=True, transportClosed=response.isclosed(), errors=errors)
     return result
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     print(json.dumps(probe_close(), indent=2))
