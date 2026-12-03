@@ -1,0 +1,116 @@
+AUDIO PROVIDER CHARACTERIZATION - INITIAL ASSIGNMENT
+=====================================================
+Status: user-authorized bounded research; not a production driver assignment.
+Owner: audio-provider-exploration local Codex implementer/executor.
+Design coordinator: user-directed chat conversation.
+Repository: Tertalis/Tertalis; branch: audio-provider-exploration
+Initial workspace: 44d9de56306db07f5764cde2917f37816cd26a1e; base: 725a4dccc6bea24c2ee517c3ae3d89c9f1903a60
+Canonical coordination: Tertalis/Tertalis integration.
+Input: design/working/provider-and-audio-execution-architecture-review-01.txt (working review, not canonical specification).
+
+GOAL
+Characterize the installed audio.cpp server with Qwen3-TTS Base. Establish
+observable behavior, uncertainties and reproducible protocol fixtures, not
+assumed guarantees. No Tertalis backend or Pack changes. Scope is limited to
+development/audio-provider-exploration/ on the working branch and own canonical
+coordination records. Do not merge to integration or modify upstream audio.cpp.
+Check mailbox before work and at handoff; report new scope conflicts.
+
+ENVIRONMENT AND SAFETY
+Use the user's local Windows installation. Ask user for binary/model/reference
+configuration if not already explicitly available; do not broadly scan private
+files. Use isolated loopback server and unused port; own exact subprocess,
+bounded startup/request/cleanup deadlines, no termination of other services.
+Never unload models from a user's existing shared server or enable unauthenticated
+management on a network-facing listener. Preserve user files and existing config.
+Use repository Python 3.15 primary, 3.14 compatible fallback. Prefer stdlib
+or existing dependencies; no unnecessary installs. No actual sound playback
+required. Do not publish private reference audio, transcripts, generated voice
+audio, credentials, absolute personal paths or unredacted server logs.
+Use innocuous synthetic test text; configurable local reference inputs.
+Record exact binary build (/health and --version), hash if practical,
+embedded /openapi.json, relevant sanitized config/model identity, hardware,
+Python version, source commit, timeouts and commands. Do not equate current
+upstream main with the installed binary.
+
+DELIVERABLES
+Standalone characterization harness, README with commands and local config
+example, deterministic harness tests (no CUDA/model/server dependency), results
+and concise report. Use descriptive camelCase Python methods/functions.
+Keep experimental code separate from platform production code.
+Implement individually runnable experiments and bounded output; every run
+gets unique identity, monotonic timestamps and explicit completion/unknown/
+failed/blocked disposition. Unexpected behavior is a finding, not necessarily
+test failure. No automatic replay after ambiguous request transmission.
+Use at least three repetitions where practical; report actual counts.
+
+EXPERIMENTS
+1. Discovery: GET /health, /openapi.json, /v1/models, including supported
+   optional parameters. Record schemas and actual fields; distinguish
+   registration, loaded residency and task execution. Do not infer loaded
+   status from listing alone. Capture relevant installed build differences.
+2. Normal streaming: /v1/audio/speech with response_format=pcm,
+   stream_format=sse and streaming-configured model. Validate SSE framing,
+   base64 PCM16 alignment, terminal speech.audio.done and [DONE], error frames,
+   EOF/truncation, actual content type; measure send, header, first delta,
+   per-delta byte counts and gaps, final event and close. Confirm sample rate
+   and channels from reliable model or server metadata; mark unknown otherwise.
+   Compute audio duration/RTF only with established format, distinguish client
+   timing from native timing. Keep bounded sanitized event sequences without
+   audio payload (byte counts, synthetic fixture substitutions where needed).
+   Compare cold/warm runs with same explicit settings and seed when supported.
+3. Residency lifecycle: dedicated server with lazy_load enabled; sample
+   startup, first and repeated requests, explicit unload, subsequent reload.
+   Inspect actual API contract: /v1/models/load and unload may require
+   ui_management; /v1/tasks/unload_models may have different semantics.
+   Record HTTP status, returned fields, server log observations and GPU/RAM
+   samples if available. Use a separate measurement clock relationship;
+   distinguish observed allocation from residency proof. No destructive
+   package-management operations. Report unavailable endpoints rather than
+   work around them by changing upstream.
+4. Mid-stream cancellation: use long enough input to establish ongoing
+   generation, abort owned connection after several audio deltas; record exact
+   boundary, actual socket/reader termination, subsequent server behavior and
+   whether next request or bounded unload waits/rejects/succeeds. Compare
+   against uncancelled baseline. Never claim transport closure, idle GPU or
+   subsequent request success proves specific request quiescence. Distinguish
+   cancellation of local delivery from native acknowledgement. If unresolved,
+   report unknown and clean up only the isolated server owned by harness.
+   No forced process kill of unrelated services. Do not add pre-header,
+   multi-model, llama.cpp coexistence or parallel-runtime experiments yet
+   unless coordinator separately authorizes.
+
+HARNESS TESTS
+Test parsing fragmented SSE frames, invalid base64, terminal marker handling,
+error/truncated streams, monotonic timestamp accounting, timeout/cancellation
+handling, bounds and artifact sanitization using synthetic inputs. Do not encode
+unverified provider behavior as normative tests. Use real binary results to
+propose additional fixtures; distinguish actual captured protocol shapes from
+synthetic or redacted examples. Record primary/fallback tests actually executed,
+not presumed. Test harness behavior, not platform architectural guarantees.
+
+EVIDENCE RETENTION
+Explicitly selected reports/observations are intentional research artifacts under
+coordination protocol section 13; routine raw outputs stay local/ignored.
+Store sanitized report.txt and structured observations.json per named run,
+plus necessary small reviewed fixtures or digest references. Record source,
+test command, environment, outcomes, limits and digest where useful. Do not
+automatically commit generated output; review redactions first. If a necessary
+artifact cannot safely be published, describe local retention and limitation.
+No requirement to make every observation immediately queryable by Tertalis.
+
+UPSTREAM TESTS
+Coordinator will independently inspect upstream audio.cpp tests and source
+later to triangulate behavior. Codex may identify relevant installed revision
+and test/source references encountered, without expanding this initial scope.
+Documented, upstream-tested, locally observed and Tertalis-guaranteed behavior
+must remain distinct.
+
+REPORT BACK
+Commit/push only authorized research paths on working branch after reviewing
+diff and artifacts; no force push, no Integration merge. Update own canonical
+STATE/HANDOFF and board with exact refs, actual tests and pending issues;
+publish addressed completion message for coordinator via workstream inbox
+and inform Integration of material shared-contract findings. Archive handled
+assignment per protocol. If blocked by local config or access, report partial
+results, exact blocker and next action. Do not start subsequent stages.
