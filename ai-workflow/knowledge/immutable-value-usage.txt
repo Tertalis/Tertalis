@@ -1,0 +1,54 @@
+IMMUTABLE VALUE USAGE - IMPLEMENTER GUIDANCE
+============================================
+2026-12-03. User-directed workflow advice. Describes existing provider
+semantics and recommended usage; does not introduce a new platform contract.
+
+Provider implementations:
+  backend/core/immutableValue.py
+  backend/core/collections.py
+
+Choose the operation by its actual contract, not by the desire to remove
+a type-checker diagnostic.
+
+- ImmutableValueFreezer.freeze(value): use for arbitrary supported value
+  shapes, including scalars, None, sequences and mappings. Recursive
+  validation and independent snapshots are intentional. The return type
+  is a recursive union; do not assume a particular root or nested shape.
+- ImmutableValueFreezer.freezeMapping(value): use when the root is known
+  to be a mapping and recursive freezing/validation is required. This
+  operation deliberately normalizes a root None to an empty immutable
+  mapping. Do not use it to erase absence or accept invalid configuration
+  accidentally. Validate required mapping inputs at their boundary.
+- immutableMapping(value): independent shallow immutable mapping snapshot,
+  preserving key/value types. Use for already validated, suitably immutable
+  contents (e.g. controlled string-or-None environment snapshots) or when
+  shallow semantics are explicitly intended. Nested objects are unchanged.
+  This is not a substitute for recursive validation, cycle detection,
+  finite-number checks, exact scalar/key types or traversal limits.
+- A tuple does not make mutable children immutable. Keep sequence roots
+  as sequences; do not replace them with mappings. Keep recursive freezing
+  when independent nested snapshots are required.
+- Mutable intermediate builders/merge operations remain mutable until
+  the intended publication/snapshot boundary. Do not freeze them early.
+- Preserve absent keys, explicit None, empty containers, False, zero,
+  ordering, canonical serialization, identities, compatibility/lease keys
+  and evidence semantics. Do not use truthiness to replace exact checks.
+- Preserve validated field types at domain boundaries when practical.
+  A generic immutable mapping does not prove the shape of nested fields.
+  Narrow with actual validation or a locally justified existing invariant;
+  do not use casts, Any or ignores merely to silence diagnostics. Exact
+  integer checks must continue rejecting booleans where required.
+- Validation-only freezer calls need not change just to preserve a return
+  type that is not consumed. Avoid blanket replacements or opportunistic
+  API/schema redesign during unrelated work.
+- Python 3.15 is primary; 3.14 is the supported fallback. Use modern typing
+  syntax and existing immutableMapping abstraction (native frozendict
+  where available, private dict plus MappingProxyType otherwise). Depend
+  on the mapping contract, not concrete container identity/hashability.
+  Check the repository-pinned ty version; distinguish inference limitations
+  from runtime defects. Never claim unexecuted tests passed.
+
+This advice applies to future implementation and review, not a mandate to
+modify every existing consumer now. Discover current call sites when a
+maintenance request is actually assigned; consumer paths and line numbers
+are intentionally not recorded here.
