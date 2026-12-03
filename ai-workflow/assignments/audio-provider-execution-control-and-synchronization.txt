@@ -1,0 +1,125 @@
+AUDIO PROVIDER EXPLORATION - EXECUTION CONTROL AND SYNCHRONIZATION
+=================================================================
+User-authorized bounded research, 2026-12-03.
+Repository Tertalis/Tertalis, working branch audio-provider-exploration.
+Baseline 11f33d8481fc003a04ce835e2d3f486cb439c277. Canonical coordination: Tertalis/Tertalis integration.
+Owner: local Codex experiment implementer/executor; design coordinator reviews.
+Read canonical index/protocol, STATE/HANDOFF/inbox, original assignment
+ai-workflow/assignments/audio-provider-characterization-01.txt, continuation,
+ai-workflow/knowledge/audio-provider-characterization-coordinator-review.txt, and design/working/provider-and-audio-execution-architecture-review-01.txt.
+Previous assignments' safety/retention/verification requirements still apply.
+
+PURPOSE AND NON-GOALS
+Characterize ordinary single-model audio.cpp 0.9.7/b913f2e4 execution,
+cancellation and management synchronization. Establish actual boundaries
+and uncertainty, not new platform contracts. Use existing Qwen3-TTS Base
+GGUF and approved local reference. No new models/install/build, parallel
+runtime activation, multi-model tests, llama.cpp coexistence, playback,
+production driver, backend/shared test edits, Application adoption or merge.
+Only research workspace changes and own canonical coordination are authorized.
+
+EXPERIMENT METHOD
+Reuse harness with focused extensions. Reverify executable/model hashes,
+actual version, selected ordinary runtime, settings, approved private inputs.
+Use dedicated owned loopback server and unique ports; no unrelated process
+interference. Warm model where relevant; preserve both prior result directories
+byte-for-byte. Independent monotonic timestamps, actual observed barriers,
+bounded waits, independent request identities in harness (not native IDs).
+Record request send, header, first delta, terminal/EOF, local abort, reader
+return, management response, followup and cleanup; native log facts separately.
+Use long enough synthetic text to make overlap plausible; establish baseline
+with complete requests. If cannot demonstrate intended overlap, report
+inconclusive rather than infer it from launch order or sleeps. No unbounded
+thread joins, unsafe memory pressure or infinite native wait. For deliberate
+disconnects, no replay of abandoned input; followup is separate planned request.
+Prefer three successful observations per scenario where practical, record
+actual counts and timeouts. Never claim a client timestamp identifies native
+admission. Probe available native status fields; do not assume parallel
+active_slots/queued_requests exist in ordinary mode.
+Do not enable UI management or other privileges. Task selective unload:
+POST /v1/tasks/unload_models, model_ids=[owned registered ID].
+Ordinary source uses BusyGuard.acquire(0) for loaded-session unload, so
+native wait can be unbounded even with bounded client timeout. Stop only
+exact owned server if cleanup requires it; account for unknown operations.
+
+EXPERIMENTS
+1. Disconnect then selective unload.
+   Warm baseline, start long SSE, disconnect after third delivered delta
+   without terminal in read batch. Immediately submit selective unload on
+   independent connection. Observe latency, status/body including unloaded
+   and not_found, loaded flag and subsequent reload. Compare against
+   ordinary idle unload. Distinguish returned unload of actual loaded model
+   from empty acknowledgment; do not claim specific request termination
+   merely from 200, loaded=false, or subsequent success. Identify whether
+   unload may offer a synchronization boundary for source audit.
+2. Same-model overlapping requests.
+   Warm long request A; after observable audio delta and before known
+   completion, submit short B on separate connection. Observe whether A
+   and B deliveries overlap, order of terminal events, B latency, errors
+   and potential waiting. Compare each to isolated baselines; note client
+   scheduling/buffering confounds. Test with explicit ordinary config only.
+3. Busy timeout.
+   With A plausibly still running, issue B with bounded busy_timeout_ms
+   values (short and longer than observed elapsed occupation where practical).
+   Record actual server/model policy, requested values, HTTP and SSE errors,
+   rejection timing, whether A completes, later normal request/reuse.
+   Do not assume HTTP 503 after headers; inspect streamed errors as well.
+   Distinguish rejection from ambiguous timeout. Avoid declaring active
+   request wedged merely because busy threshold is exceeded.
+4. Unload during active generation.
+   While A streams, submit selective unload on separate connection. Continue
+   consuming A normally, observe unload return relative to A's received
+   terminal/EOF and native log evidence, then loaded state and reload.
+   Do not equate client receive order with native lock order. Optionally
+   submit B only after unload completes to validate ordinary reuse; no
+   additional complex queue scenario. Bound management client wait and
+   ensure all owned connections/processes cleaned up even on timeout.
+5. Pre-header disconnect.
+   Fully send request, disconnect at a bounded delay before any response
+   headers observed, distinguishing actual received bytes from lack of client
+   consumption. If headers already received, label boundary missed; do not
+   misclassify. Use isolated lazy-start or warm variants as feasible, record
+   whether request could have reached native execution; no assertion that
+   absence of response proves nonexecution. Followup or bounded selective
+   unload as planned probe; no original replay.
+6. Disconnect while waiting for admission.
+   While A plausibly occupies ordinary model, send B, then abandon B before
+   observed audio and while A remains active. Distinguish wait hypothesis
+   from confirmed native queue state. Continue A, probe later server state
+   and separate C, observe native logs for abandoned execution if available.
+   If no positive native evidence can distinguish B running versus never
+   admitted, explicitly report unknown. Compare with non-abandoned B
+   baseline. Do not use parallel-runtime status fields as ordinary guarantees.
+7. Slow stream consumer.
+   Compare normal consumption to bounded delayed reads and a bounded pause
+   after initial deltas; resume and drain or stop at declared deadline.
+   Record client delivery timing, actual bytes/deltas, terminal result,
+   concurrent contention probe only if needed to assess resource occupation
+   (short B with known bounded timeout). Observe whether TCP buffering hides
+   backpressure; short output may fit in buffers, so do not equate a client
+   pause with native blocked send. No unbounded buffering or deliberate
+   system resource exhaustion. Note whether evidence actually establishes
+   producer backpressure or merely client delay.
+
+HARNESS AND EVIDENCE
+Add deterministic synthetic HTTP/socket concurrency and cleanup tests for
+new harness controls: barrier ordering, simultaneous readers, bounded
+timeouts, pre-header disconnect, intentionally abandoned requests, delayed
+consumption, error/terminal disposition and no leaked threads/descriptors.
+Tests assert harness properties, not unverified provider behavior. Use
+Python 3.15 primary, 3.14 syntax/fallback where available, camelCase names.
+Report exact tests/checks actually run. No platform/upstream test execution
+required in this assignment. Keep report and selected sanitized structured
+observations under new named results directory. No generated audio, private
+input, raw private logs, credentials or sensitive paths in Git. Review
+artifacts and preserve prior evidence hashes. Explicitly label observations,
+source-supported hypotheses, inferred relationships and unknowns. Keep
+routine raw output ignored; no automatic tracked output.
+
+REPORT BACK
+Commit/push scoped research paths on working branch; no force or merge.
+Update canonical STATE/HANDOFF/board, archive handled assignment, publish
+delivery message to coordinator inbox and material findings to Integration.
+Report exact tested commit, binary/config, experiment counts and dispositions,
+cleanup, limitations and any blocker. No subsequent stage automatically.
+Coordinator independently continues upstream source/test analysis.

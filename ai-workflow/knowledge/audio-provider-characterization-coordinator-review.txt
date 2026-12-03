@@ -1,0 +1,56 @@
+AUDIO PROVIDER CHARACTERIZATION - COORDINATOR REVIEW
+====================================================
+2026-12-03. Working findings, not normative platform design or provider acceptance.
+Reviewed research delivery 11f33d8481fc003a04ce835e2d3f486cb439c277, report and experiments/protocol.py.
+Previous report at 2aedb2a8 remains historical evidence.
+Local reports: 0.9.7/b913f2e4, same GGUF hash, 25 complete responses and 3
+deliberate aborts, 26 harness tests reported pass, nine owned servers exited.
+No independent execution or complete harness audit. Earlier results preserved
+as reported. SSE first audio 25-47 ms warm, 2.517 s first; full warm 420-445 ms.
+Offline first/reload 2.607-2.905 s and warm .391-.407 s; comparison confounded
+by changed defaults/backend libraries and audio duration. Do not equate
+client timing and native timing or infer quality/determinism.
+SSE format not self-describing: same-profile WAV and GGUF rate support
+24kHz mono PCM16 interpretation for tested profile only.
+Three aborts after third delta: .56 s audio received; local reader returned
+.226-.302 ms after abort; subsequent short requests succeeded. Native
+socket-send errors are consistent with disconnection, not a specific-operation
+acknowledgement. Native quiescence remains unknown. Owned process exit ended
+the experiment cleanup obligation; no production history requirement follows.
+
+Upstream source inspected at b913f2e4cfc731eb97712af5545d80f3dbd68cad:
+- app/server/model_slots.h and tests/unittests/test_server_model_slots.cpp:
+  shared admission queue, management barrier, timeout and exception release.
+  This is the slot-based parallel implementation, NOT a guarantee of ordinary
+  server execution. Do not apply these tests to BusyGuard without mapping.
+- app/server/busy_guard.h and tests/unittests/test_server_busy_guard.cpp:
+  ordinary timed mutex, positive busy timeout with already-overrun fast
+  rejection, zero disables bound; RAII releases guard on exception.
+  Waiting is bounded where configured, not the running inference itself.
+- app/server/runtime.cpp lines 665-728: model-limit eviction tries idle
+  victims, rejects when busy; eviction precedes memory fit check and a
+  subsequent failed load does not restore evicted residency.
+- app/server/runtime.cpp lines 2598-2663: ordinary task unload acquires
+  BusyGuard with zero/unbounded wait when session is present; unloaded IDs
+  reported after unload. Need inspect session pre-check/races and exact
+  streaming lock scope; success of an empty unload list is not proof of drain.
+- app/server/http.cpp send_all throws on failed socket send. Full propagation
+  through streaming callback, task session and lock destruction not yet audited.
+- tests/server/server_busy_timeout_regression.py: real HTTP Canary ASR
+  regression compares busy rejection, outputs and unload/reload; useful
+  methodological input, not a Qwen3 guarantee.
+- tests/qwen3_tts/test_speech_decoder_streaming.cpp: decoder parity across
+  chunk policies and prefixes; does not establish HTTP cancellation behavior.
+Upstream tests were read, not executed; installed binary provenance not
+independently rebuilt. Source-level properties must be mapped to actual
+selected runtime/configuration before relying on them.
+
+Architectural pressure: separate configured execution identity, provider-managed
+residency, service lifetime and individual operations. Delegation is a candidate,
+not accepted design. Distinguish client transport interruption, native termination
+and resource-safe reuse. Keep only unresolved operational obligations; trace
+occurrences, retain historical research intentionally. No generalized scheduler
+or new platform history is justified by these findings.
+Next authorized stage: single-model Execution Control and Synchronization.
+Later proposed stages: multiple-model residency, cross-provider cooperation,
+architectural synthesis. Later stages are not authorized by this record.
