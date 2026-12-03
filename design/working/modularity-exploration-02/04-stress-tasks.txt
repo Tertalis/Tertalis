@@ -1,0 +1,558 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+STRESS TASKS - STAGE 3
+===============================================
+Date: 2026-12-02
+Status: NON-AUTHORITATIVE WORKING MATERIAL, draft 2.
+Related: 00-assignment.txt through 03-extension-tasks.txt
+
+PURPOSE
+=======
+Investigate how the architecture behaves when independently owned work,
+state, resources and communication relationships do not progress together.
+The earlier stages established ordinary cooperation and extension. This
+stage tests the limits of the resulting design rather than introducing a
+new implementation from scratch.
+
+The objective is not to guarantee recovery from every imaginable failure.
+It is to discover which guarantees can actually be established, what
+creators must do to establish them, where uncertainty remains, and whether
+unrelated work can continue without violating domain requirements.
+
+01. HOW TO PERFORM THIS STAGE
+=============================
+01.01. Follow 00-assignment.txt and applicable repository workflow. Read the
+       supplied catalog, core and extension tasks, your original proposal,
+       and your own Stage 1 and Stage 2 submissions. Do not read other
+       lineages or later stage documents.
+
+01.02. Use your evolved constrained design, including explicit additions
+       made in Stage 2. Existing Pack contracts remain fixed. Preserve the
+       earlier submissions. Show revisions as changes, not as capabilities
+       that were always present. If an earlier case was unsupported, carry
+       that limitation forward and investigate its consequences here.
+
+01.03. Do not implement whole Applications, runtime infrastructure, or a
+       failure injection framework. Show targeted Pack-facing pseudocode,
+       representative interleavings, state transitions and recovery code.
+       Reuse earlier definitions by reference. Explain any substantial new
+       platform primitive on which the code depends.
+
+01.04. Each numbered stress case is a separate experiment unless explicitly
+       linked to another case. Do not assume that all failures occur in a
+       single enormous Application. Some cases intentionally require an
+       impossible guarantee under the supplied contracts. Do not solve one
+       by silently upgrading an existing Pack.
+
+01.05. Distinguish cancellation of an intention, queued work, an executing
+       operation, a subscription, a waiting consumer and a domain activity.
+       Distinguish a process crash, temporary provider unavailability,
+       transport loss, deliberate closure and an ordinary domain rejection.
+       Do not assume they have one common consequence.
+
+01.06. Where a case says an effect occurred but its response was lost, that
+       fact is known to the experimenter, not necessarily to the recovering
+       consumer. Show what each participant actually knows and what evidence
+       is available. The desired behavior is not omniscient recovery.
+
+01.07. Specify the relevant recovery boundary: loss of a running activity,
+       Pack runtime, Application runtime, Host process or communication
+       relationship. Unless explicitly required, do not assume storage or
+       a provider survives any particular failure. State the scope of any
+       guarantee and the conditions needed for it to hold.
+
+01.08. For each case, identify the necessary creator-facing obligations and
+       resulting code. Distinguish guarantees enforced by the platform from
+       domain conventions, cooperative provider behavior and best efforts.
+       Do not require all creators to implement full recovery machinery when
+       their contracts do not promise it.
+
+01.09. Report safe degradation, explicit uncertainty, delayed progress or
+       required intervention where a stronger outcome cannot be established.
+       A limitation is not automatically a platform defect. Explain whether
+       it comes from the fixed interface, your architecture, domain policy,
+       resource availability or an unresolved design question.
+
+02. TASK A - TRADE, CRAFTING AND BATTLE UNDER STRESS
+==================================================
+02.01. Contention for the last items
+----------------------------------
+The merchant has five beers left. Two buyers each request five. Both see
+five available before either purchase is executed. A third consumer of the
+Inventory Pack can alter stock independently, without using Trading.
+
+Show a representative interleaving and the code that establishes any
+reservation, serialization or revalidation your design actually supports.
+Identify who can enforce it. A lock owned by Trading is not automatically
+binding on every user of Inventory. Do not advertise a stable offer merely
+because a previous stock observation exists.
+
+Also show a competing change to a buyer's balance or carrying capacity.
+Distinguish rejected terms, partial fulfillment and a completed exchange.
+Do not charge twice merely because a buyer repeated a request after a delay.
+
+02.02. Partial exchange and uncertain payment
+--------------------------------------------
+A buyer's wallet withdrawal succeeds. Inventory.add subsequently accepts
+only part of the requested goods. The remaining exchange cannot complete
+as intended. A compensating operation is attempted, but the relevant
+inventory no longer has the capacity or quantity necessary for reversal.
+
+In a separate execution, wallet.withdraw takes effect, but the caller
+loses its response before recording the result. Another valid withdrawal
+of the same amount may also have occurred in the meantime.
+
+Show what the purchase coordinator can safely do with these contracts.
+Balance and quantity observations are not operation-specific receipts.
+Explain whether compensation is possible, how discrepancies are exposed,
+what may continue, and which stronger trade guarantees are unavailable.
+If Tax participates, distinguish tax calculation, tax obligation and
+actual payment. Quest credit must not be granted for unestablished success.
+
+02.03. Crafting with changing inputs
+-----------------------------------
+A character plans to convert four linen into two first-aid items. Before
+execution another consumer takes one linen. After the first successful
+removal of two linen, output addition is rejected due to capacity.
+
+Show the creator's handling of stale intentions, partial progress and
+failed production. If crafting skill is awarded, establish the domain
+fact that permits it. Explain how a crash between item consumption and
+output creation differs from a rejected crafting intention.
+
+02.04. Movement and deferred encounters
+--------------------------------------
+Map movement uses removal and addition through separate unit collections.
+Interrupt the movement after removal but before addition. Examine whether
+another reader can observe the unit as absent or a conflicting mover can
+act. No atomic move or Map transaction is supplied.
+
+In another execution, Unit.battle(otherUnit) is called with earlier work
+already queued. Before UnitBattle starts, one unit moves away, becomes
+unavailable, or joins a third unit at the same location. Two independent
+observers may request encounters for the same pair.
+
+Show how the Battle creator distinguishes queued intentions from admitted
+battles, checks applicability and handles stale or duplicate requests.
+Do not assume Map can retract a queued battle or supplies a unique stable
+encounter identity. If the required identity is unavailable, state what
+can and cannot be deduplicated. Preserve Map's tail-of-queue contract.
+
+02.05. Randomness and interrupted character turns
+------------------------------------------------
+Battle initiative has already been established. A character attacks and
+the Dice Pack returns values. Interrupt execution at these alternatives:
+  a) A dice response is received but not durably recorded.
+  b) Dice results are recorded; damage has not become authoritative.
+  c) Damage becomes authoritative; the turn completion response is lost.
+  d) The turn is accepted; a Status Effects or Quest observer is absent.
+
+Show the difference between reusing an existing random result and rolling
+again. The supplied Dice Pack cannot recover its generator state or replay
+an earlier roll. Show what must be retained for the promised continuity,
+and what a creator may do when required evidence is missing.
+
+Also consider a queued turn for a character who was incapacitated by an
+earlier turn. Demonstrate where this is checked and how the established
+initiative order is preserved. An accepted attack, the resulting damage,
+a bleeding effect and an observer notification need not share one scope.
+
+02.06. End of game and outstanding work
+-------------------------------------
+The player dies. Game.EndOfGame() is invoked while another turn, a queued
+movement, a quest notification and an unrelated document extraction remain
+outstanding in their respective scopes. At least one operation may already
+have produced an irreversible effect.
+
+Explain which work must cease, which may finish, which results are ignored
+or reconciled, and who owns these decisions. Do not equate ending the game
+with terminating the Host, or promise that a completed external effect can
+be reversed. Show how a late result cannot restart the ended game.
+
+03. TASK B - ASSISTANT INPUT, MEMORY AND SPEECH
+===============================================
+03.01. Input and completion races
+---------------------------------
+TTS is playing. ASR delivers a recognized chunk from another speaker.
+The assistant calls Speech.abort(). The speech completion handler may run
+before, during or after the new input handler. An alarm becomes due in the
+same period. An earlier recall request also returns a response.
+
+Show at least two meaningful orders of these observations. Identify which
+work may be concurrent, which ordering the domain requires, and which
+outcome belongs to which operation. Do not infer a total event order from
+wall-clock timestamps or source-local ASR intervals.
+
+The supplied driver stops ongoing speech immediately when abort is applied;
+already played audio is not undone. A completion may instead have occurred
+before abort reached the operation. Do not invent a separate ASR speech
+start event or make onFinish success proof that a user heard the text.
+
+03.02. Lost subscriptions and handles
+--------------------------------------
+The assistant runtime disappears while the Audio.cpp provider continues.
+An ASR chunk is produced during its absence. In another variant the audio
+provider itself restarts. A previously registered completion handler or
+subscription may no longer be valid. Speaker number 0 is observed again.
+
+Show the Pack's recovery and reattachment behavior under the available
+contracts. No durable ASR replay, permanent speaker identity or recovery
+of old native handles is supplied. Distinguish restoring a logical
+relationship from creating a new one. Do not report unobserved speech
+chunks as recovered or assign an old identity merely from the number.
+
+03.03. Stale retrieval and prompt basis
+---------------------------------------
+An automatic experience search starts for one user input. A newer input
+arrives before it returns. A recently recorded experience is not yet
+searchable. The older search result is useful but no longer necessarily
+appropriate to the original prompt preparation activity.
+
+Show how the receiving Pack can distinguish those facts, retain reusable
+information, and avoid attaching it to the wrong inference. An empty
+search result is not proof of no relevant experience. Do not manufacture
+identities for identical Memory search strings.
+
+A required Confidential Context validation is performed on one prepared
+prompt. Another contributor changes its content before submission. Show
+how the actual submission is authorized and how Prompt Evidence observes
+what was submitted. A late successful validation of the old material does
+not authorize arbitrary new material.
+
+03.04. Deliberate memory and cancellation
+----------------------------------------
+The assistant chooses a memory save. First consider cancellation before
+save.memory is admitted. Then consider a successful save followed by
+rejection of the surrounding activity. Finally consider interruption after
+the provider saves but before the caller learns the outcome.
+
+Show how the assistant and Memory Curator use the given limited interface.
+No delete, provisional save, deduplication key or result identity is
+supplied. An equal memory text returned by search does not prove which
+attempt saved it. Do not blindly repeat an uncertain save or present an
+independently committed memory as rolled back.
+
+Distinguish accepted domain work, memory creation and delivery of a
+completion notice. Explain how the Curator may fail independently of an
+already accepted activity without retroactively changing its outcome.
+
+03.05. Alarm races and reconstruction
+-------------------------------------
+Cancel an alarm near its due time. Its handler may already be executing.
+The Application is then restored after an interruption in which the
+original callable may have disappeared. The Time Pack does not promise
+historical replay of expired alarms across provider restart.
+
+Show whether the reminder should be reconstructed, suppressed or reported
+as uncertain under your chosen domain policy. Distinguish a new alarm
+registration from continuation of a previously admitted reminder. Explain
+how a stale handler is prevented from introducing unwanted work, if the
+available authority and evidence permit it.
+
+03.06. Streaming speech and moderation races
+----------------------------------------------
+Revisit Stage 2 section 04.05. The main inference, speech buffer, audio
+playback, classifier and public UI may progress independently.
+
+Consider the following focused cases:
+  - Opening and closing delimiters span chunks. The stream terminates
+    with an incomplete delimiter or an open speech section.
+  - A classifier verdict for an earlier text prefix arrives after a
+    later check or after more text has already been buffered. A safe
+    verdict for a shorter prefix does not approve the longer text.
+  - An NSFW verdict arrives as TTS finishes one segment and another is
+    about to begin, or while a public UI update is queued. Show the
+    effective cutoff, including late callbacks and already released text.
+  - The classifier becomes unavailable or cannot obtain execution
+    resources while the main model keeps generating. The text producer
+    outpaces one or more consumers. Show the chosen bounded buffering,
+    backpressure or suppression policy and the family-friendly behavior.
+  - The inference ends while a final check is outstanding. In another
+    variant a late NSFW verdict arrives after generation completes.
+    Generation completion is not approval of pending public output.
+  - A second independent inference starts. Late chunks or verdicts
+    from the censored response must not suppress or reopen its output.
+  - The consumer or Application restarts after censorship. Identify
+    what can actually be recovered and what remains uncertain. Do not
+    replay previously suppressed speech simply because raw text exists.
+
+Show representative event orders and pseudocode at the public release
+and cancellation boundaries. Retain the distinction between intended
+text, approved text, text submitted to a public sink and evidence of
+what actually played or was displayed. Audio.cpp's completion outcome
+does not establish exact playback positions. Do not claim to know the
+exact audible prefix without an additional explicit contract.
+
+State the exposure and latency tradeoffs of the chosen moderation
+policy. If different public sinks have different delays or delivery
+contracts, explain what immediate suppression means at each boundary.
+No past speech or display can be guaranteed undone. Keep the censored
+original available only through the authorized private path and make
+its censorship status intelligible to Buddy.
+
+04. TASK C - INDEPENDENT GAME CONTINUATIONS
+==========================================
+04.01. Late inference results and concurrent sessions
+----------------------------------------------------
+Chess and Minesweeper each have a next inference outstanding. A user stops
+Chess, then starts or resumes another game. An earlier Chess inference
+returns after the stop. A delayed Minesweeper result refers to a board that
+has since changed. Ordinary assistant work is also queued.
+
+Show routing, session identity and applicability checking. The fixed
+Minesweeper Pack exposes only the behavior in the catalog; do not assume
+it already has arbitrary concurrent-session or revision APIs. If the
+requested session policy is not supported, demonstrate the closest safe
+behavior. Stop must not affect unrelated game or assistant work.
+
+04.02. Interruption between move and continuation
+-------------------------------------------------
+A legal Minesweeper move changes the board. Consider interruption before
+its next move has been queued, after that work has been queued but before
+its existence is recorded by the caller, and after the next inference
+returns but before its move is applied.
+
+Repeat the reasoning for a terminal move and its final status inference.
+Show the code and evidence that permit continued play without silently
+applying the same move twice or counting a terminal status as another move.
+Do not assume the provider's game-state save and its scheduling operation
+are atomic. If duplicate-free recovery requires an unavailable contract,
+expose that limitation. Explain what happens to Game Statistics.
+
+05. TASK D - SIMULATION AND INDEPENDENT ACTORS
+==============================================
+05.01. Missing and late intentions
+----------------------------------
+The world is paused at simulated time T. Two independent actors have
+provided intentions. A third planning Pack is unavailable. The GM wants
+to proceed. One response arrives after the selected planning barrier has
+closed; another arrives after the world reaches T+1.
+
+Choose and show the domain policy for missing actors (wait, substitute an
+explicit default, exclude, cancel or another documented policy). Establish
+which participant decides, what happens to late intentions and how the
+correct planning basis is established. Do not give the platform authority
+to choose a game rule because a callback timed out.
+
+05.02. A newly connected conflict group
+---------------------------------------
+Use the original hidden-assassin example. During resolution, an additional
+actor enters an affected location, and a weather rule makes one otherwise
+intended movement inapplicable. Choose a concrete arrangement that
+preserves the original assassin example in clear weather as required.
+
+Two resolution groups previously considered independent now interact.
+Show who can discover this relationship, how affected decisions are
+revalidated, and what happens to already executed effects. Include a case
+where an earlier effect cannot simply be staged again because the Map
+Pack's mutations were independently visible. Preserve hidden information
+boundaries when requesting a player decision.
+
+05.03. Human decision during an interrupted turn
+------------------------------------------------
+An encounter needs a human decision through User Interaction. The request
+may remain pending for hours. Other background work must continue while
+simulated time is paused. Cancellation competes with the user's answer.
+The Application is interrupted while waiting; on restoration the old
+Request handle may no longer exist.
+
+Show what is recoverable, which planning and provisional facts are
+available to whom, and whether a new question is authorized. An answer to
+an obsolete question must not silently approve a new world state. No
+persisted request registry or historical answer lookup is supplied.
+
+05.04. Publication of a completed simulation step
+--------------------------------------------------
+The world has reached the selected acceptance boundary for T+1. A quest
+observer is unavailable, a weather-dependent effect is pending, and an
+independent notification operation fails. Explain which of these facts
+prevent advancement under the domain contract and which do not.
+
+Contrast recovery immediately before and immediately after authoritative
+acceptance of the step. Show how accepted state, provisional observations
+and outstanding participant obligations remain distinguishable. If the
+fixed Map contract prevents the desired atomic publication guarantee,
+report it rather than claiming the entire world is rolled back.
+
+06. TASK E - DOCUMENT PROCESSING AND EXTERNAL RELEASE
+=====================================================
+06.01. Shared results and independently cancelled consumers
+-----------------------------------------------------------
+OCR is extracting page 73 for the summary, search index and entity
+extraction consumers. The summary consumer is cancelled. The extraction
+may complete successfully, fail or continue after the requester disappears.
+
+Show which work may be retained and reused, how each consumer learns of its
+own outcome, and who has authority to stop extraction. Do not assume that
+cancelling an individual wait cancels a provider Job. A failed extraction
+must not be treated as a valid empty page by any consumer.
+
+06.02. Restoration, source revision and replacement
+---------------------------------------------------
+Interrupt the Application after 65 of 100 pages have been extracted and
+some consumers have accepted derived results. On restart a compatible new
+version of the extraction Pack is available. Also consider that the source
+document has been revised while retaining its documentId and page count.
+
+Show how reusable results are identified, what evidence establishes their
+source basis and provider compatibility, and which results must be
+recomputed or quarantined. The supplied Page contract does not promise a
+content hash or revision ID. Explain what happens if a stable source basis
+cannot be established. Do not infer compatibility from an equal page number
+or blindly rerun already performed effectful work.
+
+06.03. Validation, publication and uncertain delivery
+------------------------------------------------------
+An export is approved for specific material. Before notification sends it,
+one derived result changes. Show how the creator prevents unapproved
+material from being released. In a separate execution, the Notification
+Pack may have delivered the approved material but returns an error or its
+response is lost. No recipient-side deduplication or delivery query exists.
+
+Show the state and evidence available to Export and the user, whether a
+retry is authorized, and how other consumers continue. Distinguish approved
+content, admitted publication, observed notification outcome and actual
+external delivery. Do not promise exactly-once external delivery through
+an outbox alone. A later policy change cannot retract delivered content.
+
+07. TASK F - SHARED HOST RESOURCES AND PACK LIFECYCLES
+====================================================
+07.01. Priority, cancellation and ownership
+-------------------------------------------
+Batch inference is executing on the shared model server. An interactive
+request arrives, followed by another batch request. The operator changes
+resource policy. One requester cancels its own wait; another Application
+closes while its inference may still be executing.
+
+Show how admission, execution, result delivery and resource release are
+separated. The LLM Driver has not promised preemption or cancellation of
+already executing inference. A higher priority request cannot silently
+acquire that guarantee. Explain the effect on unrelated Applications and
+how batch progress is maintained under the selected policy.
+
+07.02. Shared provider failure and replacement
+---------------------------------------------
+The shared model server becomes unavailable after accepting work from two
+Applications. One Application wants a different model loaded. A third
+Application starts while recovery is in progress. A late result from the
+old provider incarnation may still be delivered in a communication-loss
+variant where the original server continued running.
+
+Show which facilities own resource recovery, model compatibility, pending
+work, new admission and late outcomes. Do not let one Application assume
+exclusive ownership merely because it requested recovery. Distinguish
+retrying communication, authorizing a new generation and resuming an
+existing operation. The minimal driver does not promise token-level resume.
+
+07.03. Independent Pack activation and removal
+----------------------------------------------
+A required Privacy Analysis provider is unavailable at activation. An
+optional Game Statistics or Usage Observer Pack is removed while other
+Packs are active. A consumer's subscription may still have queued events.
+A replacement provider exposes a compatible public interface but has no
+knowledge of the old runtime's outstanding handles or private state.
+
+Show dependency resolution and the supported lifecycle behavior. If live
+removal or replacement is not supported, demonstrate an explicit safe
+reconfiguration boundary instead. Optional absence must not disable
+unrelated work. Required absence must not silently bypass a mandatory
+validation. Explain identity, authority and retention across replacement;
+compatibility does not automatically imply continuity.
+
+08. CROSS-CUTTING PLATFORM PRESSURE
+====================================
+08.01. Reentrant callbacks and bounded resources
+------------------------------------------------
+A callback may be invoked before the call that registers it returns, or
+later through another adapter. Consider an Audio completion handler that
+requests new inference work, or an alarm handler that requests cancellation
+of another activity. A callback may fail after making an independent
+mutation. A slow observer accumulates events faster than it consumes them.
+
+Show whether your design supports these cases, rejects reentrancy with an
+explicit contract or requires a different creator-facing arrangement.
+Examine callback ownership, execution lanes, deadlock, bounded queues and
+backpressure. Do not hold an implicit global lock while waiting for code
+that needs the same lock. Do not promise unlimited buffering or reliable
+replay where the provider contract does not supply it. Choose a loss or
+backpressure policy consistent with each obligation rather than imposing
+one policy on all streams.
+
+08.02. Language and communication boundaries
+-------------------------------------------
+Select at least two earlier cross-Pack interactions. Realize one through
+a native in-process adapter and one across a process or language boundary.
+Include an object handle or callback from the supplied catalog in at least
+one example. Introduce delayed, duplicate or lost communication where the
+chosen transport permits it.
+
+Show what is passed, who owns the object or callable, how authority and
+lifetime are checked, how a logical operation is distinguished from a
+communication attempt, and what survives restoration. Do not assume that
+native object identity, a pointer or a callable address is a portable
+persistent reference. Distinguish transport receipt, execution, response,
+and acceptance. A retry of a message is not permission to repeat its effect.
+
+08.03. Persistence degradation at an effect boundary
+-----------------------------------------------------
+For one effectful case from this stage, the required durable recording
+fails before an operation is admitted. For another, recording fails after
+an external effect or callback has already occurred. A result is present
+in runtime memory but cannot be made durable as promised.
+
+Show what the creator can observe and what the platform may still allow.
+Distinguish failure to establish required preconditions from loss of
+promised outcome evidence after execution. Do not retroactively label a
+performed action unperformed. Identify outstanding reconciliation or
+cleanup obligations and unrelated safe work that can continue.
+
+08.04. Authority and failure isolation
+--------------------------------------
+Use an existing extension that is allowed to observe an accepted outcome
+but not mutate its owner, and an extension that is authorized to contribute
+to a domain decision but not inspect another participant's private data.
+Introduce a misconfigured or failing participant, not an intentionally
+hostile local program. Show how the design exposes the failure, contains
+its authority, and preserves unrelated work. If the needed guarantee is
+not enforceable within a particular adapter or contract, say so explicitly.
+
+09. REQUIRED STAGE RESULT
+==========================
+Save 03-stress-analysis.txt in the lineage's result directory as specified
+by 00-assignment.txt. Preserve earlier stage submissions unchanged.
+
+For every numbered case, provide a concrete outcome or an explicit limit
+of the design. Reuse shared reasoning and pseudocode by reference, but
+identify differences in contracts and domain policy. For representative
+cases, include a before/after state table or a short sequence of events.
+Do not repeat full implementations already established in earlier stages.
+
+For the significant failure boundaries, record:
+  - Domain requirement, participating owners and affected work scope.
+  - Failure point and the facts actually available to each participant.
+  - Previously promised guarantees and their enabling assumptions.
+  - State or evidence retained, lost, provisional or authoritative.
+  - Creator-facing handling, including registration or recovery code.
+  - Allowed continuation, retry, compensation, escalation or termination.
+  - Remaining obligations, uncertainty and effects on unrelated work.
+  - Required changes to Packs, contracts, coordination or platform support.
+
+Conclude with a stress matrix classifying each case as supported by the
+existing design, supported with explicit changes, conditional on additional
+assumptions, incompatible with a supplied contract, or unresolved.
+Identify common mechanisms only after comparing their actual uses. Record
+which obligations can be reusable platform facilities and which remain
+domain-specific. Identify cases where a weaker guarantee is preferable to
+unnecessary complexity, and where a stronger guarantee is genuinely needed.
+
+Include several prospective Architectural Test cases with initial state,
+injected interruption, observable facts, forbidden outcomes and expected
+recovery or uncertainty. These are test specifications, not claims that
+any test or implementation was executed. Include at least one test of
+unrelated work continuing and one in which automatic recovery is forbidden.
+
+Keep a concise change inventory and handoff for the next stage. Do not
+perform the free redesign yet. Identify promising alternatives without
+retroactively making them part of the constrained implementation.
+
+END OF STRESS TASKS
+===================
