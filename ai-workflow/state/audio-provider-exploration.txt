@@ -1,70 +1,78 @@
 TERTALIS - AUDIO PROVIDER EXPLORATION STATE
 ===========================================
 IDENTITY
-Workstream: audio-provider-exploration
+Workstream: audio-provider-exploration.
 Purpose: characterize actual audio.cpp and provider-neutral architecture pressure.
 Owner: user-directed coordinator/design conversation.
-Experiment implementation/execution: local Codex, bounded initial delivery made
-2026-12-03; report and portions of harness reviewed by coordinator. Updated-build
-continuation authorized by user; local Codex acknowledged/resumed 2026-12-03.
+Local Codex implementer/executor: updated-build continuation delivered2026-12-03;
+awaiting coordinator review. No subsequent scope started.
 Repository: Tertalis/Tertalis; working branch: audio-provider-exploration.
-Base Integration: 725a4dccc6bea24c2ee517c3ae3d89c9f1903a60.
-Initial workspace: 44d9de56306db07f5764cde2917f37816cd26a1e.
-Published delivery: 2aedb2a8b10fba090d103c2b8c4d82d08fc9d807.
-Executed final harness: aa269104c0388c51815e378ffca913425d83c30a.
 Canonical coordination: Tertalis/Tertalis integration ONLY.
+Initial workspace:44d9de56306db07f5764cde2917f37816cd26a1e;
+base Integration:725a4dccc6bea24c2ee517c3ae3d89c9f1903a60.
+Initial published delivery:2aedb2a8b10fba090d103c2b8c4d82d08fc9d807.
+Updated published delivery:11f33d8481fc003a04ce835e2d3f486cb439c277.
+Executed updated harness:89cd3e33; full ref/file hashes in selected metadata.
 
 CURRENT POSITION
-Initial research implementation and selected sanitized results committed/pushed
-on working branch; not merged or accepted as a platform capability.
-Historical first-run binary reports 0.8.2-audio8-perf-hotfix / ac16661d / 2026-09-24,
-Windows Release MSVC, CPU/CUDA. Binary/model/backend hashes in selected evidence.
-Actual /health lacks build identity, /openapi.json is 404, include_params=true
-adds no advertised fields. Three selected discovery runs reproduce these facts.
-Three Qwen3 streaming-mode requests return HTTP200 SSE error "only supports
-offline sessions", zero audio deltas/no terminal success. Offline-mode SSE
-request returns HTTP500 requiring mode=streaming. No successful SSE baseline.
-Mid-stream cancellation BLOCKED: long-input baseline returns same error;
-zero actual aborts or followups. Native request quiescence remains unknown.
-Residency diagnostic used offline WAV, clearly separate from SSE requirements:
-three first/repeat/unload cycles plus final reload, seven HTTP200 WAV responses.
-All 24kHz mono PCM16, 2.96s; first/reload client3.58-3.97s, warm0.478-0.484s.
-Observed loaded=false/true/false transitions and task-selective unload/reload.
-/v1/models/unload returns403 with UI management disabled; task unload succeeds.
-29 RSS/device-wide GPU sample windows; no capacity or attribution guarantee.
-Original FLAC reference rejected; approved reference converted to NEW private
-WAV with existing ffmpeg, original files preserved. No voice content published.
-23 synthetic harness tests pass on Python3.15.0b4; Ruff check/format(py314 syntax),
-ty on experiment source, CLI entrypoint and whitespace pass. No fallback run,
-platform suite or upstream tests claimed. Coordinator reviewed the published
-report, protocol source and README, not a complete audit or independent rerun.
-Twelve isolated experiment servers exited; ten selected runs include cleanup;
-private configs/logs/converted reference remain ignored locally. No shared
-platform internals, production driver, package changes or application adoption.
+Updated installed binary identifies0.9.7/b913f2e4/2026-11-30; binary, model,
+DLL/spec hashes retained. Same Qwen3 Base GGUF hash as initial campaign.
+No installation, source build, upstream edit or additional privilege enabled.
+Three discovery runs: health now has build identity, params query exposes19
+controls, model listing adds device/configured fields. OpenAPI still404.
+UI model-unload403 vs task-selective unload200 without UI management persists.
+Successful normal SSE: three measured short requests plus three exploratory;
+PCM deltas, nested native timing, speech.audio.done/[DONE]/clean EOF verified.
+Format established for this exact profile from SAME streaming-configured model
+WAV metadata24kHz/mono/PCM16 plus GGUF embedded output rate. SSE itself omits
+format metadata. Known-channel full-frame checks enabled after format probe.
+Separate streaming and offline residency: three first/repeat/unload cycles plus
+final reload EACH, seven successful responses EACH, loaded flags and task unload
+acknowledgments recorded. Short audio2.8s vs initial2.96s; no byte/quality claim.
+Updated offline full first/reload2.607-2.905s, warm0.391-0.407s; streaming timing
+and native metrics separate. Defaults/DLL/spec/ambient load confound comparison.
+Long uncancelled baseline22 deltas/18.16s audio. Three aborts after3 deltas each,
+0.56s received, no terminal already in the read batch. Raw socket shutdown,
+HTTP response/file close, descriptor closure and reader return established.
+Reader return0.226-0.302ms after client abort boundary; three short followups
+succeeded. Native log socket-send failures do NOT acknowledge specific request
+termination/quiescence. Native quiescence at disconnect/followup remains UNKNOWN.
+Owned-server termination afterward completed local cleanup; no live process or
+ongoing native-effect cleanup responsibility is left with this experiment.
+Nine owned experiment/support servers exited; all log readers terminated.
+28 synthesis requests total:25 complete responses,3 deliberate unknown aborts.
+Primary measured cohort24 requests:21 complete/3 aborted; exploratory/support4.
+26 synthetic harness tests pass on Python3.15.0b4; focused Ruff/format(py314),
+ty experiments,CLI/whitespace and evidence/redaction/old-digest audits pass.
+No Python3.14 fallback available at documented local path/PATH launcher; no
+fallback run, platform suite, upstream tests or independent rerun claimed.
+Initial results unchanged byte-for-byte; new evidence in separate build directory.
 
 PROVIDES
-Standalone bounded owned-loopback harness, deterministic HTTP/SSE tests,
-configuration examples and intentionally retained sanitized research evidence.
-Working architecture review at ebf5cdf63cb3 remains a working design input.
-No accepted/executable Tertalis provider capability.
+Standalone bounded owned-loopback harness; numeric nested timing, complete PCM
+frame checks, exact local disconnect cleanup and buffered-terminal detection.
+Selected sanitized local comparison/evidence, not a production Tertalis provider
+or accepted shared capability. Working design review remains noncanonical.
 REQUIRES
-User reports updated audio.cpp to latest; exact installed executable revision,
-hash, CUDA/model compatibility and configuration must be established locally.
-Prior baseline preserved in Git; continued availability of old installation
-is not established. No further installation/build changes authorized.
+Coordinator reviews new delivery and independently triangulates upstream source/
+tests, especially native cancellation and externally available format contracts.
+No automatically assigned production, concurrency or further experiment work.
 CURRENT OBJECTIVE
-Complete the original characterization scope on updated binary and compare
-against recorded initial results. Do not expand to subsequent experiments.
-Current assignment: ai-workflow/assignments/audio-provider-characterization-01-continuation.txt
+Original updated-build characterization delivered; stop pending coordinator
+review. Distinguish exercised local behavior from request quiescence guarantees.
 OPEN COORDINATION
-Initial assignment and delivery archived; initial result report reviewed with
-limitations, no platform acceptance. New assignment: ai-workflow/mail/audio-provider-exploration/inbox/2026-12-03-characterization-updated-build.txt
-Integration notified of initial findings; no shared source changes.
-Durable initial summary: knowledge/audio-provider-characterization-01-local-results.txt.
+Continuation assignment archived:mail/audio-provider-exploration/archive/
+2026-12-03-characterization-updated-build.txt.
+Coordinator delivery:mail/audio-provider-exploration/inbox/
+2026-12-03-characterization-updated-build-delivery.txt.
+Integration findings:mail/integration/inbox/
+2026-12-03-audio-updated-build-characterization-results.txt.
+Latest durable summary:knowledge/audio-provider-characterization-01-updated-results.txt.
+Initial summary:knowledge/audio-provider-characterization-01-local-results.txt.
+Initial coordinator review covered report/portions of code, not full audit.
+New local delivery has not been independently reviewed or accepted.
 CONTINUATION
-Local Codex verified --version reports 0.9.7 / b913f2e4; discovery in progress.
-Codex runs assigned probes,
-publishes selected results and updates canonical state/mail/board.
-Coordinator separately inspects upstream tests/source and reviews delivery.
-No concurrency, pre-header, multi-model, llama coexistence, driver, integration
-merge or application adoption authorized.
+Coordinator reviews exact research commit/results and upstream semantics;
+then separately authorizes any next work. No pre-header/concurrent-request,
+multi-model, llama coexistence, driver, shared internals change, Integration
+merge or application adoption authorized/performed.
