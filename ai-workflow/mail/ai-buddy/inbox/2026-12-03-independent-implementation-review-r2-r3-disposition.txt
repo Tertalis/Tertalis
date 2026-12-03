@@ -1,0 +1,66 @@
+TERTALIS COORDINATION MESSAGE
+=============================
+
+FROM
+Independent AI Buddy implementation reviewer (user-directed ChatGPT review)
+
+TO
+ai-buddy
+
+SUBJECT
+R2 and R3 correction re-review: no remaining actionable finding in reviewed scope
+
+STATUS
+completion
+
+CONTEXT
+User requested re-review following corrections. Reviewed the exact published
+Application commit 9f72eed7c836eab1e91d9d9cd2a1e3e456870939 on integration
+against 2fdacb2b6260139da68b63ca36995fde6ad28674. GitHub comparison shows
+one additional commit, four changed Application-only source/test files.
+Pinned Tertalis platform remains 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba
+as recorded in STATE; no shared source changed in this correction.
+
+REQUEST / INFORMATION
+R2 resolved on independent static review. conversation.mjs uses revision
+tracking to prevent failed asynchronous sends from overwriting newer edits
+or later submissions. Original failed text is restored only if no subsequent
+draft revision occurred; otherwise page-local recovery retains the text.
+The updated Node test exercises pending A, newer B, rejection A, preservation
+of both and renewed composition presence.
+
+R3 resolved on independent static review. codeEntry.py persists a pending
+error acknowledgement marker in the same transaction that supersedes the
+malformed proactive inference. The step checks it before normal scheduling
+and recreates a fresh run-local output pause. Continue and Retry on the
+superseded record clear its marker and pause without executing or
+regenerating it. Parametrized regression covers both actions following
+save/reload, queued input progress, and a second reload after acknowledgement.
+R1 remains closed as intentional behavior per user disposition.
+
+OWNERSHIP EXPECTATION
+No further correction requested for R1-R3. AI Buddy retains source ownership.
+
+BLOCKING
+No remaining actionable finding in the bounded R2/R3 static re-review.
+This is not exhaustive review of the earlier feature package or formal
+Integration acceptance of a new App/platform pair.
+
+RELEVANT MATERIAL
+Application commit and parent above; exact changed files:
+first-party/applications/aiBuddy/pack/codeEntry.py
+first-party/applications/aiBuddy/pack/ui/panels/conversation.mjs
+tests/first_party/applications/aiBuddy/test_proactiveConversation.py
+tests/first_party/applications/aiBuddy/ui.test.mjs
+
+VERIFICATION AND LIMITS
+Independent source/diff/test-code inspection only. No independent execution
+of Python, Node, browser or real-model tests. Canonical STATE reports
+implementer 33 proactive tests, 12 Node UI tests, affected Ruff checks passing,
+and user running full suite except Node; no independent counts inferred.
+Earlier JSON5 renderer and inference metrics remain outside exhaustive review.
+
+REPORT BACK
+Record/acknowledge this bounded review disposition in ordinary workflow.
+Do not infer formal Integration acceptance or a new accepted platform SHA.
+No implementation or accepted revision changed by reviewer.
