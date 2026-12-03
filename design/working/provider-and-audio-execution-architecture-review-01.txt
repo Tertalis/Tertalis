@@ -1,0 +1,330 @@
+TERTALIS - PROVIDER AND AUDIO EXECUTION ARCHITECTURE REVIEW
+==========================================================
+Date: 2026-12-03
+Status: Working analysis; not an authoritative specification or implementation
+assignment. User-directed design discussion. No existing contracts superseded.
+
+Purpose
+-------
+Use audio.cpp as a second concrete provider to expose architectural friction
+in the existing llama.cpp integration, while retaining replaceability,
+modularity, cross-Application cooperation and explicit resource authority.
+
+Terminology
+-----------
+Use descriptive names for architectural components, contracts and behavior
+in design, discussion and code. Historical assignment/checkpoint identifiers
+are useful for lookup, compact tables and sequencing, not as the primary names
+of implemented facilities. A descriptive name may include a version or number.
+Do not globally rename historical records or public APIs merely for consistency.
+This review uses names such as Execution Resource Service, Provider Composition,
+Execution Bindings, Stream Observation and Machine Telemetry.
+
+Inspection basis
+----------------
+Tertalis/Tertalis integration, observed tree c15f4a089ef00977e5aa038db273372483141a36
+during the architecture investigation. The inspection was read-only and partial;
+the following paths identify the material inspected, not a certified immutable
+snapshot of every file:
+  design/architecture.txt
+  backend/runtime/executionResources.py
+  backend/runtime/sharedServices.py
+  backend/runtime/runtimeHost.py
+  backend/application/applicationRuntime.py
+  backend/context/codeEntryContext.py
+  backend/llm/providerComposition.py
+  backend/llm/executionSessions.py
+  backend/llm/llmTypes.py
+  backend/llm/streamingRuntime.py
+  backend/llm/streamObservation.py
+  backend/observation.py
+  backend/telemetry/{model,providers,service}.py
+  first-party/llmDrivers/llamaCpp/{README.md,manifest.json,executionAdapter.py,
+      structuredCodeEntry.py,ownedTransport.py}
+  ai-workflow/knowledge/shared-runtime-resource-pressure.txt
+  ai-workflow/knowledge/telemetry-subscriptions.txt
+  ai-workflow/knowledge/application-observation.txt
+Upstream 0xShug0/audio.cpp main: app/server/api.md, app/server/README.md,
+docs/models/qwen3_tts.md, examples/server/qwen3-tts.json. Upstream was inspected
+as documentation, not pinned binary behavior. No tests or real-server experiments
+were run for this review.
+
+01. Evidence, state and intentional retention
+---------------------------------------------
+The user clarified that Tracing is evidence of execution, not a requirement
+to keep every event immediately reconstructible as an operational or semantic
+object. This corrects the earlier review's broad use of "evidence".
+
+A transaction may stage creation, modification or invalidation and then abort.
+The staged changes cease to exist; previously committed values remain unchanged
+by that abort. Tracing records actions taken against the transaction, including
+the abort. There is no implicit obligation to retain a discarded-value object,
+a transaction history API, or a reconstruction-ready snapshot of everything
+discarded. If a consumer explicitly needs those facts for subsequent decisions,
+the owning domain must arrange intentional retention at an appropriate boundary,
+outside the aborted changes where necessary.
+
+Distinguish:
+- Trace evidence: records that execution occurred, subject to the tracing
+  contract and recorded detail. Later inspection can be expensive or incomplete.
+  Do not assume complete event sourcing or instantaneous semantic queries.
+- Operational state: knowledge necessary to continue, control or safely conclude
+  a current responsibility; e.g. a provider operation whose quiescence is unknown.
+  Keep it until the obligation is resolved, not indefinitely by default.
+- Durable operational state: explicitly required recovery obligations that must
+  survive the promised interruption boundary. Tracing alone does not establish
+  recoverability; use the relevant durable contract.
+- Intentional semantic knowledge: MemoryValues or other declared stores owned by
+  the domain that requires future access, e.g. Buddy remembers speech interruption.
+- Requested observation: bounded measurements retained for a declared consumer
+  purpose, with independent lifetime and release.
+
+For each proposed retention, identify consumer, purpose, authority, required
+availability, lifetime and recovery boundary. Do not retain payloads, buffers,
+historical outcomes, or derived caches merely because they might someday be
+useful. Trace occurrence according to existing contracts. A native acknowledgement
+may be needed transiently to establish safe release; that does not imply a
+permanent queryable record. Unknown cleanup remains operational until resolved.
+Do not weaken existing trace or durable recovery guarantees to reduce retention.
+
+02. Existing strengths
+----------------------
+ExecutionResourceService and ExecutionResourceDomain already abstract controlled
+residency, profile compatibility, participants, operation claims, exclusive
+reservations, retained-context pins, stop binding and explicit ProviderEffect /
+Quiescence. One domain has one current residency; multiple domains are supported.
+Preserve explicit idle transitions, rejection of conflicting claims, and unknown
+disposition rather than unsafe reuse. SharedServiceRegistry provides compatible
+shared lifetimes, not scheduling or physical capacity arbitration.
+
+Machine Telemetry is already provider-independent: shared subscriptions with
+disabled/current/history modes, bounded histories and fastest active cadence;
+psutil and NVML implementations sit behind observation protocols. Missing signals
+are explicitly unavailable. Device-wide measurements are not per-provider
+attribution or allocation reservations. The current GPU provider observes one
+selected GPU. No new collector is necessary for basic audio.cpp cooperation.
+
+ObservationService and ObservationOwner provide shared host observation,
+application-owned lifetimes, read grants, bounded snapshots and monotonic
+correlation of stream windows with hardware samples. Preserve independent
+ownership, release and optional-failure isolation.
+
+03. Platform lifecycle and binding coupling (high)
+--------------------------------------------------
+RuntimeHost explicitly constructs LlmExecutionBindings. ApplicationRuntime
+constructs LlmProviderRegistry, tracks _llmOwners and calls prepareLlmClose /
+revokeLlmCodeEntry; CodeEntryContext constructs an LLM-specific facade.
+ProviderComposer looks neutral but ActivationCompositionSnapshot is assembled
+from the LLM registry, bindings and owner set. Activation readiness, revocation,
+cleanup and shutdown paths explicitly depend on those facilities.
+
+Adding audio equivalents by copying this pattern multiplies lifecycle logic
+and creates risk of different cancellation/unload guarantees. Separate generic
+registration identity, trusted binding publication, grants, invocation admission,
+revocation and outstanding-effect cleanup from LLM-specific query preparation,
+token estimation, conversation/context semantics and stream interpretation.
+
+Investigate a general mechanism for controlled registered services, including
+non-inference services, rather than a universal inference API. Convenient typed
+facades may remain; they must not each require a new platform lifecycle protocol.
+Do not weaken exact CodeEntry identity, host approval, activation barriers,
+revocation, outside-lane cleanup or isolation of other Applications. Existing
+llama.cpp tests are regression requirements. No wholesale rewrite is proposed.
+
+04. Resource topology, capacity and residency (high/critical)
+-------------------------------------------------------------
+Distinguish service process lifetime, configured model identity, actual loaded
+residency, task session, request and physical resource competition. Managed
+llama.cpp currently associates startup profile with owned server residency.
+Audio.cpp can register multiple model entries, load lazily, enforce a loaded-model
+limit and expose model load/unload endpoints. Multiple independently managed
+model domains sharing a service is a candidate, not an established mapping.
+Releasing one model must not terminate a server another model needs.
+
+Lifetime dependency, profile incompatibility/exclusivity and capacity competition
+are different relationships. One GPU is not necessarily one exclusive execution
+domain. Separate model domains do not automatically reserve shared VRAM.
+Telemetry gives observed capacity, execution claims give logical ownership;
+expected allocation is a third, potentially uncertain quantity. Admission must
+not mistake sampled free bytes for a reservation or guarantee successful loading.
+
+Avoid two authorities over residency. An internal eviction policy could invalidate
+Tertalis's view if another model is requested. Determine actual upstream behavior
+and available observations; this is a hypothetical conflict, not a reproduced bug.
+Investigate explicit controlled, provider-managed, delegated and external modes.
+Tertalis should state what it controls, what is delegated and what cannot be known.
+Do not claim remote physical residency without evidence. If server configuration
+cannot exclude competing mutations or internal eviction, constrain the guarantee
+or reject controlled management rather than fabricate it.
+
+Neither driver should reference the other. Shared resource coordination, if
+needed, is separate from providers and from telemetry. Begin with explicit
+admission and measured coexistence, not automatic eviction, GPU prediction,
+preemption or a universal scheduler.
+
+05. Concurrency and cooperation (high)
+-------------------------------------
+Multiple Applications, HTTP requests, loaded models, progressing provider calls
+and GPU workloads are different kinds of concurrency. Audio.cpp ordinary HTTP
+requests may wait for model locks; experimental parallel runtime is outside the
+ordinary API contract. Do not infer concurrent computation from configuration.
+Current Tertalis invocation admission and serialized execution boundaries require
+a call-path audit for same-Application concurrent provider use. An observer callback
+does not by itself establish independent execution authority.
+
+Pressure: Buddy streams LLM output, starts speech synthesis for completed phrases,
+and runs content analysis concurrently. Separate operations need explicit lifetime,
+ownership, cancellation and parent/child relationship according to processing
+contracts. A second LLM model cannot replace an occupied managed llama.cpp
+residency; separate domains or another provider may be necessary. This is a
+correct protection, not friction to remove. Do not decide the still-evolving
+processing architecture here. Measure contention, time to first audio, delivery
+gaps and playback continuity with shared observation.
+
+06. Cancellation and external effects (critical)
+-------------------------------------------------
+Separate consumer interest, local delivery, transport stop, provider termination,
+resource quiescence and playback effects. Stopping speakers and discarding a
+buffer must not depend on proof of remote termination. Closing HTTP does not
+prove inference stopped. The primary LLM can continue independently of TTS.
+TTS success is not playback completion. Already played sound cannot be undone
+by aborting a transaction or vetoing later processing.
+
+Current llama.cpp owned HTTP transport interrupts raw socket waits on Windows;
+reader owns response cleanup. Its provider-specific slot/task identity and
+post-terminal observations supply quiescence evidence under bounded conditions.
+Reuse transport techniques only after examining generic seams; do not transfer
+llama.cpp's slot guarantees to audio.cpp. Validate native terminal frames, errors,
+truncation, request identity, cancellation and safe unload against actual binary.
+SSE speech.audio.done and [DONE] establish documented stream completion, not
+automatically every required provider quiescence property. Raw PCM EOF may carry
+less terminal evidence; distinguish valid completion from ambiguous disconnection.
+
+Keep unresolved effects as operational obligations for as long as required.
+Trace actions and outcomes. Once resolved, discard operational objects unless
+an explicit consumer or recovery contract needs them. Do not require retained
+utterance history or playback history in a driver. If Buddy needs to remember
+interruption, it owns that semantic retention. For strict family-friendly output,
+screen before playback; later cancellation can only prevent subsequent output.
+
+07. Streaming and backpressure (high)
+-------------------------------------
+Existing LlmStreamEvent is text-specific. Qwen3 Base accepts complete text and
+streams audio; it does not thereby accept appended text in one inference.
+Audio.cpp also documents live PCM ingestion for applicable speech-to-speech
+and transcription models. Distinguish input and output lifetimes, typed payloads,
+stream lifecycle, transport delivery and domain interpretation.
+
+Investigate reusable stream primitives without forcing a universal event union.
+Audio payloads need format metadata, frame alignment and defined ordering.
+Define bounded queues, ownership and backpressure behavior at the appropriate
+consumer boundary. Do not silently drop PCM; observation may permissibly
+downsample. If consumption stops, provider work and transport must have explicit
+disposition. Live microphone, synthesis and playback lifetimes are independent.
+A callback that blocks the network reader can affect inference throughput;
+test this before committing to a concurrency model.
+
+08. Observation and telemetry (medium)
+--------------------------------------
+StreamObservation records text arrival, character/delivery counts, timing gaps,
+bounded windows and outcome. ObservationSession currently attaches one text
+stream execution. Generalize only reusable lifecycle/timing/window machinery
+as needed; preserve the single-execution ownership rule and typed units.
+Correlate independent LLM, synthesis and playback spans with shared hardware
+samples. Do not add a mandatory history of every execution.
+
+Differentiate physical observations, execution timing, domain quantities and
+consumer observations. TTS: audio frames/duration, first received audio latency,
+generation duration / audio duration (real-time factor), delivery gaps.
+Playback: buffer depth, underruns, discarded frames, submission/consumption
+where observable. First submitted sample is not proven first audible sound.
+Provider-native timing headers/events remain distinct from host measurements.
+No per-provider GPU attribution or causal inference from mere correlation.
+Retention follows requested observation or intentional domain requirements.
+
+09. Capability replacement, configuration and retained state (medium)
+--------------------------------------------------------------------
+Use independent typed contracts for speech synthesis, recognition, LLM
+generation and other meaningful operations. Do not force all through an LLM
+query or universal InferenceRequest. Audio.cpp is one driver Pack that may
+offer several capabilities; activate only configured capabilities. A candidate
+location is first-party/audioDrivers/audioCpp; final naming/layout is undecided.
+
+Common speech semantics could include text, explicit voice selection/reference,
+language, supported requirements, cancellation and typed audio output.
+Provider-native options remain accessible and validated. Unsupported required
+features reject explicitly. A replacement provider need not offer voice cloning;
+do not silently substitute eSpeak NG for a required cloned voice. Distinguish
+application intention, capability configuration and provider configuration.
+Service, residency, session, request and consumer settings have different change
+effects. Provider maps those effects; platform does not interpret model flags.
+
+A Qwen3 voice-prompt cache is derived provider state, unlike required retained
+context whose loss may invalidate a requested guarantee. Reconstructible cache
+eviction may only affect performance, subject to actual semantics. Keep source
+recording/transcript where the domain intentionally requires them; do not persist
+derived embeddings or create a generic cache manager absent concrete need.
+Retain compatibility identity and active authority facts as long as necessary;
+additional configuration diagnostics are optional observation or trace evidence.
+
+10. Architectural pressure scenarios
+-----------------------------------
+Scenario names are descriptive; numbering is only a navigation aid.
+01 Shared synthesis model: two Applications, independent release.
+02 Multiple residencies: TTS and ASR in one audio.cpp service.
+03 Partial unload: release TTS while ASR remains active.
+04 Delegated eviction: detect or prevent inconsistent residency knowledge.
+05 Concurrent LLM and TTS: prove independently authorized progression.
+06 Capacity conflict: insufficient VRAM; no unsafe transition or false reservation.
+07 Speech-only cancellation: playback stops, primary LLM continues.
+08 Pre-header disconnect: unknown provider execution handled honestly.
+09 Fast synthesis: bounded queue/backpressure, no silent audio loss.
+10 Slow synthesis: playback underruns and observable buffering.
+11 Capability replacement: Qwen3 versus eSpeak NG, required features honored.
+12 Provider replacement: same synthesis capability through another engine.
+13 Voice cache eviction: reconstructible state versus required retention.
+14 Application unload: another Application's shared service survives.
+15 Server crash: outstanding claims and unknown dispositions reconciled.
+16 Live recognition: independently closing input/output streams.
+17 Early playback and parent abort: irreversible effect not misrepresented.
+18 Remote service: no fabricated local resource authority or measurements.
+19 Non-inference controlled service: generic lifecycle without AI semantics.
+20 Concurrent observation: independent spans correlated on one hardware timeline.
+21 Retention boundary: abort transaction; discarded values absent, trace remains;
+   explicit consumer retention only when required; no implicit history API.
+22 Resolved versus unresolved cancellation: keep unknown obligations; dispose
+   resolved state while trace evidence remains.
+
+11. Investigation and implementation direction (proposed)
+--------------------------------------------------------
+First investigate generic execution authority/lifecycle, resource topology and
+residency, streams/observation, and capability replacement. These are separable
+responsibilities, not a mandate to construct a monolithic inference subsystem.
+
+Candidate incremental implementation:
+- Define narrowly scoped provider-neutral speech synthesis and audio data contracts.
+- Exercise external audio.cpp offline and streaming TTS against actual API,
+  validating format, errors, terminal events and transport cancellation.
+- Extend observation for typed audio quantities without mandatory retention.
+- Extract shared composition/lifecycle mechanisms with llama.cpp regressions.
+- Integrate controlled server lifetime and residency only after proving upstream
+  semantics; account for lazy load, eviction, locks and independent model lifetimes.
+- Measure concurrent LLM/TTS execution and shared-resource pressure.
+- Add other audio capabilities and resource policy when concrete needs justify them.
+
+The ordering is a proposal, not an assignment or accepted design. Do not make
+the driver depend on any unaccepted processing-orchestration proposal. Playback,
+capture, segmentation, voice-selection policy and content analysis are separate
+consumers/capabilities, not mandatory driver responsibilities.
+
+12. Open questions and verification limits
+------------------------------------------
+Need full call-path concurrency audit, actual audio.cpp server source/binary
+inspection and controlled tests of residency observation, explicit load/unload,
+automatic eviction, cancellation before headers and during streaming, terminal
+evidence, model locks, multi-model execution, and process lifetime. Need
+architecture tests for each pressure scenario as applicable. Preserve existing
+ownership, admission, cleanup and telemetry tests; no tests executed here.
+No new provider or runtime changes are implemented or authorized by this review.
+The user authorized preserving this analysis and clarified terminology and tracing;
+other design choices remain proposals. No other workstream ownership is claimed.
