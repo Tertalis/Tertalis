@@ -1,0 +1,83 @@
+AUDIO PROVIDER CHARACTERIZATION - UPDATED BUILD CONTINUATION
+============================================================
+User-authorized continuation, 2026-12-03.
+Repository Tertalis/Tertalis, working branch audio-provider-exploration.
+Current delivery baseline: 2aedb2a8b10fba090d103c2b8c4d82d08fc9d807.
+Canonical coordination: Tertalis/Tertalis integration.
+Owner: local Codex implementer/executor; design coordinator owns review.
+Read original assignment ai-workflow/assignments/audio-provider-characterization-01.txt
+and current canonical STATE/HANDOFF/inbox. All original scope, safety,
+retention and verification constraints apply unless explicitly refined here.
+
+CONTEXT
+Initial run observed installed 0.8.2-audio8-perf-hotfix / ac16661d:
+offline residency worked; Qwen3 streaming-mode requests returned an SSE error
+and no deltas; cancellation baseline blocked. Coordinator reviewed published
+report and portions of harness, not a full implementation audit or independent
+test rerun. User reports updating audio.cpp to latest and authorizes repetition.
+Upstream latest release was observed as v0.9.7 (2026-11-30), but do not assume
+that is the installed binary; record actual version, revision and hash.
+Prior installation may no longer be present. Do not recreate it or alter it.
+
+SCOPE
+Reuse existing harness; make only focused changes required for faithful
+characterization of the updated binary. Keep prior committed results unchanged.
+Separate results directory named by actual build/revision and run date.
+Record exact source and binary identity, model hash, configuration differences,
+environment and commands; reuse previously approved private inputs when
+available. No new model downloads, installs, upgrades, builds or modification
+of audio.cpp source without user approval. Ask for updated local paths if
+needed. Preserve exact-process ownership, isolated loopback, bounded deadlines,
+no automatic replay, no interference with existing servers.
+
+1. Discovery: repeat /health, /openapi.json, /v1/models and documented
+   parameter discovery. Distinguish reported configuration, residency and
+   actual capability. Record API differences and relevant task unload
+   contract. Management remains limited to dedicated owned server/model.
+2. Normal SSE: repeat short cold/warm synthesis with same text, reference,
+   language and explicit seed/options where supported. Verify content type,
+   SSE framing, audio deltas, PCM format, terminal events, error/EOF handling.
+   Record client timing, byte counts and native metrics separately. Verify
+   nested speech.audio.done timing fields; existing ledger only collects
+   top-level numeric fields, so extend narrowly if needed with synthetic tests.
+   Do not assume mono/24kHz without format evidence for updated streaming model.
+   Preserve full-frame validation for known channels, and flag unknown formats.
+3. Residency: repeat original three first/repeat/unload cycles plus final
+   reload; use offline WAV comparison for like-for-like baseline if supported,
+   and streaming where the configured task supports it. Record actual mode and
+   distinguish comparisons. Observe provider loaded flag and selective unload
+   acknowledgment; GPU/RSS observations not proof of physical ownership.
+   If a management endpoint is absent or rejects, report rather than enable
+   additional privileges without scope review.
+4. Mid-stream cancellation: complete long-input uncancelled baseline before
+   attempting real aborts. Repeat planned disconnect/followup trials at
+   documented client boundary, capture whether meaningful audio had arrived,
+   whether generation plausibly ongoing and bounded local closure. Probe
+   subsequent request or unload per original assignment. Keep local delivery,
+   native completion and resource quiescence distinct; no inference of specific
+   request termination from GPU idle, followup success or unload alone.
+   If evidence cannot establish cancellation, explicitly report unknown.
+   No pre-header or concurrent-request experiments yet.
+5. Comparison: table previous vs updated executable/API, stream behavior,
+   residency and timing with exact test counts/configuration. Do not compare
+   offline total latency directly to streaming first-audio latency. Record
+   confounding changes and blocked experiments; no undocumented guarantee
+   inferred from repetition.
+
+VERIFICATION AND RETENTION
+Test any harness changes deterministically, repeat existing focused checks
+with Python 3.15 primary, 3.14 fallback where available; report actual checks.
+Use original assignment's redaction and bounds. Commit only intentionally
+selected sanitized observations, report and necessary fixtures, never voice
+inputs or generated speech. No automatic tracked output. Preserve prior
+report/observations byte-for-byte; link rather than rewrite. Document actual
+server cleanup, unresolved obligations, limitations and exact executed commit.
+No platform suite required for research-only changes, no platform source changes.
+
+REPORT BACK
+Commit/push scoped research paths on working branch, update canonical
+STATE/HANDOFF and board, archive handled assignment and publish delivery
+to workstream coordinator inbox. Inform Integration of material findings.
+Stop at completion or material blocker; no concurrency, multi-model,
+llama.cpp coexistence, production driver, application adoption or merge.
+Coordinator will independently inspect upstream tests/source separately.
