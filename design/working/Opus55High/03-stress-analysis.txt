@@ -1,0 +1,3196 @@
+TERTALIS - MODULARITY EXPLORATION #2 - STAGE 3 - STRESS ANALYSIS
+================================================================
+Analyzer ID: Opus55High
+Stage: 3 (constrained; supplied Pack contracts fixed; stress testing the
+          Stage 1 and Stage 2 designs of this lineage)
+
+Location:
+    design/working/modularity-exploration-02/results/Opus55High/
+    03-stress-analysis.txt
+
+Status:
+    NON-AUTHORITATIVE EXPLORATORY WORKING MATERIAL. Pseudocode and test
+    specifications only. No test, failure injection or implementation was
+    executed. Nothing here is an accepted design decision.
+
+Source references (Tertalis/Tertalis integration 8d4258e):
+    design/working/modularity-exploration-02/00-assignment.txt (draft 1)
+    design/working/modularity-exploration-02/01-existing-packs.txt
+    design/working/modularity-exploration-02/02-core-tasks.txt
+    design/working/modularity-exploration-02/03-extension-tasks.txt
+    design/working/modularity-exploration-02/04-stress-tasks.txt (draft 2)
+    results/Opus55High/01-core-implementation.txt   (Stage 1, unchanged)
+    results/Opus55High/02-extension-implementation.txt (Stage 2,
+      unchanged)
+    design/working/processing-orchestration-scenarios-01-Opus55High.txt
+      (original analysis)
+    The assignment, catalog, core and extension task files are unchanged
+    since Stage 2 (verified by diff against 9762072).
+
+Not read: other lineages' material (including their Stage 3 commits on
+integration), later stage documents.
+
+Workflow note: this lineage cannot push. The file is delivered to the
+design owner. No STATE, board, mail or implementation file is changed.
+See 17.
+
+
+===============================================================================
+0. READING GUIDE
+===============================================================================
+
+0.01. Labels. All Stage 1 and Stage 2 labels keep their meaning:
+[S1 x.yy] and [S2 x.yy] cite earlier sections; N1-N16 are earlier
+facilities; A-01..A-18 are earlier assumptions. Stage 3 adds:
+
+    [S3-CHANGE]  a change made in THIS stage to an earlier design, shown
+                 as a difference. It was not present before.
+    N17..N22     Stage 3 platform clarifications or additions (section 2)
+    A-19..       Stage 3 assumptions (2.08)
+    EXP          what the experimenter knows (04-stress 01.06)
+    K(x)         what participant x actually knows
+
+0.02. Every case ends with a VERDICT block that answers four questions
+separately (04-stress 09 and the user's request):
+
+    SUPPORTED     already supported by the Stage 1/2 design as written
+    CHANGES       requires the listed [S3-CHANGE]s
+    ASSUMES       depends on the listed additional assumptions
+    CANNOT        cannot be guaranteed (with the reason: supplied
+                  contract, this architecture, domain policy, resource
+                  availability, or an unresolved question)
+
+0.03. Recovery boundaries used (04-stress 01.07):
+
+    B-ACT   loss of one running activity (an aborted unit or handler)
+    B-PACK  loss of one Pack's runtime inside a running Application
+    B-APP   loss of the ApplicationRun (all its runtime memory, endpoints,
+            handles); the Host and other Applications continue
+    B-HOST  loss of the Host process; all Applications restart
+    B-PROV  restart of a supplied provider (its handles, callbacks,
+            subscriptions vanish), with or without B-APP
+    B-COMM  loss of a communication relationship (messages delayed,
+            duplicated or lost) while both sides may keep running
+
+    Unless stated, committed Tertalis values survive B-ACT..B-HOST
+    (that is the purpose of committing). Runtime memory, N2 handles, N3
+    endpoints and N13 streams do not survive B-APP. Supplied provider
+    state survives only what its catalog entry says, which is usually
+    nothing.
+
+0.04. Structure.
+    1   Carried forward: what Stage 1/2 promise, and known limits
+    2   Stage 3 clarifications and additions (N17-N22, A-19..)
+    3   Task A  trade, crafting, movement, battle, end of game
+    4   Task B  input races, lost handles, retrieval, memory, alarms,
+                streaming moderation
+    5   Task C  game continuations
+    6   Task D  simulation
+    7   Task E  documents and external release
+    8   Task F  shared resources and lifecycles
+    9   Cross-cutting pressure
+    10  Significant failure boundary records
+    11  Stress matrix
+    12  Common mechanisms, domain obligations, weak vs strong guarantees
+    13  Prospective Architectural Test cases
+    14  Change inventory
+    15  Alternatives for the free redesign (not applied)
+    16  Open questions
+    17  Handoff
+
+
+===============================================================================
+1. CARRIED FORWARD: PROMISES AND KNOWN LIMITS
+===============================================================================
+
+1.01. Mechanisms whose exact promises matter in this stage
+
+    N1 work queue [S1 3.03]: per-queue FIFO by commit order; one entry at
+       a time on the run lane (DA-24 single lane); transactional enqueue
+       inside units. NOT stated in Stage 1: when an entry counts as
+       consumed if its unit committed intermediate checkpoints (A-06).
+       That gap is closed in 2.01.
+    N2 handles [S1 3.04]: never re-bound; Invalid after provider
+       restart. Stage 1 Q4 (who detects the restart) is still open.
+       Partly addressed in 2.03.
+    N3 endpoints [S1 3.05]: the call only enqueues. No dedupe, no
+       persistence, lifetime = ApplicationRun. Domain owns dedupe.
+    P8/N6 attempt records [S1 3.09]: attempt committed before the call;
+       outcome after; DONE / NOT_DONE / AMBIGUOUS classification by
+       provider-specific observation; no blind retry.
+    N8 recorded draws [S1 3.10]: a draw is committed with its use; an
+       uncommitted draw may be redrawn.
+    N9 feeds [S2 2.01]: events exist only if the publisher commits;
+       at-least-once to each subscriber; no veto; declared retention;
+       GAP marker beyond retention.
+    N10 participants [S2 2.02]: owner-defined points; required failure
+       aborts the owner's unit; optional failure is skipped and logged.
+    N12 run submission [S2 2.04]: required validators; fail-closed;
+       provider permission held by the run machinery.
+    N13 streams [S2 2.05]: run-owned, not durable across restart.
+       S2 also said "not lost or reordered within the run's lifetime",
+       which implies unbounded buffering. That is revisited in 4.06.
+    N7/N14 gate [S1 9.03, S2 2.06]: one slot; admission only; withdraw
+       before admission; detach after admission; no interruption.
+
+1.02. Limitations carried forward unchanged (they are not fixed here)
+
+    L1  All-or-nothing purchase: INCOMPATIBLE [S1 4.08].
+    L2  Seeded replay of Dice: INCOMPATIBLE [S1 3.10].
+    L3  Durable UI questions: closest is re-ask [S1 4.14].
+    L4  Map unit identity across Map restart: CONDITIONAL on A-03
+        [S1 4.03].
+    L5  Provisional memory save; delete; dedupe: INCOMPATIBLE [S1 5.07].
+    L6  Early barge-in (no speech-start event): INCOMPATIBLE [S1 5.08].
+    L7  Minesweeper invalid-response policy and save/continue atomicity:
+        UNRESOLVED (supplied) [S1 6.09].
+    L8  Interruption of running inference: INCOMPATIBLE [S1 9.06].
+    L9  Gapless streamed speech: INCOMPATIBLE without an Audio append
+        [S2 6.12].
+    L10 Structured Minesweeper outcomes: CONDITIONAL on message wording
+        [S2 7.06].
+    L11 Document change detection: UNRESOLVED (no revision promised)
+        [S1 8.09].
+    L12 Exactly-once notification: INCOMPATIBLE (catalog 13)
+        [S2 9.06].
+
+1.03. Earlier defects or silences that this stage exposes (each is
+corrected below as an [S3-CHANGE], not retroactively):
+
+    D1  N1 redelivery semantics after intermediate checkpoints
+        unspecified (2.01, 3.05).
+    D2  buddy.games.onMoveDone does not guard against a duplicate or late
+        completion of the same run [S1 6.03 / S2 7.02] (5.01, 5.02).
+    D3  game.battle.onUnitBattle accepts a pair with no PENDING world
+        encounter [S1 4.13] (3.04).
+    D4  Reminder cancel: the canceller is called before CANCELLED is
+        committed [S1 5.10] (4.05).
+    D5  sim.player answers are matched by turn only, not by question
+        [S1 7.05] (6.03).
+    D6  Speech from two turns may overlap: Stage 1 speak() and Stage 2
+        publicOutput.speak() serialize only within one response
+        (4.01).
+    D7  Quests and trade do not react to the end of the game [S2 4.04,
+        S1 4.04] (3.06).
+    D8  doc.pages' basis omits the extraction provider's identity
+        [S1 8.02] (7.02).
+    D9  publicOutput's candidate buffer and N13 streams are unbounded
+        [S2 6.07, 2.05] (4.06).
+    D10 Trade classifies "nothing delivered, fully refunded" as DONE
+        [S1 4.06] (3.01).
+
+
+===============================================================================
+2. STAGE 3 CLARIFICATIONS AND ADDITIONS
+===============================================================================
+
+Each item is labelled as a CLARIFICATION (it states what an earlier
+facility must have meant for the earlier code to be correct) or an
+ADDITION (a new capability). Both are Stage 3 changes. Neither was
+present before.
+
+2.01. N17 (CLARIFICATION of N1): consumption, redelivery and failure of
+      queue entries
+
+    - An entry is CONSUMED by the root commit that ends its unit. The
+      dequeue is part of that commit. A unit with one commit therefore
+      either consumes the entry together with all its Tertalis effects,
+      or neither.
+    - A unit that used intermediate checkpoints (A-06) and was lost
+      before its final commit (B-APP, B-HOST) leaves the entry
+      unconsumed. After restart the entry is delivered again with
+      entry.redelivered = True and entry.attempt = n.
+    - Obligation on the creator: a handler that checkpoints must resume
+      from its own committed records. It must never repeat an external
+      call whose attempt record is not DONE or NOT_DONE (S1 3.09).
+    - A handler that raises (B-ACT) aborts its open transaction. The
+      entry's outcome becomes failed(reason) and it is NOT retried
+      automatically, because the handler may have made immediate
+      external calls. A kind may declare retry: {max, backoff} when its
+      handler is known to be safe to repeat (feed wakes, extraction
+      pumps).
+    - Endpoint-enqueued entries (S1 3.05) are durable once the endpoint
+      call returns to the provider (A-19). If durable enqueue fails,
+      the endpoint raises in the provider's calling thread. Whatever the
+      provider then does is its own behavior. The platform records the
+      loss in its log.
+
+2.02. N18 (ADDITION): activation recovery barrier
+
+    A Pack may declare on_activate. On ApplicationRun start, the platform
+    runs every on_activate in dependency order. Only after a Pack's
+    on_activate has committed does the platform dispatch queue entries
+    routed to that Pack's handlers. A Pack whose on_activate fails keeps
+    its kinds undispatched, and the failure is visible. Other Packs'
+    kinds are dispatched normally. Recovery code therefore never races
+    with ordinary work of the same Pack.
+
+2.03. N19 (ADDITION): provider incarnation notice
+
+    The Host assigns every supplied provider instance an incarnation
+    number, which is the N2 epoch. When the Host observes a provider
+    restart (A-20), it invalidates all handles of the old incarnation
+    and enqueues provider.Incarnation{provider, old, new} to every
+    ApplicationRun that registered interest. A provider that restarts
+    without the Host noticing (a remote service) is detected only when
+    a call through an old handle fails. In that case N19 promises
+    nothing.
+
+2.04. N20 (ADDITION): bounded queues with per-kind overflow policy
+
+    Every handled kind declares {capacity, overflow}:
+      COALESCE         wake kinds; at most one pending entry per payload
+                       key
+      DROP_OLDEST_GAP  lossy input with no replay (ASR chunks): the oldest
+                       entry is dropped and a GAP entry records how many
+                       were dropped and over which interval
+      RESERVED         completions, answers, alarms, gate results: they
+                       use a reserved capacity that lossy kinds cannot
+                       consume. Overflow of a reserved kind is a platform
+                       fault, reported, never silent
+      FAIL_PRODUCER    transactional enqueue inside a unit: the
+                       enqueuing unit fails (backpressure on Tertalis
+                       code)
+    Nothing is buffered without a bound. The policy is chosen per kind by
+    the Pack that handles the kind, within limits set by the Application.
+
+2.05. N21 (ADDITION): storage degradation
+
+    If a root commit fails for a storage reason, the handler receives
+    CommitFailed. Its Tertalis effects of that transaction did not
+    happen. The platform puts the ApplicationRun into DEGRADED:
+      - dispatch of kinds declared effectful pauses (their entries stay
+        queued, if the queue itself is still writable);
+      - kinds declared runtime-only (UI notices, health reporting)
+        continue;
+      - the handler may attach an UnrecordedOutcome{entry, attempt,
+        result} to the platform's in-memory diagnostic list. It is
+        NOT authoritative. Its only purpose is to retry the commit, and
+        to tell an operator what happened if the commit never succeeds.
+    On recovery of storage, paused dispatch resumes. On loss of the
+    runtime while DEGRADED, the UnrecordedOutcome is lost too. That is
+    the exact gap the creator's attempt records must tolerate.
+
+2.06. N22 (ADDITION): gate incarnations and late results
+
+    llm.gate tags every admission with the driver incarnation (N19). If
+    the incarnation fails while a request is ADMITTED, the caller's Job
+    fails with "provider lost; outcome unknown". A result that later
+    arrives from an old incarnation (communication-loss variant) is
+    discarded and recorded in the usage feed as LateResultDiscarded. The
+    gate never resends a request on its own. A new generation is always
+    a new request made by the caller.
+
+2.07. What is deliberately NOT added
+
+    - No global lock and no cross-Pack transaction with supplied
+      providers.
+    - No platform-wide timeout that decides domain outcomes. Timers only
+      wake owners (ORIG-P4).
+    - No universal idempotency key for supplied operations (they offer
+      none).
+    - No live hot-swap of Packs (8.03 uses a reconfiguration boundary).
+
+2.08. Stage 3 assumptions
+
+    A-19  The N1 queue is stored with committed values and survives
+          B-APP and B-HOST. Endpoint-enqueued entries are stored before
+          the endpoint returns.
+    A-20  The Host runs or supervises the in-Host supplied providers
+          (Audio.cpp, Time, Map, Inventory, Wallet, Dice, User
+          Interaction) and observes their restarts. The model server and
+          the document provider may be remote, and their restarts are
+          not always observed.
+    A-21  Native adapters keep native pointers and callables in an
+          adapter-local table. Only table keys (HandleRef ids) cross into
+          Tertalis values.
+    A-22  A Map instance belongs to one Application unless the Host
+          configuration says otherwise. 3.04 also examines the shared
+          case.
+
+
+===============================================================================
+3. TASK A - TRADE, CRAFTING AND BATTLE UNDER STRESS
+===============================================================================
+
+3.01. Contention for the last items (02.01)
+
+    Setup. npc:ilsa holds 5 beer. bryn (purse 40) and dara (purse 30)
+    each request 5 at 3. A third consumer, game.tavern, restocks the
+    tavern by calling inventory.remove(npc:ilsa, beer, n) directly. It
+    holds the Inventory capability and does not use game.trade.
+
+    Who can enforce what:
+      - game.trade's own purchases are serialized by the run lane. Each
+        purchase executes inside one queue entry's unit [S1 4.06], and
+        DA-24 runs one unit at a time per ApplicationRun. This is
+        SUPPORTED, but only among purchases of this Application.
+      - game.tavern (same Application, separate units) cannot interleave
+        INSIDE a purchase, but it can run between two purchases. If it
+        is in another Application sharing the Inventory provider, it can
+        run at any moment, concurrently with a purchase.
+      - A "reservation" by game.trade is binding only on Packs that
+        follow game.trade's convention. Inventory offers no reservation.
+        DA-16 grants are per capability, not per ownerId. Any Pack
+        holding inventory may remove from npc:ilsa, or from any escrow
+        owner game.trade might invent. An escrow move is therefore a
+        convention, not enforcement (S1 4.08).
+      - Consequence: an offer cannot be advertised as stable. The offer
+        question must say "subject to availability".
+
+    [S3-CHANGE] game.trade: revalidation before money moves, and
+    explicit outcome classes (D10):
+
+      --- S1 4.06 execute(), before step 1
+      +++ S3
+      +   if game_ended(): return finish(ctx, p, REJECTED_TERMS,
+      +                                  "game ended")        # 3.06
+      +   if unresolved_purchase(p.buyer, m.id, p.item):
+      +       return finish(ctx, p, REJECTED_TERMS,
+      +                     "earlier purchase unresolved")    # dup guard
+      +   stock = count(I.get(m.inventoryOwner).getItems(), p.item)
+      +   if stock < p.policy["minQty"]:
+      +       return finish(ctx, p, REJECTED_TERMS, "out of stock")
+      +   # an observation, not a reservation: take() below may still get
+      +   # less than this
+
+      --- S1 4.06 final status
+      -       status = DONE if not owed and not stranded else NEEDS_ATTENTION
+      +++ S3
+      +       status = (NEEDS_ATTENTION if owed or stranded else
+      +                 NO_FULFILLMENT if j == 0 else      # refunded
+      +                 PARTIAL if j < p.qty else
+      +                 COMPLETE)
+
+      Outcome classes:
+        REJECTED_TERMS  nothing executed: stale offer, out of stock,
+                        insufficient funds (withdraw false), game ended,
+                        unresolved earlier purchase
+        NO_FULFILLMENT  money withdrawn, no goods delivered, refund done
+        PARTIAL         goods delivered < requested; settled correctly
+        COMPLETE        all requested goods delivered; settled
+        NEEDS_ATTENTION something owed or stranded (3.02)
+        PAYMENT_UNKNOWN the withdraw outcome is unknown (3.02)
+
+      unresolved_purchase(...) is true while an earlier purchase of the
+      same buyer, merchant and item is PAYMENT_UNKNOWN or
+      NEEDS_ATTENTION.
+
+    Interleaving (one Application; tavern in the same Application):
+
+      seq  entry / actor              effect                  facts after
+      ---- -------------------------- ----------------------- --------------
+      #1   quote o1 (bryn, 5)         observe stock 5         o1 OPEN
+      #2   quote o2 (dara, 5)         observe stock 5         o2 OPEN
+      #3   tavern.restock             remove(ilsa, beer, 2)   stock 3
+                                      -> 2
+      #4   trade.Decision(o2, Buy)    pre-check 3 >= 1;       p2 PARTIAL:
+                                      withdraw 15 -> true;    delivered 3,
+                                      take 5 -> 3; deliver 3; refund 6
+                                      pay 9; refund 6
+      #5   trade.Decision(o1, Buy)    pre-check 0 < 1         p1
+                                                              REJECTED_TERMS
+                                                              (out of stock);
+                                                              no money moved
+      #6   trade.Decision(o1, Buy)    o1 not OPEN -> ignored  (duplicate
+           (duplicate delivery)                               answer)
+
+    Race that pre-checking cannot remove (tavern in another Application):
+      #5' pre-check stock 3 -> withdraw 15 true -> [tavern removes 3
+          concurrently] -> take 5 -> 0 -> refund 15 -> NO_FULFILLMENT.
+      Money moved twice, and the refund itself could be rejected
+      (NEEDS_ATTENTION). This is the cost of having no reservation in
+      the supplied contract.
+
+    Competing changes on the buyer side:
+      - bryn's purse spent by another activity after the quote:
+        withdraw 15 -> false -> REJECTED_TERMS(insufficient funds).
+        Nothing else is attempted.
+      - another Pack adds a heavy item to dara's inventory after the
+        quote: deliver returns less -> PARTIAL with refund (S1 4.07 b).
+
+    Repeated request after a delay:
+      - the same answer delivered twice: o1 is no longer OPEN, so the
+        second delivery is ignored [S1 4.04];
+      - the buyer asks again because the first purchase is stuck in
+        PAYMENT_UNKNOWN: unresolved_purchase -> REJECTED_TERMS with a
+        message pointing to the unresolved purchase. The buyer is not
+        charged a second time for the same intent. A genuinely new
+        purchase of other goods is not blocked.
+
+    VERDICT 02.01
+      SUPPORTED  serialization of Trading's own purchases inside one
+                 Application; duplicate answers ignored by offer status.
+      CHANGES    pre-check, outcome classes, unresolved-purchase guard.
+      ASSUMES    nothing further.
+      CANNOT     a reservation or stable offer binding on other Inventory
+                 users (supplied contract; DA-16 grant granularity).
+                 Pre-checks narrow the window, but they do not close it.
+
+3.02. Partial exchange and uncertain payment (02.02)
+
+    Execution E1 - compensation impossible:
+      withdraw char:bryn 15 -> true
+      take npc:ilsa beer 5  -> 5
+      deliver char:bryn 5   -> 3         (capacity)
+      return npc:ilsa 2     -> 0         (the merchant's inventory was
+                                          filled meanwhile)
+      settle: goods_j 9; tax ceil(0.9) = 1 (S2 4.09); merchant 9 true;
+              city 1 true; refund 15 - 9 - 1 = 5 true
+      p.stranded = 2 beer; status NEEDS_ATTENTION
+
+    The 2 beer are in no inventory. A Tertalis record is the only place
+    they exist. Compensation is a NEW operation (add 2 to npc:ilsa). It
+    is allowed later, because the first return was definitively rejected
+    (returned 0), not unknown. Whether stranded goods are returned,
+    compensated in money, or written off is domain policy: here, a GM
+    decision, offered through trade.reconcile.
+
+      def reconcile(ctx, pid, decision):         # [S3-CHANGE] game.trade
+          p = purchases[pid]
+          if p.status != NEEDS_ATTENTION: return Refused(p.status)
+          if decision == "retry-return" and p.stranded:
+              r = effect(ctx, p, f"return#{p.reconAttempts}",
+                         I.get(m.inventoryOwner).add, item, p.stranded)
+              with ctx.tx(): p.stranded -= r; p.reconAttempts += 1
+          elif decision == "write-off":
+              with ctx.tx(): p.writtenOff = p.stranded; p.stranded = 0
+          with ctx.tx():
+              if not p.stranded and not p.owed: p.status = RECONCILED
+              ctx.feeds.append("trade.purchases", PurchaseReconciled(...))
+
+    Tax in E1: CALCULATED at the offer on 5 (15 -> 2). OBLIGATION arises
+    at settlement on what was delivered (9 -> 1). PAYMENT happened when
+    the deposit to city:vel returned true. The record holds all three
+    (S2 4.09 chargeResults plus the offer's quoted value).
+    Quest in E1: PurchaseSettled{delivered 3, NEEDS_ATTENTION}. Three
+    deliveries are established by add() returning 3. They count. The
+    stranded 2 do not.
+
+    Execution E2 - lost withdraw response, possible concurrent identical
+    withdrawal:
+
+      EXP: our withdraw of 15 took effect; the response was lost; a
+           separate valid withdrawal of 15 (bryn paid a fine through
+           game.fines) also happened.
+
+      t   K(game.trade)                        evidence
+      --- ------------------------------------ --------------------------
+      0   attempt "withdraw" PENDING, before = attempt record (S1 4.05)
+          40 committed
+      1   withdraw raises TransportError        exception, no result
+      2   attempt UNKNOWN committed             -
+      3   observe getBalance = 10               40 - 10 = 30
+
+      Classification (S1 4.07 f):
+        balance 25 would mean "ours XOR the other": AMBIGUOUS
+        balance 10 means two withdrawals of 15 happened (if nothing else
+        touched the purse): consistent with ours plus the other, but
+        also with two others. game.trade does not know the other exists.
+        -> AMBIGUOUS
+      A balance is not a receipt. No classification by balance alone is
+      sound when the purse is shared.
+
+      Closed-world reconciliation (CONDITIONAL): if EVERY writer of
+      char:bryn in this Application records its own attempts (game.fines
+      does: its attempt "withdraw 15" is DONE), game.trade can subtract
+      the known DONE operations in the window. Then 40 - 15 (fine) - 10 =
+      15 is attributable to the unknown attempt, so it is DONE. This
+      holds only if no other Application and no unrecorded Pack touches
+      that purse. game.trade cannot verify that condition. It is a
+      domain declaration ("purses are written only by recording Packs
+      of this game") made by the game creator.
+
+      [S3-CHANGE] game.trade: what the coordinator does on UNKNOWN
+
+      --- S1 4.06 step 1
+      +++ S3
+      +   try:
+      +       ok = effect(ctx, p, "withdraw", W.withdraw, buyer.purse,
+      +                   total, observe=lambda: W.getBalance(buyer.purse))
+      +   except OutcomeUnknown as u:
+      +       c = classify_withdraw(ctx, p, u.attempt)   # closed-world if
+      +       if c == DONE:                              # declared, else
+      +           ok = True                              # AMBIGUOUS
+      +       else:
+      +           with ctx.tx():
+      +               p.status = PAYMENT_UNKNOWN
+      +               p.evidence = {"before": u.attempt.before,
+      +                             "after": W.getBalance(buyer.purse),
+      +                             "window": u.attempt.window}
+      +               ctx.feeds.append("trade.purchases",
+      +                                PurchaseHeld(p.id, "payment unknown"))
+      +           notify_player(ctx, p, "Payment of 15 may have been "
+      +                         "taken. The purchase is on hold.")
+      +           return                      # no take, no deliver,
+      +                                       # no retry, no refund
+
+      Allowed continuation: other purchases (other goods, other buyers);
+      battles; quests. Forbidden: retrying the withdraw (it could charge
+      twice); delivering goods (unestablished payment); refunding (it
+      could pay out money that was never taken). Escalation:
+      trade.resolvePayment(pid, "paid"|"not-paid") by the GM or player,
+      based on outside knowledge. "paid" resumes from step 2. "not-paid"
+      closes the purchase as REJECTED_TERMS.
+      Tax: calculated only. No obligation (no delivery), no payment.
+      Quest: PurchaseHeld is not PurchaseSettled. No credit.
+
+    Stronger guarantees that are unavailable: atomic exchange, transfer,
+    reservation, operation ids, receipt or history queries in Wallet or
+    Inventory. All are supplied-contract limits (L1).
+
+    VERDICT 02.02
+      SUPPORTED  stranded goods and owed money recorded as
+                 NEEDS_ATTENTION; tax and quest distinctions (S1/S2).
+      CHANGES    PAYMENT_UNKNOWN path; reconcile and resolvePayment;
+                 PurchaseHeld event.
+      ASSUMES    closed-world classification only under the game
+                 creator's declaration that all purse writers record
+                 attempts.
+      CANNOT     compensation when the reversal operation is rejected;
+                 classification of a lost withdraw from balances on a
+                 shared purse (supplied contract).
+
+3.03. Crafting with changing inputs (02.03)
+
+    Stage 1 crafted one recipe application per call [S1 4.10]. "Four
+    linen into two kits" is a plan of two applications.
+    [S3-CHANGE] game.items: a craft plan record, revalidated per step,
+    plus recovery of an interrupted application.
+
+      record CraftPlan: id, crafter, recipe, times, done, status
+                        PLANNED|RUNNING|FINISHED|STOPPED, steps[]
+
+      def runPlan(ctx, plan):
+          while plan.done < plan.times:
+              r = craftAs(ctx, plan.crafter, plan.recipe)  # S2 4.13;
+              with ctx.tx():                               # revalidates
+                  plan.steps.append(r.craftId or r.status) # inputs each
+                  if r.status != DONE:                     # time
+                      plan.status = STOPPED; plan.reason = r.status
+                      return
+                  plan.done += 1
+          with ctx.tx(): plan.status = FINISHED
+
+    Sequence (cato, linen 4, plan 2 kits):
+      #1 plan P1 PLANNED (intention, nothing consumed)
+      #2 another consumer removes 1 linen (linen 3)
+      #3 step 1: craftAs observes linen 3 >= 2 -> consume 2 -> 2 (linen 1)
+         -> produce first_aid 1 -> 0 (capacity) -> return linen 2 -> 2
+         (linen 3) -> craft c1 FAILED(product-rejected);
+         CraftFailed published (S2 4.02)
+      #4 plan STOPPED(FAILED). Step 2 is never attempted.
+      Without the capacity failure, step 2 would revalidate (linen 1 < 2)
+      and return NOT_POSSIBLE. The stale plan "2 kits" would then end
+      STOPPED(NOT_POSSIBLE) after one kit. It is never executed against
+      the old observation.
+
+    Crafting Skill: craft.skill awards points only from CraftCompleted
+    [S2 4.14]. The domain fact that permits an award is: the produce
+    attempt returned the full output, and the craft record committed DONE
+    in the same transaction as the event. Neither the plan, the consume
+    step nor a FAILED craft gives points.
+
+    Crash between consumption and output (B-APP inside craftAs):
+
+      state at crash              recovery in on_activate (N18)
+      --------------------------- -----------------------------------------
+      consume attempt PENDING     observe linen vs before: DONE ->
+                                  continue; NOT_DONE -> craft NOT_STARTED
+                                  (no effect); AMBIGUOUS -> NEEDS_ATTENTION
+      consume DONE, no produce    inputs are gone and produce was never
+      attempt                     called (attempt-before-call): call
+                                  produce now ("resume", not "repeat")
+      produce attempt PENDING     observe first_aid vs before: DONE ->
+                                  complete (DONE + CraftCompleted);
+                                  NOT_DONE -> call produce; AMBIGUOUS ->
+                                  NEEDS_ATTENTION ("inputs consumed;
+                                  output unknown"); no skill points
+      produce DONE, record not    impossible: the outcome commit is the
+      DONE                        record update (S1 4.05)
+
+      def on_activate(ctx):                      # [S3-CHANGE] game.items
+          for rec in crafts.where(status=IN_PROGRESS):
+              resume_craft(ctx, rec)             # the table above
+
+    A rejected crafting intention (NOT_POSSIBLE at revalidation, or the
+    recipe not available) performed no effect and needs no recovery. A
+    crashed craft performed at least one immediate effect and needs the
+    table above. Classification is again an observation, so AMBIGUOUS is
+    possible when another consumer touches the same stacks meanwhile.
+
+    VERDICT 02.03
+      SUPPORTED  per-application revalidation (S1 craft observes inputs);
+                 skill only from CraftCompleted (S2).
+      CHANGES    CraftPlan; on_activate recovery (N18).
+      ASSUMES    A-06 (checkpoints in one unit).
+      CANNOT     an unambiguous recovery when other consumers change the
+                 same stacks (supplied Inventory has no receipts).
+
+3.04. Movement and deferred encounters (02.04)
+
+    Part 1 - interrupted move. move_unit = remove from src, then add to
+    dst [S1 4.11]. B-APP after the remove.
+
+      Who can observe the absence:
+        - inside this Application after restart: nothing, provided that
+          game.world's on_activate (N18) repairs the move before any
+          world entry runs. [S3-CHANGE N18 detail]: capability calls into
+          a Pack whose on_activate has not committed fail with NotReady.
+          So game.battle's world.locate() cannot read the gap either.
+        - another Application sharing the Map instance (A-22 false):
+          yes, immediately, and for the whole outage. Map has no
+          transaction or visibility control. INCOMPATIBLE to hide.
+        - a conflicting mover with Map access: Map has no ownership. It
+          can move or re-add the absent unit. Stage 1's recovery table
+          checked only src and dst. If the other mover had put the unit
+          elsewhere, Stage 1 recovery would add it to dst as well, and
+          the unit would be in two places.
+
+      --- S1 4.11 recovery of a TravelStep
+      +++ S3
+      +   def repair_move(ctx, rec, unit, src, dst):
+      +       where = [l for l in ctx.cap("map").getLocations()
+      +                if l.units.contains(unit)]          # scan ALL
+      +       if where == [dst]:  return DONE
+      +       if where == [src]:  return redo(ctx, rec)     # NOT_DONE
+      +       if where == []:     return add(ctx, rec, dst) # remove DONE
+      +       return NEEDS_ATTENTION(f"unit at {where}: moved by someone "
+      +                              f"else; not repaired")
+
+    Part 2 - deferred UnitBattle. Queue: [#57 JournalNote, #58
+    UnitBattle{U1, U2}] [S1 4.12]. Before #58 starts:
+
+      variant                     check in onUnitBattle [S1 4.13]  result
+      --------------------------- -------------------------------- ------
+      U2 moved away               locate(U1) is not locate(U2)     void
+      U2 handle invalid (Map      resolve -> Invalid               void
+      restart, L4)
+      a third unit U3 joins       the pair is still together; U3   battle
+      (1,0)                       is not part of the request       U1/U2
+      two observers request the   see below                        one
+      same pair                                                    battle
+
+    Queued intention vs admitted battle: a UnitBattle entry is a REQUEST
+    to fight. The battle is ADMITTED when onUnitBattle commits a Battle
+    record. Only admitted battles have identity (the Battle id).
+
+    Duplicates. Map's payload is {a, b} with no request identity. Two
+    observers (game.world's tick and a hypothetical patrol Pack) both
+    call a.battle(b), or b.battle(a). Stage 1 voided the second request
+    only while the first battle was not ENDED. A second request that is
+    dispatched after the first battle ended, with the units still
+    together, would start a new battle. Stage 1 could not tell a late
+    duplicate from a new encounter (D3).
+
+      [S3-CHANGE] admission requires a PENDING world encounter
+
+      --- S1 4.13 onUnitBattle()
+      +++ S3
+      +       e = world.pendingEncounter(pa, pb)       # unordered pair
+      +       if e is None:
+      +           return void(ctx, entry, "no pending encounter for pair")
+      +       if e.battleId is not None:
+      +           return void(ctx, entry, "encounter already admitted")
+      +       with ctx.tx():
+      +           bt = battles.new(encounterId=e.id, ...)
+      +           world.admitEncounter(e.id, bt.id)    # PENDING -> ACTIVE
+
+      +++ S3 game.world
+      +   world.requestEncounter(a, b, requester) -> EncounterId
+      +       # dedup: returns the existing PENDING/ACTIVE encounter of the
+      +       # unordered pair; otherwise creates one and calls a.battle(b)
+
+    What can be deduplicated: any number of requests for the same
+    unordered pair while that pair's encounter is PENDING or ACTIVE, and
+    Map-level calls made outside world.requestEncounter (no PENDING
+    encounter -> void). What cannot: two genuinely distinct encounters
+    of the same pair whose UnitBattle entries are both queued. The
+    second is voided as "already admitted", by policy. Map offers no
+    identity to tell them apart. Map's tail-of-queue contract is
+    untouched: nothing is retracted. Stale requests are voided at
+    dispatch.
+
+    VERDICT 02.04
+      SUPPORTED  validation of together/valid/not-in-battle at dispatch
+                 (S1); move records (S1).
+      CHANGES    repair scans all locations; N18 NotReady for
+                 capabilities; admission via PENDING encounter;
+                 requestEncounter.
+      ASSUMES    A-03 (handle identity), A-22 (Map not shared) for "no
+                 reader sees the gap".
+      CANNOT     hiding a half-done move from another Application sharing
+                 Map; distinguishing two genuine same-pair requests
+                 (no identity in Map's payload).
+
+
+3.05. Randomness and interrupted character turns (02.05)
+
+    Ground: in Stage 1/2, an attack's draws, its damage (party.adjustHp,
+    nested), its participant effects (S2 3.03), the feed events, the
+    enqueue of the next battle.Continue and, by N17, the consumption of
+    the entry are ONE root commit [S1 4.15, S2 3.03].
+
+    a) Dice response received, not durably recorded (B-APP before the
+       commit). Nothing of the turn is committed. N17 redelivers the
+       battle.Continue entry. next_actor() selects the same actor,
+       because the cursor change was not committed either. The handler
+       ROLLS AGAIN. That is legitimate under S1 3.10: the earlier values
+       were never committed or shown. The obligation that makes it
+       legitimate: no draw value may be shown (UI, feed, log visible to
+       players) before the commit that records it. A creator that
+       displays "rolling... 4" before commit has turned a re-roll into a
+       visible change of outcome.
+
+    b) Dice recorded, damage not yet authoritative. This state cannot
+       arise from the Stage 1 attack code, because both are in one
+       transaction. It does arise if a creator splits the turn, for
+       example a slow, separately committed maneuver step, or a variant
+       whose first commit records the attack roll and a later one applies
+       damage after an Inventory operation. The rule for such code is
+       REUSE, never re-roll:
+
+      [S3-CHANGE] S1 3.10 draw() becomes keyed (library):
+
+        def draw(ctx, rec, key, lo, hi):          # key = (turnNo, label)
+            old = rec.draws_by_key.get(key)
+            if old is not None:
+                return old["v"]                   # reuse committed value
+            v = ctx.cap("dice").roll(lo, hi)
+            rec.draws_by_key[key] = {"lo": lo, "hi": hi, "v": v}
+            return v
+
+      Under redelivery (N17), the handler finds the committed draws of
+      this turnNo and continues with them. The draw values stay committed
+      evidence of what decided the damage.
+      Missing evidence: if a recorded draw is needed but absent (record
+      lost to a storage fault, N21), the creator must not substitute a new
+      roll silently. The turn is marked VOID_RANDOMNESS_LOST and redone as
+      a new turn under a recorded note, or the battle is STALLED for GM
+      decision (policy). The supplied Dice cannot replay (L2).
+
+    c) Damage authoritative; the "turn completion response" lost. In this
+       design the completion is the root commit itself (N17 consumes the
+       entry in it). There is no separate response to lose inside one
+       ApplicationRun. After the commit, the next battle.Continue exists
+       and the entry is gone. Nothing is repeated. The variant where
+       battle rules run behind a process boundary and the response is
+       lost in transport is treated in 9.02: the remote side must make
+       the turn idempotent by (battleId, turnNo).
+
+    d) Turn accepted; an observer or participant absent.
+       - Status Effects is a PARTICIPANT, configured required [S2 3.09].
+         If it is absent or failing, the attack unit aborts. The battle
+         becomes STALLED with the error. The turn is NOT accepted without
+         its effects. Effects are part of the rules once configured.
+       - Quest is an OBSERVER. The turn is accepted and published on
+         battle.outcomes. Quest catches up when it returns. Beyond
+         retention it reads a GAP, and Q-BANDIT progress becomes "possibly
+         incomplete" (S2 4.07). It is never fabricated.
+       The accepted attack, the damage and the bleeding effect share one
+       scope (one commit). The observer notification has its own,
+       later scope. Different scopes are allowed. Only the order is
+       required: the notification never precedes acceptance.
+
+    Queued turn of an incapacitated character. Turns are not queued per
+    character. battle.Continue selects the next ACTIVE character at
+    dispatch [S1 4.14 next_actor], so a character incapacitated by an
+    earlier turn is skipped without changing the fixed order. Remaining
+    gap: a PLAYER question already pending for actor X, while X is
+    incapacitated by something outside the battle (Poison through
+    sim.time, a GM effects.apply [S2 3.05]).
+
+      --- S1 4.14 onInput()
+      +++ S3
+      +       actor = bt.pending["actor"]
+      +       if not active(actor):
+      +           cancel_request(ctx, bt.pending["requestRef"])
+      +           with ctx.tx():
+      +               bt.status = ACTIVE; bt.pending = None
+      +               log(bt, actor, "turn not taken: incapacitated "
+      +                              "before acting")
+      +               ctx.work.enqueue("battle.Continue", {"battle": bt.id})
+      +           return
+      The same check runs when the incapacitation is observed first
+      (onContinue finds AWAITING_INPUT for an inactive actor). The
+      initiative order list is never rebuilt. A turn not taken does not
+      advance Drunkenness or Bleeding (S2 3.03 turn definition).
+
+    VERDICT 02.05
+      SUPPORTED  (a), (c) and the skip of inactive actors, by one-commit
+                 turns; observer catch-up (N9).
+      CHANGES    N17 (redelivery stated); keyed draws for split turns;
+                 the pending-question incapacitation check.
+      ASSUMES    no display of draw values before commit (creator
+                 obligation).
+      CANNOT     replaying a lost recorded roll (L2); a turn result that
+                 is exact when observers were beyond retention.
+
+3.06. End of game and outstanding work (02.06)
+
+    Setup: ari dies in battle unit U. EndOfGame commits in U's
+    transaction [S1 4.17]. Outstanding at that moment:
+      W1 battle.Continue for the next actor (queued, game queue "main")
+      W2 world.TravelTick (queued)
+      W3 quests.FollowUp for Q-KITS (queued) and an open quest-offer UI
+         request from an earlier follow-up
+      W4 doc.pages extraction of D-881 page 73 (another Application)
+      W5 a reward deposit already made by trade.payReward before U
+         (irreversible)
+
+    Decisions and owners:
+
+      work  must cease / may finish / ignored / reconciled    owner
+      ----- -------------------------------------------------- -----------
+      W1    ignored: onContinue finds battle ENDED (S1)       game.battle
+      W2    ignored: TravelTick finds status ENDED (S1)       game.world
+      W3    must cease: no new offers or rewards after end;   game.quests
+            the open UI request is cancelled; the provider
+            decides the race with an answer (catalog 12)
+      W4    may finish: another Application; ending a game    doc Application
+            is not ending the Host
+      W5    stays done; recorded; no reversal is promised     game.trade
+      trade outstanding NEEDS_ATTENTION / PAYMENT_UNKNOWN:    game.trade
+            reconciliation remains an obligation; purses are
+            shared provider state that outlives the game
+      open offers: invalidated, so a late "Buy" is refused    game.trade
+
+    Stage 1/2 handled W1 and W2. W3 and the offers were not handled (D7):
+    game.Ended is an N1 kind with one handler (game.world), and neither
+    quests nor trade could observe it.
+
+      [S3-CHANGE] game.world publishes the lifecycle, and readers react
+
+      +++ S3 game.world
+      +   publishes_feed "game.lifecycle" v1: GameStarted{gameId},
+      +                                       GameEnded{gameId, reason}
+      +   EndOfGame(): appends GameEnded in the same transaction
+      +   game.status(gameId) -> status        (read-only capability)
+
+      +++ S3 game.quests
+      +   def onLifecycle(ctx, entry):
+      +       for ev in read("game.lifecycle"):
+      +           if ev.kind == "GameEnded":
+      +               for q in quests.where(gameId=ev.gameId,
+      +                                     status in (OFFERED, ACTIVE,
+      +                                                COMPLETED)):
+      +                   q.status = CLOSED_BY_GAME_END
+      +                   cancel_open_request(ctx, q)
+      +   def onFollowUp(ctx, entry):
+      +       if game.status(q.gameId) == ENDED: return   # late entry
+
+      +++ S3 game.trade
+      +   def onLifecycle(...): mark OPEN offers of that game STALE
+      +   (execute() already refuses after the end, 3.01)
+
+    Late results cannot restart the game:
+      - Game status ENDED is terminal. Nothing transitions it back.
+      - Every game record and every queued payload carries gameId
+        [S3-CHANGE]. A new game is a new gameId, created only by an
+        explicit new-game command. Handlers check (gameId == current and
+        status != ENDED).
+      - A late UI answer (battle.Input, trade.Decision, quest offer) is
+        checked against its record, which is ENDED, STALE or
+        CLOSED_BY_GAME_END. It is ignored with a log entry.
+      - A late UnitBattle from Map is voided (no PENDING encounter, 3.04).
+
+    Sequence:
+      U    ari dead -> EndOfGame("player character died") -> game ENDED;
+           GameEnded appended; game.Ended enqueued        (one commit)
+      #n   battle.Continue (W1): battle ENDED -> no-op
+      #n+1 game.Ended: cancel battle questions (S1 4.17)
+      #n+2 world.TravelTick (W2): ENDED -> no-op
+      #n+3 quests.Lifecycle: Q-KITS CLOSED_BY_GAME_END; quest-offer
+           request cancel() -> provider: cancelled
+      #n+4 quests.FollowUp (W3): game ENDED -> no-op
+      #n+5 trade.Lifecycle: offers STALE
+      (late) "Accept" answer to the quest offer arrives (the provider
+           delivered it before cancel took effect): quests.OfferAnswer ->
+           quest CLOSED_BY_GAME_END -> ignored
+      W4 continues in the document Application throughout.
+
+    VERDICT 02.06
+      SUPPORTED  W1, W2 (S1); EndOfGame idempotent; Host unaffected.
+      CHANGES    game.lifecycle feed; quests and trade react; gameId on
+                 records and payloads.
+      ASSUMES    none.
+      CANNOT     reversing W5 or any completed external effect; deciding
+                 a UI cancel/answer race (provider's decision).
+
+
+===============================================================================
+4. TASK B - ASSISTANT INPUT, MEMORY AND SPEECH
+===============================================================================
+
+4.01. Input and completion races (03.01)
+
+    Actors. Turn T1 (voice 0) is speaking response R1 through
+    publicOutput [S2 6.07], segment g1. Under convention v2 [S2 6.03],
+    R1 contained <say> and also <recall>. T1's recall inference I2 is
+    outstanding. A chunk from voice 1 arrives. A reminder becomes due.
+
+    Observations, each an N1 entry created by an N3 endpoint:
+      H   buddy.Heard (voice 1 chunk)                 ASR provider
+      SF  out.SpeechFinished(R1, g1, reason)          Audio.cpp
+      A   buddy.AlarmFired(rem 9)                     Time
+      R   buddy.InferenceDone(T1, step 2)             gate / LLM driver
+
+    What runs concurrently: audio playback, recognition, the clock and
+    generation all progress in their providers at the same time. Domain
+    handlers never run concurrently: they run one at a time on the run
+    lane, in queue order. Queue order between these four is the order in
+    which providers called their endpoints, which no one controls.
+    ASR start/end times and wall-clock times are source-local. They are
+    not used to order anything.
+
+    What the domain requires:
+      O-1 barge-in is decided on the RECORD state when H is handled
+          ("is a segment of another turn playing according to
+          publicOutput?"), not on timestamps;
+      O-2 SF belongs to (R1, g1) by correlation, whichever turn is current;
+      O-3 R belongs to (T1, step 2) by correlation, and is used only if T1
+          is still OPEN;
+      O-4 at most one public voice at a time, across responses (D6);
+      O-5 the reminder starts its own turn; its speech waits for O-4.
+
+    [S3-CHANGE] buddy.mind: supersession policy (Stage 1 only marked
+    `interrupted`)
+
+      --- S1 5.08 onUtterance()
+      +++ S3
+      +   cur = publicOutput.playing_segment()          # record state
+      +   if cur and cur.speaker != entry.payload["speaker"]:
+      +       publicOutput.abortResponse(ctx, cur.rid, "interrupted")
+      +       supersede(ctx, turns[cur.turnId], "interrupted by voice "
+      +                 f"{entry.payload['speaker'].who}")
+      +   for t in open_turns(speaker=entry.payload["speaker"]):
+      +       supersede(ctx, t, "same speaker spoke again")
+      +   start_turn(...)
+      +   def supersede(ctx, t, why):
+      +       with ctx.tx():
+      +           t.status = SUPERSEDED; t.reason = why
+      +           for j in t.pending_jobs(): gate_withdraw(j)   # S1 9.03
+
+    [S3-CHANGE] buddy.publicOutput: one public voice (D6)
+
+      --- S2 6.07 speak()
+      -       if any(s.reason is None for s in r.segments):
+      -           return Refused("a segment is playing")
+      +++ S3
+      +       if any(s.reason is None for x in R.values()
+      +              for s in x.segments):
+      +           voice_waitlist.add(rid)            # woken on any SF
+      +           return Refused("voice busy")
+
+    Order 1 (completion first): SF(success) -> H -> R -> A
+      SF  g1 FINISHED success. (Success means the operation completed. It
+          does not mean that anyone heard it.)
+      H   no playing segment -> no abort. Voice 1 differs from T1's
+          speaker -> T1 is not superseded. T2 (voice 1) opens.
+      R   T1 OPEN -> after_response continues T1 (fresh inference I3).
+      A   reminder FIRED -> T3 opens. T3's speech will queue behind
+          T2's (O-4).
+      Result: three turns progress. Their speech is serialized.
+
+    Order 2 (interruption effective): H -> R -> A -> SF(abort)
+      H   g1 playing (record) -> abortResponse(R1) -> Speech.abort()
+          (applied immediately by the provider; played audio is not
+          undone) -> T1 SUPERSEDED, T2 opens.
+      R   T1 SUPERSEDED -> response stored as "arrived after
+          supersession"; its <remember> and <say> are not executed
+          [S1 5.06 check].
+      A   T3 opens.
+      SF  g1 FINISHED abort -> belongs to R1/T1 -> T1's conclusion is
+          published NOT_ACCEPTED (superseded) [S2 5.08].
+
+    Order 3 (abort too late): H -> SF(success) -> ...
+      H   record says g1 playing -> abort() is called, but the provider
+          had already completed the operation. abort has no effect.
+          T1 SUPERSEDED.
+      SF  g1 FINISHED success. Both facts are recorded as they are:
+          "speech operation completed; turn superseded". The speech
+          outcome belongs to the operation, the acceptance to the turn.
+
+    VERDICT 03.01
+      SUPPORTED  correlation of SF and R; ignoring R after supersession;
+                 lane serialization of handlers.
+      CHANGES    supersession policy; one public voice across responses.
+      ASSUMES    none.
+      CANNOT     proof that speech was heard; detecting the other
+                 speaker before a whole chunk (L6).
+
+4.02. Lost subscriptions and handles (03.02)
+
+    Logical relationship vs native subscription:
+      [S3-CHANGE] buddy.hearing keeps a durable record
+        Listening{status ACTIVE|PAUSED, sessions[], gaps[]}
+      It is the LOGICAL relationship ("Buddy listens to this room"). Each
+      native ASR subscription is a SESSION inside it, with its own
+      HandleRef, endpoint and speaker numbers [S1 5.02]. A session is
+      never restored. It is replaced.
+
+    V1 - assistant runtime lost (B-APP); Audio.cpp continues.
+      EXP: chunk c* ("Buddy, are you there?", who 0) was produced during
+           the outage. Speech S7 was playing when the runtime died.
+      K(provider): it calls the old endpoint ep(s7).
+      K(platform): ep(s7) belonged to the lost runtime and is gone (S1
+                   N3 lifetime). The call fails in the provider's thread,
+                   and the chunk is lost. No replay is supplied.
+      K(buddy.hearing after restart): session s7 was ACTIVE; its
+                   subRef resolves Invalid; nothing about c*.
+
+      def on_activate(ctx):                     # buddy.hearing, N18
+          L = listening
+          last = L.sessions[-1]
+          with ctx.tx():
+              last.status = ENDED; last.endedBy = "assistant restart"
+              L.gaps.append(Gap(after=last.lastChunkEnd,
+                                until=None, reason="assistant restart"))
+          s = new_session(ctx)                  # new subscribe, new id
+          with ctx.tx():
+              L.gaps[-1].until = s.startedAt
+          record_experience(ctx, source="system/asr-gap",
+              content="Listening was interrupted; anything said during "
+                      "the gap was not heard.", ...)
+
+      - c* is not reported as recovered. Its absence is recorded as a gap.
+      - Speech S7 may still be playing in the provider. The new runtime
+        cannot abort it: the handle is Invalid and the canceller is gone.
+        Its utterance becomes FINISHED(unknown) [S1 5.08]. publicOutput
+        segment reason: unknown.
+      - Voice 0 in s8 is UNKNOWN. The Stage 1 association (s7, 0) -> Mia
+        is not carried over because the number repeats [S1 5.02]. Mia is
+        re-associated only by the separate source (enrollment).
+
+    V2 - Audio provider restarts (B-PROV); assistant continues.
+      With N19 (A-20, Audio.cpp runs under the Host):
+        provider.Incarnation{audio, 4, 5} -> buddy.hearing: end s7, gap,
+        new session s8; publicOutput: segments with reason None ->
+        "unknown (provider restarted)"; utterances likewise.
+      Without N19 (a remote audio service): silence and a dead
+      subscription look the same. Nothing distinguishes them until a
+      call fails. buddy.hearing cannot detect the loss.
+        -> CANNOT guarantee prompt reattachment. Best effort: a
+           voice.speak() failure with HandleInvalid triggers the same
+           reattachment path.
+
+    Also: a chunk of s7 that WAS enqueued before the loss (A-19 durable
+    queue) is still processed after restart. Stage 1's check `session !=
+    state.session -> drop` [S1 5.02] would drop it. [S3-CHANGE]: accept
+    chunks of ENDED sessions as belonging to that session (experience
+    with session s7), but never start a turn from them after a gap.
+
+    VERDICT 03.02
+      SUPPORTED  per-session speaker numbers; Invalid handles never
+                 re-bound; FINISHED(unknown) for lost speech.
+      CHANGES    Listening record with sessions and gaps; reattachment in
+                 on_activate and on N19; handling of chunks from ended
+                 sessions.
+      ASSUMES    A-20 for prompt detection of provider restart.
+      CANNOT     recovering chunks produced while no endpoint existed;
+                 aborting speech started by a lost runtime; detecting a
+                 silent remote provider restart.
+
+4.03. Stale retrieval and prompt basis (03.03)
+
+    In this design automatic retrieval runs synchronously in the run's
+    contribute stage [S1 5.03-5.04]. A newer input cannot be handled
+    until that unit ends. So a search result is always attached to the
+    run that asked for it, and misattachment is impossible. The price is
+    that the lane is held during searches. If retrieval were made
+    asynchronous to free the lane (a plausible later change), the stale
+    case below appears. It is shown because the requirement concerns
+    that case.
+
+    [S3-CHANGE, needed only for asynchronous retrieval]:
+
+      record RetrievalObservation: id, query, querySha, kind
+             ("experience"|"memory"), observedAt, status ok|empty|
+             unavailable, items (experience ids | (text, sha, count)),
+             requestedBy (run id)
+
+      def onSearchDone(ctx, entry):
+          run = runs[entry.correlation["run"]]
+          obs = observations.new(...)              # always kept
+          if run.status != PREPARING or run.id != current_run_of(turn):
+              return                               # not attached
+          attach(run, obs)                         # basis of this run
+
+      contributor autoRecall, next run:
+          o = observations.fresh(querySha, max_age=10 s)
+          if o:   # reuse as an observation with its own time, labelled
+              return Contribution("exp-search", items=o.items,
+                                  provenance=[("observation", o.id)],
+                                  note=f"observed {age(o)} ago")
+
+    Facts kept apart:
+      - "this search answered for run R1" (requestedBy);
+      - "this run used observation O" (the run's basis, ORIG-P1);
+      - "empty at t" is recorded as status empty with its time. The
+        assembler never renders it as "nothing exists". A just-recorded
+        experience is covered by getRecent [S1 5.03];
+      - memory items: (text, sha, count). Identical strings collapse to
+        one sha, with no invented identities [S1 5.03].
+
+    Changed content between validation and submission:
+      PreparedPrompt is immutable, and validators judge THAT object
+      [S2 5.05]. A contributor cannot change a prepared prompt. It can
+      only contribute to a new one. Stage 2 did not state the binding
+      between the decision and the submitted bytes.
+      [S3-CHANGE] N12 binding:
+
+        PolicyDecision {run, validator, basis: pp.digest, decision}
+        def submit(run, pp):
+            ds = decisions_for(pp.digest)          # only this basis
+            if not complete(ds):  return Waiting
+            body = redact(pp, union(ds))
+            gate_infer(body, evidence={"prepared": pp.digest,
+                                       "decisions": ids(ds),
+                                       "submitted": sha(body)})
+
+      Sequence: pp1 (d1) prepared; validator V (asynchronous) starts.
+      buddy.mind adds a recall result and prepares pp2 (d1'). V
+      returns Approve for d1. It is recorded for d1 only. pp2 has no
+      decision, so submit(pp2) waits for V(d1'). A late Approve of d1
+      never authorizes d1'.
+      Evidence [S2 5.11] observes: Prepared d1, Decision(d1, Approve),
+      Prepared d1', Decision(d1', Redact s4), Submitted{prepared d1',
+      submitted d2}. Only pp2's derivative was submitted. pp1 is
+      "PREPARED, never submitted".
+
+    VERDICT 03.03
+      SUPPORTED  synchronous retrieval attaches correctly; empty vs
+                 unavailable statuses; memory sha without identity;
+                 immutable PreparedPrompt.
+      CHANGES    observation records for asynchronous retrieval; decision
+                 basis = prepared digest; submission evidence links.
+      ASSUMES    none.
+      CANNOT     proving that no relevant experience exists (index lag).
+
+4.04. Deliberate memory and cancellation (03.04)
+
+    Admission of a save = the commit of its attempt record [S1 4.05].
+    Three cases:
+
+      case                         K(buddy.mind)          outcome
+      ---------------------------- ---------------------- -----------------
+      C1 cancelled before          T SUPERSEDED before    no save; the
+         admission                 after_response, or a   intention is
+                                   deferred Intention     CANCELLED [S1 5.06,
+                                   cancelled              5.07]
+      C2 saved, then activity      attempt DONE; then T   memory EXISTS; T
+         rejected                  NOT_ACCEPTED           NOT_ACCEPTED; the
+                                                          record says both
+      C3 provider saved, caller    attempt PENDING after  UNKNOWN; not
+         lost the outcome (B-APP)  restart (N17           repeated; search
+                                   redelivers the entry   equality is not
+                                   and finds PENDING)     proof [S1 5.07]
+
+    C2 in detail: the memory "Mia's favourite bakery is Kolac" was saved
+    at #209 (S1 5.12). Mia then says "No, that was Tom's favourite."
+      - The memory cannot be deleted or updated (L5). It is not presented
+        as rolled back.
+      - Policy: buddy.mind may save a NEW memory "Correction (2026-12-03):
+        Kolac is Tom's favourite, not Mia's." with reason "correction of
+        an earlier memory". The model sees both later. This is an
+        additional fact, not a reversal.
+      - T's record: savedMemories [{text sha, DONE}], acceptance
+        NOT_ACCEPTED(objected).
+
+    Accepted work vs memory creation vs completion notice:
+      - accepted domain work: ActivityConcluded{ACCEPTED} [S2 5.08];
+      - memory creation: an attempt DONE or UNKNOWN, owned by the saver
+        (buddy.mind or memory.curator);
+      - completion notice: e.g. Buddy saying "I'll remember that" (a
+        speech operation with its own outcome), or the feed event. A
+        notice may be heard although the save is UNKNOWN. The wording
+        policy is "I'll try to remember that" while the save is not
+        DONE.
+
+    Curator independence [S2 5.09]: the Curator reads ACCEPTED
+    conclusions after they commit. If its unit fails, its cursor stays,
+    and the activity remains ACCEPTED. If it crashes after calling
+    save.memory, Curated stays PENDING, then becomes UNKNOWN, and is not
+    retried. The activity's outcome is never changed by the Curator.
+
+    VERDICT 03.04
+      SUPPORTED  all three cases and Curator independence (S1, S2).
+      CHANGES    wording policy for notices; correction memories as
+                 policy (optional).
+      ASSUMES    none.
+      CANNOT     rollback, deduplication, or attribution of an equal
+                 string (L5).
+
+4.05. Alarm races and reconstruction (03.05)
+
+    Cancel near the due time. The provider's handler is the endpoint. It
+    only enqueues [S1 3.05]. "The handler is executing" means that
+    AlarmFired is being enqueued, or is already queued.
+
+      order                         result (S1 5.10)
+      ----------------------------- ---------------------------------------
+      cancel unit, then AlarmFired  cancel: ARMED -> canceller() ->
+                                    CANCELLED; AlarmFired: not ARMED ->
+                                    ignored
+      AlarmFired, then cancel       FIRED -> reminder turn T opened;
+                                    cancel: "already FIRED".
+                                    [S3-CHANGE] policy: if T has not
+                                    released public output yet, supersede
+                                    T ("cancelled at due time"); otherwise
+                                    report that it was already said.
+
+    D4: Stage 1 called the canceller before committing CANCELLED. A crash
+    in between left the reminder ARMED, and Stage 1's on-activation code
+    re-armed it. The user's cancellation was lost.
+
+      --- S1 5.10 cancel()
+      +++ S3
+      +       with ctx.tx(): r.status = CANCEL_REQUESTED
+      +       h = ctx.handles.resolve(r.cancelRef)
+      +       if not is_invalid(h): h()
+      +       with ctx.tx(): r.status = CANCELLED
+
+    Reconstruction after interruption. The canceller and the endpoint
+    lived in the lost runtime (A-21). If the Time provider survived, the
+    old native alarm may still fire. It calls a dead endpoint, and its
+    call is dropped. It cannot be cancelled: the canceller is gone.
+
+      [S3-CHANGE] re-arming with epochs and FIFO-based reconciliation
+
+      record Reminder: ... armEpoch
+
+      def on_activate(ctx):                       # N18
+          for r in reminders.values():
+              if r.status == CANCEL_REQUESTED:
+                  with ctx.tx(): r.status = CANCELLED      # never re-arm
+              elif r.status == ARMED and r.due > now_local(ctx):
+                  with ctx.tx(): r.armEpoch += 1
+                  arm(ctx, r)          # NEW registration, same reminder
+              elif r.status == ARMED:  # due passed during the outage
+                  with ctx.tx():
+                      r.status = DUE_UNCERTAIN
+                      ctx.work.enqueue("reminders.Reconcile", {"rem": r.id})
+
+      def onAlarmFired(ctx, entry):
+          r = reminders[entry.correlation["rem"]]
+          if entry.correlation["epoch"] != r.armEpoch and \
+             r.status != DUE_UNCERTAIN:
+              return                           # a stale registration
+          if r.status not in (ARMED, DUE_UNCERTAIN):
+              return
+          ... FIRED as in S1 ...
+
+      def onReconcile(ctx, entry):
+          r = reminders[entry.payload["rem"]]
+          if r.status == DUE_UNCERTAIN:        # no queued firing came first
+              with ctx.tx(): r.status = MISSED
+              mind.start_turn(... "A reminder was due while I was offline:
+                              ..." ...)
+
+    Why this works: an AlarmFired that was durably enqueued before the
+    outage (A-19) is AHEAD of Reconcile in the FIFO queue. It runs
+    first and turns DUE_UNCERTAIN into FIRED. Reconcile then does
+    nothing. If none was enqueued, Reconcile reports the reminder as
+    missed. The policy: a future reminder is reconstructed (a new
+    registration continuing the same admitted reminder). A past-due
+    reminder is delivered late and labelled as missed, never as on
+    time. A requested cancellation is never undone. A reminder whose
+    turn started before the outage but whose speech outcome is unknown
+    is reported as "may already have been said".
+
+    VERDICT 03.05
+      SUPPORTED  cancel/fire race by record state (S1).
+      CHANGES    CANCEL_REQUESTED; armEpoch; DUE_UNCERTAIN plus
+                 Reconcile; supersede a just-fired reminder turn.
+      ASSUMES    A-19 (durable queue) for the FIFO reconciliation.
+      CANNOT     cancelling an old provider-side alarm after its canceller
+                 was lost; knowing whether a reminder spoken before a
+                 crash was heard.
+
+
+4.06. Streaming speech and moderation races (03.06)
+
+    Ground: buddy.publicOutput is the only holder of the say.loud and
+    captions grants [S2 6.02, 6.07]. Text has four distinct states, kept
+    in Response records:
+
+      intended    candidate text extracted from <say> (private)
+      approved    [0, approvedEnd): covered by an SFW verdict on its exact
+                  prefix digest
+      submitted   ranges passed to say.loud or captions.show by speak()
+      evidenced   segment reasons from onFinish: success | abort | error |
+                  unknown. success = the operation completed, abort =
+                  partly played (extent unknown). Neither proves what a
+                  person heard.
+
+    C1 Delimiters spanning chunks; incomplete endings [S2 6.04]
+      chunks "Ok <s" | "ay>Kolac is o" | "pen till si" | "x.</sa"
+      -> carry "<s"; INSIDE "Kolac is o"; "pen till si"; "x." + carry
+      "</sa"; stream closes -> end(): carry "</sa" is a prefix of
+      "</say>" and is dropped. Candidate: "Kolac is open till six."
+      Open section at close: "<say>Kolac is open till" + close ->
+      candidate ends "...till". The final check covers it, and the
+      player's final segment speaks the incomplete sentence only after
+      approval. Policy [S3-CHANGE]: an unterminated say block is marked
+      `truncated` in DeliveryOutcome. In family mode it is still
+      releasable if approved: incompleteness is not unsafety.
+      Incomplete OPEN delimiter at close ("...<sa"): OUTSIDE state, no
+      speech.
+      SUPPORTED by S2 code; the truncated flag is a change.
+
+    C2 Out-of-order verdicts. With max_outstanding 1 [S2 6.06], verdicts
+      arrive in check order. Out-of-order arrival appears after a retry
+      of an ERROR check, or if the Host gives the classifier pool more
+      than one slot. S2 verdict() is already order-safe:
+        - SFW(end e) raises approvedEnd to max(approvedEnd, e) and
+          approves nothing beyond e, so a short SFW never approves longer
+          text;
+        - NSFW(end e) arriving after a later SFW(end e2 > e) still
+          censors. The classifier disagreed with itself, and the
+          conservative reading wins. Text released up to e2 before the
+          NSFW stays released (it is past);
+        - digest mismatch -> Refused (the verdict is about other text).
+      SUPPORTED.
+
+    C3 NSFW at a segment boundary or with a UI update queued.
+      Queue entries involved: SF(g1, success), RW (speech.ReleaseWake
+      enqueued by SF), V (moderation verdict NSFW for e=110).
+      Effective cutoff = the commit of censor() on the lane.
+        Order SF -> V -> RW: censor commits; RW: speak() -> Refused
+          (CENSORED). g2 was never submitted.
+        Order SF -> RW -> V: speak(g2) commits and submits g2 to say.loud
+          and captions.show. Then V: censor -> g2.abort() (applied
+          immediately; the audio already played is not undone) ->
+          notice. g2: partly played, extent unknown.
+      There is no third order: SF, RW and V are separate units, so no
+      entry runs inside speak() or censor().
+      Sink-specific meaning of "immediate suppression":
+        audio    abort() stops ongoing speech when applied (catalog);
+                 nothing is submitted after the cutoff commit;
+        captions captions.show(text) for g2 was submitted before the
+                 cutoff. If the UI sink delivers asynchronously, it may
+                 appear AFTER the cutoff. A-14 has no retract operation,
+                 so the cutoff stops further submissions and adds a
+                 notice. It cannot remove a submitted caption.
+                 [ASSUMES a retract(captionId) to do more];
+        private  unaffected: the candidate and raw text stay in buddy's
+                 records.
+
+    C4 Classifier unavailable or starved; the producer outpaces consumers.
+      Stage 2 said N13 streams are lossless within the run, and it kept
+      the candidate buffer unbounded (D9). [S3-CHANGE] bounds per stream:
+
+        stream               producer bound          on overflow
+        -------------------- ----------------------- -------------------
+        raw LLM stream       max_tokens (400) * 8 B  cannot happen: the
+        (reader buddy.mind,  = 3.2 KB, the request   capacity equals the
+        speech.stream)       itself is bounded       request bound
+        candidate (public-   8 KB per response       mark OVERFLOW: no
+        Output)                                      release beyond the
+                                                     approved end; status
+                                                     WITHHELD at close
+        moderation checks    max_outstanding 1,      coalesce: the next
+                             coalesced               check covers more
+        release wakes        COALESCE (N20)          -
+
+      The LLM producer cannot be back-pressured. inferStream has no flow
+      control, and adding it would be a driver change. Bounding comes
+      from the request size, which buddy.mind sets.
+      Family behavior when the classifier cannot run (its slot is busy,
+      it was rejected, or it is down): no SFW, so releasedEnd does not
+      move, and no speech happens. [S3-CHANGE] a stall notice after 3 s
+      with unapproved candidate text: captions.notice("Still checking my
+      answer...") (no content). At close + 5 s: WITHHELD [S2 6.07],
+      with the notice "I couldn't check this answer, so I won't read it
+      aloud." Main generation continues undisturbed. Its full text goes
+      to the private record.
+
+    C5 Generation ends while the final check is outstanding; late NSFW.
+        - close: closeCandidate; the tail waits for the final check.
+          Generation completion is not approval [S2 6.10].
+        - final SFW in time -> release tail -> speak.
+        - late NSFW before the deadline -> censor (abort a playing
+          segment if any).
+        - deadline first -> WITHHELD; a later SFW is ignored (not OPEN);
+          a later NSFW is recorded in checks, with no other effect.
+      SUPPORTED by S2; the recorded-late-verdict note is a change.
+
+    C6 A second, independent inference R31 starts while R30 is CENSORED.
+      Chunks, candidate, checks and verdicts carry rid R30 [S2 6.04-6.07].
+      A late R30 verdict SFW cannot reopen R30 (sticky). It cannot touch
+      R31 (other rid). A late R30 chunk extends R30's private candidate
+      only. R31 starts OPEN. Its first segment waits for the voice if
+      an R30 segment is still aborting (one voice, 4.01).
+      SUPPORTED.
+
+    C7 Restart after censorship (B-APP).
+      recovered from committed records       uncertain / lost
+      -------------------------------------- ----------------------------
+      R30 status CENSORED, censorship basis  whether g2's abort reached
+      (check id, prefix end, digest), all    the provider before the
+      verdicts, approved/released/spoken     runtime died; segments with
+      ranges, candidate text up to the last  reason None -> "not known
+      committed append, turn link            to have played"
+      the final raw text, IF buddy.mind      raw text produced after the
+      copied it at completion [S2 6.03]      last append and before the
+                                             crash, if generation had not
+                                             completed (N13 streams are
+                                             not durable)
+      [S3-CHANGE] publicOutput.on_activate: every Response not in a
+      terminal status becomes INTERRUPTED (never OPEN again). Segments
+      with reason None become unknown. Nothing is re-released.
+      Suppressed text is never replayed because the raw text exists:
+      replay would need a new release decision, and the status forbids
+      it.
+
+    Release and cancellation boundary, consolidated (S2 code with the S3
+    changes):
+
+      def speak(ctx, rid, start, end):                 # release boundary
+          r = R[rid]
+          if r.status != "OPEN":            return Refused(r.status)
+          if end > r.releasedEnd or start != r.spokenEnd:
+                                            return Refused("not released")
+          if voice_busy():                  waitlist(rid); return Refused
+          with ctx.tx():                    # submitted state recorded
+              seg = new_segment(r, start, end)     # BEFORE the sink call
+          s = ctx.cap("audio").say_loud(r.candidate[start:end])
+          ...
+
+      def censor(ctx, r, check, end):                  # cancellation
+          r.status = "CENSORED"; r.censorship = (check, end, now())
+          for seg in r.segments:
+              if seg.reason is None: abort(seg)        # immediate
+          notice(...)                                  # no retraction
+          # buddy.mind is told via DeliveryOutcome (S2 6.08) with
+          # status CENSORED; the original is readable only through the
+          # private record (buddy.mind and granted diagnostics)
+
+    Tradeoffs (family = hold-until-approved, unchanged from S2 6.11):
+      exposure: nothing beyond the last SFW prefix. Approved text that
+        later context makes objectionable may already have played;
+      latency: first sound after the first sentence plus one
+        classification (about 0.3-0.5 s on a free slot). Unbounded if
+        the classifier is starved, then WITHHELD;
+      standard (optimistic): exposure window = cadence fill time plus
+        classifier queueing plus latency (about 0.5-1.5 s of speech),
+        and captions submitted in that window may still appear.
+
+    VERDICT 03.06
+      SUPPORTED  C1, C2, C5, C6 by S2 design; the cutoff order in C3.
+      CHANGES    bounded candidate and streams (D9); stall notice;
+                 truncated flag; one voice; on_activate -> INTERRUPTED.
+      ASSUMES    A-15 (separate classifier slot) for the latency figures;
+                 a caption retract operation for display suppression
+                 beyond "no new submissions".
+      CANNOT     undoing played audio or displayed captions; the exact
+                 audible prefix (no playback-position contract);
+                 back-pressuring the model (no driver flow control).
+
+
+===============================================================================
+5. TASK C - INDEPENDENT GAME CONTINUATIONS
+===============================================================================
+
+5.01. Late inference results and concurrent sessions (04.01)
+
+    Setup. Sessions [S2 7.02] keyed (game, scope):
+      (chess, buddy:household)        PLAYING, run CH-R7 outstanding
+      (minesweeper, buddy:household)  PLAYING, run MS-R4 outstanding;
+                                      MS-R4's prompt showed board B4
+      interactive queue: T50 (a question) waiting
+    User: "Stop the chess game." Then: "/chess" (resume).
+
+    What Stage 2 would do: requestStop(chess) -> STOP_REQUESTED. CH-R7
+    was prepared without the stop instruction. When it returns with a
+    move, Stage 2's onMoveDone interprets it, and the game makes one
+    more move before the next run asks for <stop/>. Worse (D2), Stage 2's
+    onMoveDone has no guard against a duplicate or late completion. A
+    CH-R7 result arriving after the session was resumed would be handed
+    to chess.interpretMove and applied to the resumed game.
+
+    [S3-CHANGE] Chess (a Stage 2 Pack, not a supplied one) adds a direct
+    stop operation, and its descriptor declares it:
+      chess.stopNow(scope) -> Stopped     # saves the position; publishes
+                                          # GameEnded(stopped); no status
+                                          # inference needed
+      descriptor.direct_stop = "chess.stopNow"
+    Minesweeper has no such operation (supplied). Its stop still goes
+    through the model [S1 6.07].
+
+    [S3-CHANGE] buddy.games: session epochs and a completion guard (D2)
+
+      record GameSession: game, scope, epoch, status, activeRun,
+                          activeRunBasis (material digest)
+      record MoveRun: id, game, scope, epoch, nextMoveEntry, basis,
+                      interp NONE|ATTEMPTED|DONE|DISCARDED, reason
+
+      def requestStop(ctx, game):
+          s = playing_session(game)
+          d = descriptor(game)
+          if d.direct_stop:
+              ctx.cap(d.direct_stop)(s.scope)
+              with ctx.tx():
+                  s.status = STOPPED; s.epoch += 1; s.activeRun = None
+          else:
+              with ctx.tx(): s.status = STOP_REQUESTED        # S2 path
+
+      def onMoveDone(ctx, entry):
+          c = entry.correlation                 # game, scope, run, epoch
+          run = moveruns[c["run"]]
+          if run.interp != NONE:
+              return log("duplicate completion ignored")      # D2
+          s = session_for(c["game"], c["scope"])
+          why = (None if (s.epoch == c["epoch"] and s.activeRun == run.id
+                          and s.status in (PLAYING, STOP_REQUESTED))
+                 else "session moved on")
+          if why is None and material_digest(run.profile) != run.basis:
+              why = "board changed since the move was asked for"
+          if why:
+              with ctx.tx(): run.interp = DISCARDED; run.reason = why
+              return
+          with ctx.tx(): run.interp = ATTEMPTED          # checkpoint, 5.02
+          run.interpret(entry.args[0].text)
+          with ctx.tx():
+              run.interp = DONE; s.activeRun = None
+              adapt_outcome(ctx, ...)                    # S2 7.07
+
+      def onCommand path (resume): a new session epoch is started.
+      material_digest(): the run machinery re-evaluates the game's
+      offered material (visibleBoard). It is a read of material the game
+      already offers [S1 N4]. No new Minesweeper API is used.
+
+    Sequence:
+      #1 "stop chess": chess.stopNow -> chess session STOPPED, epoch 1->2.
+         CH-R7 is still generating. Gate: buddy withdraws it if it is
+         QUEUED; if ADMITTED it runs on (no cancellation, L8) and its
+         result will be discarded.
+      #2 T50 answered (interactive first, S1 6.05). Unaffected.
+      #3 "/chess" -> claimed -> chess.onCommand: continue the saved game
+         -> chess.NextMove -> session PLAYING epoch 2 -> run CH-R8.
+      #4 CH-R7 completes -> onMoveDone: epoch 1 != 2 -> DISCARDED("session
+         moved on"). chess.interpretMove is never called with it.
+      #5 MS-R4 completes. Minesweeper's session meanwhile went STALLED
+         after a restart, and the user resumed it (epoch 2), and MS-R5 was
+         applied: board B5. The epoch differs, and the material digest
+         differs (B5 != B4). DISCARDED("board changed"). Without
+         revision APIs, Minesweeper itself could not reject a move made
+         for B4. The integration therefore never hands it one.
+      #6 CH-R8, MS-R6 continue normally. Minesweeper's continuation was
+         never touched by the Chess stop.
+
+    Concurrent sessions: one session per (game, scope). A second
+    concurrent Minesweeper game is not supported: the supplied Pack has
+    one game per scope, and the assistant passes one scope (A-11). The
+    closest safe behavior is a refusal: "A Minesweeper game is already
+    running; say 'stop Minesweeper' first." A different game (Chess) runs
+    alongside without any change.
+
+    VERDICT 04.01
+      SUPPORTED  separate sessions per game (S2); interactive priority.
+      CHANGES    epochs; completion guard (D2); material-digest check;
+                 Chess direct stop.
+      ASSUMES    none.
+      CANNOT     two concurrent Minesweeper games (supplied: one per
+                 scope); stopping running inference (L8); stopping
+                 Minesweeper without a model response (supplied).
+
+5.02. Interruption between move and continuation (04.02)
+
+    Points of interruption around onMoveDone (5.01) for a legal,
+    non-terminal Minesweeper move:
+
+      point                       state after B-APP              recovery
+      --------------------------- ------------------------------ ----------
+      P1 Minesweeper applied and  run ATTEMPTED (committed);     STALLED
+         saved the move (its own  NextMove not enqueued (it was  (see
+         storage), its enqueue    a transactional enqueue in our below)
+         not done                 uncommitted unit) or never
+                                  requested
+      P2 NextMove enqueued, our   identical to P1: enqueue and   STALLED
+         final commit not done    our records commit together
+                                  (N17); Minesweeper's own save
+                                  may persist
+      P3 next inference returned, MoveInferenceDone durable in   interpret
+         its move not applied     the queue (A-19); run interp   normally
+                                  NONE
+      P3' as P3, but the          run interp NONE; job handle    re-issue
+         completion was never     Invalid; no completion will    once
+         enqueued (endpoint dead) come
+
+    Recovery code:
+
+      def on_activate(ctx):                    # buddy.games, N18
+          for s in sessions.where(status=PLAYING):
+              with ctx.tx():
+                  ctx.work.enqueue("games.Reconcile",
+                                   {"game": s.game, "scope": s.scope,
+                                    "epoch": s.epoch})
+          # FIFO: any completion or NextMove queued before the outage is
+          # ahead of Reconcile and is handled first (as in 4.05)
+
+      def onReconcile(ctx, entry):
+          s = session_for(entry.payload["game"], entry.payload["scope"])
+          if s.epoch != entry.payload["epoch"] or s.status != PLAYING:
+              return
+          run = moveruns.get(s.activeRun)
+          if run is None:
+              # no active run and (FIFO) no earlier NextMove handled
+              # since restart: the continuation was never requested
+              return stall(ctx, s, "no continuation after restart")
+          if run.createdBy == current_runtime_incarnation():
+              return          # started after the restart; still live
+          if run.interp == ATTEMPTED:
+              # P1/P2: the response may or may not have been applied.
+              # Calling interpretMove again could apply it twice.
+              return stall(ctx, s, "move outcome unknown after restart")
+          if run.interp == NONE:
+              # P3': any queued completion would have run before this
+              # entry (FIFO), so none is coming. The move was never
+              # applied. Re-asking the model completes Minesweeper's own
+              # pending request; it is not an invented move.
+              if material_digest(run.profile) == run.basis and \
+                 run.reissued == 0:
+                  return reissue(ctx, s, run)       # new run id, same
+                                                    # NextMove, once
+              return stall(ctx, s, "move request lost")
+
+      stall() as in S1 6.03: session STALLED; the user is told to say
+      /minesweeper; the supplied onCommand then continues the saved game
+      from whatever Minesweeper saved.
+
+    Note: Stage 1 gives the owner only pending_in_unit (its own
+    uncommitted enqueues), not a query of its queued entries. The FIFO
+    Reconcile entry replaces such a query: anything that was queued
+    before the outage runs first. So when Reconcile runs, the session's
+    state already reflects every completion and NextMove that survived.
+
+    Duplicate-free application: interpretMove is called at most once per
+    MoveRun. The ATTEMPTED checkpoint is committed before the call, and
+    after a crash ATTEMPTED is never retried. This is at-most-once
+    application. It does not guarantee progress: P1 and P2 STALL, and
+    the user's /minesweeper is needed. Exactly-once progress would need
+    one of the following, and the catalog supplies neither:
+      - Minesweeper's save and its continuation request in our
+        transaction (catalog 06.04: atomicity not promised; L7), or
+      - an idempotent interpretMove keyed by a move id or board revision.
+    If an Application could DECLARE that Minesweeper stores its state in
+    Tertalis values inside the calling unit, P1/P2 would roll back
+    completely, and ATTEMPTED could be safely retried. Nobody outside the
+    supplied Pack can know this. UNRESOLVED for the supplied Pack.
+
+    Terminal move (winning reveal):
+      - interpretMove applies, saves, enqueues StatusInference("...won.");
+        adapt_outcome publishes MoveAccepted + GameEnded(win) in our
+        final commit [S2 7.07].
+      - Crash at P1/P2: Minesweeper may have saved the finished game. The
+        status request and the statistics events are lost with our unit.
+        Reconcile: ATTEMPTED -> STALLED. [S3-CHANGE] adapt_outcome on
+        stall publishes GameEnded{result: "unclassified", note
+        "interrupted"} for that session epoch. It never publishes a guess.
+      - The user's /minesweeper -> the supplied onCommand sees a finished
+        game and starts a NEW one (catalog). The "won" message is never
+        delivered. That is a consequence of the supplied non-atomicity.
+      - A terminal status is never counted as a move: moves are counted
+        only by adapt_outcome in the interpreting unit [S2 7.07].
+        onStatus counts nothing.
+
+    Game Statistics: totals are exact for committed adapter events. For
+    stalled sessions they are reported as lower bounds, with the
+    unclassified ending visible. games.stats needs no change: it counts
+    what the feed says (S2 7.08).
+
+    VERDICT 04.02
+      SUPPORTED  status not counted as a move (S2); durable completions
+                 handled in FIFO order (A-19).
+      CHANGES    ATTEMPTED checkpoint; Reconcile; one re-issue of a lost
+                 move request; unclassified ending on stall.
+      ASSUMES    A-06, A-19.
+      CANNOT     duplicate-free AND progress-guaranteeing recovery for the
+                 supplied Minesweeper (save/continue atomicity and
+                 idempotency absent: supplied contract).
+
+
+===============================================================================
+6. TASK D - SIMULATION AND INDEPENDENT ACTORS
+===============================================================================
+
+6.01. Missing and late intentions (05.01)
+
+    Situation at T=30: bandits and government submitted. sim.merchant's
+    runtime is unavailable (B-PACK: its on_activate failed, so its kinds
+    are not dispatched, N18). The GM wants to proceed.
+
+    Domain policy (owned by sim.world, published with sim.contract v1):
+      - Missing NPC actor -> EXPLICIT DEFAULT: "stay" for all its units,
+        recorded as DefaultApplied{actor, reason}. No guessing of its
+        plan, and no exclusion of its units from encounters (they still
+        exist on the Map).
+      - The phase closes on (a) all required received, (b) the
+        deadline timer, or (c) an explicit GM close.
+      - The platform's timer only WAKES sim.world [S1 7.03]. The rule that
+        applies the default is sim.world's.
+      [S3-CHANGE] the GM close was not in Stage 1:
+        sim.closePhase(turn, reason)       # GM role only (DA-16 caller)
+        -> close_phase with defaults for the missing; the reason is
+           recorded
+
+    Sequence:
+      #1 begin_turn(30): required {bandits, gov, merchant, assassin,
+         companion, gm}; deadline 20 s
+      #2-#5 bandits, gov, assassin, gm submit; companion submits
+      #6 GM: closePhase(30, "merchant unavailable") -> DefaultApplied
+         {merchant, "unavailable; GM closed"} -> PLANNING_PLAYER
+      #7 sim.merchant recovers; its queued plan entry for T=30 runs; it
+         submits for T=30 -> Receipt: rejected "phase closed"
+      ...
+      #12 T=30 ADVANCED; T=31 begins
+      #13 a delayed companion LLM completion for T=30 arrives ->
+          submit(30, ...) -> rejected "turn over" [S1 7.05]
+
+    Planning basis. A late planner might take its T=30 result and submit
+    it for T=31. Stage 1's Intent carried only `turn`.
+      [S3-CHANGE] sim.submit(turn, intents, basis=viewDigest)
+        accepted only if basis == digest(view(actor, turn)). Otherwise:
+        rejected "stale planning basis; request your view for this turn".
+    So an intention is always judged against the view it was planned on.
+    Late intentions are never carried into a later turn by the platform
+    or by sim.world.
+
+    VERDICT 05.01
+      SUPPORTED  defaults by deadline; late rejection by phase and turn
+                 (S1).
+      CHANGES    GM closePhase; basis digest on submit.
+      ASSUMES    none.
+      CANNOT     -  (a domain policy question fully answered here)
+
+6.02. A newly connected conflict group (05.02)
+
+    Architectural note first. This design resolves the WHOLE turn in one
+    resolution over a frozen S0 [S1 7.06]. It does not partition into
+    independently resolved groups, so "two groups previously considered
+    independent" cannot exist inside a resolution. Interaction is
+    discovered by construction, at the cost of serializing the world
+    turn. The case therefore lands where independence really can be
+    violated: between the committed resolution and its application to
+    Map, by an actor that is not part of the turn.
+
+    Arrangement (clear weather in x <= 2, so the hidden-assassin example
+    holds as in S1 7.09):
+      S0 T=20: way (0,0); ban (2,0); assassin (0,1) hidden; gv1 (4,0),
+               gv2 (4,1) convoy-7; caravan unit cv at (2,1).
+               cv is moved by trade.caravans in ANOTHER Application that
+               shares the Map instance (A-22 relaxed for this case). It
+               is not a sim actor.
+      weather: storm (3,0); clear elsewhere.
+      intents: player way -> (1,0); bandits ban -> (1,0); assassin
+               attack-at (0,0); gov gv1 -> (3,0), gv2 -> (3,1)
+    Resolution (committed): way, ban -> (1,0); assassin: empty (0,0);
+      gv1 prohibited by storm (S2 8.04) -> convoy holds; encounter
+      e20 (way, ban) at (1,0).
+
+    During onApply [S1 7.07], a checkpointed loop:
+      step 1  move way (0,0) -> (1,0)      Map changed; VISIBLE to
+                                           trade.caravans
+      (other Application) trade.caravans sees way at (1,0) and moves
+              cv (2,1) -> (1,0)
+      step 2  move ban (2,0) -> (1,0)
+
+    [S3-CHANGE] sim.world: basis re-check before each remaining mutation,
+    and a reconciliation step
+
+      def onApply(ctx, entry):
+          t = turns[entry.payload["turn"]]
+          for u, dst in remaining_moves(t):
+              cur = observe_cells(ctx, affected_cells(t))     # Map reads
+              dev = deviations(cur, expected(t))              # vs S1 plan
+              if dev:
+                  with ctx.tx(): t.deviations.append(dev)
+              if not still_applicable(ctx, t, u, dst, cur):   # rules re-
+                  with ctx.tx(): t.inapplicable.append((u, dst))  # run on
+                  continue                                    # actual
+              move_unit(ctx, t, unit_handle(u), loc(t.start[u]), loc(dst))
+          reconcile(ctx, t)
+
+      def reconcile(ctx, t):
+          actual = observe_cells(ctx, all_cells_of_interest(t))
+          encs = hostile_colocations(actual)        # from ACTUAL state
+          with ctx.tx():
+              t.reconciliation = {"basis": digest(actual),
+                                  "encounters": encs,
+                                  "extra": encs - t.resolution.encounters}
+              for e in encs: request_encounter(e)   # S3 3.04 dedup
+
+      still_applicable re-asks the movement rules (S2 8.03) with the
+      actual occupancy as basis. Here ban -> (1,0) is still applicable:
+      no rule forbids sharing a cell. So step 2 runs.
+
+    Discovery and ownership:
+      - only sim.world can discover the new relationship: it alone knows
+        the plan, the hostility relation and the expected cells;
+        trade.caravans knows nothing about sim turns;
+      - affected decisions are revalidated against the ACTUAL Map before
+        each remaining mutation; derived consequences (encounters) are
+        recomputed from the actual state after apply;
+      - executed effects are not re-staged. way's move was independently
+        visible (it is what made the caravan move). Undoing it would be a
+        new, visible move and a different history. The resolution stays
+        authoritative for what was DECIDED. ApplyLog and Reconciliation
+        are authoritative for what HAPPENED.
+
+    Outcome: encounters (way, ban) and, because bandits are hostile to
+    caravans, (ban, cv). The player's decision is requested from the
+    player's view of the actual state: "At the ford (1,0): bandits, and a
+    merchant caravan. Fight / Flee / Parley." The view shows cv (within
+    sight). It does not show the assassin, the bandits' intents or the
+    deviation details of another Application.
+
+    VERDICT 05.02
+      SUPPORTED  global per-turn resolution (no hidden group split);
+                 weather-prohibited convoy (S2); hidden information in
+                 views (S1).
+      CHANGES    basis re-check during apply; reconciliation from actual
+                 state; extra encounters through requestEncounter.
+      ASSUMES    Map sharing between Applications (this case only).
+      CANNOT     an atomic multi-unit Map update or hiding intermediate
+                 Map states from another Application (supplied Map
+                 contract); un-staging a visible move.
+
+6.03. Human decision during an interrupted turn (05.03)
+
+    Decision record [S3-CHANGE: replaces sim.player's bare
+    `pending[T]` (D5)]:
+
+      record Decision: id, turn, actor "player", purpose ("encounter e20"),
+                       offers[], basis (digest of the player's view),
+                       epoch, requestRef, status PENDING|ANSWERED|
+                       CANCELLED|SUPERSEDED, answer
+
+      def ask(ctx, d):
+          with ctx.tx(): d.epoch += 1
+          req = ctx.cap("interaction").ask(render(d), labels(d.offers))
+          req.onAnswer(ctx.endpoint("player.Answered",
+                       {"decision": d.id, "epoch": d.epoch,
+                        "basis": d.basis}))
+          with ctx.tx(): d.requestRef = req.ref
+
+      def onAnswered(ctx, entry):
+          c = entry.correlation; d = decisions[c["decision"]]
+          if d.status != PENDING or c["epoch"] != d.epoch or \
+             c["basis"] != d.basis:
+              return log("answer to an obsolete question ignored")
+          with ctx.tx(): d.status = ANSWERED; d.answer = entry.args[0]
+          sim.world.decisionMade(d)          # the world validates again
+
+    Hours of waiting: the turn stays RESOLVED_PENDING_ENCOUNTERS; simTime
+    does not advance [S1 7.08]. Every other entry (companion chat,
+    document work in other Applications, UI) keeps running. A paused
+    simulated time is not a paused Host.
+
+    Cancellation vs answer: the GM dissolves e20 (the bandits fled,
+    by a later GM event). sim.world: Decision CANCELLED; request.cancel().
+    The provider decides the race (catalog 12):
+      - cancel won: nothing more arrives;
+      - the answer won: player.Answered arrives -> d CANCELLED -> ignored;
+        the player is told "That choice no longer applies."
+
+    Interruption while waiting (B-APP). On restore:
+      recoverable    the Decision record (offers, basis, epoch), the turn
+                     and encounter records, the player's view (rebuilt from
+                     committed state)
+      not            the Request handle (Invalid), any answer given during
+      recoverable    the outage (no persisted registry, no history lookup)
+      new question?  on_activate: if d is PENDING and
+                     digest(view(player)) == d.basis, the SAME decision is
+                     re-asked with a new epoch (authorized: the old request
+                     is gone, and the basis is unchanged). If the basis
+                     changed (e.g. 6.02's reconciliation added the
+                     caravan), d becomes SUPERSEDED, and a NEW Decision
+                     with new offers and a new basis is created. It never
+                     reuses the old one.
+    An answer to the obsolete question, if the old provider instance
+    survived and could still deliver it, carries the old epoch and basis
+    and is ignored. It cannot approve a new world state.
+
+    Who knows what: NPC intents and the Resolution are sim.world-private
+    (provisional and authoritative respectively). The player knows only
+    their view and the decision offered. The GM sees the world but not
+    the player's unanswered choice.
+
+    VERDICT 05.03
+      SUPPORTED  waiting without blocking other work; re-ask after restart
+                 (S1 pattern).
+      CHANGES    Decision record with epoch and basis (D5).
+      ASSUMES    none.
+      CANNOT     recovering an answer given while no endpoint existed;
+                 deciding the cancel/answer race (provider).
+
+6.04. Publication of a completed simulation step (05.04)
+
+    Acceptance boundary for T+1 = the commit that sets T ADVANCED and
+    creates Turn T+1 (S0 snapshot, plan entries). Stage 1 used two
+    commits (advance(), then begin_turn()) [S1 7.08]. A crash between
+    them left T ADVANCED without T+1.
+      [S3-CHANGE] advance() and begin_turn() in ONE transaction.
+
+    Facts at the boundary:
+      fact                          prevents advance?   why
+      ----------------------------- ------------------- ------------------
+      quest observer unavailable    no                  an observer (N9);
+                                                        it catches up later
+      weather-dependent effect      ONLY if the domain  if sim.world's
+      pending (e.g. storm damage    contract makes it   contract lists
+      at the step boundary)         part of the step    "sim.stepEffects"
+                                                        as a REQUIRED
+                                                        participant at
+                                                        advance, the step
+                                                        waits (or STALLS on
+                                                        failure); otherwise
+                                                        it is an
+                                                        obligation of T+1
+      independent notification      no                  a separate
+      failed                                            operation with its
+                                                        own outcome
+      encounters of T not ended     yes                 S1 7.07 rule
+
+    Recovery just BEFORE acceptance (crash before the advance commit):
+      committed: T RESOLVED_PENDING_ENCOUNTERS -> ENDED encounters,
+      Resolution, ApplyLog. Map already reflects T's moves (Map is
+      immediate). Recovery: on_activate finds T not ADVANCED with all
+      encounters ended, and runs advance() again (idempotent by status).
+      Nothing about Map is rolled back. It was never "staged".
+    Recovery just AFTER acceptance: T+1 exists with its S0. Outstanding
+    obligations are listed on the turn record and owned elsewhere:
+      t.obligations = [("quest feed", "game.quests", "catch-up"),
+                       ("notification n77", "sim.notifier", "UNKNOWN"),
+                       ("storm damage T+1", "rules.weather", "pending")]
+    Accepted state (Turn records, ApplyLog), provisional observations
+    (T+1 intents, planning hints, weather in views) and outstanding
+    obligations remain distinguishable by record type and status.
+
+    Map limits the publication guarantee: the world's step is accepted
+    by a Tertalis commit. The Map changes of that step were applied
+    earlier and individually. "The whole world rolled back" can never be
+    claimed. A GM "undo" is a new turn with new, visible moves.
+
+    VERDICT 05.04
+      SUPPORTED  advancement waits only for encounters (S1); observers do
+                 not block (S2).
+      CHANGES    single-transaction advance; obligations list; an optional
+                 required step-effects contract.
+      ASSUMES    none.
+      CANNOT     atomic publication including Map (supplied contract).
+
+
+===============================================================================
+7. TASK E - DOCUMENT PROCESSING AND EXTERNAL RELEASE
+===============================================================================
+
+7.01. Shared results and independently cancelled consumers (06.01)
+
+    State: PageText(D-881, 73) RUNNING, attempt 1, Job J73. Requirements:
+    index (all), entities (all), summary (all) [S1 8.03, S2 9.02]. The
+    user cancels the summary.
+
+    Ownership and authority:
+      - the extraction Job belongs to doc.pages. Only doc.pages could stop
+        it, and the Document Processing Pack offers no cancellation
+        (catalog 14). Nobody can stop J73. Consumers can only stop
+        WAITING;
+      - the summary activity belongs to doc.summary. Cancelling it is
+        doc.summary's domain act: summary status CANCELLED, its
+        requirement released, its outstanding LLM group jobs withdrawn or
+        detached at the gate.
+
+      [S3-CHANGE] pages.release semantics (Stage 1 named the operation but
+      left its meaning open):
+        release(req): the requirement ends; its consumer receives no
+        further wakes. Running Jobs are NOT cancelled. The pump starts no
+        new extraction for pages that no remaining requirement needs. A
+        result that arrives for such a page is still recorded and kept
+        under doc.pages' retention, for reuse.
+
+    Outcomes of J73 and who learns what:
+      J73 outcome     index / entities            summary (released)
+      --------------- --------------------------- ------------------------
+      success "..."   event OK -> indexed /       nothing (no wake); its
+                      candidates                  record says CANCELLED
+      success ""      event EMPTY -> indexed as   nothing
+                      empty
+      failure         attempt 2, then FAILED      nothing
+                      event -> gap. Never EMPTY.
+      continues after B-APP: the endpoint is gone. On restart, RUNNING
+      the requester   with an Invalid jobRef -> PENDING (S1 8.09) ->
+      disappears      re-extracted (no external effect; cost only). A
+                      result that J73 produced in the provider is not
+                      retrievable (no query operation).
+
+    VERDICT 06.01
+      SUPPORTED  shared extraction; per-requirement events; FAILED vs
+                 EMPTY; re-extraction after restart (S1).
+      CHANGES    release semantics defined.
+      ASSUMES    none.
+      CANNOT     stopping a provider Job (supplied); retrieving a result
+                 that completed while no endpoint existed.
+
+7.02. Restoration, source revision and replacement (06.02)
+
+    Restart after 65 of 100 pages. Consumers had accepted derived
+    results: index pages 1-65, translation of p3, summary groups 0-5. A
+    compatible new version of the Document Processing Pack is installed.
+    Separately, D-881 was revised, keeping its id and page count.
+
+    What establishes reuse:
+      - result identity: PageText address + contentSha256 [S1 8.02];
+      - source basis: (documentId, sha(getMetadata)) [S1 8.02, A-09];
+      - extractor identity: MISSING in Stage 1 (D8).
+
+      [S3-CHANGE] doc.pages basis
+        PageText.basis = {doc: (D, sha(metadata)),
+                          extractor: {pack, version, incarnation}}
+        Stage 1 records lack `extractor`. They are labelled
+        extractor "unknown (pre-S3)".
+        Application declaration (domain, not inferred):
+          extractor_compat: {"document@2": ["document@1"]}
+        It states that v2 accepts v1's page texts as interchangeable.
+        Without the declaration, v1 texts remain VALID v1 results, but
+        each consumer's policy decides whether to mix:
+          index      accepts mixed extractors (per-page labels)
+          translate  accepts per page
+          summary    requires one extractor across its group (recompute
+                     the group otherwise)
+        Equal page numbers or an equal interface never imply
+        compatibility.
+
+    Source revision detection on restart:
+
+      def on_activate(ctx):                       # doc.pages, N18
+          for D in documents:
+              md = ctx.cap("document").getMetadata(D)
+              if sha(md) != documents[D].basis[1]:
+                  with ctx.tx():
+                      for t in texts_of(D):
+                          t.status = STALE          # quarantined, kept
+                      ctx.feeds_or_events.append(SourceRevised(D))
+                      documents[D].basis = (D, sha(md))
+                      reset_pages_to_pending(D)     # re-extract
+
+    Consumers receive STALE events. Each marks the derived results
+    whose basis contains a stale page sha as QUARANTINED. They are not
+    deleted, not served as current, and recomputed after re-extraction.
+    Effectful work is never rerun: an export already sent stays sent. Its
+    record gains a note "source revised after export". The privacy
+    approval stays correct for what was sent, because it was bound to
+    the sent content's sha (S2 9.06).
+
+    If the revision changes nothing in getMetadata(): the source basis
+    cannot be established (L11). Options:
+      (a) trust the old basis; results are labelled "basis unverifiable";
+      (b) sample re-extraction and compare text shas. OCR may be
+          nondeterministic, so a mismatch is ambiguous;
+      (c) re-extract everything on every restart (cost).
+    Policy here: (a) by default, (c) on user request. Exports remain
+    consistent with their own approvals in every option. Only their
+    currency relative to the source is uncertain.
+
+    VERDICT 06.02
+      SUPPORTED  identity by sha; recomputation is effect-free.
+      CHANGES    extractor identity in the basis; compatibility
+                 declaration; STALE and QUARANTINED states; restart
+                 check.
+      ASSUMES    A-09 (metadata reflects revisions) for detection.
+      UNRESOLVED/CANNOT  revision detection when metadata does not
+                 change (supplied contract); compatibility by interface
+                 alone (refused).
+
+7.03. Validation, publication and uncertain delivery (06.03)
+
+    Changed result between approval and send. Export X2 APPROVED
+    [summary s1] [S2 9.06]. Before notification.send, doc.summary
+    recomputes: revision 2 (s2).
+      - publish() reads the APPROVED refs by sha. It sends s1, never s2.
+      - If s1's value is no longer retained (doc.summary overwrote it),
+        read() fails its sha check, and publication is aborted:
+        X2 DECLINED("approved content no longer available"). s2 is not
+        sent instead.
+      [S3-CHANGE] results.pin(ref, holder): doc.export pins the approved
+      refs from APPROVED until the publication outcome is recorded.
+      Owners keep pinned revisions. That turns the abort above into a
+      rare storage fault.
+
+    Uncertain delivery:
+      K(export) after notification.send:
+        Job error         -> UNKNOWN (S2): it may have been delivered
+                             (catalog 13)
+        response lost     -> PUBLISHING with no outcome; after B-APP,
+                             on_activate -> UNKNOWN
+        Job ok            -> DELIVERED_BY_PROVIDER (the provider's
+                             statement, not proof of receipt)
+
+      States, kept distinct:
+        approved content       APPROVED {shas, policy v3}
+        admitted publication   PUBLISHING with attempt {body sha,
+                               recipient, at}
+        observed outcome       ok | error | none
+        actual delivery        unknown to Tertalis; only external
+                               evidence (e.g. the recipient confirms,
+                               recorded by the user)
+
+      Retry: never automatic. [S3-CHANGE] export.resend(x, ack=
+      "a duplicate may be delivered") is a NEW publication attempt by
+      explicit user decision. It is allowed only if the approval is still
+      valid (same shas, current policy version). If the policy changed
+      to v4, a new approval is needed first. The earlier send, if it was
+      delivered, cannot be retracted under any policy.
+
+      The Export record plus its attempt is an outbox. It gives at most
+      one AUTOMATIC attempt per approval. It does not give exactly-once
+      delivery (L12).
+
+    Other consumers (index, translate, entities) are unaffected
+    throughout. Export holds no lock on any result.
+
+    VERDICT 06.03
+      SUPPORTED  approval bound to shas; UNKNOWN on error; no automatic
+                 retry (S2).
+      CHANGES    pins; abort when approved content is missing; explicit
+                 resend.
+      ASSUMES    none.
+      CANNOT     exactly-once external delivery; retracting delivered
+                 content (supplied contract).
+
+
+===============================================================================
+8. TASK F - SHARED HOST RESOURCES AND PACK LIFECYCLES
+===============================================================================
+
+8.01. Priority, cancellation and ownership (07.01)
+
+    Separated phases, each with its owner [S1 9.03, S2 10.02]:
+
+      phase            owner          event (usage feed)   cancellable by
+      ---------------- -------------- -------------------- ---------------
+      admission wait   llm.gate       Queued               the caller
+                                                           (withdraw)
+      execution        model server   Admitted             nobody (L8)
+      result delivery  llm.gate ->    Completed            caller detach
+                       caller run                          (discard)
+      resource release llm.gate       (slot free at        -
+                                      Completed)
+
+    Sequence:
+      #1 D1 (docproc, BACKGROUND) Admitted; it occupies the slot.
+      #2 I1 (buddy, INTERACTIVE) Queued.
+      #3 D2 (docproc) Queued.
+      #4 operator switches the policy to host.policy.interactiveFirst
+         (N14). It affects the NEXT pick only. D1 is untouched.
+      #5 buddy supersedes the turn -> withdraw(I1) -> Withdrawn (it never
+         reaches the driver).
+      #6 docproc's ApplicationRun closes -> D2 Withdrawn; D1 Detached.
+         D1 still runs; the slot stays occupied until the driver returns.
+      #7 D1 returns -> result discarded -> slot free -> pick: nothing
+         queued.
+    Effect on unrelated Applications: they wait for D1 exactly as long as
+    if docproc had not closed. Closing does not free the slot early,
+    because no cancellation exists. Batch progress under the selected
+    policy: at least one batch admission per 4 while batch waits
+    (S2 10.03); otherwise aging (S1).
+
+    A higher-priority request cannot acquire preemption. Its priority
+    applies to admission only (S2 10.01). If the driver never returns
+    (a hang), the gate cannot safely free the slot, because the
+    computation may still be running and A-10 bounds concurrency.
+      [S3-CHANGE] gate: after T_hang the incarnation is SUSPECT,
+      admissions pause, and the operator is alerted. Only an operator
+      restart (a new incarnation, N19) frees the slot. In-flight requests
+      then fail as in N22.
+
+    VERDICT 07.01
+      SUPPORTED  withdraw/detach, admission-only priority, policy swap
+                 for the next pick (S1/S2).
+      CHANGES    SUSPECT handling for hangs.
+      ASSUMES    A-10.
+      CANNOT     preemption or cancellation of executing inference (L8).
+
+8.02. Shared provider failure and replacement (07.02)
+
+    The model server fails with D5 (docproc) and I7 (buddy) admitted
+    (assume 2 slots here). buddy wants a different model loaded.
+    Application P3 starts during recovery. In a communication-loss
+    variant, the old server keeps running and later answers.
+
+      concern               owner             behavior
+      --------------------- ----------------- -------------------------------
+      detecting failure,    Host (N19) / gate driver incarnation 8 ->
+      fencing old server                      SUSPECT -> FAILED
+      model loading and     Host operator     model choice is Host config;
+      compatibility                           an Application cannot demand
+                                              it. A buddy request for
+                                              "model B" is rejected or held
+                                              ("model unavailable")
+      pending work          llm.gate          QUEUED stays QUEUED; ADMITTED
+                                              fail "provider lost; outcome
+                                              unknown" (N22)
+      new admission         llm.gate          P3's requests queue (bounded,
+                                              N20) or get "provider
+                                              recovering"
+      late outcomes         llm.gate          incarnation-8 results after
+                                              failure: LateResultDiscarded
+
+    Retrying communication vs a new generation vs resuming:
+      - the gate never resends a request (it could generate twice);
+      - a new generation is the caller's decision. docproc re-submits D5
+        (no external effect). buddy does NOT simply regenerate a response
+        whose speech was partly released (4.06). It starts a new turn
+        with a notice. Regenerated text may differ;
+      - resuming an existing operation at token level is impossible
+        (supplied driver).
+
+    Fencing: in the communication-loss variant, the old incarnation may
+    still compute and consume the GPU while incarnation 9 starts. The
+    Host can fence a local process (kill it). A remote server it cannot
+    reach cannot be fenced. Then two incarnations may run, and A-10's
+    concurrency bound is broken until the old one stops. The bound
+    cannot be guaranteed without a fencing capability.
+
+    VERDICT 07.02
+      SUPPORTED  queue retained; Application-level re-submission (S1 9.07).
+      CHANGES    N22 (incarnations, late discard, no resend); model-
+                 unavailable rejection.
+      ASSUMES    A-20 (Host observes or fences the server).
+      CANNOT     token-level resume; fencing an unreachable remote server;
+                 an Application forcing a model change.
+
+8.03. Independent Pack activation and removal (07.03)
+
+    Required provider unavailable at activation: doc.export requires
+    doc.privacy [S2 9.06].
+      [S3-CHANGE] Application declaration of components:
+        components: {doc.pages: required, doc.index: required,
+                     doc.translate: optional, doc.export: optional,
+                     doc.privacy: optional}
+      Resolution: doc.privacy fails to activate, so doc.export's required
+      dependency is unmet, so doc.export is NOT activated. Its capability
+      answers "unavailable: privacy analysis provider missing". The
+      Application activates with index and translation working. Export is
+      never bypassed. Had the Application declared doc.export required,
+      activation would fail as a whole. That is the creator's choice,
+      made visible.
+
+    Optional Pack removal (games.stats; host.usage at Host scope). Live
+    removal is NOT supported. Explicit reconfiguration boundary:
+      1 operator requests removal -> the platform stops dispatching the
+        Pack's kinds; a running unit finishes;
+      2 its queued entries (coalesced feed wakes) are discarded with
+        outcome "removed". No data is lost to others: the events stay in
+        the publisher's feed;
+      3 its subscription cursor is deleted. Its private state is archived
+        or deleted per Application configuration;
+      4 routes and grants are removed; the new configuration is active.
+    buddy.games keeps publishing games.outcomes with no reader. Games and
+    the assistant never stop. host.usage removal at Host scope leaves the
+    gate unchanged.
+
+    Replacement with a compatible interface but no old knowledge:
+      - supplied provider (e.g. a new Audio.cpp build): new incarnation
+        (N19); old handles Invalid; logical relationships are
+        re-established, not continued (4.02);
+      - doc.privacy replaced by another creator's Pack: v1 findings were
+        v1's private state. Export coverage needs findings for (sha,
+        policy, version). By default the replacement must analyze again.
+        Importing v1's published FindingMade events (S2 9.05) would need
+        an explicit trust decision (analyzerVersion accepted), not mere
+        interface compatibility;
+      - identity: a replacement gets a new Pack identity and the same
+        capability name. Grants are re-issued to it explicitly.
+        Retention of the old Pack's data follows the removal step 3.
+
+    VERDICT 07.03
+      SUPPORTED  -
+      CHANGES    component declarations; reconfiguration boundary;
+                 re-analysis after replacement.
+      ASSUMES    none.
+      CANNOT     live hot-swap with continuity of handles or private state.
+
+
+===============================================================================
+9. CROSS-CUTTING PLATFORM PRESSURE
+===============================================================================
+
+9.01. Reentrant callbacks and bounded resources (08.01)
+
+    Contract (S1 N3, made explicit here): callbacks never run domain code
+    inline. A supplied provider's callback is an endpoint. Its whole
+    effect is a durable enqueue (N17, A-19). Consequences:
+
+      situation                           behavior
+      ----------------------------------- ---------------------------------
+      onFinish delivers before            the endpoint enqueues while the
+      Speech.onFinish(ep) returns (late   registering unit still runs. The
+      registration delivers, catalog 03)  entry runs after that unit. No
+                                          reentry.
+      a completion handler requests new   SpeechFinished's handler (a later
+      inference                           unit) calls start_inference ->
+                                          gate. Ordinary.
+      an alarm handler cancels another    AlarmFired's handler (a unit)
+      activity                            supersedes a turn and withdraws
+                                          its jobs. Ordinary.
+      the callback "fails after an        the endpoint has no mutation of
+      independent mutation"               its own. A provider-internal
+                                          mutation before the call is the
+                                          provider's. A failing HANDLER
+                                          unit aborts its transaction; its
+                                          immediate external calls stand
+                                          (attempt records); entry
+                                          failed(reason), no automatic
+                                          retry (N17)
+
+    Lanes and deadlock:
+      - The enqueue path takes no run-lane lock. It must be callable from
+        any provider thread while a unit of the same run executes. This
+        is a platform obligation.
+      - A unit never waits for an entry of its own run. There is no
+        "await callback" operation inside units. Waiting is a record
+        status plus a later entry. Waiting for its own callback would
+        deadlock on the lane, so the API makes it impossible.
+      - A synchronous capability chain that re-enters the owner of a
+        participation point (a status-effects participant calling
+        party.effective, which calls the participants again) is detected
+        by a depth guard and fails as a contract violation. Owners state:
+        "participants must not call back into this point".
+
+    Bounded resources, one policy per obligation (N20):
+
+      stream / queue           obligation                 policy
+      ------------------------ -------------------------- -----------------
+      ASR chunks (buddy.Heard) no replay exists; recency  DROP_OLDEST_GAP,
+                               matters more than          capacity 64; the
+                               completeness               gap is recorded
+                                                          as an experience
+      speech completions,      every one belongs to an    RESERVED; overflow
+      UI answers, alarms,      admitted operation;        is a platform
+      gate results             losing one strands a       fault, reported
+                               record
+      feed wakes               the events are in the feed COALESCE
+      feed events per          the publisher's retention  GAP beyond
+      subscriber               decides                    retention (N9)
+      LLM raw stream           bounded by the request     capacity =
+                               (max_tokens)               request bound
+      public candidate text    must never release beyond  8 KB; OVERFLOW ->
+                               approval                   no further
+                                                          release (4.06)
+      transactional enqueues   Tertalis producers can be  FAIL_PRODUCER
+      by units                 told "no"                  (backpressure)
+
+    A slow observer: Quest falls behind trade.purchases. Its lag is
+    visible [S3-CHANGE: per-subscriber lag in Application health].
+    Beyond retention it reads GAP. trade never slows down for it.
+    Unlimited buffering is never promised. Reliable replay is promised
+    only within declared retention, and never for providers that do not
+    offer it (ASR).
+
+    VERDICT 08.01: SUPPORTED by design (N3), with CHANGES N17, N20, the
+    depth guard and lag reporting. CANNOT: replay of ASR beyond capacity
+    (supplied).
+
+9.02. Language and communication boundaries (08.02)
+
+    Example A - native in-process adapter: Audio.cpp Speech and onFinish
+    (C++ provider, Host-language Pack buddy.publicOutput).
+
+      passed in         text (a value)
+      returned          native Speech* -> adapter table entry 17 ->
+                        HandleRef {provider "audio", kind "Speech", id 17,
+                        incarnation 5} (A-21)
+      callback          the adapter registers a native trampoline closed
+                        over (run id, endpoint id). It is never a pointer
+                        to Pack code. When called, it performs the durable
+                        enqueue.
+      authority         handle 17 is owned by buddy.publicOutput. A call
+                        through it by another Pack is refused unless the
+                        handle was explicitly delegated through a
+                        capability. Calls with incarnation != current
+                        are refused (Invalid).
+      logical vs        in-process there is no communication attempt;
+      attempt           the logical operation is the Segment (rid, utt)
+      survives          the Segment record and its reason; NOT the
+      restoration       pointer, the table entry or the trampoline
+
+    Example B - process and language boundary: Document Processing as a
+    Python service in another process; doc.pages calls extractText over
+    RPC.
+
+      message                         meaning
+      ------------------------------- --------------------------------------
+      Start{op=(D,73,a2), page}       a REQUEST to execute
+      Ack{op}                         TRANSPORT receipt only
+      Started{op, job "py-J88"}       EXECUTION began (if the service
+                                      reports it)
+      Completed{op, text|error}       RESPONSE
+      doc.pages commits PageText OK   ACCEPTANCE (Tertalis)
+
+      Faults the transport permits:
+        - Ack lost -> doc.pages resends Start. This is ALLOWED only
+          because extraction has no external effect. Two jobs may run.
+          The first Completed for (op) is accepted; others are ignored
+          (S1 onExtracted attempt check).
+        - Completed duplicated -> the second finds the page no longer
+          RUNNING with attempt a2 -> ignored.
+        - Completed delayed past an Application restart -> the page was
+          reset to PENDING (a3 started) -> a2's Completed is ignored.
+          Optionally, if the doc owner accepts it, a2's text could be
+          used as a3's result. Not done here: the attempt identity
+          decides.
+      Contrast: notification.send over the same kind of link. A lost Ack
+      means it is unknown whether the request was admitted. A resend is
+      NOT permitted, because a retried message is not permission to
+      repeat its effect. -> UNKNOWN (7.03).
+
+      What crosses the boundary: Page values (documentId, pageNumber,
+      source as an opaque string), the op key, and a callback route token
+      (run id, endpoint id, a secret). The remote side presents the token
+      to deliver Completed. The platform checks it, so a stale or foreign
+      token is rejected. Never a native object, pointer or callable
+      address. A remote job id ("py-J88") is meaningful only to that
+      service incarnation. It survives in our record as evidence, not as a
+      handle.
+
+    VERDICT 08.02: SUPPORTED by the N2/N3 model, with explicit CHANGES:
+    the route token, and resend permitted only for effect-free operations
+    declared as such. CANNOT: telling "not admitted" from "admitted,
+    response lost" for an effectful remote operation (no receipt query).
+
+9.03. Persistence degradation at an effect boundary (08.03)
+
+    Case P-1 - recording fails BEFORE admission (a purchase):
+      effect() step 1 (commit the attempt) -> CommitFailed (N21).
+      withdraw is NOT called. The precondition for an effect (a durable
+      attempt record) was not established, so nothing happened. The unit
+      aborts. Its entry is not consumed (N17), and the run is DEGRADED.
+      When storage returns, the trade.Decision entry is delivered again,
+      and the purchase starts from scratch. This is safe.
+
+    Case P-2 - recording fails AFTER the effect (the same purchase):
+      withdraw -> true. Commit of "withdraw DONE" -> CommitFailed.
+      K(handler): the withdrawal happened (runtime memory).
+      K(storage): attempt PENDING.
+      The handler must not continue (no take, no deliver). Progress would
+      build on an outcome that cannot be recorded. It registers
+      UnrecordedOutcome{p, "withdraw", True} (N21) and retries the
+      commit with backoff.
+        - Storage recovers while the runtime lives: commit DONE; the
+          purchase continues.
+        - The runtime is lost first: on restart the attempt is PENDING ->
+          classified by observation -> often AMBIGUOUS -> PAYMENT_UNKNOWN
+          (3.02). The withdrawal is NEVER recorded as not performed.
+          Outstanding obligation: reconciliation of p.
+
+    Case P-3 - a callback occurred, its record cannot be made durable:
+      onFinish(success) for segment g4 -> endpoint enqueue -> storage
+      fails -> the endpoint raises in the audio thread (N17). The outcome
+      is lost. g4 stays reason None. At recovery it becomes "not known to
+      have played". It is not "failed" and not "not played".
+
+    What continues while DEGRADED: runtime-only kinds (UI notices "I'm
+    having trouble saving; some actions are paused", health), reads and
+    other Applications with healthy storage. Effectful kinds pause, so no
+    further effect is admitted without its attempt record.
+
+    VERDICT 08.03: CHANGES (N21; the "stop after unrecordable outcome"
+    rule). CANNOT: preserving evidence that exists only in lost runtime
+    memory.
+
+9.04. Authority and failure isolation (08.04)
+
+    Observer that may not mutate its owner: game.quests on
+    trade.purchases [S2 4.04].
+      Misconfiguration A: the grant for trade.payReward is missing. The
+        follow-up unit fails with PermissionDenied. The quest stays
+        COMPLETED (not REWARDED) with the error recorded and shown to the
+        player. trade is untouched: quests never had Wallet authority.
+      Misconfiguration B: a bug raises in match(). The feed unit aborts on
+        every wake. The cursor stays, and the lag grows and is reported
+        (9.01). Eventually there is a GAP. Trade, battles and other
+        subscribers continue. Containment: a feed reader has no veto
+        (N9).
+
+    Contributor that may not inspect other participants: tax.vel in
+    trade.charges [S2 4.10].
+      It receives only an OfferDraft (merchant, jurisdiction, buyer id,
+      item, qty, unit price). It does not see other participants' terms
+      (they are combined by trade after collection), purses, inventories
+      or purchase records. It cannot move money.
+      Misconfiguration: a wrong jurisdiction table returns no term for a
+        Vel merchant. Required for Vel -> NoOffer("required charges
+        unavailable") (fail closed). Merchants outside Vel are
+        unaffected. An exception has the same effect.
+
+    Enforceability by adapter:
+      - cross-process participants: enforced by what is sent; they
+        cannot reach anything else;
+      - in-process participants in the owner's language runtime:
+        enforced only by API discipline (read-only view objects; no
+        references to private stores in what is passed). A misconfigured
+        participant cannot reach private data through the API. A
+        deliberately hostile in-process program could, and this is out
+        of scope, as the task says. That is stated, not hidden.
+
+    VERDICT 08.04: SUPPORTED (S2 N9/N10 isolation; fail-closed required
+    participants), with the CHANGE of lag reporting. CANNOT: memory
+    isolation of in-process participants without process or language
+    isolation.
+
+
+===============================================================================
+10. SIGNIFICANT FAILURE BOUNDARY RECORDS
+===============================================================================
+
+Each record has the eight items of 04-stress 09:
+  Req   domain requirement, participating owners, affected scope
+  Fail  failure point; facts actually available to each participant
+  Prev  previously promised guarantees and their enabling assumptions
+  Evid  state/evidence retained (R), lost (L), provisional (P),
+        authoritative (A)
+  Code  creator-facing handling (section reference)
+  Cont  allowed continuation / retry / compensation / escalation / end
+  Rem   remaining obligations, uncertainty, effect on unrelated work
+  Chg   required changes
+
+FB-1  Lost withdraw response (3.02 E2)
+  Req   pay before delivery; owners game.trade, Wallet (supplied); scope
+        one purchase
+  Fail  withdraw raised. K(trade): attempt PENDING->UNKNOWN, balances
+        before and after. K(Wallet): the debit happened (EXP); no receipt
+  Prev  S1 4.07 f: classification by observation; may be AMBIGUOUS
+        (A-06)
+  Evid  A: attempt record; R: balances; L: the provider's response
+  Code  PAYMENT_UNKNOWN path; closed-world classification if declared
+  Cont  hold the purchase; no retry, no delivery, no refund; escalate to
+        resolvePayment
+  Rem   reconciliation owed; buyer's other purchases continue; quests get
+        no credit
+  Chg   PAYMENT_UNKNOWN, PurchaseHeld, resolvePayment
+
+FB-2  Crash between craft consumption and output (3.03)
+  Req   inputs become outputs; owners game.items, Inventory; scope one
+        craft
+  Fail  B-APP after "consume" DONE; produce attempt absent or PENDING
+  Prev  attempt-before-call (S1 4.05)
+  Evid  A: attempts; P: Inventory counts (observation)
+  Code  on_activate resume_craft (table in 3.03)
+  Cont  resume produce if never called; classify if PENDING
+  Rem   AMBIGUOUS -> NEEDS_ATTENTION; no skill points until DONE
+  Chg   N18; CraftPlan; craft recovery
+
+FB-3  Interrupted Map move (3.04)
+  Req   a unit is in exactly one location; owners game.world/sim.world,
+        Map; scope one move
+  Fail  B-APP after remove; unit in no location; K(world): move attempt
+        PENDING
+  Prev  move records; A-03 handle identity
+  Evid  A: move record; P: Map membership (observable by others)
+  Code  repair_move scanning all locations; N18 barrier + NotReady
+  Cont  add to dst only if found nowhere; NEEDS_ATTENTION if found
+        elsewhere
+  Rem   another Application sharing Map saw the absence (cannot be
+        hidden)
+  Chg   scan-all repair; NotReady for capabilities during activation
+
+FB-4  Battle turn interrupted (3.05)
+  Req   draws, damage and effects consistent; no turn repeated; owner
+        game.battle
+  Fail  (a) before commit: nothing durable. (b) split turn: draws
+        committed, damage not
+  Prev  S1 one-commit turn; S1 3.10 recorded draws
+  Evid  (a) L: rolls (never shown). (b) A: draws by key
+  Code  N17 redelivery; keyed draw-or-reuse; actor-active check
+  Cont  (a) roll again, legitimately; (b) reuse recorded draws; missing
+        draws -> VOID or STALL, never a silent re-roll
+  Rem   observers catch up via feeds; a required participant missing ->
+        STALLED
+  Chg   N17; keyed draws; onInput incapacitation check
+
+FB-5  End of game with outstanding work (3.06)
+  Req   no game activity after the end; owners world (lifecycle), battle,
+        quests, trade; scope one game; other Applications unaffected
+  Fail  EndOfGame commits while work is queued and an effect already
+        happened
+  Prev  S1 4.17 idempotent EndOfGame; battle/world no-ops
+  Evid  A: Game ENDED, lifecycle event; A: irreversible effects recorded
+  Code  game.lifecycle feed; gameId checks; quests/trade reactions
+  Cont  ignore late entries and answers; cancel open questions;
+        reconcile trade
+  Rem   trade reconciliation outlives the game; document work continues
+  Chg   lifecycle feed, gameId on payloads, quests and trade reactions
+
+FB-6  Assistant runtime loss during listening and speech (4.02)
+  Req   hear the room; know what was said; owner buddy.hearing,
+        publicOutput; Audio.cpp continues
+  Fail  B-APP; the ASR chunk during the outage hit a dead endpoint;
+        speech S7 keeps playing
+  Prev  S1 session-scoped speaker numbers; FINISHED(unknown)
+  Evid  A: Listening record, sessions; L: the chunk, S7's handle; P:
+        nothing about the chunk
+  Code  on_activate: end session, record gap, new session; N19 path for
+        provider restart
+  Cont  new session; re-enrollment of speakers
+  Rem   S7 cannot be aborted; speaker identities unknown; other turns
+        unaffected
+  Chg   Listening record; gap experience; N19 handling
+
+FB-7  Memory save outcome lost (4.04 C3)
+  Req   remember deliberately, at most once; owners buddy.mind or
+        memory.curator; Memory (supplied)
+  Fail  provider saved; the caller lost the response; restart
+  Prev  S1 5.07 at-most-once; S2 5.09 Curated PENDING
+  Evid  A: attempt PENDING -> UNKNOWN; L: the provider response; P:
+        search results (not proof)
+  Code  S1/S2 as written
+  Cont  no retry; wording "I'll try to remember"
+  Rem   possible missing or present memory, unattributable
+  Chg   none (wording policy only)
+
+FB-8  Alarm cancel interrupted (4.05)
+  Req   a cancelled reminder never fires; a future reminder survives
+        restarts; owner buddy.reminders; Time (supplied, non-durable)
+  Fail  B-APP between canceller() and the CANCELLED commit (Stage 1);
+        old alarm may still exist in a surviving provider
+  Prev  S1 re-arm on activation (which lost the cancellation)
+  Evid  A: CANCEL_REQUESTED; L: the canceller
+  Code  CANCEL_REQUESTED before the call; armEpoch; DUE_UNCERTAIN +
+        Reconcile
+  Cont  never re-arm a requested cancellation; report missed ones
+  Rem   an old provider-side alarm fires into a dead endpoint (harmless)
+  Chg   D4 fix, epochs, Reconcile
+
+FB-9  Censorship and restart (4.06 C3, C7)
+  Req   in family mode nothing unapproved becomes public; owner
+        publicOutput; sinks Audio.cpp and UI
+  Fail  NSFW between segments; then B-APP
+  Prev  S2 release authority, sticky CENSORED
+  Evid  A: Response status, verdicts, ranges; L: segment outcomes in
+        flight, raw text after the last append (if not completed)
+  Code  speak()/censor() boundary; on_activate -> INTERRUPTED
+  Cont  never re-release; DeliveryOutcome to buddy.mind
+  Rem   audible prefix unknown; captions already submitted may show
+  Chg   bounded buffers, one voice, INTERRUPTED on activation
+
+FB-10 Minesweeper move and continuation (5.02)
+  Req   no duplicate move application; continued play; owners
+        buddy.games, Minesweeper (supplied)
+  Fail  B-APP after interpretMove was called, before our commit
+  Prev  S1 STALLED detection; S2 adapters
+  Evid  A: run ATTEMPTED; P: Minesweeper's own save (unknown to us)
+  Code  ATTEMPTED checkpoint; Reconcile; one re-issue if never called
+  Cont  STALL; the user resumes with /minesweeper (supplied behavior)
+  Rem   terminal message may be lost; stats lower bound, "unclassified"
+  Chg   completion guard, ATTEMPTED, Reconcile, unclassified ending
+
+FB-11 Human decision across restart (6.03)
+  Req   a player answer applies only to the question asked; owner
+        sim.world; User Interaction (supplied, non-durable)
+  Fail  B-APP while the question was pending
+  Prev  S1 re-ask; matching by turn only (D5)
+  Evid  A: Decision (offers, basis, epoch); L: the Request; L: any answer
+        during the outage
+  Code  Decision record; epoch/basis matching
+  Cont  re-ask the same decision if the basis is unchanged; otherwise a
+        new decision
+  Rem   the player may answer twice; old answers are ignored
+  Chg   Decision record with epoch and basis
+
+FB-12 Visible Map moves before deviation (6.02)
+  Req   resolved moves applied consistently with actual occupancy; owner
+        sim.world; Map shared with another Application
+  Fail  another Application moved a unit between two of our applied moves
+  Prev  S1 resolution over S0; apply with move records
+  Evid  A: Resolution, ApplyLog, Deviation, Reconciliation; P: Map
+  Code  basis re-check per move; reconcile() from actual state
+  Cont  remaining moves revalidated; extra encounters requested
+  Rem   history differs from the plan; recorded, not undone
+  Chg   re-check, reconciliation
+
+FB-13 Source revision without a revision id (7.02)
+  Req   derived results reflect their source; owners doc.pages,
+        consumers; Document (supplied)
+  Fail  restart; metadata changed (detectable) or unchanged (not)
+  Prev  S1 basis = metadata sha (A-09)
+  Evid  A: PageText shas, basis; P: metadata
+  Code  on_activate revision check; STALE/QUARANTINED
+  Cont  re-extract; recompute; exports keep their approvals
+  Rem   undetectable revisions labelled "basis unverifiable"
+  Chg   extractor identity, compatibility declaration, STALE states
+
+FB-14 Uncertain notification delivery (7.03)
+  Req   only approved content leaves; no automatic duplicate; owner
+        doc.export; Notification (supplied)
+  Fail  Job error or lost response
+  Prev  S2 UNKNOWN, no retry
+  Evid  A: APPROVED shas, PUBLISHING attempt; L: actual delivery
+  Code  pins; abort if content is missing; explicit resend
+  Cont  resend only on explicit user decision with a valid approval
+  Rem   possible duplicate if resent; delivered content not retractable
+  Chg   pins, resend
+
+FB-15 Shared model server failure (8.02)
+  Req   each Application gets an outcome or a failure; no double
+        generation by the platform; owners gate, Host operator
+  Fail  server lost with admitted work; maybe still running (comm loss)
+  Prev  S1 gate queue; N7
+  Evid  A: gate records; L: in-flight results; P: late results
+  Code  N22; SUSPECT; fencing by the Host
+  Cont  callers decide new generations; the queue continues after
+        restart
+  Rem   unfenced remote server may double-load the GPU
+  Chg   N22, SUSPECT, model-unavailable rejection
+
+FB-16 Storage failure after an effect (9.03)
+  Req   no effect without durable evidence; owner: every effectful Pack;
+        the platform
+  Fail  commit after an external effect fails
+  Prev  A-06 checkpoints; S1 P8
+  Evid  R (runtime only): UnrecordedOutcome; A: attempt PENDING
+  Code  N21 DEGRADED; stop after an unrecordable outcome
+  Cont  retry the commit; on runtime loss -> classify as in FB-1
+  Rem   reconciliation; runtime-only work continues
+  Chg   N21
+
+
+===============================================================================
+11. STRESS MATRIX
+===============================================================================
+
+Classes: SUP = supported by the existing (S1/S2) design; CHG = supported
+with explicit Stage 3 changes; CON = conditional on additional
+assumptions; INC = incompatible with a supplied contract (for the part
+named); UNR = unresolved. A case can have parts in several classes. The
+primary class is first.
+
+  case   title                              class     part not fully met
+  ------ ---------------------------------- --------- ----------------------
+  02.01  contention for last items          CHG/INC   binding reservation
+                                                      on other Inventory
+                                                      users (INC)
+  02.02  partial exchange, uncertain        CHG/INC/  shared-purse
+         payment                            CON       classification (INC;
+                                                      CON closed world)
+  02.03  crafting with changing inputs      CHG/CON   unambiguous recovery
+                                                      with concurrent stack
+                                                      changes (INC)
+  02.04  movement, deferred encounters      CHG/CON/  hiding from another
+                                            INC       Application sharing
+                                                      Map; dedup of two
+                                                      genuine requests
+  02.05  randomness, interrupted turns      SUP/CHG   lost recorded roll
+                                                      (INC L2)
+  02.06  end of game, outstanding work      CHG       reversal of completed
+                                                      effects (INC)
+  03.01  input and completion races         CHG       proof of hearing
+                                                      (INC)
+  03.02  lost subscriptions, handles        CHG/CON/  lost chunks; abort
+                                            INC       after runtime loss;
+                                                      silent remote restart
+  03.03  stale retrieval, prompt basis      SUP/CHG   -
+  03.04  memory and cancellation            SUP       rollback/dedupe (INC
+                                                      L5)
+  03.05  alarm races, reconstruction        CHG/CON   cancelling an old
+                                                      provider alarm (INC)
+  03.06  streaming and moderation           SUP/CHG/  audible prefix;
+                                            CON/INC   caption retraction;
+                                                      model backpressure
+  04.01  late results, sessions             CHG/INC   2 Minesweeper games;
+                                                      stop without model
+  04.02  move/continuation interruption     CHG/UNR   duplicate-free AND
+                                                      progressing recovery
+                                                      (UNR, L7)
+  05.01  missing and late intentions        CHG       -
+  05.02  newly connected conflict group     CHG/INC   atomic multi-unit Map
+                                                      publication
+  05.03  human decision, interrupted turn   CHG/INC   answers during outage
+  05.04  publication of a step              CHG/INC   atomic publication
+                                                      with Map
+  06.01  shared results, cancelled          SUP/CHG   stopping a provider
+         consumer                                     Job (INC)
+  06.02  restoration, revision,             CHG/CON/  revision without
+         replacement                        UNR       metadata change (UNR)
+  06.03  validation, uncertain delivery     CHG/INC   exactly-once delivery
+                                                      (INC)
+  07.01  priority, cancellation             SUP/CHG   preemption (INC L8)
+  07.02  shared provider failure            CHG/CON/  resume; unfenced
+                                            INC       remote server
+  07.03  activation and removal             CHG       live hot-swap (not
+                                                      supported by choice)
+  08.01  reentrancy, bounded resources      SUP/CHG   ASR replay (INC)
+  08.02  language and communication         SUP/CHG/  admitted-vs-not for
+                                            INC       effectful remote ops
+  08.03  persistence degradation            CHG/INC   lost runtime evidence
+  08.04  authority and isolation            SUP/CHG   in-process memory
+                                                      isolation (not
+                                                      enforceable)
+
+
+===============================================================================
+12. COMMON MECHANISMS, DOMAIN OBLIGATIONS, WEAK VS STRONG GUARANTEES
+===============================================================================
+
+12.01. Mechanisms that recurred, compared by actual use
+
+    M1 attempt-before-effect with observation classification
+       used: purchase (3.02), craft (3.03), move (3.04), memory (4.04),
+       notification (7.03), storage failure (9.03).
+       The pattern is identical. The classification is not: Map
+       membership of one unit is a strong observation, inventory counts
+       are weak, balances on shared purses are useless, and memory and
+       notification have no observation at all.
+       -> a reusable LIBRARY for the pattern (record, checkpoint, no
+          blind retry); classification stays provider-specific domain
+          code. Not a platform facility.
+
+    M2 epochs and basis digests on requests and answers
+       used: reminder armEpoch (4.05), game session epoch and material
+       digest (5.01), sim view digest (6.01), decision epoch and basis
+       (6.03), policy decision basis (4.03), extractor and source basis
+       (7.02), approved shas (7.03), verdict prefix digest (S2 6.07).
+       Common shape: "a response is applicable only to the exact
+       request and basis it was made for". The CHECK is always domain
+       code, but carrying correlation, epoch and basis through endpoints
+       and the gate is generic.
+       -> a platform convenience: N3 correlations carry an opaque
+          {epoch, basis} that the platform delivers unchanged. The
+          comparison remains the owner's.
+
+    M3 activation barrier plus a FIFO reconciliation entry
+       used: reminders (4.05), games (5.02), crafts and moves (3.03,
+       3.04), hearing (4.02), publicOutput (4.06), doc.pages (7.02).
+       N18 is a platform facility. The "enqueue Reconcile behind
+       anything that survived" trick depends on A-19 (durable FIFO), and
+       it replaces a queue query in several places.
+       -> platform: N17, N18, A-19. Domain: what reconciliation decides.
+
+    M4 sticky terminal statuses
+       used: CENSORED/WITHHELD/INTERRUPTED, Game ENDED, Decision
+       CANCELLED/SUPERSEDED, reminder CANCELLED, run DISCARDED.
+       -> domain convention. Easy and essential. No platform support is
+          needed beyond transactions.
+
+    M5 authority by exclusive capability grant
+       used: publicOutput (sound, captions), run machinery (external
+       provider), trade (Wallet for rewards and taxes), gate (driver).
+       -> DA-16 grants as already designed. The limit is grant
+          granularity (per capability, not per owner id: 3.01).
+
+    M6 bounded buffering with a per-obligation policy (N20)
+       Uses differ by obligation (9.01). A single policy for all streams
+       would be wrong.
+
+12.02. Reusable platform facilities vs domain-specific obligations
+
+    platform (generic, no domain knowledge):
+      N17 consumption and redelivery; N18 activation barrier; N19
+      provider incarnations; N20 bounded queues; N21 degraded mode; N22
+      gate incarnations; durable FIFO (A-19); correlation pass-through
+      (M2); feed lag reporting.
+    domain (cannot be generic):
+      classification of uncertain effects; acceptance definitions; what a
+      "turn", an "encounter", a "decision" or an "approval" is; whether
+      to re-ask, re-issue, stall or report; reconciliation decisions;
+      wording towards users.
+
+12.03. Where a weaker guarantee is preferable
+
+    - Memory and notifications: at-most-once with visible UNKNOWN. That
+      is preferable to any dedupe scheme: the supplied contracts cannot
+      support dedupe, so a scheme would only look exact.
+    - Minesweeper: STALL plus the user's /minesweeper, instead of
+      automatic recovery that could apply a move twice.
+    - Offers: "subject to availability" instead of a pseudo-reservation
+      that binds only cooperating Packs.
+    - Resolution: one global resolution per world turn instead of
+      partitioned conflict groups. Discovering "new interactions"
+      becomes trivial. The cost (serialized world turns) is acceptable at
+      this scale.
+    - Document revisions: "basis unverifiable" labels instead of
+      mandatory full re-extraction.
+
+12.04. Where a stronger guarantee is genuinely needed
+
+    - N17. Without a defined consumption point, a redelivered
+      battle.Continue would take a second turn.
+    - Release authority in family mode. A best-effort observer cannot
+      enforce "nothing beyond approval".
+    - Decision binding of submissions to the exact prepared content
+      (4.03).
+    - CANCEL_REQUESTED before cancellers (4.05). Otherwise a user's
+      cancellation can be silently undone.
+    - Single-transaction step advance (6.04).
+    - The completion guard in buddy.games (5.01). Otherwise a late result
+      is applied to a resumed game.
+
+
+===============================================================================
+13. PROSPECTIVE ARCHITECTURAL TEST CASES
+===============================================================================
+
+These are test specifications. None was implemented or executed.
+
+AT-S3-01  Lost withdraw response; automatic recovery FORBIDDEN
+  initial     bryn purse 40; offer o1 beer 5 at 3; game.fines may withdraw
+              15 from the same purse
+  inject      withdraw takes effect; transport error to the caller; fines
+              withdraws 15
+  observable  attempt UNKNOWN; balance 10; purchase PAYMENT_UNKNOWN;
+              PurchaseHeld event; player notice
+  forbidden   a second withdraw; take or deliver; a refund; PurchaseSettled;
+              quest progress; tax obligation
+  expected    the purchase stays held until resolvePayment; other
+              purchases proceed
+
+AT-S3-02  Unrelated work continues through a game ending
+  initial     game Application in battle; document Application extracting
+              D-881
+  inject      the player character dies (EndOfGame)
+  observable  game ENDED; battle entries no-op; quest CLOSED_BY_GAME_END;
+              lifecycle event
+  forbidden   any change to D-881 extraction progress or ordering; a Host
+              shutdown; a new quest offer after the end
+  expected    the document Application completes as if nothing happened
+
+AT-S3-03  Redelivered battle entry after an aborted unit
+  initial     battle B, turnNo 7, rook to act
+  inject      the runtime is lost after dice.roll returned, before the
+              commit
+  observable  after restart, battle.Continue is redelivered; rook acts
+              once; draws recorded once for turnNo 8
+  forbidden   two committed turns for rook; display of the lost roll
+  expected    a single turn with fresh draws
+
+AT-S3-04  Reminder cancel interrupted
+  initial     reminder R1 ARMED for 18:00
+  inject      cancel(R1): the canceller is called, then B-APP before the
+              status commit
+  observable  R1 CANCEL_REQUESTED -> CANCELLED on activation
+  forbidden   re-arming R1; a reminder turn at 18:00
+  expected    the user's cancellation stands
+
+AT-S3-05  NSFW verdict at a segment boundary
+  initial     R30 OPEN, family mode, g1 playing, released up to 60
+  inject      SF(g1) and V(NSFW, 110) queued in either order
+  observable  either g2 never submitted, or g2 submitted then aborted;
+              status CENSORED; notice
+  forbidden   any submission after the CENSORED commit; R31 suppressed or
+              R30 reopened by a later verdict
+  expected    DeliveryOutcome distinguishes played, partly played
+              (unknown extent) and suppressed
+
+AT-S3-06  Minesweeper interruption after interpretMove
+  initial     session PLAYING; run MS-R4 completed with "<reveal>2,2"
+  inject      B-APP after interpretMove returned, before our commit
+  observable  run ATTEMPTED; Reconcile -> STALLED; GameEnded unclassified
+              only if the move was terminal
+  forbidden   calling interpretMove again for MS-R4; counting a move;
+              counting a terminal status as a move
+  expected    the user resumes with /minesweeper; play continues from
+              Minesweeper's saved state
+
+AT-S3-07  Obsolete answer after restart
+  initial     Decision d (epoch 1, basis v1) pending
+  inject      B-APP; restore; reconciliation changed the player's view
+              (v2); an answer arrives with epoch 1
+  observable  d SUPERSEDED; new decision d' (epoch 1, basis v2) asked
+  forbidden   applying the epoch-1 answer to d'
+  expected    only an answer to d' resolves the encounter decision
+
+AT-S3-08  Stale planning basis
+  initial     T=30 ADVANCED, T=31 PLANNING_NPC
+  inject      a planner submits for T=31 with T=30's view digest
+  forbidden   acceptance of those intents
+  expected    rejected "stale planning basis"; the planner re-plans
+
+AT-S3-09  Changed result between approval and send
+  initial     X2 APPROVED [s1], pinned
+  inject      doc.summary computes s2 before publish
+  observable  the notification body sha equals the approved s1 content
+  forbidden   sending s2 content; sending without an approval
+  expected    if s1 is missing, X2 DECLINED; never a substitution
+
+AT-S3-10  Late result from an old model-server incarnation
+  initial     gate incarnation 8 with I7 admitted
+  inject      communication loss; incarnation 9 started; incarnation 8
+              later returns I7's result
+  observable  I7's caller Job failed "provider lost"; LateResultDiscarded
+              in the usage feed
+  forbidden   delivering I7's result to the caller; the gate resending I7
+  expected    the caller's own policy decides on a new request
+
+AT-S3-11  Storage failure after an effect
+  initial     purchase executing
+  inject      the commit after withdraw -> true fails
+  observable  run DEGRADED; UnrecordedOutcome; no take or deliver
+  forbidden   marking the withdraw as not performed; continuing the
+              exchange
+  expected    commit retried; on runtime loss -> PAYMENT_UNKNOWN path
+
+AT-S3-12  Optional observer removed while events are queued
+  initial     games.stats subscribed; 3 coalesced wakes queued
+  inject      the reconfiguration boundary removes games.stats
+  observable  wakes discarded "removed"; games.outcomes still published
+  forbidden   any pause or error in buddy.games or the assistant
+  expected    games continue normally
+
+AT-S3-13  Required validator missing (fail-closed)
+  initial     conversation profile bound to llm.external; validator
+              policy.confidential required
+  inject      policy.confidential fails to activate
+  forbidden   any Submitted event for llm.external
+  expected    run.submit Rejected; fallback to llm.local if configured
+
+
+===============================================================================
+14. CHANGE INVENTORY (Stage 3 only; earlier stages unchanged)
+===============================================================================
+
+    platform / Host
+      N17 consumption and redelivery of queue entries (clarifies N1)
+      N18 activation barrier; NotReady for capabilities during
+          activation
+      N19 provider incarnation notice
+      N20 bounded queues, per-kind overflow policy
+      N21 storage degradation mode; UnrecordedOutcome
+      N22 gate incarnations, late-result discard, SUSPECT on hang,
+          model-unavailable rejection
+      feed lag reporting; correlation pass-through of epoch and basis
+      route tokens for cross-process callbacks
+      component declarations (required/optional); reconfiguration
+      boundary
+    game.trade
+      pre-check before money; outcome classes (D10); unresolved-purchase
+      guard; PAYMENT_UNKNOWN, PurchaseHeld, resolvePayment, reconcile;
+      lifecycle reaction (offers STALE)
+    game.items
+      CraftPlan; craft recovery in on_activate
+    game.world
+      repair_move scanning all locations; requestEncounter,
+      pendingEncounter, admitEncounter; game.lifecycle feed;
+      game.status; gameId on payloads
+    game.battle
+      admission requires a PENDING encounter (D3); keyed draw-or-reuse;
+      incapacitated-actor check on input; STALLED on missing required
+      participant (made explicit)
+    game.quests
+      lifecycle reaction; FollowUp checks game status
+    buddy.mind
+      supersession policy; "I'll try to remember" wording; (optional)
+      correction memories
+    buddy.hearing
+      Listening record with sessions and gaps; reattachment on activation
+      and on N19; chunks from ended sessions
+    buddy.reminders
+      CANCEL_REQUESTED (D4); armEpoch; DUE_UNCERTAIN + Reconcile;
+      supersede a just-fired turn on cancel
+    run machinery (N12)
+      decision bound to the prepared digest; submission evidence links;
+      asynchronous retrieval observation records (only if retrieval
+      becomes asynchronous)
+    buddy.publicOutput
+      one public voice (D6); bounded candidate (D9); stall notice;
+      truncated flag; INTERRUPTED on activation
+    N13 streams
+      bounded by the request; overflow defined
+    buddy.games
+      session epochs; completion guard (D2); material-digest check;
+      ATTEMPTED checkpoint; Reconcile; one re-issue; unclassified ending
+    chess
+      direct stop operation stopNow
+    sim.world
+      GM closePhase; submit basis digest; apply basis re-check and
+      reconciliation; Decision record with epoch/basis (D5); single-
+      transaction advance; obligations list; optional step-effects
+      contract
+    doc.pages
+      release semantics; extractor identity in the basis (D8); STALE;
+      revision check on activation
+    doc consumers
+      QUARANTINED results
+    doc.export / results
+      pins; abort on missing approved content; explicit resend
+    llm.gate
+      SUSPECT; N22
+
+
+===============================================================================
+15. ALTERNATIVES FOR THE FREE REDESIGN (identified, NOT applied)
+===============================================================================
+
+    - Game-owned ledgers for goods and money (one authority, as in the
+      original SC-05). Atomic exchange would become possible. It
+      replaces Wallet and Inventory, so it is out of the constrained
+      stages.
+    - Operation ids and receipt queries in effectful providers (Wallet,
+      Inventory, Memory, Notification). This would remove most AMBIGUOUS
+      and UNKNOWN cases.
+    - Map with unit identity, ownership, transactions or versioned
+      cells. It would give atomic step publication, and absence would
+      never be observable.
+    - Partitioned resolution with explicit dependency discovery, for
+      large worlds where a global turn is too costly.
+    - Durable endpoints with provider-side buffering and replay (ASR,
+      alarms, UI answers), as a Host service.
+    - An Audio playback-position contract or a gapless append. Exact
+      audible prefixes and seamless streaming would follow.
+    - A UI caption retraction contract.
+    - Per-owner-id grants (capability attenuation), making reservations
+      and escrow enforceable.
+    - Process isolation for participants, making "cannot inspect" an
+      enforced property.
+    - A driver contract with cancellation, priorities and flow control.
+    - Provider-issued revision ids for documents.
+
+
+===============================================================================
+16. OPEN QUESTIONS
+===============================================================================
+
+    Q1  Is a durable FIFO queue (A-19) an acceptable platform cost? M3
+        relies on it heavily.
+    Q2  N17's "no automatic retry after a handler exception": should
+        kinds be able to declare themselves pure, so that retries are
+        safe?
+    Q3  Should the platform expose an owner query of its own queued
+        entries, instead of the FIFO Reconcile pattern?
+    Q4  Who fences remote providers (8.02)? Host operator procedure or a
+        platform capability?
+    Q5  Stage 1 Q1 (several commits per unit) remains central. Every
+        attempt record depends on it.
+    Q6  Should supersession rules (4.01) be configurable per Application
+        (single-speaker vs household)?
+    Q7  How long must results be pinned for exports (7.03), and who pays
+        the retention cost?
+    Q8  Can a declaration "Minesweeper stores state in Tertalis values
+        within the calling unit" ever be made for a supplied Pack, and by
+        whom (5.02)?
+    Q9  Should DEGRADED mode be per Application or per storage partition
+        (9.03)?
+
+
+===============================================================================
+17. HANDOFF
+===============================================================================
+
+17.01. To resume this lineage, read in order: 04-stress-tasks.txt; this
+file's sections 1-2 (carried promises, N17-N22, A-19..A-22); the
+per-case sections 3-9; the matrix (11); the change inventory (14).
+Stage 1 and Stage 2 files are the baseline and are unchanged.
+
+17.02. Finish barrier (AGENTS.md, as applicable)
+    - Changed files: one new file,
+      design/working/modularity-exploration-02/results/Opus55High/
+      03-stress-analysis.txt. Stage 1 and Stage 2 files unchanged
+      (verified byte-equal to integration 8d4258e).
+    - Tests: none run. Section 13 contains specifications only.
+    - Refs: read at Tertalis/Tertalis integration 8d4258e.
+    - Unresolved: sections 11 (UNR entries) and 16.
+    - No STATE, board, mail or implementation file changed. No other
+      lineage's material and no later stage document was read. This
+      lineage cannot push. The design owner commits the file.
+
+END OF STAGE 3 SUBMISSION (Opus55High)
