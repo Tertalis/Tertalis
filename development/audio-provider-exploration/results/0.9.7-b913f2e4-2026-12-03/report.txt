@@ -1,0 +1,232 @@
+AUDIO.CPP 0.9.7 / b913f2e4 - UPDATED BUILD CHARACTERIZATION
+==========================================================
+2026-12-03, approximately 20:27-20:33 Europe/Prague (19:27-19:33 UTC).
+Local research delivery, pending coordinator review; no platform acceptance.
+Original scope exercised: discovery, successful normal SSE, streaming and
+offline residency, and three real mid-stream disconnect/followup trials.
+Native request quiescence remains UNKNOWN. No production driver or later stage.
+
+SOURCE AND INSTALLED IDENTITY
+Repository: Tertalis/Tertalis, working branch audio-provider-exploration.
+Continuation assignment read from canonical integration at 9550f5d1;
+resume acknowledgement published there at 3645a946.
+Final executed experiment source: 89cd3e33 (full SHA and file hashes in JSON).
+First discovery and exploratory three-request streaming run use 2aedb2a8.
+No experiment source was edited during measured runs. Later delivery adds only
+documentation, examples, fixture and selected evidence. Initial results remain
+byte-for-byte unchanged at results/installed-build-2026-12-03/.
+
+Actual --version and /health agree:
+audio.cpp 0.9.7, git b913f2e4, git_date 2026-11-30.
+Release, MSVC 19.44.35230.0, Windows AMD64, CPU/CUDA backends.
+Executable SHA256:
+3f92570339d716a4d2ef9f442d2b6c73ec21188aa2e5ee3f79725faa78e348b8
+Model SHA256 (unchanged from initial campaign):
+92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6
+Qwen3-TTS-12Hz-1.7B-Base Q8_0 v2 GGUF, 2695186240 bytes.
+observations.json identity records sizes/hashes for executable, model, installed
+qwen3_tts spec and relevant CPU/CUDA/base DLLs. DLL/spec hashes changed since
+the initial campaign. Version and hash identify this installation; they do not
+prove a reproducible build from source. No source build or install was performed.
+Python 3.15.0b4, Windows11 build26200, psutil7.2.2, Ryzen9 9900X,
+CUDA device0 RTX5070Ti. No device change or other-service/model manipulation.
+
+CONFIGURATION AND REPRODUCTION
+Reuse the exact approved private WAV conversion/transcript retained from the
+initial campaign. No new conversion, playback or voice content publication.
+Old reference bytes were not independently hashed during that earlier run;
+reuse is established by the retained private configuration/file, not a historic
+reference digest. Same model hash, text, English language and seed123.
+All servers: isolated127.0.0.1/generated unused port, CUDA0, threads4,
+lazy_load=true, max_loaded_models=1, idle_unload_ms=0, ui=false,
+ui_management=false, log_request_body=false. One registered model:
+id=characterization-qwen3-base, family=qwen3_tts, task=tts.
+Streaming mode for normal SSE, streaming residency, cancellation and format
+probe; offline mode for the like-for-like offline residency comparison.
+No explicit load/session overrides; their runtime defaults changed with the
+installation. Discovery advertises grow/12 as streaming chunk defaults and seed
+as a supported request option. These are configuration observations, not proof
+that every advertised combination works. No performance-preset experiments.
+Sanitized harness config: artifacts/b913f2e4-config.example.json.
+Server config: artifacts/installed-server-config.example.json; substitute
+mode=streaming for streaming runs, preserving the other named settings.
+Short input: The little clock marks a quiet afternoon.
+Long input: the original config.example.json innocuous paragraph, unchanged.
+
+Commands from repository root, aliases replace machine-local absolute paths:
+<REPO_PYTHON> -X frozen_modules=off
+  development/audio-provider-exploration/experiments/characterize.py
+  <discovery|streaming|residency|cancellation> --config <PRIVATE_CONFIG_JSON>
+Server argv:
+<SERVER_EXE> --config <PRIVATE_SERVER_JSON> --host 127.0.0.1
+  --port <GENERATED_UNUSED_PORT> --no-ui --log
+Streaming: response_format=pcm, stream_format=sse, seed123, language=English,
+private voice_ref/reference_text. Offline comparison: residencyTransport=wav,
+response_format=wav, stream_format removed, same voice/text/settings.
+Management: POST /v1/tasks/unload_models with model_ids=[registered id].
+Discovery additionally probes POST /v1/models/unload with id=registered id;
+no new privilege was enabled. Other management/package operations not invoked.
+Deadlines unchanged: startup/request180s, followup60s, management30s,
+discovery management10s. No deadline was reached. README documents all bounds.
+
+DISCOVERY: THREE OWNED SERVER RUNS
+20261203T192750Z-discovery-32db2fb6 (source2aedb2a8)
+20261203T193321Z-discovery-721a9a14 (source89cd3e33)
+20261203T193322Z-discovery-a0077fe2 (source89cd3e33)
+All: health200 now includes version/git/git_date, agreeing with --version.
+OpenAPI remains404: no embedded contract can be retained; do not substitute
+current upstream main for this installation. The revision-pinned API guide also
+does not describe that newer endpoint. Schemas from actual parameter discovery
+are retained in structured observations instead.
+Model listing adds device=0 and configured=true, distinct from loaded=false.
+include_params=true returns19 declared request controls with names, types,
+defaults/bounds/enums/descriptions where present. include_session_options=true
+returns session_options={}. Startup registration does not establish execution.
+UI model-unload403, dynamic management disabled; selective task-unload200 with
+unloaded=[], not_found=[] for the known lazy/not-loaded model. Same access
+distinction as initial build. No /v1/models/load operation or privilege change.
+
+FORMAT EVIDENCE AND LIMITS
+SSE headers/events carry no sample-rate/channel fields. Do not silently use the
+old build's output format. A supporting WAV request on this SAME streaming-mode
+model returned metadata: 24000Hz, mono, uncompressed2-byte samples,67200 frames,
+134400 PCM bytes,2.8s. Embedded GGUF speech_tokenizer/config.json separately
+declares output_sample_rate=24000. This establishes the format interpretation
+used for this exact model/profile; the SSE wire itself is not self-describing.
+Supporting probe: 20261203T193142Z-format-check-9bde2946, imported
+IsolatedServer/runOfflineSpeech from committed89cd3e33; private config identical
+to streaming apart from this function's WAV response-format request.
+Its source/context metadata was written after the probe and is labeled as such;
+request timings, WAV metadata, cleanup and raw-log/observation digests are retained.
+The probe did not keep or publish waveform bytes. Mono frame validation was
+enabled only after establishing this format; unknown-channel runs are labeled.
+
+NORMAL SSE: THREE MEASURED SHORT REQUESTS
+20261203T193210Z-streaming-100a7e70, source89cd3e33.
+One first-in-server and two warm requests, identical explicit settings.
+All200 text/event-stream; charset=utf-8. Each: six deltas in audio field,
+valid base64 and full PCM16 frames,134400 PCM bytes/2.8s, speech.audio.done,
+[DONE], clean EOF, no error/partial frame. Native timing is nested under timing.
+
+position      first audio ms   full client ms    client RTF   native ttft_ms
+first            2516.897         2939.229        1.049725       1048.94
+warm               47.232          444.668        0.158810         23.3922
+warm               24.796          419.746        0.149909         22.4957
+
+Per-delta bytes/gaps and send/header/terminal/close timestamps are in JSON.
+Event receipt time is a client read-batch time, not an audio-generation clock.
+Native ttft_ms has a different start boundary; do not subtract it from client
+latency as if it were the same measurement. Client RTF includes connect/send,
+lazy load, receive and close; it is not native inference-only RTF.
+An earlier source2aedb2a8 exploratory run,20261203T192814Z-streaming-bcd2667d,
+also completed three requests. It lacked nested timing and had unknown channels,
+so it is retained separately and is not the measured timing/format cohort.
+Small shape fixture under artifacts substitutes synthetic audio/timing and is
+explicitly labeled; it contains no captured speech payload.
+
+RESIDENCY: THREE CYCLES AND FINAL RELOAD FOR EACH TRANSPORT
+Streaming:20261203T193215Z-residency-62b0cf78.
+Offline WAV:20261203T193244Z-residency-32ad960e.
+Both source89cd3e33, separate owned servers, seven successful requests each.
+Each cycle: first/reload -> loaded=true, repeat -> loaded=true,
+selective task unload200/unloaded=[id]/not_found=[] -> loaded=false.
+Final request after third unload succeeds -> loaded=true. Registration remains.
+All short responses134400 PCM bytes/2.8s; offline WAV confirms24000Hz/mono/PCM16.
+
+request          streaming full ms  streaming first ms  offline WAV full ms
+cycle0 first         2906.788            2475.172             2905.130
+cycle0 repeat         436.875              37.953              399.808
+cycle1 reload        2660.969            2240.548             2610.115
+cycle1 repeat         418.362              24.125              390.621
+cycle2 reload        2681.998            2227.063             2606.632
+cycle2 repeat         417.116              24.651              407.266
+final reload         2655.882            2227.247             2609.453
+
+Streaming22 RSS/GPU sample windows; RSS22671360..4970987520 bytes,
+device used VRAM5860..8542MiB. Offline22 windows; RSS22818816..4944609280,
+device used VRAM5871..9404MiB. Samples have independent host-monotonic start/end
+windows, nominal0.5s plus CLI overhead. Other existing GPU allocation is present.
+These are physical observations, not attribution, reservation, proof of model
+ownership, immediate deallocation, or native request quiescence. Loaded flags,
+selective unload acknowledgments and later execution are separate facts.
+
+CANCELLATION: BASELINE PLUS THREE REAL DISCONNECT/FOLLOWUP TRIALS
+20261203T193258Z-cancellation-6318b38d, source89cd3e33.
+Uncancelled long baseline:22 deltas,871680 PCM bytes/18.16s audio;
+first audio2522.385ms, full client5023.200ms, both terminal markers/clean EOF.
+Each abort trial used the same long input, closed at the third delivered delta:
+26880 PCM bytes/0.56s received, no done marker, no already-received terminal in
+the same read batch. Baseline22 versus aborted3 deltas and early warm boundary
+support plausibly ongoing generation; they do not prove exact native progress.
+
+trial    abort boundary ms  response/socket close after abort ms  reader return ms
+0             114.340                    0.0629                         0.2257
+1             125.109                    0.0668                         0.2843
+2             124.510                    0.0599                         0.3022
+
+Socket shutdown returned; HTTP reader/file reference closed; raw descriptor
+closed=true; synchronous reader returned. Per-abort disposition remains unknown
+because no native terminal/acknowledgment was obtained. No aborted-input replay.
+Three planned short followups completed with normal terminal/EOF:
+full client526.861,528.864,523.390ms; first audio129.045,126.301,124.089ms.
+Health/model queries after each succeeded. No post-cancel unload was needed;
+this assignment allowed subsequent request OR bounded unload as the probe.
+Owned server log contains three socket-send errors and failed error-response
+sends. These demonstrate server-side transport failures, not a request-specific
+termination acknowledgement. Followup success, logs and GPU observations do not
+establish specific-request native termination or resource quiescence.
+No pre-header cancellation, simultaneously connected request experiment,
+multi-model/coexistence/parallel-runtime test or playback effect was introduced.
+
+COMPARISON WITH THE PRESERVED INITIAL CAMPAIGN
+item                         initial ac16661d          updated b913f2e4
+version                      0.8.2-audio8-perf-hotfix  0.9.7
+health build identity        absent                   present
+OpenAPI                      404                      404
+params query                 no added fields          19 controls advertised
+streaming-mode short SSE     3/3 offline-only errors  6/6 completed incl3 exploratory
+actual disconnect trials     0 (baseline blocked)     3/3 local close + followup
+offline WAV cycles/reload    3 cycles + final         3 cycles + final
+offline short audio          2.96s                    2.8s
+offline full first/reload    3.579-3.966s              2.607-2.905s
+offline full warm            0.478-0.484s              0.391-0.407s
+streaming first-audio        unavailable              measured separately above
+native request quiescence    unknown                  unknown
+Do not compare old offline total latency with new first-audio latency.
+Same model hash/settings/reference do not isolate performance causality: binary,
+backend DLLs, external model spec, runtime defaults, OS caches and ambient device
+activity changed. Even output duration changed; no byte determinism or listening
+quality was tested. "First" is in-server cold, never an OS/disk-cache guarantee.
+
+CHECKS, RETENTION AND CLEANUP
+26 synthetic tests pass under repository Python3.15.0b4 (4.40s).
+Ruff Q000 plus E4/E7/E9/F, format --check --target-version py314, ty experiments,
+CLI --help and git diff --check pass. No fallback executable at repository's
+documented fallback314 location or Python launcher on PATH; no installation
+attempted and no3.14 run claimed. No platform suite or upstream tests executed.
+Focused changes: retain finite nested native timing; known-channel PCM frame
+validation; detect already-buffered terminal at cancellation; explicitly release
+HTTP response's socket-file reference. A synthetic test exposed that raw
+socket.close alone leaves the HTTP file reference alive; corrected and retested.
+Tests cover nested private-field omission and buffered-terminal false positives.
+
+Nine owned experiment/support servers; all exited, all log readers terminated.
+Windows exit1 is intentional exact-process termination, not a reported crash.
+28 synthesis requests total:25 complete responses and3 deliberate aborts.
+Primary measured requests:24 (21 complete/3 aborted); exploratory/support:4.
+The nine selected run records retain bounded non-audio observations, metadata,
+API-discovered option schemas, native numbers, telemetry and private raw digests.
+No voice audio/transcript, generated audio, credentials, personal absolute paths
+or raw server logs published. Model path aliased; private config digests omitted.
+Raw local evidence remains ignored in local/ for this review, with no hosted
+availability guarantee. Initial report/observations were not rewritten.
+
+NEXT ACTOR AND LIMITS
+Design coordinator reviews this delivery and independently triangulates upstream
+tests/source, especially native cancellation semantics and format availability.
+No further experiments or production implementation automatically authorized.
+No provider guarantees are established by these local repetitions.
+Revision-pinned documentation consulted narrowly for orientation (not upstream
+test execution or a full audit):
+https://raw.githubusercontent.com/0xShug0/audio.cpp/b913f2e4/app/server/api.md
+https://raw.githubusercontent.com/0xShug0/audio.cpp/b913f2e4/docs/models/qwen3_tts.md

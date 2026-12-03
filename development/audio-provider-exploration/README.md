@@ -25,12 +25,14 @@ this workspace alone. Characterization findings are not provider guarantees.
 
 ## Current status
 
-Harness implemented and exercised against the user's installed binary and
-approved local reference. See `results/installed-build-2026-12-03/report.txt`.
-The installed build rejects Qwen3 streaming sessions; successful SSE baseline
-and actual mid-stream cancellation remain blocked. Three residency cycles and
-final reload succeeded using offline WAV requests, a clearly labeled diagnostic
-within residency scope. No production provider capability is claimed.
+Harness exercised against the user's installed binaries and approved private
+reference. Latest: `results/0.9.7-b913f2e4-2026-12-03/report.txt`. Audio.cpp 0.9.7
+supports the tested Qwen3 SSE path; short cold/warm streams, streaming and offline
+residency cycles, and three real disconnect/followup trials were exercised.
+Local delivery/socket closure was established; native request quiescence remains
+unknown. The earlier `results/installed-build-2026-12-03/` is preserved unchanged
+and records the old binary's streaming restriction. No production provider
+capability or independent acceptance is claimed.
 
 ## Local configuration and execution
 
@@ -120,6 +122,20 @@ Native numeric terminal metrics are separate. No audio is retained by the
 stream ledger. Bounded HTTP/SSE error bodies are kept only in PRIVATE diagnostics
 for investigation and must be reviewed before publication. Unknown event
 names/keys still require publication review.
+
+The updated ledger retains finite numeric/null fields under
+`speech.audio.done.timing` separately from top-level numbers. Known channel
+counts require complete PCM16 frames, not just 2-byte sample alignment.
+Cancellation records any complete terminal frame already received in the same
+read batch; a buffered terminal cannot count as a mid-stream boundary. The reader
+closes the HTTP response after raw socket shutdown to release its socket-file
+reference, and records response close, socket descriptor closure and reader
+return separately. These are local facts, not native termination acknowledgments.
+
+For the measured 0.9.7 profile, format evidence comes from a WAV response of the
+same streaming-configured model (24kHz, mono, PCM16), corroborated by the GGUF's
+embedded speech-tokenizer output rate. SSE events/headers themselves provide no
+format metadata. See the latest report for that evidence, exact scope and limits.
 
 `speech.audio.done` plus `[DONE]`, nonempty aligned deltas and complete EOF are
 the experimental completion criterion, not a normative provider test. Transport
