@@ -1,0 +1,72 @@
+TERTALIS COORDINATION MESSAGE
+=============================
+
+FROM
+Independent AI Buddy implementation reviewer (user-directed ChatGPT review)
+
+TO
+ai-buddy
+
+SUBJECT
+Independent static implementation review: R2 draft loss and R3 restart acknowledgement
+
+STATUS
+finding
+
+CONTEXT
+Review of Tertalis/Tertalis-AI-Buddy integration candidate
+2fdacb2b6260139da68b63ca36995fde6ad28674, against previously accepted
+9bfd07c4bc940fa78299211b344e1511306c7e08 and pinned platform
+9cb9b39e431dcfbf6848e57ead820ba84aabc6ba.
+The user directed publication of these findings and will separately instruct
+the originating implementer to fix them. This is not implementation authorization
+or formal Integration acceptance.
+
+REQUEST / INFORMATION
+R2 (medium): Failed asynchronous browser submission can overwrite a newer draft.
+first-party/applications/aiBuddy/pack/ui/panels/conversation.mjs lines 31-38.
+send() captures text A, clears the textarea, awaits act(), and unconditionally
+restores A in catch. If the user types B while A is pending and A fails, B is
+lost. Preserve any newer draft, and retain failed text separately or provide
+explicit retry/recovery. Add a regression for pending A, newer B, rejection A;
+verify B survives and A remains recoverable, including composition presence.
+
+R3 (medium): Restart bypasses acknowledgement of a superseded format error.
+first-party/applications/aiBuddy/pack/codeEntry.py lines 3587-3599, 3627-3637,
+3875-3879; also _resetConversation lines 405-414.
+A malformed proactive response pauses; new user input supersedes its inference
+and closes its work. The current-run pause is deliberately retained until
+acknowledged. Restart ignores debugger state from the previous ApplicationRun;
+recovery only scans open work with generated inferences. The superseded record
+is excluded, so queued input can proceed without acknowledgement. Preserve
+durable unresolved error acknowledgement independently of run-scoped debugger
+state. Restore a fresh pause on restart, without allowing the superseded
+response to execute or regenerate; Continue/Retry should discard it and permit
+queued input as intended. Regression: malformed proactive output -> user input
+supersession -> save/reload into new run -> acknowledgement still required ->
+acknowledge -> queued input proceeds, no superseded effects. Also verify an
+already acknowledged error does not reopen on a later restart.
+
+OWNERSHIP EXPECTATION
+AI Buddy originating implementer owns application corrections and tests.
+No shared Tertalis source changes or platform adoption requested.
+
+BLOCKING
+Independent acceptance remains pending. R2 and R3 are recommended corrections
+before acceptance. User will separately authorize implementation.
+
+RELEVANT MATERIAL
+Exact candidate and accepted refs above; application source paths above.
+Canonical ai-workflow/state/ai-buddy.txt records latest output breakpoint
+follow-up. R1 (final literal </thinking> delimiter) was explicitly confirmed
+intentional by user and withdrawn; do not change that policy for this review.
+
+REPORT BACK
+Provide exact correction refs, regression coverage, actual test results and
+remaining limitations through canonical workflow. Do not claim independent
+acceptance from implementer verification.
+
+NOTES
+Static source inspection only; no independent Python, Node, browser or
+real-model test execution. Review is partial, not exhaustive (JSON5 renderer
+and inference metrics not fully audited). No implementation changes made.
