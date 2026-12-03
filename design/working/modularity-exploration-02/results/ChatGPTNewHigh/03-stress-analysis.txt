@@ -1,0 +1,660 @@
+===============================================================================
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2 - STAGE 3
+===============================================================================
+
+Status: INCOMPLETE WRITE - NON-AUTHORITATIVE CONSTRAINED EXPLORATION
+Analyzer: ChatGPTNewHigh
+Date: 2026-12-03
+Repository: Tertalis/Tertalis, integration
+Read basis: 0c4db302e4ae9f5cf2ec7964c01e45e2c8d9dd7c
+
+Purpose:
+--------
+Stress the actual Stage 1 and Stage 2 designs under independent progress,
+interruption, lost evidence and contention. Each numbered case is a separate
+experiment unless explicitly linked. Do not repair the baseline before
+testing it. A negative result is an outcome of the investigation.
+
+Sources (exact blobs):
+file: design/working/modularity-exploration-02/00-assignment.txt
+9cab0d2d7518e5ed688d80675223cc061583d110
+file: design/working/modularity-exploration-02/01-existing-packs.txt
+c5d93077293a1af413d3ac419015dc065b4438e4
+file: design/working/modularity-exploration-02/02-core-tasks.txt
+c321db8f30b562c44852ed65b1138b3fba13cc25
+file: design/working/modularity-exploration-02/03-extension-tasks.txt
+4ff745dd746999a7c33eb2032bfb591160d70bc2
+file: design/working/modularity-exploration-02/04-stress-tasks.txt
+7efc5d000d26701473757f14f095533c8c1c4135 (draft 2)
+file: design/working/processing-orchestration-scenarios-01-ChatGPTNewHigh.txt
+f79661c31e4e58d901a6d4c6a3d022a7dfd2e069
+file: design/working/modularity-exploration-02/results/ChatGPTNewHigh/01-core-implementation.txt
+e2e12deec2d6cf7ae1510536f62fd24b151f92a5 (3619 lines)
+Stage 1 commit: 0b0ef18cf191f11188723aef4a62ee807f41d5b2
+file: design/working/modularity-exploration-02/results/ChatGPTNewHigh/02-extension-implementation.txt
+749d5a3cc78230e9f00cf2dbaef648710e210453 (3005 lines)
+Stage 2 commit: 283ec5007c57a8be51e7f0d5b7e959c40fd4fd62
+
+Notation:
+---------
+[S1], [S2] actual prior submission mechanism (hypothetical runtime).
+[ORIG] Initial analysis, not proof exercised in constrained stages.
+[GIVEN] Fixed supplied behavior.
+[AS-IS] Consequence of earlier pseudocode without amendment.
+[CHANGE] New explicit Stage 3 design amendment, never attributed to S1/S2.
+[ASSUME] Conditional prerequisite; failure of assumption reported.
+[LIMIT] Missing guarantee, incompatible contract or unresolved case.
+[TRACE] Representative event order, not actual execution.
+[TEST] Prospective Architectural Test, not run.
+All new syntax is creator-facing pseudocode, not installed Tertalis APIs.
+Use S1 01.02 Step/attemptOnce, 01.03 handle bridge, 01.04 Job observation,
+01.05 queue and S2 01.02 AcceptedFeed where explicitly applicable.
+References S1/S2 section numbers refer to own submissions, not task numbers.
+No supplied Pack interface changed. No free redesign.
+
+===============================================================================
+01. STRESS METHOD AND RECOVERY BOUNDARIES
+===============================================================================
+
+01.01. Baseline, pressure and claims
+-----------------------------------
+Original analysis separated material, progression, authority, consistency,
+observation/obligations and temporal graphs. Chose L/O as leading direction
+(small authority kernel with owner programs and owner-centered durable
+operations/obligations); bounded G for participation, no E replacement of
+existing providers. S1 exercised concrete owner coordinators and additions:
+object/callable mediation, typed queue/work binding, effect attempt
+records, shared result-demand broker, host admission, domain authority
+agreements, outcome connection selection. S2 added typed accepted feeds,
+pure selected rule proposals, consent/recipe contracts, contribution and
+actual submission gates, scoped game binding, stream and public release
+gate, weather basis, derived read/export authorization and Host selector
+and usage projection. It also exposed Mine accepted-outcome gap.
+
+These are not a single general engine that can restore every activity.
+Both stages rely on owner conditional acceptance, scoped mediation, and
+in specified cases durable recording before irreversible work. They do
+not implement durability, distributed atomicity, universal deduplication
+or transport fencing. A record schema is not proof of durable storage.
+In particular, S1 simple newExchange() per merchant.buy() has no
+request retry identity; S1/S2 no stable Map Unit rebind, no persistent
+Mine move/continuation receipt, no mandatory hot replacement contract,
+no proof of model stop on transport loss. S2 pure rules and accepted
+observers have different roles. Stage 3 will keep these limits.
+
+01.02. Evidence at interruption (shared interpretation)
+---------------------------------------------------------
+Use orthogonal facts rather than a single status "failed":
+
+    O = domain operation/undertaking identity, owner, basis
+    A = physical attempt identity, provider incarnation, description
+    R = observed outcome of A (if actually obtained)
+    D = authoritative domain disposition (if confirmed)
+    L = live relationship (handle/registration/consumer generation)
+    C = resource claim/cleanup evidence
+    N = delivery obligation with recipient and exact evidence identity
+
+For ordinary synchronous calculation, many of these need no durable
+record. A chosen durable effect profile must store sufficient identity,
+exact arguments/basis, admission and relevant dependencies before
+entering the effect. Use S1 01.02 state machine, not transaction held
+across a provider or user wait. Distinguish:
+    intended and definitely not admitted -> can decline or admit anew
+    admitted but definite non-entry evidence -> reconsider under owner
+    admitted, entry uncertain -> unknown, not "not performed"
+    observed known provider result -> actual effect per contract
+    authoritative local acceptance -> query exact receipt if retained
+    due notification/continuation -> new separately admitted action
+    physical execution stop unknown -> claim remains fenced
+
+An observed outcome can be in volatile memory while promised durable
+evidence is lost. A caller not seeing acceptance differs from no
+acceptance. [ASSUME] where a scenario says owner records survive, the
+last confirmed durable snapshot is actually accessible, revisions and
+receipt IDs preserved. Do not infer this from process restart. A failed
+local commit whose disposition is unknown requires readback of its exact
+operation receipt, not blind duplicate commit. If persistence unavailable,
+stop dependent effect admission and mark attention. No fake durability.
+
+    [S1 interpretation] recoverStep(s,observedLocalEvidence):
+        if exactAcceptedReceiptAvailable(s.operationId):
+            return useReceiptWithoutReexecuting(s)
+        if knownDurableObserved(s.attemptId):
+            return ownerRevalidateAndContinueFrom(s.observedValue)
+        if provenNotEntered(s):
+            return ownerDecideNewAdmission(s)
+        if s.state in ["admitted","unknown"]:
+            return attention(s,"effect outcome unknown")
+        return ownerDecideWhetherIntentStillWanted(s)
+
+This is a decision tree, not an oracle implementing the difficult
+part. Exact accepted receipt must be from the authority; traces,
+current balance, or same text alone not proof. For uncommitted pure
+computation a fresh attempt is often fine; if random provider consumed
+state, re-draw explicit new observation, not replay. For opaque external
+writes, new compensating attempt needs independent authority and known
+amount or deliberate operator decision under uncertainty. It may fail.
+
+Recovery scopes:
+- Activity lost: App/Host and selected provider remain; live exact
+  handles may still be accessible to authorized owner. Do not assume
+  new activity inherits them.
+- App Run lost: new Run/generation, own durable logical records may
+  restore, old endpoint grants and native handles not portable.
+  Providers may still execute. Host retains claims if Host survived.
+- Provider restart: new incarnation; interface compatibility not state
+  or handle continuity. Old result may be lost, or arrive via old
+  transport; exact correlation and authority needed.
+- Host lost: no automatic proof provider stopped, durable record and
+  external supervision required for safe new physical claims. New
+  Host does not take ownership by timeout.
+- Transport loss: provider may be alive; receipt of message differs
+  from execution, response, local accept. Don't repeat mutation on
+  retry of communication.
+- Deliberate close/reconfigure: owner can revoke applicability and
+  future grants; existing admitted effects may still occur; cleanup
+  owned separately. Not global cancellation.
+
+Record which policy decides continuation (owner, selected required
+participant, Host/operator, not platform guessing business meaning).
+Only examples that need replay use exact retained evidence; other
+examples may deliberately degrade coverage or abandon unaccepted work.
+Independent safe work can continue only if separate mutation scope,
+resource and storage prerequisites actually available. A shared
+blocked provider/worker can prevent progress despite logical separation.
+
+===============================================================================
+02. TASK A - TRADE, CRAFTING AND BATTLE UNDER STRESS
+===============================================================================
+
+02.01. Contention for the last items
+------------------------------------
+S1 02.02 merchant.offer reads available, quote max and price version.
+Nonbinding, no reservation; ordinary cooperative writer assumption
+explicitly fails in this task. S2 03.02 adds frozen tax terms, not stock
+or funds locks. S1 Game-owned normal mutation lane serializes only
+participating owner work. Third Inventory consumer can use inventory.get
+and mutate if granted; Trading's lock doesn't bind it.
+
+[TRACE] Separate untaxed fixture, beer price3, stock5, A/B funds25,
+both have capacity5, independent X has legitimate Inventory grant:
+    point       seller beer   A funds  B funds   A/B received
+    quote A/B        5            25       25        0/0
+    X removes 1      4            25       25        0/0
+    A withdraw15     4            10       25        0/0
+    A remove4        0            10       25        0/0
+    A add4           0            10       25        4/0
+    credit12/refund3 0            13       25        4/0
+    B admission      0            13       25        4/0
+A accepted partial if all credits/returns known and consent allows;
+B may decline zero stock on fresh observation before withdraw. If B
+had already withdrawn15 and then remove returns0, refund15 (new
+operation, possible failure) not full purchase. Nothing ensures A's
+displayed max5 stable. If A strictly demands5 or none, reject
+unsupported atomic terms before entry. S1 does not protect strict terms.
+
+Other interleavings:
+- B balance25 at quote, another authorized spend20 before withdraw15:
+  wallet.withdraw false, no stock mutation. If tax max17, check actual
+  wallet total including tax, not just goods price. getBalance useful
+  advisory, not authorization.
+- A has weight capacity at quote, X adds other goods before A's add:
+  actual add2, return unsold and refund excess as in 02.02 below. No
+  supplied remaining-capacity reservation. Current weight not capacity.
+- Price revision changed: reject/reoffer before effect as S1. Tax
+  version mismatch requires new consent if changed. Partial allowed
+  max price/quantity not arbitrary price or extra charge.
+
+S1 code creates newExchange per invocation; repeating merchant.buy
+with same consent after delay could create another op. S2 feed dedup
+does not dedup purchase admission. [CHANGE S3-01] TradeCraft adds
+caller-issued stable logical request key, scoped to buyer, exact quote
+and consent. A quote not necessarily single use in S1; choose now
+single purchase intent per request key (new quote or new request for
+deliberate additional purchase). Domain owner admission lock, not
+Inventory lock; check actual current observations to reduce failed
+work. No provider idempotency key invented.
+
+    [CHANGE] merchant.buy(requestId,consent):
+        key=(authorizedBuyer(ctx),requestId)
+        existing=ownExchangeByKey(key)
+        if existing:
+            require exactSameConsent(existing,consent)
+            return statusOrReceipt(existing)
+        require currentPriceAndChargeTerms(consent)
+        require consent.allowPartial and authorizedOffer(consent)
+        # serialize this creation in TradeCraft lane
+        acceptOwn({key:newExchange(consent,state="intended")})
+        post("trade.admit",key)
+        return acceptedIntentReceipt(key)
+    def admit(key):
+        op=readOwn(key)
+        if op.phase!="intended": return statusOrReceipt(op)
+        if not currentPriceAndChargeTerms(op.consent):
+            return declineAndRecord(op,"reoffer")
+        if stock(seller,op.item)==0:
+            return declineAndRecord(op,"no-stock-observed")
+        # observation not guarantee; actual calls determine quantity
+        # use S1 Step durable admit and S2 taxed/untaxed saga.
+        advanceFirstStep(op)
+
+A caller retry same key receives pending/accepted/attention, not second
+withdrawal. Same key different args reject. If local key mapping lost
+after crash, guarantee lost; required profile persists identity before
+effects, otherwise decline. Retain tombstone or expire key explicitly
+with "unknown/expired", never treat ambiguous old retry as new.
+No automatic stable offer. To enforce exclusive writer routing,
+composition must withhold direct Inventory/Wallet mutation grants for
+these owner IDs from other Packs and have provider/adapter actually
+check per-object/member scopes. If grants only capability-wide or
+native pointers bypass, not enforceable. Even exclusive routing no
+atomic transfer or reservation. Domain choice allow third writer and
+partial settlement; stronger conservation guarantee needs incompatible
+provider contract change (reservations/common ledger) outside this
+constrained exercise. Creator code cost: own request record, validation,
+partial settlement, not generalized global lock.
+
+02.02. Partial exchange, failed compensation and uncertain withdrawal
+----------------------------------------------------------------------
+Use S1 saga and S2 Tax, Quest. Buyer consents5 at3 +10% ceil tax,
+max total17, initial wallet25, seller stock5. Known calls:
+    withdraw A17 true                 A balance8
+    seller.remove(beer,5) ->5         seller stock0
+    buyer.add(beer,5) ->2             A stock2
+    seller.add(beer,3) ->1            seller stock1 (capacity changed)
+    seller credit6 ->true             seller balance+6
+    treasury deposit1 ->false         known not credited
+    refund10 ->true                   A balance18
+    final local unsettled receipt
+Goods 5 removed -2 delivered -1 restored =2 missing. Known buyer
+net7 =6 goods +1 withheld tax; tax calculated1, tax obligation1,
+tax actually credited0. A has2 actual beer, can consume externally if
+granted. Merchant received6, not all lost stock restored. Tax obligation
+not permission for Treasury to withdraw buyer again. Known unpaid
+balance due to treasury recorded against TradeCraft settlement; no
+fake escrow cash provider. If refund rejected, A balance8, refundDue10;
+do not call 10 again until exact known false, new authorized attempt.
+If deposit response lost, treasury status unknown, not known false.
+No refund based on guessed delivery, no unsupported negative wallet
+amount. Compensation a new mutation: can restore known missing2 by
+seller.add if space, may be partial; cannot promise conservation
+through intermediate state. Reversal of delivered2 would require
+buyer.remove actual quantity, perhaps already consumed. Do not
+silently turn compensation into atomic abort.
+
+    [S1/S2] onKnownStep(op,stepId,result):
+        require exactAdmittedAttempt
+        acceptOwn(observedResult(op,stepId,result))
+        # known partial values only; calculate next dependency
+        post("trade.advance",op.id)
+    [CHANGE] resolveKnownObligation(opId,obligationId,authorization):
+        op=ownExchange(opId); g=exactOutstandingKnownGap(op,...)
+        require grantedReconciliation(authorization,g)
+        require noUnknownAttemptForSameGap(g)
+        # caller chooses authorized new settlement, not replay.
+        if g.kind=="missingGoods":
+            z=step(newAttempt,"restore",seller.add(op.item,g.remaining))
+            acceptOwn(g.with(remaining=g.remaining-z))
+        if g.kind=="treasuryDue":
+            z=step(newAttempt,"pay-tax",wallet.deposit(g.owner,g.amount))
+            if z: acceptOwn(g.with(remaining=0))
+        # failure retains gap, unknown stops automatic processing
+        if allKnownGapsZero and allRequiredEffectsKnown:
+            publishFinalSettledReceiptOnce(op)
+        else: return unsettledOrAttention(op)
+
+The envelope already exists; new explicit reconciliation admission
+policy and identity extend S1 obligation description. Quest uses only
+S2 PurchaseAccepted after full/legitimate settled partial, never interim
+physical add or withdrawal. Exactly one final accepted receipt per op;
+later compensation can settle obligation but not erase historical loss.
+If permanent unresolved, no quest credit under chosen S2 policy. Skill
+unaffected. Optional Quest may record separate observation if granted,
+not objective completion.
+
+Uncertain execution (experimenter knows withdraw true, caller doesn't):
+    A initial25; request17 admitted A1 durably.
+    provider debits17 ->8; response lost.
+    another valid withdrawal of same amount could instead explain
+    observed8 (choose initial funds sufficient for concurrent example,
+    e.g. 50 ->33 or 16 depending other spend).
+    On restart only admitted A1 and wallet snapshot, no operation receipt.
+Two worlds can produce identical observable current balance: A1 true
+and other withdrawal did not occur vs A1 not entered and other withdrawal
+true. Additional deposits can make any net observation ambiguous.
+Even if initial balance known, no provider operation ID, query or ledger.
+Do not infer from exact delta or absence of other recorded calls.
+S1 step Unknown branch stops before inventory remove; no extra withdraw,
+no refund17 (could mint money), no tax payment, no Quest. Caller sees
+"withdrawal outcome unknown", known intent and last observed balance
+explicitly separate. Manual reconciliation may choose compensation as
+a new authorized risk decision with external evidence, not establish
+historical truth from unsupported API. If same exact live provider
+result actually arrives later, accept observed under exact attempt,
+then owner revalidates consent/applicability before deciding continue
+or compensate, not auto restart. Retain obligation even if game ends.
+
+Can unrelated trades continue? S1 global Game assumption ordinary lane;
+attention need not freeze whole App if scopes not coupled. [CHANGE]
+domain quarantine affected exchange and relevant buyer/seller funds/
+stock for TradeCraft's own new requests if unsettled risks overlap;
+deny dependent purchases until explicit reconciliation, allow unrelated
+owner IDs, background UI, document jobs. Does not stop third direct
+Inventory consumer. If economy requires global conservation, stronger
+freeze of all writers under real authority or incompatible provider
+transaction. No guarantee given contract. This is safe degradation,
+not recovery by reconstructing lost effect.
+
+02.03. Crafting with changing inputs
+-------------------------------------
+S1 02.03 craft.makeKit one operation consumes2 linen produces1 aid;
+S2 03.03 selected efficient recipe consumes1 if entitlement accepted.
+This case chooses basic twice, not atomic batch. Request four linen
+at plan, X consumes1 -> actual3. A plan for two is not stock reserve.
+Offer partial batch or reject if caller demanded all-or-nothing.
+Fresh read3 before first operation: at most one basic kit feasible
+now, still advisory. If plan still wants two, make separate attempts
+and stop on failure. After actual remove2 -> linen1, output add0
+capacity. Even though aid weighs less than two linen in fixture,
+another consumer may fill weight after removal, or provider rejects;
+no capacity guarantee. Try restore2 -> actual1 (illustrative) gives
+linen2, missing1 known, kit0. If restore0, linen1 missing2.
+No successful CraftAccepted, no skill point or quest craft credit.
+
+    [CHANGE] craftBatch(id,recipeId,requested,requestId):
+        require authorizedPartialBatch(requested)
+        record stable batch intent/child request IDs before mutation
+        for ordinal in range(requested):
+            if knownChildReceipt(ordinal): useItWithoutRepeating()
+            elif childAdmittedUnknown(ordinal):
+                return attention(batch,"uncertain child")
+            else:
+                r=craft(id,recipeId,childId(requestId,ordinal))
+                # S2 entitlement and actual consume/add/restore
+                if r.status!="crafted":
+                    return settleBatchKnownPartialOrAttention(r)
+        return aggregateKnownAcceptedChildReceipts()
+
+Loop illustrative short owner resumptions, not one transaction.
+S2 craft(requestId) uses op but did not explicitly specify collision/
+retry mapping; S3-01 adds exact id+recipe+actor binding for craft,
+not provider dedup. Revalidate each before admission. Batch may
+report crafted1 of2 if first actual production success and second
+stock unavailable. Receipt count actual produced quantity not
+requested. If first output fails no second automatic craft after
+unsettled missing material. Distinguish:
+    rejected plan -> no provider call, safe replan
+    consume known, output not entered -> missing inputs authoritative;
+        if still wanted, exact known resume output once after new
+        admission/recipe basis, or separately restore known inputs
+    consume admitted outcome unknown -> cannot assume removal happened;
+        no output or compensation until reconciliation
+    output admitted unknown -> may have produced kit, do not add again
+    output success known, local craft accept lost -> query exact receipt
+        or finish same known op; no second kit
+If consumption known before crash but new actor basis no longer valid,
+choose known compensation not pretend previous plan rejected without
+effects. If no stable inventory identity on restore, cannot establish
+correct target; require reacquire by ownerId (given inventory.get) and
+provider state continuity, else attention. S2 recipe entitlement
+monotonic by skill record, compatible provider absence no efficient
+recipe before admission. Pending admitted recipe uses frozen terms if
+valid selected policy, not quietly switch to basic. Skill/Quest optional
+and independent; can receive same actual CraftAccepted receipt later
+under retained feed, unavailable feed coverage gap if lost.
+
+02.04. Movement and deferred encounters
+---------------------------------------
+S1 02.04 Movement uses actual src.units.remove, dst.units.append,
+verify locate. It explicitly admits absence visible and no Map CAS.
+Ordinary move code did not itself wrap each call in persisted Step
+(S1 D 05.06 did). [CHANGE S3-02] use same S1 envelope for A movement
+where recovery required; no atomic move. Need actual stable run Unit
+identity (S1 assumption), actual observed membership, domain grant.
+
+    def moveStart(id,u,dst):
+        require Game.liveGeneration and cooperativeMovementAuthority
+        src=locate(u); require unique(src) and adjacent(src,dst)
+        record exact intended unit,src,dst and game generation
+        step(id,"remove",src.units.remove(u))
+        # known return under selected provider convention + observe
+        record observed membership after remove
+        post("movement.append",id)
+    def append(id):
+        m=ownMove(id)
+        require m.removeKnown and gameAllowsContinuation(m)
+        observed=locateAll(m.unit)
+        if observed not empty: return attention("changed membership")
+        step(id,"append",location(m.dst).units.append(m.unit))
+        if locateAll(m.unit)==[m.dst]: return acceptMoveReceipt(m)
+        return attention("membership not as intended")
+
+Observation between remove and append:
+    P0.units=[player], P1=[], P2=[bandit]
+    remove player -> P0=[], P1=[] (visible to direct reader)
+    third mover enumerates -> absent, might append to P2 from its
+    own reference, then our append to P1 could duplicate membership.
+A recheck catches known P2 membership before append, but no atomic
+check-and-append; concurrent writer after recheck defeats it.
+Assume cooperative exclusive writer grants for safe repair; otherwise
+quarantine and report actual observed membership, no history claim.
+If remove returned then crash, owner knows removal but not necessarily
+current location. If append proven not entered, under exclusive
+routing, same Unit handle still valid and absent -> resume append or
+restore P0 as separately recorded operation (if game permits).
+If append unknown and observed at dst, may reconcile desired current
+location under verified exclusive routing, not prove particular call
+occurred. If third writer allowed, identical current state may come
+from other move. If Unit handle lost on Run/provider restart, Map
+doesn't expose stable Unit IDs or rebind; own alias not identity.
+Need operator/provider mapping or mark unresolved; no arbitrary
+append of freshly fabricated Unit. Direct readers may observe absent
+or partial membership; WorldTurn projection can hide only for its
+cooperative readers, not Map global isolation. Restore can fail.
+
+Deferred encounter trace:
+    Q=[CityNotice,otherWork]; call player.battle(bandit)
+    Q=[CityNotice,otherWork,UnitBattle(player,bandit)]
+    otherWork moves bandit away or endGame marks unavailable
+    UnitBattle head arrives; Battle.begin checks current state.
+Map tail order retained. No actual battle during enqueue. S1 Battle
+begin revalidates same location and active domain membership, rejects
+overlap. S1 D unique pending pair assumption is broken by two
+independent observers calling same pair, no stable queue encounter ID.
+Can enforce at most one ACTIVE battle per unit through cooperative
+Party authority, not dedup all logical encounter intentions. A third
+unit shares location: fixed Map UnitBattle two-unit payload, cannot
+invent multi-party semantics. If neutral, chosen game can allow
+validated pair; if hostile third affects fight, no agreed multi-party
+rule -> defer/attention, no silent third battle. Use actual domain
+relations, not all co-location hostile.
+
+    [S1/S3 explicit validation] Battle.begin(pair):
+        require Game.liveGeneration
+        p,b=actualScopedPair(pair)
+        if not sameValidLocation(p,b): return stale
+        if eitherUnavailableOrDead(p,b): return stale
+        if hostileThirdUnitAffectsResolution(p,b): return attention
+        # conditional short common Party/Battle commit
+        if anyEngaged(p,b): return overlappingNotAdmitted
+        acceptOwnedDomainChanges(engageBoth(p,b),newBattleRecord)
+        # capture exact basis/initiative only for this admitted battle
+
+This prevents simultaneous overlapping battles if all battle owners
+honor engagement authority; if duplicate queue entry processed after
+first battle settled, same pair co-located again may be valid new
+encounter. Can't determine duplicate vs new with pair alone.
+[CHANGE S3-02] game-owned encounter introduction port for cooperative
+observers records logical encounter ID, source basis, canonical pair,
+intention/known enqueue, assigns pending generation, suppresses new
+request for same pending pair and co-location episode, calls actual
+Unit.battle once via Step. Queue adapter matches only one pending
+pair under expressly exclusive routing. Still no unique enqueue
+receipt from Map, lost response unknown, no automatic re-enqueue
+or proof pair request belongs to pending generation if direct calls
+possible. Could fence admission of uncorrelated pairs and require
+operator reconciliation; cannot remove queued item from Map. If old
+request from previous episode and current pending same pair, ambiguous,
+reject rather than bind by guess. Strong duplicate-free processing
+across episodes needs correlation supplied by producer or actual
+queue boundary adding exact introduction identity (not assumed).
+A provider-specific QueuePort might observe enqueue under mediated
+invocation with actual correlation; that is an explicit new
+capability of adapter only if it can prove one-to-one binding.
+No change to Map signature in constrained design. S1 did not
+guarantee this. Other FIFO work runs, stale handler returns without
+damage. Domain barrier only affected units; preserve existing
+CityNotice execution before battle.
+
+02.05. Randomness, accepted turn and observer absence
+-----------------------------------------------------
+S1 02.05/06 fixed accepted originalOrder; draws exact observed
+values, damage patch by Party common scope. S2 02.04 required pure
+Status afterTurn patch before terminal acceptance and optional
+accepted observers. Different from optional notification after damage.
+Example A attack12 vs K defence10, rolls5/3 ->3 damage. K HP8->5.
+Original order A,B,K,C,L,N,M,D,O,P (fixture ties). A has Bleeding
+remaining2, HP12 before action -> post-turn HP10, remaining1.
+Choose same shared scope S2 conditional; commit HP/cursor/effects/
+exact receipt once by actionId. Do not use a generic after-turn
+event to decrement twice.
+
+    point   retained basis/draws   local HP/cursor       next action
+    a       action admitted only   A12 K8, A current    unknown draw
+    b       rolls5/3, patch        A12 K8, A current    revalidate
+    c       accepted action A17    A10 K5, next B       query receipt
+    d       accepted A17, due N    A10 K5, next B       no replay
+
+a) Dice response received in volatile memory, crash before durable
+record. Provider RNG consumed, no seed/replay. Continuity requiring
+EXACT random observation cannot be guaranteed. If memory still
+available after storage degraded, stop dependent commit until record
+durable; if lost, explicit policy for unaccepted action: re-draw
+under new attempt only if game allows (may change outcome; document
+lost draw), or attention/player choice. Choose strict accepted-draw
+profile: no automatic redraw if lost admitted draw; operator may
+authorize abandoning unaccepted attempt and new action/draw. Do
+not recalc from original RNG state or report old roll.
+b) Durable exact draws/decision/basis, HP not yet accepted. Reuse
+exact values; recompute pure damage only on exact same stats/
+effect basis and rules; no new dice call. If new effect introduced
+or character changed, owner decides abandon old unaccepted action
+and reprompt, not apply old dice to new basis silently. If aid
+consumed, known external obligation separate. S1 lacked precise
+per-draw admission for ordinary code; [CHANGE] opt into Step
+per draw for strong continuity. That still cannot recover lost
+return; it can retain known draw before next dependency.
+c) Party accepted HP/cursor/effect and receipt, caller response lost.
+Query exact receipt from actual same shared authority; S1
+commitBattleTurn checks receiptExists(actionId) before revision,
+so re-entry of local idempotent accept can return existing receipt
+if stored. Need public status/read or same authorized method with
+same patch (S1 actual receipt return; [CHANGE] explicit
+party.turnReceipt(actionId) narrow query useful). Never rerun
+Battle.perform including dice/aid; only query/accept stage. If
+receipt not durable, current HP alone insufficient proof because
+other actions may change it. If local commit outcome unknown, no
+second turn until exact disposition or supervised recovery.
+d) Optional Quest or statistics observer absent: accepted turn
+remains; due feed if registered, coverage gap if lost. Required
+Status rule absent BEFORE combined accept is different: reject
+or pause before HP/cursor publication, already consumed kit still
+authoritative. If status participant was present and patch accepted
+then disappears after, no retroactive rollback. S2 selected
+shared scope used; separate scope alternative must gate terminal/
+next turn on exact poison/bleed receipt, cannot claim atomicity.
+
+    [CHANGE] Battle.resumeAction(actionId):
+        a=ownedAction(actionId)
+        z=party.turnReceipt(actionId) # exact narrow query
+        if z.accepted: return advanceOnceFromReceipt(z)
+        if z.unknown: return attention(a)
+        if not authoritativeCurrentDecision(a.expected):
+            return abandonUnacceptedWithKnownEffectObligations(a)
+        if a.drawsCompleteAndDurable:
+            patch=calculateFromExactFrozenBasisAndDraws(a)
+            return party.commitBattleTurn(a.battleId,patch)
+        return attentionOrExplicitNewDrawPolicy(a)
+
+advanceOnceFromReceipt should be one idempotent owned continuation
+intent keyed by receipt, not duplicate queue.post after lost
+response; S1 posted battle.advance but no durable enqueue identity.
+New S3-03 explicit local pending continuation record + dedup
+admission (requires queue authority to preserve key). If duplicate
+battle.advance ordinary handler reads phase/cursor and refuses
+already outstanding decision; not arbitrary repeat. S1 no strong
+crash-atomic move+queue guarantee.
+
+Incapacitated queued turn:
+    originalOrder [...,K,C,L,...]; earlier attack sets K HP0.
+    queued "K action" old decision/generation arrives.
+    Battle.advance reads current accepted HP and phase;
+    choose nextActiveFromOriginalOrder, skip K. perform also
+    revalidates actor active and exact current decision.
+No rearrange/shuffle. If healed later HP>0, same original slot
+on next traversal according to S1, not extra turn. If K admitted
+aid before incapacitation via external interleaving, cooperative
+battle authority assumption broken; reject stale patch, retain
+actual consumed kit obligation; no healing guessed.
+Creator writes exact acceptance semantics, chooses draw-loss policy
+and continuation; platform handles identity, durable observation
+where available, not reconstruct randomness.
+
+02.06. End of game and outstanding work
+---------------------------------------
+S1 Game.EndOfGame triggered on A HP<=-6; Game owns terminal state,
+Battle revalidates Game.isEnded; Movement.approach checks before.
+S1 did not define universal cancellation cascade or fence every
+actual queued effect. [CHANGE S3-04] game terminal generation and
+owner-scoped admission check at every game-mutating operation;
+record end and due closure obligations as local game fact,
+not Host shutdown. If EndOfGame call not known accepted, authoritative
+player death from Party still fences new battle under composed
+scope; reconcile Game terminal before new work. Requires chosen
+shared domain or explicit read/barrier, not automatic.
+
+    def Game.EndOfGame(deathReceipt):
+        require verifiedAcceptedPlayerDeath(deathReceipt)
+        if ended: return existingEndReceipt
+        acceptOwnedDomainChanges(ended=true,generation=generation+1,
+             endReceipt=deathReceipt,closureDue=currentGameWorkIds)
+        for id in closureDue: post("game.closeWork",id,oldGeneration)
+    def gameAdmission(work):
+        require not Game.isEnded() and work.gameGen==Game.generation
+        # actual provider entry gate for not-yet-entered work
+    def closeWork(id,oldGen):
+        markSemanticObsolete(id,oldGen)
+        if liveRequest(id): liveRequest(id).cancel()
+        # do not terminate Host or provider
+        if knownOutstandingOpaqueEffect(id):
+            recordReconciliationDue(id)
+
+    [TRACE] accepted A HP-6, terminal E1
+    queued battle turn -> rejected, no dice/aid
+    queued movement -> not entered, no map writes
+    movement after remove before append -> known partial; stop
+        normal progression, authorized cleanup may restore unit
+        or record ended-game inconsistency. No further battle.
+    quest offer/notification queued -> policy decides suppress
+        unadmitted public game notice; accepted Quest facts retained.
+    notification admitted, may already sent -> observe if possible,
+        record delivered/unknown, cannot undo or silently retry.
+    unrelated document.extractText App -> unaffected if actual
+        resources/grants remain; no Game.isEnded check there.
+
+S2 Quest chosen followup is local offer, not supplied Notification.
+This stress adds notification as independent authorized effect for
+a quest already accepted; use S1 Step/Job and S2 Export distinction,
+not claim S2 Quest already has send code. Game end policy may permit
+a terminal result notice ("game ended") while suppress new quest
+activity; scoped separate authorization. Observer still entitled
+to accepted historical capture/craft facts; no new game-changing
+reward after terminal unless explicitly authorized settlement
+obligation. Late Battle result exact old generation may be evidence
+or cleanup, cannot restart game. New game must have new identity,
+not reuse generation with stale handles. If game and document share
+single blocked mutation lane, unrelated progress conditional on
+execution yielding, not guaranteed by scope labels. Physical provider
+effects already entered not revoked retroactively. Game owner writes
+terminal admission contract, Host owns unrelated resource lifetime.
+
