@@ -658,3 +658,949 @@ execution yielding, not guaranteed by scope labels. Physical provider
 effects already entered not revoked retroactively. Game owner writes
 terminal admission contract, Host owns unrelated resource lifetime.
 
+===============================================================================
+03. TASK B - ASSISTANT INPUT, MEMORY AND SPEECH
+===============================================================================
+
+03.01. Input and completion races
+----------------------------------
+S1 03.01, 03.04-06 use scoped ASR subscription/source session, new
+ingress, exact Speech handle and terminal callback, separate alarm
+generation, owner priority human > reminder > background. S2 05
+uses output-control gate for streamed public output. First test
+ordinary single Speech S9 under S1. Source who=0 initial work W1;
+S9 playing, recall RR1 of earlier W0 already outstanding. Nonempty
+chunk C2 from who=1 is an observation at ASR delivery, not speech
+start. Alarm A1/g1 due. Callback ingress may be concurrent;
+authoritative assistant transitions serialized in its owner lane.
+Time source intervals and provider timestamps not a total order.
+
+[TRACE A] input first, actual abort while ongoing:
+    provider ASR delivers C2; trampoline queues input.
+    Assistant accepts actual experience E2 from record(C2),
+        accepts W2 human work, supersedes W0 if obsolete,
+        posts abort targeting S9 (not future "current speech").
+    Alarm handler posts (A1,g1), accepts fired once, queues reminder R1.
+    SpeechBridge.abort(S9) records abort requested, h.abort().
+    provider stops ongoing S9 -> terminal abort, callback queued.
+    RR1 returns exact old W0 request; retain read result, not attach W2.
+    Bridge accepts S9 terminal abort, posts exact outcome for W1,
+        independent output experience attempt.
+    Assistant chooses W2 before R1 at next admission; W1 delivery
+        interrupted, no full hearing assertion.
+    A later duplicate S9 terminal cannot close W2's speech S10.
+
+[TRACE B] physical completion wins, callback processing late:
+    provider finishes S9 successfully, callback event queued.
+    C2 arrives; Assistant still observes S9 as ongoing,
+        requests abort(S9), accepts W2; provider abort after terminal
+        cannot retroactively make successful finish an abort.
+    Bridge receives success before or after processing abort request.
+        If already terminal, abort returns already-terminal.
+        If handler processing late, supplied actual success arrives.
+    Alarm fired accepted R1 may have been queued before W2; if R1
+        already admitted it may run (no LLM preemption).
+    Old recall result RR1 returns after W2, not applied.
+    S9 provider success recorded, W1 domain activity may be superseded
+        or accepted already depending exact owner order; no proof heard.
+
+S1 code onChunk posts ingress and Assistant records experience before
+posting abort. If Experience.record is slow/unknown, abort can be
+delayed despite relevant ASR chunk. The task wants stop on recognition,
+not waiting for experience save. [CHANGE S3-05] separate audio stop
+decision from experience recording: SpeechBridge at ingress copies
+actual active op identity and source-session distinction under its
+authority, routes short urgent control to abort target; Assistant
+still owns input acceptance/experience and undertaking scheduling.
+S2 gate already separate output control for stream, extend explicit
+binding to ordinary Speech (do not assume S1 urgent lane exists).
+
+    [CHANGE] SpeechBridge.onChunk(session,chunk):
+        if not currentSession(session) or not chunk.text.strip(): return
+        x=copyAndValidate(chunk)
+        target=activeSpeechUnderOutputAuthority()
+        if target and knownDistinctSource(target,session,x.who):
+            postControl("abort-if-live",target.opId,target.generation)
+        post("assistant.ingress",freshIngressId(),session,x)
+    [CHANGE] abortIfLive(opId,g):
+        if exactLiveTarget(opId,g): abort(opId)
+        # actual provider abort, callback defines terminal reason.
+
+No separate ASR onset signal. No global currentSpeech read later
+that might abort unrelated new operation. Control path must be
+available independently from blocked Experience/inference worker;
+otherwise S1 latency limitation stands. Source who label is not
+human identity; distinct source policy assumed reliable in this
+example, no echo cancellation. Ordinary abort request terminal
+reason unknown until callback. No exact audio prefix from given
+Speech interface. If handle returned late, S1 stores abortRequested
+and applies to that handle when available; if unknown start/lost
+handle, attention no guaranteed stop. S2 gate scoped by response
+instead of single op; section 03.06 below.
+
+    [S1] SpeechBridge.onDone(opId,reason):
+        require exact authorized op and valid terminal reason
+        if alreadyTerminal(opId): return duplicateOrContradiction
+        acceptOwn(terminalEvidence(opId,reason))
+        postOwnerOutcome(opId,reason) # independent delivery obligation
+        postExperienceRecordAttempt(opId,reason)
+    [S1 clarification] Assistant.onOutcome(e):
+        recordObservedSpeech(e.opId,e.reason)
+        if currentWorkExactSpeech(e.workId,e.opId):
+            applyDomainDeliveryPolicy(e.reason)
+        else: retainLateEvidenceOnly(e)
+
+S1 prose explicitly separates outcome notice from experience record
+failure, though ordinary code performed record first. Use that
+specified split, not change to provider contract. Known success
+may complete movea only if still applicable; prior acceptance not
+rolled back by later input. Optional output experience unavailable
+doesn't change physical terminal fact. Required input experience
+unknown -> S1 new user inference pauses, but abort already requested
+with S3-05. Alarm/new input order determined by owner admissions,
+no total order inferred from ASR interval. Unrelated safe jobs can
+continue if separate resources. If owner lane blocked, queued events
+do not establish timely processing. Additional urgent control
+profile conditional, not universal thread-safe mutation.
+
+03.02. Lost subscriptions and handles
+--------------------------------------
+S1 01.03/03.01, 03.04 subscription/handles run-scoped. Variant A:
+App Run R1 disappears, Audio provider P1 still running; ASR chunk
+C-lost delivered to old callback or dropped. Old native handle
+gone from app, possibly Host bridge survives. Variant B: provider
+also restarts P2, old Speech/Subscription invalid. No ASR history,
+no stable speaker IDs, no durable callback registry or old Speech
+query. A logical desire "listen to source" may be durable, not
+physical subscription identity. A callback delivered to surviving
+bridge with no live recipient may be quarantined if authorized
+retention enabled, not promised replay. Missing chunk never
+recovered just because next chunk arrives.
+
+    [S1 plus explicit recovery policy] restoreAudio(desired):
+        revokeOldRunIngressTokens()
+        if survivingAuthorizedRegistry has exact old subscription:
+            attempt oldSubscription.unsubscribe()
+            # only if actual token/handle still valid under old
+            # cleanup authority; cannot transfer it to new Run.
+        else: recordCleanupUnknown("old subscription")
+        if exactOldSpeechHandleAvailableToCleanupOwner:
+            requestAbortForThatOperation()
+        else if oldSpeechMayBeOngoing:
+            recordPhysicalAudioUnknown()
+        s=newSourceSessionId() # bound to new Run/provider incarnation
+        registerEndpoint("audio.chunk",s)
+        sub=audio.asr.subscribe(endpoint("audio.chunk",s))
+        keepRunHandle("asr",s,sub)
+        reportCoverageGap(oldSession,newSession)
+        # don't claim old subscription reconstructed
+
+New subscription intentionally distinct; if old subscription
+still live, its stale ingress token rejected. Does not necessarily
+stop provider callback traffic (cleanup unknown); provider owner
+may need reconcile resource use, not global shutdown of Audio.
+New source who=0 label is (S2,0), not equal to (S1,0) from before.
+If earlier independently established identity mapping, not apply
+to new numeric label without actual new evidence. New input accepted
+as new record if possible; no fake recovery of C-lost. Experience
+getRecent may retrieve previously recorded immutable experiences
+which are actual provider records, not ASR replay of unrecorded
+chunk. If old record attempt response lost, cannot identify
+specific record without operation query; no dedup by text/time
+alone. User can repeat intentionally, fresh ingress event.
+
+Speech outcome known durable terminal -> retain; if start known
+but no terminal and handle inaccessible -> "speech outcome unknown",
+may have finished or still playing. Provider restart may prove
+old execution stopped only with actual provider/process evidence
+(no remote playback process left), not exact reason/played length.
+No onFinish on fabricated handle. If provider survives and Host
+exact old handle retained, cleanup owner may observe terminal or
+abort; old App cannot use token in new scope. S1 assumes one live
+speech; safest disable new speech until old physical operation
+resolved or operator accepts overlap risk explicitly. Text-only
+Assistant and unrelated model work may continue. Family-friendly
+mode never accepts overlap risk that allows censored old output;
+must prove gate/handle cleanup or keep audio disabled. This is
+S2 fail-closed choice, not restoration of provider state.
+No replay previous generated speech automatically. New utterance
+after user requests repeat is fresh authorized output and policy
+evaluation. App restore retains own wanted relationship records
+only if actual persistence exists; S1 ordinary Audio run-scoped,
+coverage degraded acceptable. Strong delivery/replay requires
+new provider contracts, not our wrapper.
+
+03.03. Stale retrieval and exact prompt basis
+-----------------------------------------------
+S1 03.02 optional collector, S2 04.01-02 selected contributions
+and exact final authorization. W1/P1 basis revision1, query "tea".
+E101 just recorded immutable Experience, not yet search indexed.
+getRecent returns E101, search empty or delayed E42; no index
+watermark. New input W2/rev2 "what is time?" accepted before
+older search returns. S1 correlation prepId, slot; S2 typed
+material. Need actual source/attempt identity and owner applicability,
+not timestamp comparison or same topic.
+
+    [TRACE] W1 -> P1; experience.search("tea") Q1 admitted.
+    Experience.record returns E101 (known, immutable).
+    getRecent includes E101; Q1 later returns [] or [E42].
+    W2 accepted; P1 superseded (if already model entered,
+        semantic result discard, not stop provider).
+    Q1 result arrives, exact old preparation not current.
+    cache immutable E42 by provider identity if authorized and
+        retain Q1 manifest as observation; don't attach to P2.
+    P2 uses its own selected contributions/fresh topic/time.
+
+    [S1/S2] onContribution(prepId,slot,attempt,z):
+        require expectedAttempt(prepId,slot,attempt)
+        storeExactObservation(z) # bounded/authorized retention
+        if not currentPreparationAndBasis(prepId):
+            return recordNotApplied(prepId,slot)
+        if slotAlreadySettled:
+            return exactDuplicateOrContradiction()
+        acceptOwn(slotValue(prepId,slot,z))
+        if allExpectedSettledOrDeadline: postFinalize(prepId)
+
+Experience records may be reused by explicit new selection as
+immutable records, not old query relevance. Source identity scoped
+to provider registration/continuity; if provider changed, don't
+collapse same opaque ID blindly. Distinguish:
+    successful search []          no matches returned, not completeness
+    search error                  unavailable, not []
+    getRecent record E101         recorded, maybe not indexed
+    search [E101] later           same immutable ID, dedup within basis
+    memory ["tea","tea"]          two local occurrences in one response
+    memory response for old Q     text observation, no provider identity
+S1 localOccurrence index plus exact response ID (not stable
+memory ID). Can budget omit duplicate displayed string preserving
+manifest, no claim same stored memory. Explicit reuse by value
+new preparation source label old query/time and relevance decision.
+Confidential policy must account for source identities/unknown
+provenance and copied sensitive fragments; do not launder old
+result through cache. If required identity absent, exclude/reject
+as S2. Cache optional, retention bounded; not automatically
+deliberate memory. Newly indexed record later doesn't invalidate
+exact prompt evidence; it may make earlier retrieval stale.
+
+Confidential validation race:
+    P1 exact envelope digest H1, route ext1, permit check V1 starts.
+    contribution C arrives and changes chosen material (before submit).
+    Owner must build NEW immutable P2 digest H2, not mutate P1.
+    V1 returns Permit(P1,H1,ext1,version1).
+    P2 submission attempted with V1 -> reject before actual entry.
+    V2 approves P2 -> queued -> actual gate validates H2/ext1/basis.
+    If route/policy changes between admission and entry, gate denies
+        or re-evaluates; no arbitrary append after actual approval.
+S2 04.02 freeze+permit and actual authority already intended this.
+If contributor can mutate pointer after digest, "freeze" not real;
+[ASSUME] by-value immutable envelope or pinned immutable reference.
+Stage 3 specifies actual check at worker dispatch (not just
+host enqueue). To eliminate policy revocation race, selected route
+owner serializes gate check and entry admission with policy epoch,
+no blocking provider lock. A permit revoked after entry cannot
+unsend material; record actual order. If exact external transport
+adds material unaccounted, gate only covers args, stronger privacy
+requires trusted transport contract; supplied driver no remote ack.
+
+    [S2 fence, CHANGE precise actual admission] enter(r):
+        bytes=canonicalSubmissionBytes(r.prompt,r.options)
+        require currentOwnerFence(r.work,r.basis)
+        require r.permit.submissionId==r.exactSubmissionId
+        require trustedPermitIssuer(r.permit)
+        require r.permit.digest==digest(bytes)
+        require r.permit.routeId==actualRouteIdentity
+        require r.permit.policyVersion==actualPolicyEpoch
+        require not expiredOrRevoked(r.permit)
+        # compare/admit under actual gate; exact frozen bytes handed
+        # to trusted adapter, no mutable reference later.
+        enterProviderWithEvidence(r.attemptId,bytes)
+
+S1/S2 no automatic global gate for every consumer; covered route
+must grant actual inference only via selected authority. Late old
+permit may be retained privately as evidence but cannot authorize
+new content. If no actual entry evidence, PromptEvidence records
+prepared/admitted/unknown, not submitted. S2 04.04 ProviderCallEntered
+trusted dispatch with exact args (optionally protected exact text/
+digest), not proof remote model consumed. Failed provider call
+may still have transmitted; distinguish not-entered vs returned
+error. Optional evidence observer may fail, doesn't invalidate
+valid permit or domain outcome; coverage gap. No raw sensitive
+text in ordinary diagnostic feed. If audit mandatory, distinct
+required recording profile before entry; not supplied S2.
+Unrelated work with own current basis progresses.
+
+03.04. Deliberate memory and cancellation
+-------------------------------------------
+S1 03.03 rememberAndSay selects proposal then posts saveThenSpeak;
+step handles durable admission/unknown; S2 04.03 Curator listens
+only accepted meaningful investigation. No save provisional,
+delete, identity, dedup or query by metadata in catalog.
+
+[TRACE] three independent outcomes:
+    phase               before cancel    provider result      owner
+    intended M1         no admission      not entered          decline
+    admitted M2         save true         known committed      reject W
+    admitted M3         provider saves    response lost        unknown
+
+First cancel before admission wins serialized owner race; S1
+Step has revalidate. S1 simple saveThenSpeak code lacks explicit
+current work revision guard before step, prose requires validations.
+[CHANGE S3-06] bind exact proposal/basis and cancellation generation
+to actual save admission. If parent canceled after admission but
+before worker enters, only prevent if actual entry fence honored;
+don't equate queued vs admitted. If admission already crossed,
+may save even though parent later rejected. In profile where no
+save unless larger final work accepted, choose Curator-style after
+acceptance, cannot also promise atomic with previous domain
+activity or speech; independent save can fail. Don't postpone
+validation until after irreversible save.
+
+    [CHANGE] admitRemember(id):
+        s=ownSaveIntent(id); w=ownWork(s.workId)
+        if s.state!="intended": return existingState(s)
+        if w.closed or w.revision!=s.basis or s.cancelled:
+            return recordNotAdmitted(s)
+        require memoryPolicyValidNow(s.exactProposal)
+        admitStepDurably(s,"save-memory",s.exactProposal)
+        submitOpaqueCall(exactAttempt,...)
+    def observedSave(id,attempt,result):
+        require exactAttempt(id,attempt)
+        if knownSuccess(result):
+            acceptOwn({saveEvidence:id,outcome:"saved",
+                       exactSuppliedProposal:s.exactProposal})
+            # provider authoritative already, no provider ID
+            if currentApplicableWork(s):
+                postAuthorizedSpeechOnce(s) # new output admission
+            else: recordParentRejectedButSaveCommitted(s)
+        elif knownNoEffectFailure(result): acceptOwn(saveFailed(s))
+        else: attention(s,"save outcome unknown")
+
+Success M2 then later parent reject/speech failure: memory stays,
+domain W rejected; local receipt and user-visible honest "saved,
+response interrupted" if permitted. Not rollback. Veto after save
+cannot delete. No automatic corrective memory that duplicates/
+changes truth unless separately authorized. M3 recovery only
+admitted attempt, search returns equal text maybe from earlier
+different memory (or another actor saved same). Can't tell M3
+happened. Even metadata contains opId, search doesn't return it.
+No retry M3 (possible duplicate); no confirmation "remembered",
+no fabricated memory ID. User can explicitly authorize a new save
+despite risk, not disguised recovery. If result eventually arrives
+through same exact attempt, record fact, still check applicability.
+No post-hoc inference from equal strings. Unknown state local
+attention, unrelated inquiries may continue, prompt can say
+memory outcome uncertain if relevant. Provider ordinary failure
+only known no-effect when contract establishes; error not always
+no save.
+
+Curator accepted receipt A17 -> optional feed due, observer intent
+C17 -> independent save. S2 stores CurateIntent with exact proposal
+and acks receipt before post (if durable). Crash variants:
+- feed not delivered: A17 still accepted; producer due retained
+  or coverage gap if lost. Replay exact receipt only if retained.
+- Curator accepted intent C17 then ack lost: redelivery same
+  receipt id, returns existing intent, no second logical save.
+- C17 ready post lost: reconstruct from own retained intent;
+  S2 ackOrResumeOwnRecord idea, [CHANGE] scan owned pending
+  intents on restore with same key; if durability absent no promise.
+- C17 save admitted, lost result: unknown, don't resave.
+- C17 saved and own completion notice lost: query retained local
+  record/ack, not new Memory call. If no retained completion,
+  report unknown; provider result no ID.
+Curator failure independent of A17; cannot veto accepted work.
+Completion notice delivery, memory effect, local intent and accepted
+activity four distinct outcomes. Optional Curator removal does
+not change existing provider memories. Producer chooses retention;
+if gap not known which receipt missed, explicit coverage gap.
+No universal replay from Memory.
+
+03.05. Alarm races and reconstruction
+---------------------------------------
+S1 TimePrompt reminder record wanted/fired/cancelled,g, returns
+cancellation callable; owner accepts fire once, Assistant dedup
+(id,g). Ordinary run-scoped alarm, optional persistent desired
+intent explicitly not guaranteed. Choose default transient
+reminder policy: on Run loss no automatic re-registration, mark
+missed/unknown if unobserved, user can renew. For selected
+persistent desired reminder extend S1 with policy below (new
+logical reconstruction, not old callable recovery).
+
+[TRACE A] provider handler already executing while cancel arrives:
+    wanted R1/g1, callback trampoline queued
+    TimePrompt.cancelReminder accepts cancelled/g2 first
+    call returned cancelFn if live, may be too late physically
+    queued fire g1 delivered -> stale, no reminder work.
+[TRACE B] owner accepted fire first:
+    TimePrompt accepts fired/g1, posts ingress (R1,g1)
+    cancel returns too-late (provider or logical fire).
+    Assistant receives once -> R1 work. To cancel that work,
+        separate Assistant owner cancellation if still possible.
+    Alarm cancel cannot erase already delivered speech or save.
+[TRACE C] callback ran, local fire record failed before durability:
+    actual provider fired; owner only wanted in last durable snapshot,
+        cannot infer missed vs admitted work after Run loss.
+S1 no persisted registry/expired replay, cannot ask provider
+whether callback occurred. If fire accepted and ingress post lost,
+S1 prose says dedup but no durable continuation guarantee.
+[CHANGE S3-03] store fire acceptance and due work intent in one
+local record, receiver idempotent on logical reminder occurrence
+rather than registration generation. This helps recover known
+fire, not missed provider event.
+
+    [CHANGE S3-07] PersistentReminderPolicy:
+        Reminder={logicalId,occurrenceId,absoluteDue,desired,
+                  registrationGen,runId,phase,fireEvidence,dueWork}
+        # single occurrence, no recurrence implied.
+        def restore(r):
+            revokeOldRegistrationToken(r.registrationGen,r.runId)
+            if r.phase=="cancelled": return suppress
+            if r.phase=="fired" and retained(r.dueWork):
+                return postSameLogicalReminderOnce(r.occurrenceId)
+            if not r.desired: return suppress
+            if r.absoluteDue>actualNow():
+                # old callable not rebound; new physical registration
+                g=nextGen(r); acceptOwn(wanted(r,g,newRun))
+                return set.alarm(endpoint("fire",r.logicalId,g,newRun),
+                                 r.absoluteDue)
+            # overdue and no durable fire acceptance:
+            acceptOwn(r.with(phase="missed-or-unknown"))
+            return askOrShowMissedStatus(r)
+        def fire(id,g,run):
+            r=ownReminder(id)
+            if r.registrationGen!=g or run!=currentRun or
+                r.phase!="wanted": return stale
+            acceptOwn(r.with(phase="fired",fireEvidence=observedNow(),
+                     dueWork=logicalWorkKey(r.occurrenceId)))
+            post("assistant.ingressReminder",r.occurrenceId)
+
+Receiver validates actual authorized fire receipt and occurrence ID,
+not handler timestamp. If both old/new provider alarms fire,
+old endpoint revoked/stale; new physical registration distinct.
+If revoke only local and old actor independently mutates (not S1
+trampoline), cannot guarantee no unwanted effect; our handler
+only introduces owner work. New Run actual wall due compare uses
+agreed Time format; no provider expired-history lookup. If desired
+policy catch-up rather than suppress, authorize NEW reminder
+work with explicit "missed reminder" evidence, not claim provider
+fired. Duplicate-free admission across crash conditional on
+durable occurrence record and receiver key; if unknown prior
+admission and no durable receiver identity, suppress/ask rather
+than risk duplicate. Required alarm cleanup may remain unknown,
+other reminders/inquiries unaffected. No simulation clock change.
+
+03.06. Streaming speech and moderation races
+---------------------------------------------
+S2 actual streaming design is section 05, in response to original
+extension task 04.05. Preserve selected prefix-held mode, not
+optimistic. Actual stream-capable provider/adapter, separate
+classifier capacity, ordered private spool, incremental parser,
+candidate prefix approval and independent urgent output authority,
+successive Speech segments. These were proposed, not supplied by
+minimal llm.infer/Audio. S2 already identified exact playback
+offset unavailable and raw private path conditional on retention.
+Here test S2 with independent rates, transport and restart.
+
+03.06.01. Framing and incomplete termination
+    [TRACE] raw chunks:
+        0 "private<sa"
+        1 "y>Alpha</"
+        2 "say>hidden<say>Beta</sa"
+        EOS success
+S2 parser holds pending prefix of current delimiter. Candidate
+append "Alpha" after opening match; "</" held, "say>" closes,
+hidden private. Opens second, "Beta" emitted, "</sa" held until
+EOS. S2 chosen policy incomplete closing prefix inside open
+section becomes literal speech; exact intended "AlphaBeta</sa"
+(no invented separators). Outside partial opening "<sa" at EOS
+no candidate. Open section "<say>hello" EOS -> intended "hello".
+Malformed tag policy unchanged. Error EOS with missing seq not
+ordinary complete: parser may retain received prefix but marks
+incomplete, gate closes; do not manufacture exact final intended.
+Partial UTF-8 bytes held by adapter decoder, invalid finish
+-> incomplete/error, not silently replace exact text.
+Candidate offsets by code point, raw source range retained.
+[CHANGE] enforce per-attempt seq and chunk digest bounded duplicate
+verification: duplicate same seq/content accepted only if retained
+identity; conflicting duplicate/gap closes public gate, raw exact
+coverage unknown. If old seq proof evicted, cannot trust arbitrary
+duplicate, fail closed or ignore known already delivered seq under
+transport guarantee. No arbitrary reordering not covered by S2
+ordered stream contract. If RPC delivers out of order, buffer
+bounded reorder window and close on unresolved gap (new transport
+profile), never parser mis-order. EOS final candidate only after
+parser flush. Do not speak pending partial close until final
+classification of literal suffix. Check all chunk partitions.
+
+03.06.02. Prefix identity and verdict reordering
+    candidate R1 exact immutable string length 20 -> C1(len20,H20)
+    append to length 45 -> C2(len45,H45) if capacity permits
+    C2 SFW first -> approve prefix45 under selected policy
+    C1 SFW late -> max remains45, no second release
+    append len60 -> approve remains45, hold 45..60.
+Alternate C1 NSFW late -> latch irrespective shorter length.
+S2 ordinary one outstanding per response, thus out-of-order
+checks require optional parallel capacity or transport delayed
+duplicate. Do not pretend default creates C2 concurrently; if
+single C1 outstanding, buffer45, C1 SFW approves only0..20,
+coalesce next latest C2; no check cannot approve tail.
+Validate actual check identity, response/attempt/incarnation,
+length, digest, policy version, authorized sender. S2 code
+recordVerdict before latch check; identical duplicate no change;
+contradictory terminal verdict for SAME check is corruption,
+not overwrite approved with later safe. [CHANGE] explicit
+fail-closed on contradiction or mismatched expected verdict
+from legitimate classifier (unauthorized forged event ignored
+and security diagnostic). Timeouts close, late actual NSFW may
+enrich evidence but not reopen. Permit max approved immutable
+prefix length; per-slice exact bytes from that immutable material,
+no in-place edit after check. Multiple pending relevant checks
+must settle or fail before final successful delivery receipt.
+S2 cannot guarantee classifier accuracy or future context; early
+safe prefix may be unsafe in later context, irreversibility.
+
+03.06.03. Effective cutoff: audio completion and public UI race
+    Before: R1 epoch7, approved prefix0..45, S1 range0..14 live,
+        S2 range14..37 planned, UI update14..45 queued.
+        classifier C3(len60) NSFW actual return.
+    Order A (verdict admitted first):
+        latch censored, epoch8; revoke planned S2/UI epoch7.
+        abort exact S1 if still ongoing; no new entry.
+        S1 callback abort OR success if provider finished first.
+        queued finish event processed, terminal evidence, no pump.
+    Order B (speech finish processed first):
+        S1 success accepted, next approved S2 actual entry under
+        epoch7, returned handle; UI may display approved prefix.
+        C3 verdict then admitted, latch epoch8, abort S2.
+        S2 may have played unknown prefix; S1 success known,
+        UI displayed prefix irreversible. No S3.
+    Order C (S2 admitted token but actual Audio entry later):
+        latch before entry check -> token stale, not entered.
+        if entry already happened but handle not returned ->
+        record pending abort target, abort returned handle ASAP;
+        if handle lost, physical unknown and output disabled.
+
+S2 05.06 has gate serialization/epoch, local UI fence requirement.
+Need make actual handoff atomic w.r.t. local admission order, not
+claim zero latency from classifier inference finish. [CHANGE
+S3-08] separate urgent verdict ingress from ordinary queue;
+actual control authority verifies verdict at ingress and sets
+revocation fence before accepting more effects. Short one-step
+dispatch per sink, no unbounded UI pump loop ahead of control.
+A callback on provider thread posts fact only, no arbitrary
+App writes. Gate lock protects admission/latch and claim only,
+never held over waiting for provider completion or synchronous
+callback that needs it. Chosen in-process short say.loud
+entry may be serialized with urgent fence, provider returns
+handle immediately given; if call stalls, revoke pending
+release, actual abort delayed until handle available. Need
+shared linearization with provider dispatch under chosen bridge,
+not "check then enqueue ordinary worker". If remote provider
+queued invocation, cannot revoke already sent entry unless
+remote gate checks epoch or actual non-entry evidence.
+A transport ACK doesn't prove no speech. S2 local gate strong
+only if actual output authority exclusive.
+
+    [CHANGE] Gate.reserveSegment(rid,range):
+        with shortControlState:
+            r=liveExactResponse(rid)
+            require r.latch=="open" and range.end<=r.approvedPrefix
+            require noOtherLiveSpeechOrPendingAdmission(r)
+            t=recordToken(r.id,r.epoch,range,digest(exactSlice))
+            return t
+    def entry(token,sink):
+        # selected gate/adapter, not arbitrary asynchronous caller
+        with shortControlState:
+            require tokenCurrentAndUnconsumed(token)
+            require exactApprovedSlice(token)
+            markEntering(token) # linearization against revoke
+        # actual invocation dispatch must be part of this admission
+        # boundary; if delayed transport, recheck at actual entry.
+        h=actualSinkInvoke(token)
+        postControl("handleOrReceipt",token.id,h)
+    def revokeOnValidVerdict(r,v):
+        with shortControlState:
+            if r.latch!="open": return recordLate(v)
+            r.latch="censored"; r.epoch+=1
+            revokeUnenteredTokens(r.id)
+            markAbortDueForEnteredOrEnteringTokens(r.id)
+        # priority actual abort, not wait for durable ordinary log
+        for h in knownLiveAudioHandles(r.id): requestExactAbort(h)
+        emitConstantSafeNotice(r.id)
+    def returnedHandle(token,h):
+        recordActualHandle(token,h)
+        if revokedOrAbortDue(token): h.abort()
+        h.onFinish(exactEndpoint(token.responseId,token.segmentId))
+    def speechDone(rid,sid,reason):
+        recordExactTerminalOnce(rid,sid,reason)
+        if currentResponse(rid).latch=="open": schedulePump(rid)
+
+The entry pseudocode's markEntering is not proof actual entry;
+if there is a gap after lock release, it is treated as possibly
+entered until actual boundary verifies. To guarantee not-entered
+after latch, actual sink admission fence must be integrated into
+its invocation boundary (S2 assumption), or serialize dispatch
+itself and classify pre-fence in-flight as possible effect.
+No lock held across blocking network/finish. Record unknown on
+loss. If gate policy requires durable before public effect,
+failure to store token blocks start (08.03). Revocation must
+still stop known live handle even if storage failed; safety
+cleanup not a new approved speech admission. Restore default
+closed old scope. See 08.03.
+
+UI local display receiver:
+    def display(t):
+        with actualDisplayAuthority:
+            require currentEpoch(t.responseId)==t.epoch
+            require not latchClosed(t.responseId)
+            renderExactApprovedSlice(t)
+            # receipt actual display if supported
+This boundary shares control order or a real fence, no cached
+epoch for disconnected client. Remote UI without that contract:
+only no NEW release after latch guaranteed, in-flight pre-latch
+may display; send revocation best effort, no claim past content
+undone. UI may be ahead of audio. User never guaranteed to have
+heard/seen; provider success != human perception. Notice safe
+constant, not raw censored material. Distinct scopes R1/R2.
+Immediate suppression means actual gate closes first, then
+abort applied to exact active Speech stops ongoing operation
+per catalog; transport/queue/worker time before application
+is real delay. Audio already played cannot take back. For UI,
+stop actual local admission, not erase user memory.
+
+03.06.04. Classifier unavailable, producer outpaces consumers
+S2 bounded full-prefix check, private spool and independent rates,
+but no exact capacities/queue admission timeout implementation.
+[CHANGE S3-09] choose illustrative explicit limits:
+    raw private retained cap 256 KiB UTF-8 per response
+    candidate cap 128 KiB; check context validated by actual model
+    public pending max 32 KiB unadmitted approved material
+    check max one in flight per response; pending latest pointer
+    wait-for-check-admission deadline 1s, check result deadline 5s
+These are policy choices for experiment, not provider speed claims.
+Use bytes for limits, code-point ranges for exact slices. Candidate
+can be view of private raw ranges; do not duplicate unbounded
+payload. Independent producer/consumer cursors and bounded
+control ingress. Coalesce pending check to latest exact prefix
+without dropping raw text or previously issued verdict identity.
+No check resource available while main runs on separate capacity
+(or classifier busy/lost claim) -> no new approved material.
+On admission deadline (not just admitted timeout), latch unavailable,
+abort live segment, quarantine public remainder, main may keep
+generating private within cap. If approved queue grows beyond cap,
+stop public output with reason output-backpressure, don't skip
+text to resume later. Can choose hold generation with actual
+provider backpressure where supported; minimal driver no pause.
+If raw cap exceeded and no permitted spool/backpressure, stop
+retaining subsequent raw (mark incomplete with exact known
+coverage), close gate; if main still running continue/discard
+with explicit result loss, not claim exact private original.
+S2 requirement private raw exact conditional on actual retained
+capacity. A max generation option not itself guarantee driver
+respects cap; adapter enforcement matters. If storage full,
+do not silently discard critical moderation verdict while
+continuing speech. Reserved urgent control capacity or fail
+closed on overflow; bounded ordinary events.
+
+    def onCandidateAppend(r,x):
+        require exactContiguousAndAuthorized(x)
+        if cannotRetainPrivate(x): markIncompleteAndClose(r); return
+        appendPrivate(x)
+        if r.latch!="open": return
+        if approvedPendingBytes(r)>publicCap: closeGate(r,"backpressure")
+        elif not fitsClassifierContract(candidate(r)):
+            closeGate(r,"moderation-unavailable")
+        else: coalesceCheckDemand(r,currentPrefixIdentity)
+    def checkSchedulerTick(r):
+        if pendingDemandExpired(r) or admittedCheckExpired(r):
+            closeGate(r,"moderation-unavailable")
+        elif readyClassifierResource: issueLatestExactCheck(r)
+    def ingressControlOverflow(r):
+        revokePublicAdmissionForExactScope(r)
+        attemptAbortKnownLiveSpeech(r)
+        recordCoverageGap("control evidence lost")
+
+If no independent control path, close cannot execute promptly;
+strong family mode unsupported, choose final-only no live
+unchecked output. If classifier cannot run until main ends,
+hold all text, final classify if within capacity, otherwise
+suppress; no fake concurrent inference. S2 ordinary one shared
+Host server F cannot support parallel main/classifier without
+new resource profile. Timeout semantic, physical model may
+still execute; retain claim until actual stop. Do not free
+classifier resource on timeout alone.
+
+03.06.05. EOS, pending final verdict and next response
+    R1 main EOS at len60; approved45; Cfinal(len60) outstanding.
+    raw complete delivered via authorized private Buddy result
+        with public delivery pending, not completed speech.
+    If Cfinal SFW exact basis -> approve final60, flush only
+        approved remainder, require all relevant checks settled
+        and each required Speech terminal success.
+    If Cfinal NSFW after EOS -> latch/abort active, suppress tail;
+        main success still true, public delivery censored.
+    If timeout/error -> unavailable, no final flush from EOS.
+    R2 starts (new response ID, attempt and run) independently,
+        own latch, own approvals; if shared audio resource S1/S2
+        physical stop unknown, R2 speech waits, not censored.
+    delayed R1 chunk/verdict/finish -> exact R1 only, no R2 mutation.
+S2 maybeSettle waits candidateEnded, mainOutcomeObserved, no
+pending relevant checks, final approval and delivery. If NSFW
+valid late after final complete would mean check identity already
+settled contradictory or not waited for; S2 intends no successful
+completion while relevant pending. Explicit check-set sealed at
+EOS, final receipt can't be "complete" if any required verdict
+unknown. Late results after timeout may enrich evidence only.
+S2 optional parallel checks C1/C2: cannot drop older outstanding
+NSFW possibility because newer safe. Bounded deadlines close
+rather than indefinite queue. Keep immutable final receipt plus
+later supplemental observations; don't rewrite authoritative
+history. Assistant decides private analysis success may be true,
+required spoken activity incomplete, Curator must not treat
+raw main success as accepted spoken outcome.
+
+03.06.06. Restart after censorship
+Choose App Run R1 lost, provider main/audio might survive,
+gate owner record and private spool conditional. S2 restore
+closed or retained latch, no re-opening lost responses. Explicit
+recover:
+    def restoreResponse(old):
+        revokeAllOldRunPublicTokens(old.run,old.responseId)
+        # never reconstruct public release from raw/approved text
+        if retainedGateReceipt(old):
+            reportExactKnownLedgerAndCensorship(old)
+        else:
+            report("old response closed; delivery evidence incomplete")
+        if survivingAuthorizedAudioCleanupHandle(old):
+            attemptExactAbort(old.handle)
+        else if oldAudioMayBeActive:
+            keepPhysicalAudioUnavailable()
+        if retainedCompletePrivateRawAndParserBasis(old):
+            return privateBuddyResult(old.raw,old.intended,old.censor)
+        if retainedPartialRaw(old):
+            return privateIncompleteResult(knownRanges,unknownCensor)
+        return privateUnavailableResult()
+
+If latch accepted durable but raw volatile lost -> know censored
+status, not original. If raw retained but latch lost -> default
+closed and report censorship status unknown unless actual verdict
+retained. Do not infer safety from raw still exists. If Host survives
+with exact response scope and spool, actual remaining chunks may
+be captured under authorized private continuation (new explicit
+reattachment contract, not guaranteed provider replay); otherwise
+late callbacks revoked and coverage gap. New provider incarnation
+no old handles, no precise playback positions. Even if old Speech
+success callback was emitted, lost response unknown. If old
+physical operation continued after App disappears and control
+authority gone, S2 cannot guarantee immediate stop; need Host-owned
+gate lifecycle or provider cleanup contract surviving App Run
+([CHANGE] separate cleanup owner; no supplied persistent Audio
+handle). If cannot prove stopped, new family audio disabled.
+Private content readable only scoped Buddy/authorized diagnostic,
+not public log or automatic Curator memory; censorship reason and
+known delivery ranges intelligible in private receipt. No automatic
+replay suppressed text. If user later requests a new utterance,
+fresh policy evaluation/response, no reuse of old approval.
+
+Summary tradeoffs: prefix-held releases only checked prefixes,
+minimum latency check+queue+segment dispatch; context changes/
+classifier false negative remain, prior sound/display irreversible.
+Optimistic lower latency releases unclassified data, not selected.
+Full-context before any release requires EOS + check, no early
+speech. Strong cutoff depends actual sink fence and independent
+control resources. No exact audible-prefix proof without new
+Audio playback evidence. Largest gap is execution/data/authority
+lifecycle, not naming more hooks. Existing S2 ordinary behavior
+conditional; S3-08/09 precise control fences, queue bounds and
+restoration cleanup ownership new, no fixed Pack modification.
+
+===============================================================================
+04. TASK C - INDEPENDENT GAME CONTINUATIONS
+===============================================================================
+
+04.01. Late inference results and concurrent sessions
+-----------------------------------------------------
+S2 06 ActivityBinding@2 routes by kind, owner, localScope,
+generation, exact basis and interpreter endpoint. New Chess owns
+board revision; fixed Mine one current unfinished game within
+scope, no arbitrary session or revision API. S1 Mine adapter
+bound supplied named material/interpretation; no invented board
+API. Host capacity1 may have one executing and others queued;
+late results possible from delayed delivery, separate model
+resources or completed result waiting, not necessarily simultaneous
+physical execution.
+
+    [TRACE] Chess key(C,g4) board rev7, outstanding C8;
+        Mine key(M,g2) outstanding M3 for visible board B0.
+        ordinary assistant question H1 queued.
+    user /chess stop accepted by Chess -> inactive/g5,
+        supersede own old key, saved rev7, status SChess queued.
+    user /chess resumes or new game Cnew/g6 (explicit new identity);
+        new work C9 board appropriate to owner policy.
+    C8 success e2e4 returns old key/rev7 -> observed raw, no apply.
+    M3 delayed response refers to B0, actual Mine changed B1.
+    H1 admitted per human priority, no board material, assistant
+        interpreter, unrelated to Chess stop.
+
+Chess S2 already exact generation+board rev check. Coordinator
+uses authenticated binding, never route "current game" or infer
+from tag. If C8 result arrived before stop and move accepted,
+stop saves new board, no undo. Stop and answer competing
+serialized in Chess owner; no double move. Old status may remain
+as historic status if explicit context, not current board claim.
+S2 queue.supersedeOwnActivity only own key; if already provider
+entered, semantic discard; no Host preemption.
+
+Mine problem: no authoritative board revision/identity API.
+S1 one outstanding per scope and exclusive normal routing
+assumption can prevent two normal Mine interpreters overlapping
+within Run; but task explicitly says board changed outside
+that original basis. Visible material equality not proof hidden
+state equality; same rendered board after stop/resume or save
+restore could hide differences, and no CAS. S2 cannot detect
+arbitrary external change reliably. Closest safe policy:
+coordinator exclusively routes supplied Mine activity within
+one selected scope, prevents other authorized normal mutation
+while outstanding, stops/invalidates old work before new
+session operation, no concurrent games on same Mine scope.
+If actual externally changed or possible restore, discard old
+result, require fresh material from supplied current behavior;
+do not infer exact legality/applicability merely from parse.
+
+    [CHANGE S3-10] MineAdapter admission policy:
+        runtimeScope={selectedMineBinding,runId,localScope,generation}
+        # own routing generation, not provider board revision
+        def startOrResume(input):
+            supersedeOurOutstandingMineWork(runtimeScope)
+            runtimeScope.generation+=1
+            invokeSuppliedRecognizeInputBehavior(input)
+            # no provider arbitrary start-new-game API
+        def deliverMove(work,z):
+            if not exactCurrentWorkAndGeneration(work): return stale
+            if not exclusiveRoutingMaintainedSinceMaterial(work):
+                return discardAndOfferFreshSuppliedContinuation()
+            if restoreOrKnownBoardChangeSinceMaterial(work):
+                return discardAndOfferFreshSuppliedContinuation()
+            invokeSuppliedInterpretationBehavior(z.text)
+
+exclusiveRoutingMaintained is explicit composition grant +
+owner state record of all admitted Mine mutations, not inspecting
+hidden board or universal proof. If provider can change state
+autonomously or another direct consumer has access, cannot
+establish; choose no application of stale response. Fresh
+supplied start/resume command uses current saved game; if game
+cannot provide fresh next move without invoking command, user/
+authorized app invokes that supplied behavior, not fabricated
+queue API. No arbitrary concurrent multiple Mine games; separate
+scopes only if provider actually supports them. Chess can have
+new independent game; Mine one unfinished within chosen scope.
+User requested new Mine board vs resume cannot guarantee
+new if unfinished exists. Explain closest safe behavior and
+limitation. Assistant ordinary work independent. Stats no
+exact Mine accepted evidence as S2, don't count discarded
+responses. Chess exact accepted outcomes remain.
+
+04.02. Interruption between move and continuation
+--------------------------------------------------
+S1/S2 supplied Mine behavior "successful nonterminal move
+queues next; terminal requests status". No atomic save+queue,
+stable accepted move ID, persisted queue receipt, revision,
+dedup or status history. S1 ordinary adapter shorthand internal
+result is not public API; cannot assume crash recovery.
+Stress three boundaries:
+
+    before state          board B0, work M1 result reveal(1,1)
+    a actual apply        board B1 saved? next not yet queued
+    b actual enqueue      board B1 saved? next M2 queued, caller
+                          existence not durably recorded
+    c next result         M2 generated, board not yet applied
+
+At a, experimenter knows legal move changed board. Recovering
+consumer may have admitted interpreter M1 only. Provider
+persistence behavior "saved for continuation", not guaranteed
+crash-atomic exact moment. On restart current supplied resume
+may show B1 or earlier persisted B0; neither establishes M1
+receipt (visible board could match multiple actions). Never
+reapply old M1 to obtain missing continuation; could reveal/
+flag twice or cause invalid move/terminal. Choose abandon old
+work generation, report move/continuation uncertain; authorized
+user resume invokes supplied command, gets current visible
+board, not old response. If B1 persisted, continued play from
+that state; if B0 persisted, new game move chosen fresh, not
+claim recovered M1. If provider does not reconstruct current
+state coherently, pause/attention. Exact no lost move across
+crash unsupported.
+
+At b, if actual queue is ours and surviving runtime contains
+M2 with authenticated scope, can observe live queued item and
+avoid duplicate post within same Run. But Map-style opaque
+producer/legacy Mine continuation no guaranteed stable identity
+or persisted correlation; after crash absence of queue record
+not proof never enqueued. Do not enqueue M2 by inference from
+last raw result/status. Revoke old generation; old queued
+work when dispatch returns stale, no interpreter call. New
+resume command establishes fresh generation, old queue
+items may still exist but cannot apply via mediator. If
+provider directly calls interpreter outside our queue,
+fence not enforceable, stop/attention. No duplicate-free
+reconstruction of both board and continuation. S2 actor
+binding was not durable queue dedup.
+
+At c, if exact current work M2 result retained, no interpreter
+admitted yet proven and exclusive unchanged scope since
+material, same Run can apply once (S2). After Run loss with
+no board revision, cannot validate old material against
+hidden board; discard old result, fresh current resume.
+If interpreter admission recorded but effect unknown, treat
+as a/b unknown, not replay. If actual provider terminal move
+ended game, a/b same lost status introduction: do not infer
+win/loss from missing next move or last model response.
+Supplied status message from surviving queue is observed
+message, not durable authoritative receipt. If old terminal
+status inference already entered but response lost, don't
+apply as game move; route assistant.status only if applicable
+or retain historical evidence. If user resumes after terminal,
+supplied behavior starts new game if no unfinished; cannot
+know old outcome if no evidence, report gap. No invented
+readTerminalOutcome API.
+
+    [CHANGE] coordinator.onRestoreMine(oldScope):
+        revokeOldScope(oldScope)
+        for w in retainedOwnWork(oldScope):
+            markNotApplicable(w)
+            if interpreterAdmissionUnknown(w):
+                recordGameOutcomeUnknown(w)
+        # no calls to reapply or reconstruct old next move
+        offerUserResumeViaSuppliedCommand()
+    def onStatus(work,z):
+        require binding.kind=="assistant.status"
+        # status may be relevant historical info; no Mine interpreter
+        if staleScopeForCurrentAction(work): retainOnly(z)
+        else: assistantInterpretStatus(z)
+
+New Chess contrast: S2 accepts board and continuation intent
+same local domain scope. Need actual durable storage and queue
+owner keyed admission (S3-03) to finish recovery:
+    commit move R8 with board rev8 and nextIntent N9
+    crash before queue.post -> scan exact N9, submit same key
+    queue accepts N9, ack lost -> duplicate returns existing work
+    result M9 retained, before apply -> exact board rev8 check,
+        commit one new move R9 with idempotent action key.
+    terminal move commit terminal disposition/receipt and
+        status intent in same local scope or idempotent followup.
+S2 Chess code had separate acceptTerminalStatusOnce after move,
+new [CHANGE] atomic owned terminal record+status intent at
+move acceptance or explicit pending terminal gate on restore.
+Don't claim S2 fully crash-atomic across queue. New queue
+contract stores exact work key/description and receipt before
+ack. Old scope invalidation on deliberate stop, continuation
+intent cleared in same owned change. GameStats observes
+accepted move ID once, terminal separate ID once, no count for
+status inference or canceled old generation. Mine Stats exact
+counts unsupported, coverage gap/observed attempts only.
+If creator offered actual accepted move receipt with stable
+board revision and durable continuation manifest, adapter
+could use same O pattern; that's incompatible with fixed
+minimal Mine interface unless new cooperation given. Not
+retroactively add. Weak safe fresh resume preferable to fake
+exact replay, user informed of uncertainty.
+
