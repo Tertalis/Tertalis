@@ -25,11 +25,12 @@ this workspace alone. Characterization findings are not provider guarantees.
 
 ## Current status
 
-Harness implemented and tested with synthetic HTTP/SSE inputs. Actual audio.cpp
-experiments are blocked pending user-provided binary, model/config and approved
-voice reference/transcript or preset. No provider behavior or model format has
-been observed. The installed contract may require a bounded harness correction
-before execution. This is a partial delivery of the initial assignment.
+Harness implemented and exercised against the user's installed binary and
+approved local reference. See `results/installed-build-2026-12-03/report.txt`.
+The installed build rejects Qwen3 streaming sessions; successful SSE baseline
+and actual mid-stream cancellation remain blocked. Three residency cycles and
+final reload succeeded using offline WAV requests, a clearly labeled diagnostic
+within residency scope. No production provider capability is claimed.
 
 ## Local configuration and execution
 
@@ -60,6 +61,13 @@ No sound playback occurs; PCM bytes are validated/counts retained and discarded.
    parameters. Configure `unloadRequest` only from that contract, e.g. a path
    `/v1/models/unload` or `/v1/tasks/unload_models` with its exact required body.
    UI-management admission may differ; report rejection without modifying upstream.
+   For a build that rejects streaming, `residencyTransport: "wav"` selects a
+   bounded offline WAV probe for residency only, removes `stream_format`, and
+   requests `response_format: "wav"`. It checks actual WAV frame length and
+   extracts format metadata before discarding bytes. This does not satisfy the
+   successful SSE experiment. `managementProbes` optionally accepts a list of
+   `{ "path": ..., "body": ... }` for those two unload endpoints during
+   discovery; probes only target the dedicated server's own model.
 6. Invoke experiments separately from repository root:
 
 ```powershell
@@ -108,8 +116,10 @@ sampling has its own start/end window and is device-wide. Per-delta receipt
 times represent client read batches; multiple events in one read can share a
 timestamp. RTF includes client connect/send/header/read/close time, including
 lazy loading, and is reported only for established format and completed streams.
-Native numeric terminal metrics are separate. No payload or audio is retained
-by the stream ledger. Unknown event names/keys still require publication review.
+Native numeric terminal metrics are separate. No audio is retained by the
+stream ledger. Bounded HTTP/SSE error bodies are kept only in PRIVATE diagnostics
+for investigation and must be reviewed before publication. Unknown event
+names/keys still require publication review.
 
 `speech.audio.done` plus `[DONE]`, nonempty aligned deltas and complete EOF are
 the experimental completion criterion, not a normative provider test. Transport

@@ -1,9 +1,10 @@
 {
   "command": [
     "<absolute-server-binary>",
-    "<installed-loopback-bind-option>", "127.0.0.1",
-    "<installed-port-option>", "{port}",
-    "<installed-model-config-option>", "<private-isolated-lazy-streaming-model-config>"
+    "--host", "127.0.0.1",
+    "--port", "{port}",
+    "--config", "<private-isolated-model-config>",
+    "--no-ui", "--log"
   ],
   "cwd": "<private-audio-cpp-install-directory>",
   "startupSeconds": 180,
@@ -15,7 +16,9 @@
   "sampleRate": null,
   "channels": null,
   "formatEvidence": null,
+  "residencyTransport": "sse",
   "discoveryQueries": [],
+  "managementProbes": [],
   "speechBody": {
     "model": "<registered-Qwen3-TTS-Base-model-id>",
     "input": "The little clock marks a quiet afternoon.",

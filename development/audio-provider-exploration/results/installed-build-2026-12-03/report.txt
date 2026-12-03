@@ -1,0 +1,229 @@
+INSTALLED AUDIO.CPP CHARACTERIZATION - 2026-12-03
+================================================
+Disposition: bounded research delivered; successful Qwen3 SSE streaming and
+mid-stream cancellation BLOCKED by the installed provider's mode restriction.
+Residency exercised with offline WAV; no production driver or platform guarantee.
+Local observations only; coordinator/Integration review remains pending.
+
+SOURCE AND ENVIRONMENT
+Repository: Tertalis/Tertalis, audio-provider-exploration.
+Initial research parent: 44d9de56306db07f5764cde2917f37816cd26a1e.
+Harness initial: c4216277 (full ref in each observation's metadata).
+Offline residency/discovery/final probes:
+  aa269104c0388c51815e378ffca913425d83c30a.
+Source file SHA256 values identify the exact executed files in observations.json.
+Final publication adds docs/config examples/selected evidence, not provider code.
+Assignment read from canonical Tertalis/Tertalis integration at d116967f;
+start acknowledgement published there at 63093e1c.
+Run timestamps are UTC; execution occurred 2026-12-03, approximately 16:00-16:04
+Europe/Prague. Server native log times are its wall clock, kept separate.
+Python: embedded 3.15.0b4, MSC 19.51, AMD64; psutil 7.2.2.
+OS: Windows 11 build 26200. CPU device: AMD Ryzen 9 9900X, 12 cores.
+GPU: CUDA device 0, NVIDIA GeForce RTX 5070 Ti, compute capability 12.0,
+16275 MiB reported by installed --list-devices. Existing GPU allocation was
+present; no other services/models were stopped or unloaded.
+
+Installed --version (not /health or current upstream main):
+  audio.cpp 0.8.2-audio8-perf-hotfix
+  git: ac16661d 2026-09-24
+  build: Release, msvc 19.44.35229.0, Windows AMD64
+  backends: cpu,cuda
+This is the binary's claimed revision, not independently verified source
+provenance. No source checkout was provided. Attempted retrieval of its short
+revision's API documentation was unavailable. No upstream tests were run.
+observations.json identity includes binary, relevant backend DLL, installed
+qwen3_tts spec and model-file hashes/sizes. Binary SHA256:
+70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669
+Model: Qwen3-TTS-12Hz-1.7B-Base Q8_0 v2 GGUF, 2695186240 bytes, SHA256:
+92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6
+Installed package manifest names audio-cpp/audio.cpp-gguf with resolved revision
+"main"; this is not an immutable model revision. The local model hash is exact.
+Installed qwen3_tts.json declares offline mode only. Server logs warn that the
+GGUF embeds a legacy model spec and option validation uses the installed
+runtime's schema-v1 contract. No spec or upstream binary was changed.
+
+REPRODUCIBLE SETTINGS AND COMMANDS
+Sanitized server config: artifacts/installed-server-config.example.json.
+Mode is streaming for the three rejection probes and cancellation baseline;
+offline for residency, discovery and the offline-mode SSE comparison.
+All servers: 127.0.0.1, unique ephemeral port, CUDA device 0, threads 4,
+lazy_load=true, max_loaded_models=1, idle_unload_ms=0, ui=false,
+ui_management=false, log_request_body=false. Same explicit seed=123 in model
+defaults and requests. No advertised optional-parameter schema was obtainable;
+seed was sent, but acceptance does not prove which native controls consumed it.
+Only one model registration, id=characterization-qwen3-base, family=qwen3_tts,
+task=tts. Existing package/model/reference files were preserved.
+User-approved reference/transcript remain private. The original FLAC was rejected
+before synthesis. Existing ffmpeg made a NEW ignored mono 24kHz PCM16 WAV:
+  ffmpeg -hide_banner -loglevel error -n -i <REFERENCE_FLAC>
+    -ac 1 -ar 24000 -c:a pcm_s16le <NEW_PRIVATE_REFERENCE_WAV>
+No original recording was overwritten; no audio playback occurred.
+
+Server launch, with aliases replacing local absolute paths:
+  <SERVER_EXE> --config <PRIVATE_SERVER_JSON> --host 127.0.0.1
+    --port <GENERATED_UNUSED_PORT> --no-ui --log
+Harness commands from repository root (each individually runnable):
+  <REPO_PYTHON> -X frozen_modules=off
+    development/audio-provider-exploration/experiments/characterize.py
+    <discovery|streaming|residency|cancellation> --config <PRIVATE_CONFIG_JSON>
+README documents exact Windows invocations and the private config template.
+Residency config additionally sets residencyTransport="wav" and unloadRequest:
+  {"path":"/v1/tasks/unload_models",
+   "body":{"model_ids":["characterization-qwen3-base"]}}
+Discovery managementProbes use that same selective unload and:
+  {"path":"/v1/models/unload",
+   "body":{"id":"characterization-qwen3-base"}}
+Discovery query: /v1/models?include_params=true.
+Short input (all seven successful responses and short rejection probes):
+  The little clock marks a quiet afternoon.
+Speech fields: model=id above, voice_ref=<PRIVATE_WAV>,
+reference_text=<PRIVATE_TRANSCRIPT>, seed=123, language="English".
+Streaming probes add response_format="pcm", stream_format="sse".
+Offline residency removes stream_format and uses response_format="wav".
+Long-input cancellation baseline uses the innocuous paragraph in
+artifacts/config.example.json; its baseline failed before any audio delta.
+No automatic replay of ambiguous transmission; repeated known rejections were
+separate deliberate trials, each owning a fresh server.
+Startup/request deadlines 180s; management 30s; followup 60s; discovery management
+probes 10s; no actual deadline was reached. Bounds and ownership are in README.
+
+DISCOVERY - THREE SELECTED INDEPENDENT SERVER RUNS
+20261203T150319Z-discovery-e363ec41
+20261203T150340Z-discovery-568f7448
+20261203T150341Z-discovery-13137bbe
+All three: /health 200 with status=ok, backend=cuda, models=1, ui=false and
+ui_management=false. No build/version/revision fields in the response.
+/v1/models 200: one registered offline entry, loaded=false, with id, object,
+owned_by, family, task, mode, loaded and path. Path redacted to <MODEL_GGUF>.
+include_params=true returned the same fields; no params advertised. This does
+not establish whether the flag was parsed, ignored or unsupported.
+/openapi.json 404, error.type=not_found, unknown endpoint. No embedded schema
+could be captured. Current upstream API docs cannot fill this installed gap.
+/v1/models/unload 403: dynamic model management is disabled.
+/v1/tasks/unload_models 200: unloaded=[], not_found=[] for the known but not
+loaded registration. This selective task endpoint works without UI management.
+No dynamic /v1/models/load operation was attempted; installed --help says it
+requires UI management. No management feature was enabled or package changed.
+Registration is observable separately from loaded status and task execution.
+
+NORMAL SSE - THREE REPRODUCED STREAMING-MODE REJECTIONS
+20261203T150059Z-streaming-99c32333 (source c4216277)
+20261203T150337Z-streaming-cc47b162 (source aa269104)
+20261203T150338Z-streaming-075c134e (source aa269104)
+All three: HTTP 200, text/event-stream; charset=utf-8, one complete SSE frame:
+  data: {"type":"error","error":{"message":
+          "Qwen3 TTS only supports offline sessions"}}
+then EOF. Exact framing/byte counts are represented by the event sequence in
+observations.json, without audio payloads. Each: 0 audio deltas, no
+speech.audio.done and no [DONE]. Per-request disposition=failed. The harness's
+top-level disposition=unknown means the planned successful procedure did not
+complete; it does not hide the explicit request error.
+No successful base64 PCM delivery, inter-delta gaps, terminal completion,
+SSE audio sample rate, SSE duration or SSE RTF was established.
+Do not generalize the offline WAV format to an unobserved SSE result.
+
+Additional selected diagnostic rejections (one each, source c4216277):
+20261203T150033Z-streaming-3d9ab1be: reference FLAC, HTTP 500 JSON;
+message explicitly requires WAV conversion. No SSE/audio. This preceded the
+private conversion and was not a provider timeout or ambiguous disconnect.
+20261203T150125Z-streaming-17f820e3: WAV reference and offline session,
+HTTP 500 JSON: speech streaming requires mode=streaming. No audio.
+Thus merely switching the model to offline does not enable SSE on this build.
+
+RESIDENCY - THREE CYCLES PLUS FINAL RELOAD (OFFLINE WAV)
+20261203T150248Z-residency-7f7e38e4, source aa269104.
+One owned server; lazy startup listing loaded=false. For each of three cycles:
+first request 200 WAV -> loaded=true; repeated request 200 WAV -> loaded=true;
+selective task unload 200, unloaded=[id], not_found=[] -> loaded=false.
+After the third unload, a seventh successful request -> loaded=true again.
+No model was removed from the registry. Observed loaded transitions, responses
+and reloading logs support this provider-reported lifecycle, without proving
+physical residency from a listing or physical deallocation from GPU samples.
+
+Request         client seconds  audio seconds  client RTF
+cycle 0 first       3.965961        2.96          1.339852
+cycle 0 repeat      0.480130        2.96          0.162206
+cycle 1 reload      3.587663        2.96          1.212048
+cycle 1 repeat      0.484406        2.96          0.163651
+cycle 2 reload      3.579156        2.96          1.209174
+cycle 2 repeat      0.478299        2.96          0.161587
+final reload        3.648541        2.96          1.232615
+Each response: audio/wav, RIFF metadata 24000 Hz, 1 channel, 2-byte samples,
+uncompressed, 71040 frames, 142080 PCM bytes (142124 total WAV bytes).
+These are complete offline deliveries, not time-to-first-streamed-audio values.
+"First" means first in this owned server. These are not OS/disk-cache cold runs.
+WAV lengths match; audio bytes were discarded, so byte determinism or quality
+was not tested. No listening/speaker-similarity/semantic speech claim is made.
+Client time includes connect/send/wait/read/validation/close and lazy loading.
+Separate native session.wall_ms values, in serial log order:
+1749.2069, 476.1599, 1516.2633, 470.7343, 1536.6717, 474.4773, 1588.3243.
+Selected native voice-prompt and prefill-cache metrics are numeric log facts,
+not precise native request-ID correlation or a substitute for client timing.
+
+29 independent telemetry windows during residency, nominal 0.5s plus CLI cost:
+process RSS 22327296..5000744960 bytes; device-wide used VRAM 5734..10279 MiB.
+Samples share the host monotonic clock with requests and carry start/end times.
+These are observed allocations under other existing machine activity, not
+per-provider attribution, reserved capacity, or proof of request quiescence.
+No post-stop GPU drop or instantaneous post-unload sample is guaranteed.
+
+MID-STREAM CANCELLATION - BLOCKED, ZERO REAL ABORTS
+20261203T150342Z-cancellation-df8bd9a2, source aa269104.
+The uncancelled long-input baseline returned the same offline-only SSE error
+and EOF with zero audio deltas. The harness stopped before any disconnect trial.
+No post-cancel followup/unload experiment was possible; neither transport-stop
+latency nor provider cancellation/quiescence was established on the real binary.
+No pre-header cancellation, other model, coexistence, concurrent runtime or
+production driver work was substituted. Synthetic cancellation tests below
+validate only the harness's local socket interruption and accounting.
+
+HARNESS VERIFICATION
+23 tests pass under repository Python 3.15.0b4 (4.36s recorded final code run):
+  <REPO_PYTHON> -X frozen_modules=off -m pytest
+    development/audio-provider-exploration/tests -q
+Ruff check, Ruff format --check --target-version py314, ty check on experiments,
+standalone CLI --help and git diff --check pass on delivered source.
+An initial direct CLI --help exposed isolated embedded-Python import behavior;
+fixed before real execution and protected by a subprocess -I entrypoint test.
+Coverage: fragmented CR/LF/CRLF SSE, invalid base64/alignment, terminal markers,
+errors/truncation, monotonic clocks, frame/event/wire bounds, private-value
+omission, header/body deadline interruption, exact three-delta local abort,
+no replay after unknown outcome, bounded log drain, WAV metadata/truncation.
+No actual Python 3.14 fallback execution, platform suite, upstream tests,
+production driver tests or independent review is claimed. The embedded Python
+emits a home-directory warning but all stated harness checks executed.
+
+RETENTION, CLEANUP AND LIMITATIONS
+Selected observations.json contains ten real runs, exact metadata, bounded
+non-audio event sequences, loaded flags, API statuses, telemetry and private
+artifact digests. Native error messages were reviewed and contain no user data.
+Raw model path replaced with <MODEL_GGUF>; private config digest omitted.
+No voice audio/transcript, generated audio, credentials, personal absolute paths
+or raw server logs are published. Format-bearing WAV bytes were discarded.
+Private configs, converted reference, bounded raw logs and original observation
+JSON remain under ignored local/, retained for this assignment's review only;
+they are machine-local evidence without any hosted availability guarantee.
+The two unselected exploratory runs remain local: initial discovery against the
+pre-commit harness, and a management-body probe that established the required
+model_ids field from a 400 response. No additional synthesis occurred in them.
+Ten selected + two exploratory owned servers all exited; selected cleanup
+records show exitCode=1 from intentional Windows exact-process termination,
+not an unexplained native crash. Log-drain threads terminated. No tracked output
+was automatically generated by tests; these results were deliberately selected
+and manually reviewed under coordination protocol section 13.
+
+COORDINATOR DECISION NEEDED
+Review installed build identity and actual mode restrictions before deciding
+whether to authorize a different build/configuration for successful SSE and
+mid-stream cancellation. No binary upgrade/build, upstream modification,
+subsequent assignment, application adoption or Integration merge is authorized.
+Relevant architectural pressure: registered streaming mode is not proof of an
+executable streaming capability; task unload and UI management have distinct
+admission; HTTP 200 SSE can contain only an error; registration, loaded flags,
+physical samples and native quiescence need separate evidence/authority.
+
+Documentation consulted only to orient configuration, never substituted for
+installed observations (current upstream main may change):
+https://raw.githubusercontent.com/0xShug0/audio.cpp/main/examples/server/qwen3-tts.json
+https://raw.githubusercontent.com/0xShug0/audio.cpp/main/app/server/README.md
+https://raw.githubusercontent.com/0xShug0/audio.cpp/main/app/server/api.md

@@ -1,0 +1,2394 @@
+{
+  "campaign": "installed-build-2026-12-03",
+  "evidenceClass": "locally observed characterization, not independent review or platform guarantee",
+  "identity": {
+    "audiocpp_server.exe": {
+      "bytes": 30917632,
+      "sha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669"
+    },
+    "ggml-cuda.dll": {
+      "bytes": 257985024,
+      "sha256": "128a21be2768276ecb3d690c8e93d1d4277a90dbde3c900c628704b985f362bf"
+    },
+    "ggml-base.dll": {
+      "bytes": 646656,
+      "sha256": "a574b8844fceea87a64d7a40b170664ae710f1b3ec281c305fab75aad46a4bd0"
+    },
+    "ggml-cpu-cascadelake.dll": {
+      "bytes": 1025024,
+      "sha256": "9373f0fb8b9c3e09dc8a618414e3370a247d330d1d57f2f9cee96bf980394220"
+    },
+    "qwen3_tts.json": {
+      "bytes": 6910,
+      "sha256": "15827339297d3da49e76c802e82ec3b036efdd0fd11e23c5bdaea21864eb42a8"
+    },
+    "qwen3-tts-12hz-1.7b-base-q8_0_v2.gguf": {
+      "bytes": 2695186240,
+      "sha256": "92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6"
+    }
+  },
+  "runs": [
+    {
+      "runId": "20261203T150033Z-streaming-3d9ab1be",
+      "metadata": {
+        "runId": "20261203T150033Z-streaming-3d9ab1be",
+        "sourceCommit": "c421627761936d75d493e908a2afc67465947321",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78203948239700,
+        "wallEpochNs": 1796310033265576800,
+        "harnessSha256": {
+          "characterize.py": "f84f3e888bd7e36a426bb8a2326698531d1df21a3e3ff6d577ac3ee55bbfe91d",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "streaming",
+        "disposition": "unknown",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78204573341200,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78204573591600,
+          "disposition": "completed",
+          "sendStartNs": 78204589519500,
+          "sendEndNs": 78204589882900,
+          "status": 200,
+          "headersNs": 78204591382000,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78204591596300
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78204591611400,
+          "disposition": "completed",
+          "sendStartNs": 78204592248500,
+          "sendEndNs": 78204592447900,
+          "status": 200,
+          "headersNs": 78204593529900,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "streaming",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78204593649200
+        },
+        "requests": [
+          {
+            "startedNs": 78204593660000,
+            "disposition": "failed",
+            "cancelAfterDeltas": null,
+            "sendStartNs": 399600,
+            "sendEndNs": 621700,
+            "status": 500,
+            "headersNs": 2803100,
+            "contentType": "application/json",
+            "bodyBytes": 152,
+            "privateErrorBody": "{\"error\":{\"message\":\"input is FLAC, not WAV; convert it first, e.g. `ffmpeg -i input -ac 1 -ar 44100 -c:a pcm_s16le output.wav`\",\"type\":\"server_error\"}}",
+            "events": [],
+            "audioBytes": 0,
+            "deltaCount": 0,
+            "audioDone": false,
+            "doneMarker": false,
+            "errorFrame": false,
+            "firstDeltaNs": null,
+            "deltaGapsNs": [],
+            "eof": false,
+            "partialFrame": false,
+            "wireBytes": 0,
+            "closedNs": 2972000,
+            "nativeRequestQuiescence": "unknown",
+            "readerTerminated": true,
+            "position": "first-request"
+          }
+        ],
+        "modelsAfter": [
+          {
+            "method": "GET",
+            "path": "/v1/models",
+            "startedNs": 78204596642500,
+            "disposition": "completed",
+            "sendStartNs": 78204620352000,
+            "sendEndNs": 78204620693400,
+            "status": 200,
+            "headersNs": 78204622412200,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "streaming",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78204622600200
+          }
+        ],
+        "cleanup": {
+          "pid": 41184,
+          "stopStartNs": 78204680679300,
+          "exitCode": 1,
+          "stopEndNs": 78204685132500,
+          "logBytesProduced": 1512,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78204573553600,
+            "processRssBytes": 22343680,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5750, 19",
+            "endNs": 78204680607600
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "d721dfaaa852adfc36b06fbe53b028ab3a6fada97d61217a8d5ce895463724f3",
+        "observations.private.json": "540da7e67cf963574d3022f15ed1a3e301c80f1c6f9b289a209c0fd76a9150cf",
+        "server.log": "e1f29c4d1b9fbc80b0b0a7c0e4364c7fe5fd203dbf75cb2f06a1894280356573"
+      }
+    },
+    {
+      "runId": "20261203T150059Z-streaming-99c32333",
+      "metadata": {
+        "runId": "20261203T150059Z-streaming-99c32333",
+        "sourceCommit": "c421627761936d75d493e908a2afc67465947321",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78230523256200,
+        "wallEpochNs": 1796310059840592900,
+        "harnessSha256": {
+          "characterize.py": "f84f3e888bd7e36a426bb8a2326698531d1df21a3e3ff6d577ac3ee55bbfe91d",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "streaming",
+        "disposition": "unknown",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78231133303100,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78231133579400,
+          "disposition": "completed",
+          "sendStartNs": 78231150131500,
+          "sendEndNs": 78231150473500,
+          "status": 200,
+          "headersNs": 78231151977200,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78231152163000
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78231152170400,
+          "disposition": "completed",
+          "sendStartNs": 78231152584500,
+          "sendEndNs": 78231152774300,
+          "status": 200,
+          "headersNs": 78231153945500,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "streaming",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78231154086500
+        },
+        "requests": [
+          {
+            "startedNs": 78231154096900,
+            "disposition": "failed",
+            "cancelAfterDeltas": null,
+            "sendStartNs": 11717400,
+            "sendEndNs": 12328900,
+            "status": 200,
+            "headersNs": 14587000,
+            "contentType": "text/event-stream; charset=utf-8",
+            "privateErrorFrames": [
+              "{\"type\":\"error\",\"error\":{\"message\":\"Qwen3 TTS only supports offline sessions\"}}"
+            ],
+            "deadlineExpired": false,
+            "events": [
+              {
+                "elapsedNs": 847192800,
+                "wireEvent": null,
+                "dataBytes": 79,
+                "type": "error",
+                "keys": [
+                  "error",
+                  "type"
+                ]
+              }
+            ],
+            "audioBytes": 0,
+            "deltaCount": 0,
+            "audioDone": false,
+            "doneMarker": false,
+            "errorFrame": true,
+            "firstDeltaNs": null,
+            "deltaGapsNs": [],
+            "eof": true,
+            "partialFrame": false,
+            "wireBytes": 87,
+            "closedNs": 847570400,
+            "nativeRequestQuiescence": "unknown",
+            "readerTerminated": true,
+            "position": "first-request"
+          }
+        ],
+        "modelsAfter": [
+          {
+            "method": "GET",
+            "path": "/v1/models",
+            "startedNs": 78232001680400,
+            "disposition": "completed",
+            "sendStartNs": 78232024813700,
+            "sendEndNs": 78232025139600,
+            "status": 200,
+            "headersNs": 78232026655200,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "streaming",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78232026817900
+          }
+        ],
+        "cleanup": {
+          "pid": 36372,
+          "stopStartNs": 78232026915100,
+          "exitCode": 1,
+          "stopEndNs": 78232031594100,
+          "logBytesProduced": 2627,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78231133522400,
+            "processRssBytes": 22310912,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5750, 16",
+            "endNs": 78231237736400
+          },
+          {
+            "startNs": 78231742108600,
+            "processRssBytes": 30515200,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5750, 17",
+            "endNs": 78231846814000
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "ef41719592761e7f39dc27f431c60fe1e43907bb528112c5cbf03bf40b11ed1a",
+        "observations.private.json": "b43d3cf967b68a2815562e0346fb21e438987458be7893c4dad20551d1f5ebc9",
+        "server.log": "f68ba9cf18e76b58dc2dc15b41176d48d5508316e128049cdfee31963d3cd3a5"
+      }
+    },
+    {
+      "runId": "20261203T150125Z-streaming-17f820e3",
+      "metadata": {
+        "runId": "20261203T150125Z-streaming-17f820e3",
+        "sourceCommit": "c421627761936d75d493e908a2afc67465947321",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78255898053600,
+        "wallEpochNs": 1796310085215390400,
+        "harnessSha256": {
+          "characterize.py": "f84f3e888bd7e36a426bb8a2326698531d1df21a3e3ff6d577ac3ee55bbfe91d",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "streaming",
+        "disposition": "unknown",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78256518917400,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78256519125200,
+          "disposition": "completed",
+          "sendStartNs": 78256535038800,
+          "sendEndNs": 78256535372900,
+          "status": 200,
+          "headersNs": 78256536999300,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78256537178200
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78256537185400,
+          "disposition": "completed",
+          "sendStartNs": 78256550856800,
+          "sendEndNs": 78256551200800,
+          "status": 200,
+          "headersNs": 78256552960300,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "offline",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78256553149600
+        },
+        "requests": [
+          {
+            "startedNs": 78256553162800,
+            "disposition": "failed",
+            "cancelAfterDeltas": null,
+            "sendStartNs": 12711000,
+            "sendEndNs": 13096100,
+            "status": 500,
+            "headersNs": 15815300,
+            "contentType": "application/json",
+            "bodyBytes": 110,
+            "privateErrorBody": "{\"error\":{\"message\":\"speech streaming requires a model configured with mode=streaming\",\"type\":\"server_error\"}}",
+            "events": [],
+            "audioBytes": 0,
+            "deltaCount": 0,
+            "audioDone": false,
+            "doneMarker": false,
+            "errorFrame": false,
+            "firstDeltaNs": null,
+            "deltaGapsNs": [],
+            "eof": false,
+            "partialFrame": false,
+            "wireBytes": 0,
+            "closedNs": 16018800,
+            "nativeRequestQuiescence": "unknown",
+            "readerTerminated": true,
+            "position": "first-request"
+          }
+        ],
+        "modelsAfter": [
+          {
+            "method": "GET",
+            "path": "/v1/models",
+            "startedNs": 78256569194800,
+            "disposition": "completed",
+            "sendStartNs": 78256581385600,
+            "sendEndNs": 78256581866000,
+            "status": 200,
+            "headersNs": 78256583375000,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "offline",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78256583549000
+          }
+        ],
+        "cleanup": {
+          "pid": 30376,
+          "stopStartNs": 78256622517800,
+          "exitCode": 1,
+          "stopEndNs": 78256626349500,
+          "logBytesProduced": 1470,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78256519089000,
+            "processRssBytes": 22306816,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5761, 18",
+            "endNs": 78256622442900
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "e4f3f843c66ccce65fe8ef7eea25f98d04ee5e98601b17ec485aad158682238f",
+        "observations.private.json": "d4eee3f9cb046a89085719e1941d887d1528123a766621c365b18b518cb1db64",
+        "server.log": "736894d227176fd2b39af48f0bc9bc03b86c02d58fad78abc9260c468bcc6dfb"
+      }
+    },
+    {
+      "runId": "20261203T150248Z-residency-7f7e38e4",
+      "metadata": {
+        "runId": "20261203T150248Z-residency-7f7e38e4",
+        "sourceCommit": "aa269104c0388c51815e378ffca913425d83c30a",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78339726063300,
+        "wallEpochNs": 1796310169043400000,
+        "harnessSha256": {
+          "characterize.py": "b6630b5c59e2e36d10aaa59206fa6b0fc83fae34e7dc1e7e8322863a393cd896",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "residency",
+        "disposition": "completed",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78340353135700,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78340353397200,
+          "disposition": "completed",
+          "sendStartNs": 78340368935200,
+          "sendEndNs": 78340369350600,
+          "status": 200,
+          "headersNs": 78340370985300,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78340371214000
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78340371225800,
+          "disposition": "completed",
+          "sendStartNs": 78340371711500,
+          "sendEndNs": 78340371927600,
+          "status": 200,
+          "headersNs": 78340373083600,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "offline",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78340373250600
+        },
+        "cycles": [
+          {
+            "index": 0,
+            "first": {
+              "startedNs": 78340373307700,
+              "disposition": "completed",
+              "transport": "offline-wav",
+              "sendStartNs": 507200,
+              "sendEndNs": 733900,
+              "status": 200,
+              "headersNs": 3965274300,
+              "contentType": "audio/wav",
+              "responseBytes": 142124,
+              "sampleRate": 24000,
+              "channels": 1,
+              "sampleWidth": 2,
+              "frames": 71040,
+              "compression": "NONE",
+              "audioBytes": 142080,
+              "audioDurationSeconds": 2.96,
+              "closedNs": 3965960600,
+              "nativeRequestQuiescence": "unknown",
+              "clientRtf": 1.339851554054054
+            },
+            "firstModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78344339282300,
+              "disposition": "completed",
+              "sendStartNs": 78344357095600,
+              "sendEndNs": 78344357492900,
+              "status": 200,
+              "headersNs": 78344359255200,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": true,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78344359482600
+            },
+            "repeat": {
+              "startedNs": 78344359498900,
+              "disposition": "completed",
+              "transport": "offline-wav",
+              "sendStartNs": 564200,
+              "sendEndNs": 810800,
+              "status": 200,
+              "headersNs": 479286100,
+              "contentType": "audio/wav",
+              "responseBytes": 142124,
+              "sampleRate": 24000,
+              "channels": 1,
+              "sampleWidth": 2,
+              "frames": 71040,
+              "compression": "NONE",
+              "audioBytes": 142080,
+              "audioDurationSeconds": 2.96,
+              "closedNs": 480129800,
+              "nativeRequestQuiescence": "unknown",
+              "clientRtf": 0.16220601351351352
+            },
+            "repeatModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78344839650500,
+              "disposition": "completed",
+              "sendStartNs": 78344840452800,
+              "sendEndNs": 78344840722000,
+              "status": 200,
+              "headersNs": 78344842067300,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": true,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78344842209600
+            },
+            "unload": {
+              "method": "POST",
+              "path": "/v1/tasks/unload_models",
+              "startedNs": 78344842218600,
+              "disposition": "completed",
+              "sendStartNs": 78344860215000,
+              "sendEndNs": 78344860547500,
+              "status": 200,
+              "headersNs": 78345192883200,
+              "contentType": "application/json",
+              "body": {
+                "unloaded": [
+                  "characterization-qwen3-base"
+                ],
+                "not_found": []
+              },
+              "closedNs": 78345193133800
+            },
+            "afterUnloadModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78345193140100,
+              "disposition": "completed",
+              "sendStartNs": 78345206090900,
+              "sendEndNs": 78345206441500,
+              "status": 200,
+              "headersNs": 78345208030100,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": false,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78345208187000
+            }
+          },
+          {
+            "index": 1,
+            "first": {
+              "startedNs": 78345208208300,
+              "disposition": "completed",
+              "transport": "offline-wav",
+              "sendStartNs": 13208600,
+              "sendEndNs": 13564500,
+              "status": 200,
+              "headersNs": 3587061400,
+              "contentType": "audio/wav",
+              "responseBytes": 142124,
+              "sampleRate": 24000,
+              "channels": 1,
+              "sampleWidth": 2,
+              "frames": 71040,
+              "compression": "NONE",
+              "audioBytes": 142080,
+              "audioDurationSeconds": 2.96,
+              "closedNs": 3587662900,
+              "nativeRequestQuiescence": "unknown",
+              "clientRtf": 1.212048277027027
+            },
+            "firstModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78348795884700,
+              "disposition": "completed",
+              "sendStartNs": 78348796416700,
+              "sendEndNs": 78348796751500,
+              "status": 200,
+              "headersNs": 78348798118300,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": true,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78348798279700
+            },
+            "repeat": {
+              "startedNs": 78348798290000,
+              "disposition": "completed",
+              "transport": "offline-wav",
+              "sendStartNs": 10102300,
+              "sendEndNs": 10453000,
+              "status": 200,
+              "headersNs": 483698400,
+              "contentType": "audio/wav",
+              "responseBytes": 142124,
+              "sampleRate": 24000,
+              "channels": 1,
+              "sampleWidth": 2,
+              "frames": 71040,
+              "compression": "NONE",
+              "audioBytes": 142080,
+              "audioDurationSeconds": 2.96,
+              "closedNs": 484406000,
+              "nativeRequestQuiescence": "unknown",
+              "clientRtf": 0.16365067567567568
+            },
+            "repeatModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78349282711800,
+              "disposition": "completed",
+              "sendStartNs": 78349283301800,
+              "sendEndNs": 78349283579500,
+              "status": 200,
+              "headersNs": 78349285002100,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": true,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78349285141700
+            },
+            "unload": {
+              "method": "POST",
+              "path": "/v1/tasks/unload_models",
+              "startedNs": 78349285150600,
+              "disposition": "completed",
+              "sendStartNs": 78349285652400,
+              "sendEndNs": 78349285907300,
+              "status": 200,
+              "headersNs": 78349621823800,
+              "contentType": "application/json",
+              "body": {
+                "unloaded": [
+                  "characterization-qwen3-base"
+                ],
+                "not_found": []
+              },
+              "closedNs": 78349622018900
+            },
+            "afterUnloadModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78349622025000,
+              "disposition": "completed",
+              "sendStartNs": 78349622584900,
+              "sendEndNs": 78349622824000,
+              "status": 200,
+              "headersNs": 78349624365700,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": false,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78349624542300
+            }
+          },
+          {
+            "index": 2,
+            "first": {
+              "startedNs": 78349624548900,
+              "disposition": "completed",
+              "transport": "offline-wav",
+              "sendStartNs": 415000,
+              "sendEndNs": 833200,
+              "status": 200,
+              "headersNs": 3578417400,
+              "contentType": "audio/wav",
+              "responseBytes": 142124,
+              "sampleRate": 24000,
+              "channels": 1,
+              "sampleWidth": 2,
+              "frames": 71040,
+              "compression": "NONE",
+              "audioBytes": 142080,
+              "audioDurationSeconds": 2.96,
+              "closedNs": 3579155500,
+              "nativeRequestQuiescence": "unknown",
+              "clientRtf": 1.2091741554054054
+            },
+            "firstModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78353203719500,
+              "disposition": "completed",
+              "sendStartNs": 78353204253400,
+              "sendEndNs": 78353204568100,
+              "status": 200,
+              "headersNs": 78353205994800,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": true,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78353206125300
+            },
+            "repeat": {
+              "startedNs": 78353206131900,
+              "disposition": "completed",
+              "transport": "offline-wav",
+              "sendStartNs": 467100,
+              "sendEndNs": 848700,
+              "status": 200,
+              "headersNs": 477650500,
+              "contentType": "audio/wav",
+              "responseBytes": 142124,
+              "sampleRate": 24000,
+              "channels": 1,
+              "sampleWidth": 2,
+              "frames": 71040,
+              "compression": "NONE",
+              "audioBytes": 142080,
+              "audioDurationSeconds": 2.96,
+              "closedNs": 478298500,
+              "nativeRequestQuiescence": "unknown",
+              "clientRtf": 0.1615873310810811
+            },
+            "repeatModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78353684445300,
+              "disposition": "completed",
+              "sendStartNs": 78353685079000,
+              "sendEndNs": 78353685401500,
+              "status": 200,
+              "headersNs": 78353686867300,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": true,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78353687040200
+            },
+            "unload": {
+              "method": "POST",
+              "path": "/v1/tasks/unload_models",
+              "startedNs": 78353687049500,
+              "disposition": "completed",
+              "sendStartNs": 78353687522900,
+              "sendEndNs": 78353687767600,
+              "status": 200,
+              "headersNs": 78354019607300,
+              "contentType": "application/json",
+              "body": {
+                "unloaded": [
+                  "characterization-qwen3-base"
+                ],
+                "not_found": []
+              },
+              "closedNs": 78354019871700
+            },
+            "afterUnloadModels": {
+              "method": "GET",
+              "path": "/v1/models",
+              "startedNs": 78354019878700,
+              "disposition": "completed",
+              "sendStartNs": 78354030252100,
+              "sendEndNs": 78354030681700,
+              "status": 200,
+              "headersNs": 78354032380700,
+              "contentType": "application/json",
+              "body": {
+                "object": "list",
+                "data": [
+                  {
+                    "id": "characterization-qwen3-base",
+                    "object": "model",
+                    "owned_by": "engine",
+                    "family": "qwen3_tts",
+                    "task": "tts",
+                    "mode": "offline",
+                    "loaded": false,
+                    "path": "<MODEL_GGUF>"
+                  }
+                ]
+              },
+              "closedNs": 78354032542100
+            }
+          }
+        ],
+        "finalReload": {
+          "startedNs": 78354032551200,
+          "disposition": "completed",
+          "transport": "offline-wav",
+          "sendStartNs": 13171500,
+          "sendEndNs": 13660500,
+          "status": 200,
+          "headersNs": 3647879600,
+          "contentType": "audio/wav",
+          "responseBytes": 142124,
+          "sampleRate": 24000,
+          "channels": 1,
+          "sampleWidth": 2,
+          "frames": 71040,
+          "compression": "NONE",
+          "audioBytes": 142080,
+          "audioDurationSeconds": 2.96,
+          "closedNs": 3648541100,
+          "nativeRequestQuiescence": "unknown",
+          "clientRtf": 1.2326152364864866
+        },
+        "finalReloadModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78357681107600,
+          "disposition": "completed",
+          "sendStartNs": 78357694990100,
+          "sendEndNs": 78357695382000,
+          "status": 200,
+          "headersNs": 78357697201000,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "offline",
+                "loaded": true,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78357697429000
+        },
+        "cleanup": {
+          "pid": 41208,
+          "stopStartNs": 78357697523300,
+          "exitCode": 1,
+          "stopEndNs": 78358022051500,
+          "logBytesProduced": 39024,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78340353360300,
+            "processRssBytes": 22327296,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 9",
+            "endNs": 78340456049300
+          },
+          {
+            "startNs": 78340963184000,
+            "processRssBytes": 30539776,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 38",
+            "endNs": 78341066465600
+          },
+          {
+            "startNs": 78341572385300,
+            "processRssBytes": 901505024,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 10",
+            "endNs": 78341676369300
+          },
+          {
+            "startNs": 78342182877500,
+            "processRssBytes": 2905767936,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7477, 10",
+            "endNs": 78342286771600
+          },
+          {
+            "startNs": 78342795835300,
+            "processRssBytes": 4440989696,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7749, 3",
+            "endNs": 78342917193400
+          },
+          {
+            "startNs": 78343427579600,
+            "processRssBytes": 4479164416,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7749, 3",
+            "endNs": 78343546712400
+          },
+          {
+            "startNs": 78344057379000,
+            "processRssBytes": 4822634496,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 8975, 28",
+            "endNs": 78344161309400
+          },
+          {
+            "startNs": 78344670566700,
+            "processRssBytes": 4960501760,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 10245, 77",
+            "endNs": 78344773954700
+          },
+          {
+            "startNs": 78345283802200,
+            "processRssBytes": 774004736,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 3",
+            "endNs": 78345369537700
+          },
+          {
+            "startNs": 78345879095300,
+            "processRssBytes": 776404992,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 2",
+            "endNs": 78345983443500
+          },
+          {
+            "startNs": 78346492387700,
+            "processRssBytes": 2279796736,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 3",
+            "endNs": 78346598655100
+          },
+          {
+            "startNs": 78347104422500,
+            "processRssBytes": 4171235328,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7817, 10",
+            "endNs": 78347223127600
+          },
+          {
+            "startNs": 78347731490500,
+            "processRssBytes": 4891160576,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7817, 3",
+            "endNs": 78347850298200
+          },
+          {
+            "startNs": 78348353004300,
+            "processRssBytes": 4997402624,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 9011, 21",
+            "endNs": 78348456392600
+          },
+          {
+            "startNs": 78348962849200,
+            "processRssBytes": 4999913472,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 10279, 74",
+            "endNs": 78349064607100
+          },
+          {
+            "startNs": 78349572079100,
+            "processRssBytes": 1303986176,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 82",
+            "endNs": 78349659311100
+          },
+          {
+            "startNs": 78350165339600,
+            "processRssBytes": 778121216,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 2",
+            "endNs": 78350251060000
+          },
+          {
+            "startNs": 78350758145400,
+            "processRssBytes": 1790750720,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 3",
+            "endNs": 78350862083400
+          },
+          {
+            "startNs": 78351369766200,
+            "processRssBytes": 3764105216,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7609, 10",
+            "endNs": 78351472560500
+          },
+          {
+            "startNs": 78351980969600,
+            "processRssBytes": 4891193344,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7817, 3",
+            "endNs": 78352102661100
+          },
+          {
+            "startNs": 78352608856100,
+            "processRssBytes": 4892520448,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 9011, 3",
+            "endNs": 78352711304000
+          },
+          {
+            "startNs": 78353214403700,
+            "processRssBytes": 5000744960,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 10279, 77",
+            "endNs": 78353317453900
+          },
+          {
+            "startNs": 78353825268900,
+            "processRssBytes": 2913906688,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 31",
+            "endNs": 78353929301900
+          },
+          {
+            "startNs": 78354436736200,
+            "processRssBytes": 782024704,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 2",
+            "endNs": 78354554027400
+          },
+          {
+            "startNs": 78355060916700,
+            "processRssBytes": 858812416,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5995, 3",
+            "endNs": 78355164528300
+          },
+          {
+            "startNs": 78355668117700,
+            "processRssBytes": 3268050944,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7545, 2",
+            "endNs": 78355770840400
+          },
+          {
+            "startNs": 78356279026400,
+            "processRssBytes": 4803260416,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7817, 2",
+            "endNs": 78356416861800
+          },
+          {
+            "startNs": 78356924562500,
+            "processRssBytes": 4910862336,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 7817, 3",
+            "endNs": 78357044053200
+          },
+          {
+            "startNs": 78357553439800,
+            "processRssBytes": 4998193152,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 10279, 82",
+            "endNs": 78357657148400
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "8c5eab3388a37414efbda7476f66123c484d12f8c1902467e78a508e2eb5c9af",
+        "observations.private.json": "1a55e28cd078f0e4c8737742375ee209072d4b63d2c2caee5e14fa5bef865ff5",
+        "server.log": "310ee989329832a0c1b8b9616de0e547053a01015cee331f7d711bcd70e93c0f"
+      }
+    },
+    {
+      "runId": "20261203T150319Z-discovery-e363ec41",
+      "metadata": {
+        "runId": "20261203T150319Z-discovery-e363ec41",
+        "sourceCommit": "aa269104c0388c51815e378ffca913425d83c30a",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78369899711900,
+        "wallEpochNs": 1796310199217048800,
+        "harnessSha256": {
+          "characterize.py": "b6630b5c59e2e36d10aaa59206fa6b0fc83fae34e7dc1e7e8322863a393cd896",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "discovery",
+        "disposition": "completed",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78370499436200,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78370499749500,
+          "disposition": "completed",
+          "sendStartNs": 78370514490900,
+          "sendEndNs": 78370514818100,
+          "status": 200,
+          "headersNs": 78370516293400,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78370516544100
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78370516559200,
+          "disposition": "completed",
+          "sendStartNs": 78370530633800,
+          "sendEndNs": 78370531105800,
+          "status": 200,
+          "headersNs": 78370532744900,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "offline",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78370532933600
+        },
+        "openapi": {
+          "method": "GET",
+          "path": "/openapi.json",
+          "startedNs": 78370532945500,
+          "disposition": "failed",
+          "sendStartNs": 78370546260000,
+          "sendEndNs": 78370546576700,
+          "status": 404,
+          "headersNs": 78370548111600,
+          "contentType": "application/json",
+          "body": {
+            "error": {
+              "message": "unknown endpoint: /openapi.json",
+              "type": "not_found"
+            }
+          },
+          "closedNs": 78370548308700
+        },
+        "optionalQueries": [
+          {
+            "method": "GET",
+            "path": "/v1/models?include_params=true",
+            "startedNs": 78370548322500,
+            "disposition": "completed",
+            "sendStartNs": 78370561752300,
+            "sendEndNs": 78370562074000,
+            "status": 200,
+            "headersNs": 78370563568000,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "offline",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78370563750700
+          }
+        ],
+        "managementProbes": [
+          {
+            "method": "POST",
+            "path": "/v1/models/unload",
+            "startedNs": 78370563762800,
+            "disposition": "failed",
+            "sendStartNs": 78370577286400,
+            "sendEndNs": 78370577778100,
+            "status": 403,
+            "headersNs": 78370580086600,
+            "contentType": "application/json",
+            "body": {
+              "error": {
+                "message": "dynamic model management is disabled",
+                "type": "forbidden"
+              }
+            },
+            "closedNs": 78370580378900
+          },
+          {
+            "method": "POST",
+            "path": "/v1/tasks/unload_models",
+            "startedNs": 78370580396600,
+            "disposition": "completed",
+            "sendStartNs": 78370592697700,
+            "sendEndNs": 78370593056500,
+            "status": 200,
+            "headersNs": 78370594477100,
+            "contentType": "application/json",
+            "body": {
+              "unloaded": [],
+              "not_found": []
+            },
+            "closedNs": 78370594622200
+          }
+        ],
+        "cleanup": {
+          "pid": 36180,
+          "stopStartNs": 78370594683600,
+          "exitCode": 1,
+          "stopEndNs": 78370598722800,
+          "logBytesProduced": 1835,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78370499692400,
+            "processRssBytes": 22343680,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 13",
+            "endNs": 78370586987400
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "3d488ad46469f04736375d5ab3dbd8be378de0973351d8153d2adc8a0fe213c4",
+        "observations.private.json": "1f64e9a45bee7e46ceb9fb07ee7b4a1b6ac1aeb603a5fb19722a6681028456ee",
+        "server.log": "10810837cafd05176c7b112060fddd72a98b00c1cb8dbcc4a0490529b0a811df"
+      }
+    },
+    {
+      "runId": "20261203T150337Z-streaming-cc47b162",
+      "metadata": {
+        "runId": "20261203T150337Z-streaming-cc47b162",
+        "sourceCommit": "aa269104c0388c51815e378ffca913425d83c30a",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78388018716700,
+        "wallEpochNs": 1796310217336053600,
+        "harnessSha256": {
+          "characterize.py": "b6630b5c59e2e36d10aaa59206fa6b0fc83fae34e7dc1e7e8322863a393cd896",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "streaming",
+        "disposition": "unknown",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78388638307300,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78388638543700,
+          "disposition": "completed",
+          "sendStartNs": 78388654014000,
+          "sendEndNs": 78388654372700,
+          "status": 200,
+          "headersNs": 78388655779800,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78388655953300
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78388655960000,
+          "disposition": "completed",
+          "sendStartNs": 78388656372000,
+          "sendEndNs": 78388656554200,
+          "status": 200,
+          "headersNs": 78388657685400,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "streaming",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78388657806800
+        },
+        "requests": [
+          {
+            "startedNs": 78388657815600,
+            "disposition": "failed",
+            "cancelAfterDeltas": null,
+            "sendStartNs": 11796800,
+            "sendEndNs": 12346300,
+            "status": 200,
+            "headersNs": 14999000,
+            "contentType": "text/event-stream; charset=utf-8",
+            "privateErrorFrames": [
+              "{\"type\":\"error\",\"error\":{\"message\":\"Qwen3 TTS only supports offline sessions\"}}"
+            ],
+            "deadlineExpired": false,
+            "events": [
+              {
+                "elapsedNs": 839455800,
+                "wireEvent": null,
+                "dataBytes": 79,
+                "type": "error",
+                "keys": [
+                  "error",
+                  "type"
+                ]
+              }
+            ],
+            "audioBytes": 0,
+            "deltaCount": 0,
+            "audioDone": false,
+            "doneMarker": false,
+            "errorFrame": true,
+            "firstDeltaNs": null,
+            "deltaGapsNs": [],
+            "eof": true,
+            "partialFrame": false,
+            "wireBytes": 87,
+            "closedNs": 839769500,
+            "nativeRequestQuiescence": "unknown",
+            "readerTerminated": true,
+            "position": "first-request"
+          }
+        ],
+        "modelsAfter": [
+          {
+            "method": "GET",
+            "path": "/v1/models",
+            "startedNs": 78389497597800,
+            "disposition": "completed",
+            "sendStartNs": 78389513267800,
+            "sendEndNs": 78389513585200,
+            "status": 200,
+            "headersNs": 78389515100000,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "streaming",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78389515282800
+          }
+        ],
+        "cleanup": {
+          "pid": 29552,
+          "stopStartNs": 78389515370100,
+          "exitCode": 1,
+          "stopEndNs": 78389520168100,
+          "logBytesProduced": 2627,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78388638493600,
+            "processRssBytes": 22339584,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 36",
+            "endNs": 78388740309000
+          },
+          {
+            "startNs": 78389246602700,
+            "processRssBytes": 30523392,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 22",
+            "endNs": 78389348861100
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "6d0d8d7f99eb3444b3485ef244e9c3283f4f05a5d185471d3365417e8e4bd3b5",
+        "observations.private.json": "b59ec6c83d51cadb45fb86d071987eadadfbda5e7b16019c7fc97d91ef654bff",
+        "server.log": "db8ab2378ae6afe72bf999f9e626428e22b11055e497d2620a1bacb126ea36c2"
+      }
+    },
+    {
+      "runId": "20261203T150338Z-streaming-075c134e",
+      "metadata": {
+        "runId": "20261203T150338Z-streaming-075c134e",
+        "sourceCommit": "aa269104c0388c51815e378ffca913425d83c30a",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78389836739200,
+        "wallEpochNs": 1796310219154075700,
+        "harnessSha256": {
+          "characterize.py": "b6630b5c59e2e36d10aaa59206fa6b0fc83fae34e7dc1e7e8322863a393cd896",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "streaming",
+        "disposition": "unknown",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78390440656300,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78390440908400,
+          "disposition": "completed",
+          "sendStartNs": 78390453979800,
+          "sendEndNs": 78390454306900,
+          "status": 200,
+          "headersNs": 78390455956100,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78390456160300
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78390456170900,
+          "disposition": "completed",
+          "sendStartNs": 78390469544300,
+          "sendEndNs": 78390469913900,
+          "status": 200,
+          "headersNs": 78390471648800,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "streaming",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78390471854100
+        },
+        "requests": [
+          {
+            "startedNs": 78390471866300,
+            "disposition": "failed",
+            "cancelAfterDeltas": null,
+            "sendStartNs": 13510000,
+            "sendEndNs": 13876700,
+            "status": 200,
+            "headersNs": 16070200,
+            "contentType": "text/event-stream; charset=utf-8",
+            "privateErrorFrames": [
+              "{\"type\":\"error\",\"error\":{\"message\":\"Qwen3 TTS only supports offline sessions\"}}"
+            ],
+            "deadlineExpired": false,
+            "events": [
+              {
+                "elapsedNs": 841099800,
+                "wireEvent": null,
+                "dataBytes": 79,
+                "type": "error",
+                "keys": [
+                  "error",
+                  "type"
+                ]
+              }
+            ],
+            "audioBytes": 0,
+            "deltaCount": 0,
+            "audioDone": false,
+            "doneMarker": false,
+            "errorFrame": true,
+            "firstDeltaNs": null,
+            "deltaGapsNs": [],
+            "eof": true,
+            "partialFrame": false,
+            "wireBytes": 87,
+            "closedNs": 841471300,
+            "nativeRequestQuiescence": "unknown",
+            "readerTerminated": true,
+            "position": "first-request"
+          }
+        ],
+        "modelsAfter": [
+          {
+            "method": "GET",
+            "path": "/v1/models",
+            "startedNs": 78391313350000,
+            "disposition": "completed",
+            "sendStartNs": 78391330708200,
+            "sendEndNs": 78391331048000,
+            "status": 200,
+            "headersNs": 78391332709100,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "streaming",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78391332888700
+          }
+        ],
+        "cleanup": {
+          "pid": 27860,
+          "stopStartNs": 78391332973300,
+          "exitCode": 1,
+          "stopEndNs": 78391337527500,
+          "logBytesProduced": 2627,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78390440868400,
+            "processRssBytes": 22339584,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 15",
+            "endNs": 78390541399600
+          },
+          {
+            "startNs": 78391049723300,
+            "processRssBytes": 30515200,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 22",
+            "endNs": 78391152431300
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "342ab1e7db1bb87a41e52045904328025bd0768bdd4641ada01e96f7792c2e8e",
+        "observations.private.json": "4e4ea6d6f8cf3e8e40063c5d9590e943a488ac61d0b64cdd5ca1e47c7aec5f3d",
+        "server.log": "417acfc507245d9aa05098eee13d29fe2e3fb215348352645ef9271391b44fe7"
+      }
+    },
+    {
+      "runId": "20261203T150340Z-discovery-568f7448",
+      "metadata": {
+        "runId": "20261203T150340Z-discovery-568f7448",
+        "sourceCommit": "aa269104c0388c51815e378ffca913425d83c30a",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78391652787800,
+        "wallEpochNs": 1796310220970124400,
+        "harnessSha256": {
+          "characterize.py": "b6630b5c59e2e36d10aaa59206fa6b0fc83fae34e7dc1e7e8322863a393cd896",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "discovery",
+        "disposition": "completed",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78392278297900,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78392278564400,
+          "disposition": "completed",
+          "sendStartNs": 78392294274100,
+          "sendEndNs": 78392294813200,
+          "status": 200,
+          "headersNs": 78392296601600,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78392296822400
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78392296832900,
+          "disposition": "completed",
+          "sendStartNs": 78392310106200,
+          "sendEndNs": 78392310521600,
+          "status": 200,
+          "headersNs": 78392312165200,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "offline",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78392312355200
+        },
+        "openapi": {
+          "method": "GET",
+          "path": "/openapi.json",
+          "startedNs": 78392312362800,
+          "disposition": "failed",
+          "sendStartNs": 78392312809500,
+          "sendEndNs": 78392312982900,
+          "status": 404,
+          "headersNs": 78392314154200,
+          "contentType": "application/json",
+          "body": {
+            "error": {
+              "message": "unknown endpoint: /openapi.json",
+              "type": "not_found"
+            }
+          },
+          "closedNs": 78392314288100
+        },
+        "optionalQueries": [
+          {
+            "method": "GET",
+            "path": "/v1/models?include_params=true",
+            "startedNs": 78392314296200,
+            "disposition": "completed",
+            "sendStartNs": 78392315165300,
+            "sendEndNs": 78392315342000,
+            "status": 200,
+            "headersNs": 78392316947400,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "offline",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78392317129000
+          }
+        ],
+        "managementProbes": [
+          {
+            "method": "POST",
+            "path": "/v1/models/unload",
+            "startedNs": 78392317142400,
+            "disposition": "failed",
+            "sendStartNs": 78392341165400,
+            "sendEndNs": 78392341521900,
+            "status": 403,
+            "headersNs": 78392343038700,
+            "contentType": "application/json",
+            "body": {
+              "error": {
+                "message": "dynamic model management is disabled",
+                "type": "forbidden"
+              }
+            },
+            "closedNs": 78392343213800
+          },
+          {
+            "method": "POST",
+            "path": "/v1/tasks/unload_models",
+            "startedNs": 78392343228400,
+            "disposition": "completed",
+            "sendStartNs": 78392356615200,
+            "sendEndNs": 78392356980700,
+            "status": 200,
+            "headersNs": 78392358502200,
+            "contentType": "application/json",
+            "body": {
+              "unloaded": [],
+              "not_found": []
+            },
+            "closedNs": 78392358677600
+          }
+        ],
+        "cleanup": {
+          "pid": 51560,
+          "stopStartNs": 78392382501300,
+          "exitCode": 1,
+          "stopEndNs": 78392386788700,
+          "logBytesProduced": 1835,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78392278514200,
+            "processRssBytes": 22331392,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 18",
+            "endNs": 78392382416200
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "d45e76b453de15443b93404346e9404a2e9f57e173beca8734b5323c750f63a4",
+        "observations.private.json": "2441c116a42a233d2231fec4738f66caf1bfd2fc02a8fcf563525187818894f6",
+        "server.log": "6cab1f98894914cdaf70d362d68e214e27e6e3d7ef9147ee0666873f35293028"
+      }
+    },
+    {
+      "runId": "20261203T150341Z-discovery-13137bbe",
+      "metadata": {
+        "runId": "20261203T150341Z-discovery-13137bbe",
+        "sourceCommit": "aa269104c0388c51815e378ffca913425d83c30a",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78392699071500,
+        "wallEpochNs": 1796310222016408200,
+        "harnessSha256": {
+          "characterize.py": "b6630b5c59e2e36d10aaa59206fa6b0fc83fae34e7dc1e7e8322863a393cd896",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "discovery",
+        "disposition": "completed",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78393315335400,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78393315561700,
+          "disposition": "completed",
+          "sendStartNs": 78393331268700,
+          "sendEndNs": 78393331772800,
+          "status": 200,
+          "headersNs": 78393333631100,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78393333803600
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78393333811100,
+          "disposition": "completed",
+          "sendStartNs": 78393334234200,
+          "sendEndNs": 78393334419300,
+          "status": 200,
+          "headersNs": 78393335666300,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "offline",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78393335844900
+        },
+        "openapi": {
+          "method": "GET",
+          "path": "/openapi.json",
+          "startedNs": 78393335852600,
+          "disposition": "failed",
+          "sendStartNs": 78393346446000,
+          "sendEndNs": 78393346757500,
+          "status": 404,
+          "headersNs": 78393348584000,
+          "contentType": "application/json",
+          "body": {
+            "error": {
+              "message": "unknown endpoint: /openapi.json",
+              "type": "not_found"
+            }
+          },
+          "closedNs": 78393348804400
+        },
+        "optionalQueries": [
+          {
+            "method": "GET",
+            "path": "/v1/models?include_params=true",
+            "startedNs": 78393348814600,
+            "disposition": "completed",
+            "sendStartNs": 78393349271400,
+            "sendEndNs": 78393349445900,
+            "status": 200,
+            "headersNs": 78393350893700,
+            "contentType": "application/json",
+            "body": {
+              "object": "list",
+              "data": [
+                {
+                  "id": "characterization-qwen3-base",
+                  "object": "model",
+                  "owned_by": "engine",
+                  "family": "qwen3_tts",
+                  "task": "tts",
+                  "mode": "offline",
+                  "loaded": false,
+                  "path": "<MODEL_GGUF>"
+                }
+              ]
+            },
+            "closedNs": 78393351070700
+          }
+        ],
+        "managementProbes": [
+          {
+            "method": "POST",
+            "path": "/v1/models/unload",
+            "startedNs": 78393351085100,
+            "disposition": "failed",
+            "sendStartNs": 78393362491200,
+            "sendEndNs": 78393362832200,
+            "status": 403,
+            "headersNs": 78393364427800,
+            "contentType": "application/json",
+            "body": {
+              "error": {
+                "message": "dynamic model management is disabled",
+                "type": "forbidden"
+              }
+            },
+            "closedNs": 78393364602700
+          },
+          {
+            "method": "POST",
+            "path": "/v1/tasks/unload_models",
+            "startedNs": 78393364613900,
+            "disposition": "completed",
+            "sendStartNs": 78393377992900,
+            "sendEndNs": 78393378446200,
+            "status": 200,
+            "headersNs": 78393379822600,
+            "contentType": "application/json",
+            "body": {
+              "unloaded": [],
+              "not_found": []
+            },
+            "closedNs": 78393379986700
+          }
+        ],
+        "cleanup": {
+          "pid": 20544,
+          "stopStartNs": 78393428023900,
+          "exitCode": 1,
+          "stopEndNs": 78393432856900,
+          "logBytesProduced": 1835,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78393315521800,
+            "processRssBytes": 22331392,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 16",
+            "endNs": 78393427918900
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "4ede01c7930afcb7062cc5b428a054e99384d515b290dce06c82f28500a048a0",
+        "observations.private.json": "5a7430f93f378fe473de160eb93f397ca5054909f55a83681c9a36fe11ec8a53",
+        "server.log": "5130506d2516ae02ff27d080ec56800f90f5a7ac499b90b5aba2144aa307e0ca"
+      }
+    },
+    {
+      "runId": "20261203T150342Z-cancellation-df8bd9a2",
+      "metadata": {
+        "runId": "20261203T150342Z-cancellation-df8bd9a2",
+        "sourceCommit": "aa269104c0388c51815e378ffca913425d83c30a",
+        "python": "3.15.0b4 (tags/v3.15.0b4:0a6fa62, Jul 18 2026, 08:28:49) [MSC v.1951 64 bit (AMD64)]",
+        "platform": "Windows-11-10.0.26200-SP0",
+        "cpu": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD",
+        "binarySha256": "70ad74f9fb9d2405a88e00d9a5efebc1a346fd25bfdaf0e6e291cabba3e55669",
+        "clockEpochNs": 78393755738800,
+        "wallEpochNs": 1796310223073075800,
+        "harnessSha256": {
+          "characterize.py": "b6630b5c59e2e36d10aaa59206fa6b0fc83fae34e7dc1e7e8322863a393cd896",
+          "protocol.py": "b87afd7c55a28833c568de6f97b85ca05d0d7aec900f7ec44eae71083f6dc25a"
+        },
+        "versionProbe": {
+          "exitCode": 0,
+          "stdout": "audio.cpp 0.8.2-audio8-perf-hotfix\r\ngit: ac16661d 2026-09-24\r\nbuild: Release, msvc 19.44.35229.0, Windows AMD64\r\nbackends: cpu,cuda\r\n",
+          "stderr": ""
+        }
+      },
+      "observations": {
+        "experiment": "cancellation",
+        "disposition": "unknown",
+        "clock": "time.perf_counter_ns, one host",
+        "serverReadyNs": 78394380270800,
+        "startupHealth": {
+          "method": "GET",
+          "path": "/health",
+          "startedNs": 78394380522900,
+          "disposition": "completed",
+          "sendStartNs": 78394395966700,
+          "sendEndNs": 78394396323100,
+          "status": 200,
+          "headersNs": 78394398068600,
+          "contentType": "application/json",
+          "body": {
+            "status": "ok",
+            "backend": "cuda",
+            "models": 1,
+            "ui": false,
+            "ui_management": false
+          },
+          "closedNs": 78394398276200
+        },
+        "startupModels": {
+          "method": "GET",
+          "path": "/v1/models",
+          "startedNs": 78394398285700,
+          "disposition": "completed",
+          "sendStartNs": 78394411652900,
+          "sendEndNs": 78394411973200,
+          "status": 200,
+          "headersNs": 78394413569400,
+          "contentType": "application/json",
+          "body": {
+            "object": "list",
+            "data": [
+              {
+                "id": "characterization-qwen3-base",
+                "object": "model",
+                "owned_by": "engine",
+                "family": "qwen3_tts",
+                "task": "tts",
+                "mode": "streaming",
+                "loaded": false,
+                "path": "<MODEL_GGUF>"
+              }
+            ]
+          },
+          "closedNs": 78394413733400
+        },
+        "uncancelledBaseline": {
+          "startedNs": 78394413744600,
+          "disposition": "failed",
+          "cancelAfterDeltas": null,
+          "sendStartNs": 13356300,
+          "sendEndNs": 14168600,
+          "status": 200,
+          "headersNs": 17181500,
+          "contentType": "text/event-stream; charset=utf-8",
+          "privateErrorFrames": [
+            "{\"type\":\"error\",\"error\":{\"message\":\"Qwen3 TTS only supports offline sessions\"}}"
+          ],
+          "deadlineExpired": false,
+          "events": [
+            {
+              "elapsedNs": 841794000,
+              "wireEvent": null,
+              "dataBytes": 79,
+              "type": "error",
+              "keys": [
+                "error",
+                "type"
+              ]
+            }
+          ],
+          "audioBytes": 0,
+          "deltaCount": 0,
+          "audioDone": false,
+          "doneMarker": false,
+          "errorFrame": true,
+          "firstDeltaNs": null,
+          "deltaGapsNs": [],
+          "eof": true,
+          "partialFrame": false,
+          "wireBytes": 87,
+          "closedNs": 842203600,
+          "nativeRequestQuiescence": "unknown",
+          "readerTerminated": true
+        },
+        "cleanup": {
+          "pid": 53996,
+          "stopStartNs": 78395256109700,
+          "exitCode": 1,
+          "stopEndNs": 78395260820500,
+          "logBytesProduced": 2411,
+          "logTruncated": false,
+          "logReaderTerminated": true
+        },
+        "machineSamples": [
+          {
+            "startNs": 78394380481600,
+            "processRssBytes": 22347776,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 17",
+            "endNs": 78394483260500
+          },
+          {
+            "startNs": 78394990856600,
+            "processRssBytes": 30523392,
+            "gpuCsv": "0, NVIDIA GeForce RTX 5070 Ti, 5734, 17",
+            "endNs": 78395094563100
+          }
+        ]
+      },
+      "privateArtifactDigests": {
+        "metadata.json": "f5926a3c36c1cfbae639d3e692809d8f6eecb036c0b874ef7aa9d4a0114571eb",
+        "observations.private.json": "7d918cc1babe24f4260673e7f60219d950176d7a41757709e12cf5ac4d7ece18",
+        "server.log": "5f6ea6fd02db15773ed93b9ebedbd03a6548b6aaeb688997f3321bf54a1cad1d"
+      }
+    }
+  ],
+  "selectedNativeLogNumbers": {
+    "runId": "20261203T150248Z-residency-7f7e38e4",
+    "clock": "server wall clock text; no precise native request ID correlation",
+    "rows": [
+      {
+        "nativeWallTimestamp": "20261203-160253",
+        "metric": "qwen3_tts.talker.prefill_cache.hit",
+        "value": 0.0
+      },
+      {
+        "nativeWallTimestamp": "20261203-160253",
+        "metric": "qwen3_tts.voice_prompt_ms",
+        "value": 802.4517
+      },
+      {
+        "nativeWallTimestamp": "20261203-160253",
+        "metric": "session.wall_ms",
+        "value": 1749.2069
+      },
+      {
+        "nativeWallTimestamp": "20261203-160254",
+        "metric": "qwen3_tts.talker.prefill_cache.hit",
+        "value": 1.0
+      },
+      {
+        "nativeWallTimestamp": "20261203-160254",
+        "metric": "qwen3_tts.voice_prompt_ms",
+        "value": 0.6743
+      },
+      {
+        "nativeWallTimestamp": "20261203-160254",
+        "metric": "session.wall_ms",
+        "value": 476.1599
+      },
+      {
+        "nativeWallTimestamp": "20261203-160258",
+        "metric": "qwen3_tts.talker.prefill_cache.hit",
+        "value": 0.0
+      },
+      {
+        "nativeWallTimestamp": "20261203-160258",
+        "metric": "qwen3_tts.voice_prompt_ms",
+        "value": 788.825
+      },
+      {
+        "nativeWallTimestamp": "20261203-160258",
+        "metric": "session.wall_ms",
+        "value": 1516.2633
+      },
+      {
+        "nativeWallTimestamp": "20261203-160258",
+        "metric": "qwen3_tts.talker.prefill_cache.hit",
+        "value": 1.0
+      },
+      {
+        "nativeWallTimestamp": "20261203-160258",
+        "metric": "qwen3_tts.voice_prompt_ms",
+        "value": 0.7028
+      },
+      {
+        "nativeWallTimestamp": "20261203-160258",
+        "metric": "session.wall_ms",
+        "value": 470.7343
+      },
+      {
+        "nativeWallTimestamp": "20261203-160302",
+        "metric": "qwen3_tts.talker.prefill_cache.hit",
+        "value": 0.0
+      },
+      {
+        "nativeWallTimestamp": "20261203-160302",
+        "metric": "qwen3_tts.voice_prompt_ms",
+        "value": 789.6666
+      },
+      {
+        "nativeWallTimestamp": "20261203-160302",
+        "metric": "session.wall_ms",
+        "value": 1536.6717
+      },
+      {
+        "nativeWallTimestamp": "20261203-160302",
+        "metric": "qwen3_tts.talker.prefill_cache.hit",
+        "value": 1.0
+      },
+      {
+        "nativeWallTimestamp": "20261203-160302",
+        "metric": "qwen3_tts.voice_prompt_ms",
+        "value": 0.6517
+      },
+      {
+        "nativeWallTimestamp": "20261203-160302",
+        "metric": "session.wall_ms",
+        "value": 474.4773
+      },
+      {
+        "nativeWallTimestamp": "20261203-160306",
+        "metric": "qwen3_tts.talker.prefill_cache.hit",
+        "value": 0.0
+      },
+      {
+        "nativeWallTimestamp": "20261203-160306",
+        "metric": "qwen3_tts.voice_prompt_ms",
+        "value": 793.778
+      },
+      {
+        "nativeWallTimestamp": "20261203-160306",
+        "metric": "session.wall_ms",
+        "value": 1588.3243
+      }
+    ]
+  }
+}
