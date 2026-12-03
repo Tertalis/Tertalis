@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import http.client
+import io
 import json
 import os
 from pathlib import Path
@@ -13,6 +14,7 @@ import sys
 import threading
 import time
 import uuid
+import wave
 from typing import Any
 
 # The repository's isolated embedded Python does not add the script directory.
@@ -156,6 +158,56 @@ def runSpeech(port, body, timeout, cancelAfter=None, sampleRate=None, channels=N
     row.update(eof=eof, partialFrame=parser.hasPartialFrame(), wireBytes=received, closedNs=nowNs() - started)
     row["nativeRequestQuiescence"] = "unknown"
     row["readerTerminated"] = True  # Synchronous reader has returned; no background reader exists.
+    if row.get("audioDurationSeconds") and row["disposition"] == "completed":
+        row["clientRtf"] = row["closedNs"] / 1e9 / row["audioDurationSeconds"]
+    return row
+
+
+def runOfflineSpeech(port, body, timeout, maxBytes=128 * 1024 * 1024, **unused):
+    """WAV-only residency probe for installed builds that reject Qwen3 streaming."""
+    started = nowNs()
+    row = {"startedNs": started, "disposition": "unknown", "transport": "offline-wav"}
+    request = dict(body)
+    request.pop("stream_format", None)
+    request["response_format"] = "wav"
+    try:
+        with OwnedConnection(port, timeout) as owned:
+            row["sendStartNs"] = nowNs() - started
+            owned.connection.request(
+                "POST", "/v1/audio/speech", json.dumps(request).encode(), {"Content-Type": "application/json"}
+            )
+            row["sendEndNs"] = nowNs() - started
+            response = owned.connection.getresponse()
+            row.update(
+                status=response.status, headersNs=nowNs() - started, contentType=response.getheader("Content-Type")
+            )
+            data = response.read(maxBytes + 1)
+            row["responseBytes"] = len(data)
+            if len(data) > maxBytes:
+                raise ValueError("response bound")
+            if response.status != 200 or "audio/wav" not in (row["contentType"] or ""):
+                row["privateErrorBody"] = data[:65536].decode(errors="replace")
+                row["disposition"] = "failed"
+            else:
+                with wave.open(io.BytesIO(data), "rb") as audio:
+                    row.update(
+                        sampleRate=audio.getframerate(),
+                        channels=audio.getnchannels(),
+                        sampleWidth=audio.getsampwidth(),
+                        frames=audio.getnframes(),
+                        compression=audio.getcomptype(),
+                    )
+                    actual = len(audio.readframes(audio.getnframes()))
+                    row["audioBytes"] = actual
+                    if actual != audio.getnframes() * audio.getnchannels() * audio.getsampwidth():
+                        raise ValueError("truncated WAV")
+                    if audio.getnframes() > 0:
+                        row["audioDurationSeconds"] = audio.getnframes() / audio.getframerate()
+                        row["disposition"] = "completed"
+    except Exception as exc:
+        row["exceptionType"] = type(exc).__name__
+    row["closedNs"] = nowNs() - started
+    row["nativeRequestQuiescence"] = "unknown"
     if row.get("audioDurationSeconds") and row["disposition"] == "completed":
         row["clientRtf"] = row["closedNs"] / 1e9 / row["audioDurationSeconds"]
     return row
@@ -330,6 +382,12 @@ def performExperiment(config, experiment, directory):
                     row["openapi"] = requestJson(port, "GET", "/openapi.json")
                     for query in config.get("discoveryQueries", []):
                         row.setdefault("optionalQueries", []).append(requestJson(port, "GET", query))
+                    for probe in config.get("managementProbes", []):
+                        if probe["path"] not in ("/v1/models/unload", "/v1/tasks/unload_models"):
+                            raise ValueError("unapproved management probe")
+                        row.setdefault("managementProbes", []).append(
+                            requestJson(port, "POST", probe["path"], probe["body"], timeout=10)
+                        )
                 elif experiment == "streaming":
                     row["requests"] = []
                     for index in range(config.get("repetitions", 3)):
@@ -346,12 +404,13 @@ def performExperiment(config, experiment, directory):
                         if result["disposition"] != "completed":
                             return row  # No automatic replay after ambiguous transmission.
                 elif experiment == "residency":
+                    synthesize = runOfflineSpeech if config.get("residencyTransport") == "wav" else runSpeech
                     row["cycles"] = []
                     for index in range(config.get("repetitions", 3)):
                         cycle: dict[str, Any] = {"index": index}
                         row["cycles"].append(cycle)
                         for label in ("first", "repeat"):
-                            cycle[label] = runSpeech(
+                            cycle[label] = synthesize(
                                 port,
                                 config["speechBody"],
                                 config.get("requestSeconds", 180),
@@ -376,7 +435,7 @@ def performExperiment(config, experiment, directory):
                             row["disposition"] = "blocked"
                             return row
                     # Establish subsequent reload after the last explicit unload too.
-                    row["finalReload"] = runSpeech(
+                    row["finalReload"] = synthesize(
                         port,
                         config["speechBody"],
                         config.get("requestSeconds", 180),

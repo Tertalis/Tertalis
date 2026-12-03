@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 import threading
 import time
+import wave
 
 import pytest
 
@@ -194,3 +195,31 @@ def testIncompleteExperimentStopsWithoutReplay(monkeypatch, tmp_path):
     assert result["disposition"] == "unknown"
     assert len(attempts) == 1
     assert result["cleanup"]["stopped"]
+
+
+@pytest.mark.parametrize("truncate", [False, True])
+def testOfflineWavResidencyProbe(truncate):
+    class WavHandler(SyntheticHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert body["response_format"] == "wav"
+            assert "stream_format" not in body
+            data = io.BytesIO()
+            with wave.open(data, "wb") as audio:
+                audio.setnchannels(1)
+                audio.setsampwidth(2)
+                audio.setframerate(24000)
+                audio.writeframes(b"\0" * 480)
+            payload = data.getvalue()
+            self.send_response(200)
+            self.send_header("Content-Type", "audio/wav")
+            self.end_headers()
+            self.wfile.write(payload[:-2] if truncate else payload)
+
+    with serve(WavHandler) as port:
+        result = runner.runOfflineSpeech(port, {"stream_format": "sse", "response_format": "pcm"}, 2)
+    assert result["disposition"] == ("unknown" if truncate else "completed")
+    if not truncate:
+        assert result["audioDurationSeconds"] == 0.01
+        assert result["sampleRate"] == 24000 and result["channels"] == 1
+    assert result["nativeRequestQuiescence"] == "unknown"
