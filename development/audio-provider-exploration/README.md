@@ -25,8 +25,13 @@ this workspace alone. Characterization findings are not provider guarantees.
 
 ## Current status
 
-Harness exercised against the user's installed binaries and approved private
-reference. Latest: `results/0.9.7-b913f2e4-2026-12-03/report.txt`. Audio.cpp 0.9.7
+Latest execution-control research:
+`results/execution-control-0.9.7-b913f2e4-2026-12-03/report.txt`.
+Seven assigned scenarios exercised; local closure, ordinary contention and
+selective unload observed. Native per-request quiescence and producer
+backpressure remain qualified/unknown; coordinator review pending.
+
+Earlier characterization: `results/0.9.7-b913f2e4-2026-12-03/report.txt`. Audio.cpp 0.9.7
 supports the tested Qwen3 SSE path; short cold/warm streams, streaming and offline
 residency cycles, and three real disconnect/followup trials were exercised.
 Local delivery/socket closure was established; native request quiescence remains
@@ -171,3 +176,62 @@ removed and label any substituted synthetic fixtures. Do not copy raw output.
 Omit reference recordings/transcripts, generated audio, credentials, personal
 absolute paths and unredacted logs. Evidence retention follows canonical protocol
 section 13; no automatic commit of generated observations is authorized.
+
+## Execution Control and Synchronization
+
+`experiments/executionControl.py` reuses the established ordinary single-model
+streaming configuration and approved private inputs. It adds independently owned
+HTTP readers, observable first-audio/send/header/finish barriers, bounded joins,
+raw pre-header byte peeks and delayed consumption. No parallel runtime or model
+management privilege is enabled. Exact ordinary server policies are set with
+`--busy-timeout-ms`, not an assumed per-request speech option.
+
+From repository root, use the same embedded Python and a private copy of the
+latest configuration with `controlRequestSeconds: 30`, `repetitions: 3`, and
+`preHeaderDelaySeconds: 0.0005`. Then run separately:
+
+```powershell
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py disconnect-unload --config <PRIVATE_CONFIG>
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py overlap --config <PRIVATE_CONFIG>
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py busy-timeout --busy-timeout-ms 50 --config <PRIVATE_CONFIG>
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py busy-timeout --busy-timeout-ms 8000 --config <PRIVATE_CONFIG>
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py active-unload --config <PRIVATE_CONFIG>
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py pre-header --config <PRIVATE_CONFIG>
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py waiting-disconnect --config <PRIVATE_CONFIG>
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/executionControl.py slow-consumer --config <PRIVATE_CONFIG>
+```
+
+Each invocation creates one isolated server, warmup, isolated long/short
+baselines, and three planned trials. Slow-consumer trials each include normal,
+40 ms delayed reads and a 1.5 s pause after three deltas. Only idle selective
+unload comparison adds an extra reload. A failed/unknown baseline stops the
+procedure; no HTTP attempt is automatically replayed. Each operation has a new
+client-only identity. Abandoned-request followups are separate planned probes.
+
+New operation records use absolute host monotonic nanoseconds for send, header,
+abort, reader and management boundaries. SSE event `elapsedNs` remains relative
+to that operation's `startedNs` and denotes a network-reader batch timestamp.
+Multiple events may already be in one read batch before a pause; their timestamp
+is that earlier receipt, not a later processing callback or native emission time.
+Pause start/end and read controls are separate fields. A native timing field has
+its own provider-defined start boundary; no precise native request ID is exposed.
+
+The new experimental transport uses a nonblocking socket and stop-aware 20 ms
+poll slices under one 30 s operation deadline. Its HTTP raw-reader technique was
+adapted from inspection of the existing llama.cpp private transport; it imports
+no driver code and transfers no llama.cpp native guarantees. Windows shutdown
+alone did not reliably wake synthetic header waits, so the reader owns HTTP
+buffers and final descriptor disposal while the controller only signals stop
+and raw shutdown. Pre-header probes have no HTTP consumer and use a final
+nonblocking `MSG_PEEK`; bytes between that peek and shutdown remain a race.
+Already-observed response bytes make the pre-header boundary missed. No observed
+bytes does not establish that the server never executed the request.
+
+Management client waits are bounded to 15 s, status queries to 5 s; an ordinary
+native unload can still wait indefinitely internally. Read joins use a shared
+35 s bound, stop outstanding owned sockets, then allow up to 3 s per reader for
+finalization. Server stop afterward resolves owned-process cleanup, without
+turning an earlier ambiguous operation into a request-specific acknowledgement.
+Raw output is still ignored under unique `local/<runId>/`; nothing is published
+automatically. These experiments establish observations and unknowns, not an
+API guarantee, a native queue state, fairness or resource-safe reuse authority.

@@ -1,0 +1,214 @@
+AUDIO PROVIDER - EXECUTION CONTROL AND SYNCHRONIZATION
+=======================================================
+2026-12-03, approximately23:19-23:25 Europe/Prague (22:19-22:25 UTC).
+Local research, pending coordinator review; not a provider/platform guarantee.
+All seven assigned scenarios exercised on ordinary single-model audio.cpp.
+Nine isolated servers,97 synthesis attempts:82 complete,3 explicit busy SSE
+rejections,12 deliberate unknown disconnects. All owned readers/sockets/servers
+cleaned up. No active cleanup obligation remains after owned-process exit.
+
+SOURCE, IDENTITY AND CONFIGURATION
+Repository:Tertalis/Tertalis, branch:audio-provider-exploration.
+Research parent:11f33d8481fc003a04ce835e2d3f486cb439c277.
+Executed/tested experiment commit:
+39168f5c4a3f12753e3d1eba50ecde9479e30b0b
+All nine runs use that exact source; per-file SHA256 values in observations.json.
+No experiment source edited during execution. Later publication adds selected
+evidence/examples/README only. Previous two result directories unchanged; four
+prior committed report/observations digests verified against previous deliveries.
+Canonical assignment read at integration9eb1a7c7, explicit user confirmation in
+local chat; acknowledgement8d24db78. No subsequent stage authorized.
+
+Installed0.9.7/b913f2e4/2026-11-30; actual /health matches earlier --version.
+Binary SHA256:
+3f92570339d716a4d2ef9f442d2b6c73ec21188aa2e5ee3f79725faa78e348b8
+Model SHA256:
+92641a8022d521efd79a5db45e952589b3f2b781680f9abfcf26f075d37b86c6
+Exact binary/model/backend DLL/installed spec hashes reverified against prior
+0.9.7 campaign; model hash also checked after all runs. Qwen3-TTS12Hz1.7B Base
+Q8_0 v2 GGUF unchanged. Python3.15.0b4, Windows11 build26200, psutil7.2.2,
+Ryzen9 9900X, CUDA0 RTX5070Ti. No installs/builds/upgrades/source changes.
+Approved retained private reference WAV/transcript reused without conversion.
+24kHz mono PCM16 interpretation established in prior same-profile WAV/GGUF probe;
+SSE still has no self-describing format. Full PCM frame validation enabled.
+
+One model registration, id=characterization-qwen3-base, family=qwen3_tts,
+task=tts, mode=streaming. All runs:127.0.0.1/unique ephemeral port,CUDA0,threads4,
+lazy_load=true,max_loaded_models=1,idle_unload_ms=0,ui=false,ui_management=false,
+log_request_body=false. Same short/long innocuous inputs,English,seed123 as prior
+campaign. No parallel runtime flag/config, other model/provider or playback.
+Global busy policy otherwise default300000ms; busy experiments explicitly set
+server --busy-timeout-ms50 or8000. Model config has no busy override. These are
+server/model admission policies, NOT assumed per-request speech-body options.
+
+Sanitized config:artifacts/execution-control-config.example.json. Server config
+uses the earlier installed-server-config.example.json with mode=streaming.
+Command from repository root (each scenario independently runnable):
+<REPO_PYTHON> -X frozen_modules=off
+ development/audio-provider-exploration/experiments/executionControl.py
+ <SCENARIO> --config <PRIVATE_CONFIG> [--busy-timeout-ms50|8000]
+The actual CLI uses separate flag/value tokens, e.g. --busy-timeout-ms 50.
+Scenarios:disconnect-unload,overlap,busy-timeout,active-unload,pre-header,
+waiting-disconnect,slow-consumer. README has exact Windows examples.
+Pre-header repeated with preHeaderDelaySeconds0 after0.0005 missed boundaries.
+No abandoned input automatically replayed; each planned repetition and each
+separate followup has its own new clientOperationId, not a native request ID.
+
+METHOD, CLOCKS AND SAFETY
+Each run:one warmup,isolated long/short baselines,three planned trials. Idle
+unload comparison adds one reload; slow trials each include three consumer modes.
+97 unique client operation IDs include six raw pre-header attempts. Status and
+management calls are additional and are NOT counted as synthesis attempts.
+Independent absolute perf_counter_ns boundaries correlate send/header/first
+received delta,abort,reader return,management and followup. SSE event elapsedNs
+is relative to operation startedNs and is a receive-batch time. Already-buffered
+frames retain that earlier receive time across a pause; not native emission time
+or a later processing callback. Native wall/ttft metrics have distinct boundaries.
+A first-delta event with reader not finished triggers B/unload; subsequent
+captured send timestamps are checked against A's received terminal. No inference
+of native admission from launch order,sleeps,headers or lack of audio.
+Actual model status fields include loaded/configured/device,not ordinary active
+slot/queue counters. No parallel status endpoint/guarantee imported into this work.
+
+Operation deadline30s including nonblocking HTTP IO,20ms stop-aware poll slices;
+connect uses a bounded socket timeout. Controller join has shared35s deadline,
+then stops owned sockets and allows3s per reader. Management15s,status5s; raw
+pre-header connect/send5s. No actual request/management deadline fired. Ordinary
+native task-unload can still wait without an internal deadline; only client wait
+and owned-process cleanup are bounded. Never stopped an unrelated process.
+Per-request frame/event/wire bounds and8MiB log cap inherited; no cap reached.
+329 independent RSS/device-wide GPU sample windows,not per-provider attribution,
+physical ownership,reserved capacity or proof of native quiescence.
+
+1. DISCONNECT THEN SELECTIVE UNLOAD - THREE TRIALS
+20261203T222157Z-disconnect-unload-d34ff87c.
+Idle comparison:unload200,unloaded=[owned id],not_found=[],419.375ms.
+Each long request locally aborted after third delta:26880bytes/.56s received,
+no terminal already in receive batch. Reader returned0.226/0.276/0.260ms after
+abort. Selective unload started0.314/0.393/0.341ms after abort,returned200 with
+actual owned ID (not empty),455.473/472.415/488.868ms. Loaded=false observed;
+each subsequent reload completed and loaded=true. Three native socket-send
+errors; no request-specific native cancellation acknowledgment.
+Unload is an observed candidate synchronization boundary for pinned source audit.
+Do not derive native stop latency by subtracting idle unload or infer specific
+request termination from200,loaded=false or reload success alone.
+
+2. SAME-MODEL OVERLAPPING REQUESTS - THREE TRIALS
+20261203T221935Z-overlap-c7c0da87.
+B sent after A audio observed,before A received terminal in all trials.
+B headers arrived16.740/3.403/18.013ms after B start; B first audio waited
+3128.604/3135.458/3136.907ms,versus isolated short full510.681ms in this run.
+A full3158.505/3152.944/3143.212ms,versus isolated long2908.611ms.
+Both connected-client lifetimes overlapped; B first audio followed A's received
+audio.done in3/3. All A/B and separate reuse calls completed. This is serialized
+audio delivery consistent with ordinary same-model contention,not proof of
+native computation overlap/serialization,queue admission order or fairness.
+
+3. BUSY TIMEOUT - TWO EXPLICIT SERVER POLICIES,THREE TRIALS EACH
+50ms:20261203T222036Z-busy-timeout-6beae29f.
+All B requests:HTTP200 SSE type=error,zero audio/no success terminal; explicit
+failed disposition,not ambiguous transport timeout. Full rejection latency
+33.941/18.236/4.610ms. Native diagnostic reports A elapsed99/76/52ms and says
+"the previous request has likely wedged and cannot be cancelled".
+That diagnostic is a provider message,NOT an established fact:A completed in
+3595.357/3511.364/5242.340ms and all separate reuse requests succeeded. Crossing
+busy threshold did not stop active A; admission rejection is not run timeout.
+No need to classify these healthy progressing requests as wedged.
+
+8000ms:20261203T222103Z-busy-timeout-6c8d1d20.
+All A/B/reuse completed. B full3678.163/3829.851/4357.180ms; first audio
+3160.867/3183.213/3783.150ms. This bound exceeded observed remaining client
+occupation in these trials; native lock timing itself is not directly observed.
+No active-slot counters or per-request override assumed. No client timeouts.
+
+4. SELECTIVE UNLOAD DURING ACTIVE GENERATION - THREE TRIALS
+20261203T222220Z-active-unload-e9ee32fc.
+Unload sent after A's first delta,before A received terminal; A kept being read.
+All A streams completed. Unload200/unloaded=[id]/not_found=[] after
+4304.244/4329.989/4302.470ms,365/379/370ms after A reader return. Loaded=false
+then successful reload/loaded=true in each. No additional queued-B scenario.
+Returned order is consistent with waiting for activity before unloading. It does
+not identify exact native lock release from client terminal/EOF timestamps.
+All13 selective unloads across the whole campaign returned the actual owned ID.
+
+5. PRE-HEADER DISCONNECT - SIX ATTEMPTS,THREE QUALIFYING PEEKS
+20261203T222252Z-pre-header-f82e0a97:requested0.5ms wait. All three final peeks
+found32 response bytes with HTTP prefix,so all three correctly labeled MISSED.
+They were not reported as pre-header cancellation merely because no HTTP reader
+consumed the headers.
+20261203T222450Z-pre-header-e7a8c704:immediate nonblocking peek after fully sent
+client request. Three peeks found0 bytes/no EOF,23.5-51.4microseconds after send
+completion. Socket closed25.3-33.9microseconds after final peek. No observed
+header bytes at the measured boundary,with an explicit peek-to-shutdown race.
+These are not proof no header byte could arrive in that interval or no native
+work began. Each attempt followed by bounded selective unload (actual ID),
+loaded=false and separate successful short followup. Six total socket-send
+errors across these two runs do not establish native admission/nonexecution.
+
+6. DISCONNECT WHILE ADMISSION IS HYPOTHESIZED - THREE TRIALS
+20261203T222324Z-waiting-disconnect-c7aeeb69.
+A audio observed; B fully sent and headers received; B locally abandoned before
+any observed audio while A continued delivering (A terminal later in3/3).
+B received0 deltas. Reader returned33.720/35.344/34.481ms after local stop.
+A completed; separate C completed; no replay of abandoned B. Native log has
+three socket-send failures,consistent with delivery attempted on the abandoned
+connection. There is no native operation ID/admission ACK mapping these facts
+to B executing versus never being admitted. Native queue status and abandoned
+B execution/quiescence are UNKNOWN. Case2 is the non-abandoned B comparison.
+
+7. SLOW CONSUMER - THREE NORMAL/DELAYED/PAUSED COMPARISONS
+20261203T222347Z-slow-consumer-db443145.
+Nine long responses all completed:22 deltas,871680 PCM bytes/18.16s each,
+both success terminals and clean EOF. No loss established by count/format checks;
+waveform identity/quality was not tested. No audio retained.
+trial    normal full s   40ms/read full s   pause-after3 full s   actual pause s
+0          3.764419          3.863478             3.266947            1.513097
+1          2.413705          2.513398             3.163880            1.500945
+2          2.370230          2.511351             3.183992            1.513790
+Paused read gaps1513.458/1501.271/1514.117ms; buffered bursts on resume mean
+client delivery can diverge from native emission. Selected native session.wall_ms
+series retained separately. Serial-order native times for trials1/2:
+normal2397.223/2367.611,delayed2370.117/2353.536,paused3160.636/3180.599ms.
+Increased native wall time in those paused cases is consistent with callback/
+send backpressure,but no direct blocked-send duration or scheduler/queue evidence
+was collected. Ambient/runtime variation is large (earlier normal3760.584ms).
+PRODUCER BACKPRESSURE NOT ESTABLISHED:observed pause/client delay and native-time
+association,not a causal or resource-occupation guarantee. No optional concurrent
+contention probe or deliberate buffer/resource exhaustion added.
+
+HARNESS VERIFICATION AND RETENTION
+39 deterministic tests passed on Python3.15.0b4/10.31s; focused Ruff
+Q000/E4/E7/E9/F,format --check --target-version py314,ty experiments,CLI and
+whitespace pass. No fallback3.14 run,platform suite or upstream tests executed.
+Thirteen additional cases test simultaneous readers/barriers,header/body deadline
+and stop,actual pre-header peeks/missed boundaries,abandonment while A active,
+interruptible delayed/pause reads,HTTP/SSE errors without replay,bounded joins,
+descriptor closure and isolated entrypoint. Existing26 tests preserved.
+Synthetic Windows header waits exposed that shutdown alone may not wake
+timeout-mode socket reads promptly. A research-local nonblocking raw-reader
+seam now checks stop between20ms select slices; reader owns final HTTP buffers
+and descriptor close. Technique inspected in existing llama.cpp ownedTransport.py,
+not imported as a driver and no native guarantees transferred. Shared source
+unchanged. No test claim about actual provider queue/cancellation semantics.
+
+Selected observations.json intentionally retains all nine bounded run records,
+97 client identities,non-audio event/count/timing records,management/status,
+telemetry,native numeric series/error counts and raw private-artifact digests.
+All97 operation descriptors closed,all91 threaded readers returned,six raw
+pre-header calls returned; all9 servers and log drainers exited. Exit1 is
+intentional exact-process Windows termination,not an unexplained native crash.
+No live native-effect cleanup responsibility remains after owned-process exit;
+earlier request-specific native quiescence at observed boundaries is still not
+proven. No original/shared server was touched or model unloaded from it.
+Private configs,inputs,raw observations and bounded logs remain ignored in
+local/ for coordinator review with no external availability guarantee. Model
+path aliased; no private transcript/reference/generated speech,credentials,
+personal absolute paths or unredacted server logs in Git. These are deliberate
+research records,not routine generated test artifacts or operational history API.
+
+NEXT
+Coordinator independently maps ordinary BusyGuard/stream callback/exception/
+unload lifetimes in pinned source and reviews these observations. Native
+quiescence/admission and causal backpressure questions remain qualified/unknown.
+No subsequent experiments,multiple models,parallel runtime,llama coexistence,
+production driver,shared internals/Application adoption or Integration merge.
