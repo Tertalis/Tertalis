@@ -2649,3 +2649,655 @@ choose separate App composition to limit scope. Platform
 mechanisms needed lifecycle/grants, provider authors must
 declare state semantics; API compatibility not continuity.
 
+===============================================================================
+08. CROSS-CUTTING PLATFORM PRESSURE
+===============================================================================
+
+08.01. Reentrant callbacks and bounded resources
+-------------------------------------------------
+S1 01.03 already chooses trampoline -> copied arguments and
+fresh owner invocation, not native callback mutating owner
+state inline. DA-30 context lifetime and DA-24 single-lane
+mutation important. The return value of registering a
+callback is distinct from callback ingress and handler
+execution. S1 Audio onFinish may deliver terminal result
+during registration (given already finished convenience),
+Time set.alarm may call handler before returning cancel
+callable (no ordering promise). Need handle registration
+created BEFORE provider call, owner logical operation record
+already exists, callback endpoint identity exact. S1 code
+mostly does this; callback channel execution semantics need
+stronger bounded ingress profile at stress.
+
+    [S1/S3] Bridge.start(op):
+        require owner authorization and current op
+        acceptOwn(op.with(status="starting"))
+        a=admitStep(op,"start-speech",exactText)
+        h=say.loud(exactText)
+        retainLiveHandle(op.id,h)
+        # actual Speech may already be finished
+        reg=bindEndpoint("speech.done",op.id,runGen)
+        h.onFinish(nativeTrampoline(reg))
+        acceptOwn(markRegistrationReturned(reg))
+        # no wait for handler to run
+        return startReceipt
+
+    NativeTrampoline(reg)(reason):
+        # verify binding/lifetime, copy enum, no ctx kept
+        # only nonblocking ingress publication or explicit overflow
+        ingress.offer(reg,copy(reason))
+        return  # provider does not wait for owner callback
+
+    ownerSpeechDone(reg,reason):
+        require reg still valid for observation/cleanup
+        if alreadyTerminal(op): return duplicateOrContradiction
+        acceptOwn(terminalEvidence(op,reason))
+        postOwnerOutcome(op,reason)
+        post("assistant.followup",op.workId,op.id)
+        # optional new inference request as distinct owner intent;
+        # no synchronous wait for it in this callback.
+        postExperienceRecordAttempt(op,reason)
+
+S1 prose accepts terminal then independent output experience and
+owner notice. Registration may be reentrant into trampoline, not
+into arbitrary creator logic. If onFinish invokes callback while
+holding provider lock, trampoline never calls back into provider,
+does not await owner accept/queue processing. Owner may execute
+fresh invocation after registration returns (single lane) or
+independently under explicit separate control ownership (S2).
+If creator needs synchronous callback return computed from
+current owner state before provider continues, S1 trampoline
+profile cannot support it. Catalog callback returns no value;
+reject incompatible sync callback or require new pure-value
+callback contract with no owner mutation/await. Do not silently
+transform required synchronous participation into delayed event.
+
+    [TRACE] exact S9 already terminal success, h.onFinish calls
+        trampoline during registration. ingress S9 enqueued,
+        register returns, bridge state registration-returned.
+        owner invocation consumes S9 -> accepts terminal,
+        posts followup W10. New inference can queue while
+        old registration invocation returns; no lock held
+        awaiting W10's completion. Callback duplicate same reason
+        ignored, contradiction diagnostic.
+    [TRACE] Time.alarm fire delivered while set.alarm executing.
+        wanted id/g exists; trampoline posts.
+        actual cancel callable returns.
+        Time owner accepts fire or cancellation according to
+        serialized policy, not provider-thread order.
+        alarm handler requests cancellation of another activity
+        via authorized owner endpoint, not direct mutation.
+        target owner checks exact work ID and generation, may
+        already be admitted/accepted; cannot undo external save.
+
+A callback handler can fail AFTER independent effect. E.g.
+SpeechDone accepts terminal, calls experience.record, provider
+saves record E9, then local accept of e.id fails. Terminal
+Speech success remains; no repeat of Speech, no repeat of
+record if effect unknown on restore, output experience
+uncertain. Owner notice distinct obligation (S1). If alarm
+handler chooses new notification and send succeeds before
+handler raises, same rule: handler exception not rollback.
+Need effect profile per chosen irreversible callback action,
+not generic event transaction. A callback post alone is not
+accepted effect; failure prior to any effect may be retryable
+if exact ingress retained and domain policy allows.
+
+[CHANGE S3-20] ingress and worker budgets by obligation class.
+S1 trampoline "buffers/posts" did not establish capacity,
+overflow behavior or no deadlock with full queues. S2 stream
+bounded, but ordinary feed/callback ingress not fully specified.
+One universal loss policy is wrong. Choose these profiles:
+
+  ASR stream: provider no replay/backpressure promise. Bounded
+  ingress by chunks/bytes (example 128/64KiB), on overflow
+  mark coverage discontinuity, drop oldest unprocessed chunk
+  or suspend subscription under selected input policy; chosen
+  drop oldest only for transient input, notify input incomplete.
+  Cannot assume dropped utterance meaning, don't auto infer
+  missing content. Required exact user input may refuse work.
+  Never block provider callback thread waiting for App queue.
+
+  Speech/Request terminal control: one expected terminal per
+  exact operation, reserve slot at operation registration;
+  coalesce duplicate same terminal and preserve contradictory
+  facts as attention. Capacity finite, if slot cannot be
+  reserved, do not start additional operation under required
+  terminal-observation profile. Ingress overflow/corruption
+  -> close affected output authority / mark outcome unknown,
+  not silently lose required stop signal. Given live handle
+  Speech and Request onFinish/onAnswer after terminal allow
+  explicit re-registration where still valid; no durable replay.
+
+  Required stream gate: reserve urgent control capacity,
+  latest-prefix check demand coalesced, actual verdict identity
+  retained; fail closed if cannot accept control. Raw stream
+  bounded spool/backpressure only where actual source supports
+  (03.06). Not drop NSFW event while continuing public output.
+
+  Accepted optional feed: producer local accepted record,
+  retained due notice under bounded per-registration limit
+  (example 256 receipts/1MiB), async delivery, consumer ack.
+  If slow observer exceeds retention, explicitly mark coverage
+  gap and registration degraded/abandoned, not indefinitely
+  block producer's authoritative craft or Host admission.
+  Replay exact retained subset only. No promise all notices
+  arrive if consumer unavailable. Required audit profile would
+  have to reject new affected producer work BEFORE effect if
+  unable to meet capacity/durability; distinct selected contract.
+
+  Durable required progression (e.g. accepted Chess move's
+  continuation intent): reserve/retain one due record per active
+  scope in same local commit; if cannot record required intent,
+  don't accept new move under chosen atomic local profile.
+  Queue transient notification can drop/retry because owner
+  retained due record and exact idempotent admission key
+  (S3-03). Do not rely on unlimited pending posts. If queue
+  unavailable, explicit paused activity. Does not apply to
+  opaque Mine provider, whose continuation isn't our record.
+
+  Job result delivery: retain actual result/unknown disposition
+  within selected owner retention, no unlimited callback buffer.
+  Consumer cancel removes interest not claim. Required known
+  result may be pinned until owner disposition, admission
+  constrained by resource/storage reservation. Provider result
+  may exceed estimated capacity; mark incomplete/unknown if
+  cannot retain, never invent successful empty result.
+
+Illustrative mechanics:
+    reserveIngress(reg,profile):
+        if profile.requiredTerminal and not terminalSlotAvailable():
+            return declineBeforeOperation
+        allocateBoundedSlot(reg,profile)
+    offer(reg,msg):
+        if !validRegistration(reg): return stale
+        # fast thread-safe queue or actual per-reg slot
+        if hasReservedTerminalSlot(reg):
+            atomicStoreTerminalOrConflict(reg,msg)
+            wakeOwnerBestEffort()
+        elif ringHasCapacity(reg):
+            appendCopiedMessage(reg,msg)
+        else:
+            applyDeclaredOverflowPolicy(reg) # class-specific above
+            markCoverageGapOrCloseGate(reg)
+        return
+    consume(reg):
+        # actual owner short mutation invocation, fresh ctx
+        recordObservedIngressIfRequired(msg)
+        callBoundHandler(reg,msg) # cannot retain ctx or wait on self
+
+Use actual reserve for expected terminal, not a fictional reliable
+queue; local slot volatile unless chosen durable storage. If Host
+crashes before durable observation, no recovery from slot alone.
+Ingress callback cannot synchronously require durability if provider
+deadlocks on waiting; if required durable receipt can't be established
+before acknowledgment, callback contract no durable guarantee, mark
+unknown when lost. For remote protocol explicit receipt semantics
+below. No global lock across code that needs same lock. Control
+locks only short admission state, release before waiting or calling
+arbitrary Pack handler. If provider method itself blocks while
+callback must return, trampoline return independent. If actual
+runtime cannot create fresh invocation until long blocking call
+finishes, S1 limitation: no responsive assistant/stream enforcement,
+choose worker profile or disable real-time mode. A task canceled
+while waiting cannot stop provider without native support.
+
+Creator burden: ordinary callback user writes handler/registration
+and own semantic disposition, runtime/adapter owns copied ingress
+and lifetime. Only effectful handler needs Step. Required durable
+progression creator explicitly stores continuation; optional
+subscriber handles coverage. Different policies for terminal,
+raw stream, telemetry, mandatory gate. No global "reliable event
+bus" guarantee. A bounded slow observer is not reason to undo
+accepted producer facts. This is a plausible new reusable ingress
+facility, not implemented evidence.
+
+08.02. Language and communication boundaries
+---------------------------------------------
+Two concrete integrations, preserve supplied object/callback semantics.
+Native in-process Python adapter (Speech and callback); separate
+process/language Inventory adapter (e.g. Python caller, C# provider
+or compatible wrapper). Language choice illustrative, not existing
+Tertalis C# adapter. Current design language independence goal;
+actual current runtime Python in-process only in this exercise,
+RPC profile hypothetical. S1 handle table already proposed scoped
+member mediation and tokenized callbacks; Stage 3 tests what is
+missing to avoid repeating an opaque effect over lossy transport.
+
+A. Native Speech:
+    Provider Python Speech object H (private).
+    Host/adapter HandleEntry:
+        token=random run-scoped id, providerRegistration=P1,
+        providerIncarnation=I1, appRun=R1, kind=Speech,
+        allowedMembers={abort,onFinish}, nativeRef=H, live=true
+    Consumer receives mediated proxy, NOT H or callable address.
+    Callback registration entry:
+        regId=R9, ownerPack=SpeechBridge, run=R1, gen=G1,
+        endpoint="speech.done", correlation=op9, schema=enum
+    h.onFinish passes nativeTrampoline(regId), provider owns
+    reference to callable. Trampoline resolves registration,
+    copies actual reason, offers ingress, never exposes H.
+
+    def memberCall(ctx,token,method,args):
+        e=lookupLiveHandle(token)
+        require e.appRun==ctx.run and e.providerIncarnation==current
+        require grant(ctx.caller,e.provider,e.kind,method,e.scope)
+        require validSchema(method,args)
+        if method=="onFinish":
+            reg=allocateAuthorizedRegistration(ctx,args.endpoint)
+            e.nativeRef.onFinish(nativeTrampoline(reg))
+            return registrationReceipt(reg)
+        return adapt(e.nativeRef.member(method,args))
+
+Grant also exact object scope, not bearer token alone. Abort
+affects H only, not current global speech. Reentrant handler
+as above; callback may arrive after revocation, then no owner
+mutation. Cleanup authority may still receive terminal observation
+for old exact op if expressly retained (not former endpoint grant).
+Native reference can be same object across calls while Run/adapter
+live; cannot serialize pointer/callable address as persistent
+identity. On new Run, old token revoked; actual native object
+may still exist if provider survived, no automatic rebind.
+Persist logical op id/attempt/text/observed outcome/obligations,
+not H. Live cleanup registry conditional Host survival. Audio
+provider restart loses object, cannot recreate by old token.
+A new say.loud is new effect, not continuation of old H.
+S1 handle bridge supports this concept conditional actual
+mediation; not hard security boundary against arbitrary
+native process code with filesystem/reflection access. Restrict
+cooperative misconfiguration; hard isolation requires actual
+process sandbox/transport, see 08.04.
+
+B. Separate process Inventory.remove:
+Fixed provider contract inventory.get(ownerId)->Inventory,
+Inventory.remove(item,quantity)->int, immediate authoritative
+mutation, no op id/dedup/rollback. New RPC adapter may bridge
+the same contract, not change provider semantics. Example
+TradeCraft buyer/seller, seller Inventory handle returned by
+remote wrapper. Transport carries typed serialized item kind
+and fields, owner binding token, call descriptor, operation
+step and exact attempt identity. Item identity semantics
+preserved by id, validate permitted item schema, don't transmit
+arbitrary executable object. No native pointer exposed.
+Remote wrapper maps actual Inventory object handle token
+within provider incarnation; caller adapter resolves proxy.
+
+    [CHANGE S3-21] MessageEnvelope:
+        bindingId,providerIncarnation,appRun,callerIdentity
+        logicalOperationId,stepId,physicalAttemptId
+        transportMessageId,transmissionSequence
+        targetHandleToken,member,canonicalArgs,digest
+        authorizationScope,protocolVersion
+    ResponseEnvelope:
+        same binding/incarnation/attempt, outcomeKind,
+        actualValue or errorCode, responseIdentity
+    # message identity for transmission, not domain operation.
+    # authenticate transport peer and actual caller; do not
+    # trust identity field from arbitrary sender.
+
+Caller:
+    def remoteStep(op,label,h,item,q):
+        a=durablyAdmitStep(op,label,h.binding,item,q)
+        msg=encodeExactAdmittedAttempt(a,h,"remove",(item,q))
+        send(msg)
+        # response timeout is transport uncertainty, not false.
+        awaitInFreshOwnerContinuation(a.id)
+    def receiveResponse(z):
+        require authenticatedExactBindingAndAttempt(z)
+        if alreadyObserved(a,z): return duplicate
+        if conflictingOutcome(a,z): return attention
+        acceptOwn(actualObservedValue(a,z))
+        postOwnerNext(a.op)
+
+Remote wrapper (new adapter profile; only live-incarnation
+dedup conditional on actual retained table):
+    def receive(msg):
+        require authenticatedPeerAndGrant(msg)
+        require currentProviderIncarnation==msg.incarnation
+        require liveScopedToken(msg.handle,msg.appRun)
+        require validMemberArgs(msg.member,msg.args)
+        key=(msg.bindingId,msg.appRun,msg.physicalAttemptId)
+        with shortAdmissionState:
+            old=attemptTable.get(key)
+            if old:
+                require old.digest==msg.digest
+                if old.resultRetained: return cachedResponse(old)
+                return "already-entered-or-pending"
+            if !capacityForAttemptRecord(): return "not-admitted"
+            # reserve before provider entry, not proof call executed
+            attemptTable[key]=admitted(msg.digest)
+        # no adapter lock across arbitrary provider execution
+        try:
+            n=actualInventory(msg.handle).remove(item,q)
+            cacheObservedResponse(key,Known(n))
+        except Error as e:
+            cacheObservedResponse(key,Unknown(e.code))
+        sendExactStoredResponse(key)
+
+The wrapper can establish at-most-one entry per attempt while
+table and dispatch incarnation live (assuming no internal
+provider retry). It cannot atomically commit table with opaque
+Inventory mutation. If wrapper crash after actual remove before
+record, new incarnation must not receive same old attempt as
+fresh work. If table lost but same provider process? New wrapper
+epoch must change; actual old provider object may survive,
+old execution unknown. If same incarnation ID accidentally
+reused with table lost, guarantee broken; require unique
+incarnation and fence, reject old tokens. Durability of attempt
+table before effect improves evidence, not exact outcome across
+provider effect gap. A cache entry can expire only after
+defined acknowledgement/retention; retain tombstone or refuse
+old attempt ID after expiry, never treat a duplicate as new.
+No claim remote provider itself idempotent. Server wrapper
+must be actual sole path for this attempt; duplicate transport
+delivery cannot call provider directly.
+
+    [TRACE] C1 admitted remove5 A1; transport M1 received by
+        wrapper, ACK confirms message receipt only.
+        wrapper calls remove -> actual3, response retained.
+        response lost. Caller sees pending A1, not 0/3.
+        communication retry M2 asks for SAME A1 response
+        (query/cached retransmission, not new remove).
+        same live wrapper key -> returns cached actual3,
+        caller durably records, continues partial trade.
+    [TRACE] wrapper lost after remove but before cached result.
+        Caller retries communication to old incarnation -> no
+        retained answer; new incarnation rejects A1. Outcome
+        unknown. No new remove or refund based on guessed3.
+        Old late response A1 if exact authenticated evidence
+        can record historical fact; do not apply to new op
+        or new buyer handle. Provider quantity read not receipt.
+    [TRACE] duplicate M1 before wrapper enters -> one reserved
+        record; second sees admitted/pending, no additional
+        entry. Different args same attempt -> conflict rejected.
+        If response was cached then local owner accept lost,
+        same response retrieval safe while retained. If ACK
+        lost but provider never admitted, absent entry can be
+        proved only by actual live authoritative table/fence
+        under protocol, not general timeout.
+
+This optional RPC dedup/profile new in S3, S1 explicitly said
+call wrapper not provider idempotency. Without actual wrapper
+table/cached response/fence, safest no automatic resubmit
+mutation after send uncertain; query only if actual protocol
+supports. A network retry of read-only getItems is usually
+acceptable as new observation but not same snapshot. Native
+fast call still needs exact effect evidence under crash
+boundary. Language neutrality requires schema, authority,
+lifetime, identities, error semantics; not identical native
+object identity. Callback over RPC uses token (registration
+id, incarnation, run, schema) and actual invocation envelope
+with message identity, not sending callable address. If
+transport loses callback never observed, no durable provider
+replay implied. For terminal receipt re-registration if
+actual Speech/Request handle live and given behavior; not
+for ASR history. Adapter may retain arrived events only.
+ACK layers explicit:
+    received frame -> transport ingress fact
+    reserved/admitted -> wrapper state, not completed effect
+    provider actual result -> known contract outcome
+    consumer durable accept -> consumer record, not producer undo
+    delivery ack -> scoped consumer accepted or weaker
+                  receipt as defined, not whole undertaking.
+No implicit total order across unrelated callback sources or
+model streams. Exact response identity and schema checks
+protect against accidental wrong binding. A remote transport
+implementation could use reliable ordering, but exercise must
+not infer delivery/execution from TCP success. Unresolved
+actual platform support for RPC/portable object equivalence
+remains; no native pointer or run token persistent reference.
+
+08.03. Persistence degradation at an effect boundary
+------------------------------------------------------
+Current design/area/flow.txt distinguishes durability before
+effects, reconciliation and persistence degradation. S1
+01.02 explicitly requires durable intent/admission when
+promised; no fake outer transaction. S2 accepted feed due
+records conditional. Stress actual disk/storage failure.
+Pick two distinct cases, plus urgent cleanup exception.
+Assume storage failure affects TradeCraft's selected state
+store; if entire Host state store unavailable, only work
+whose declared profile and separate scope permit volatile
+operation may continue. No global override of promised
+durability.
+
+Case A: pre-entry record fails.
+    intended purchase P1, buyer max17, no actual withdrawal yet.
+    attempt A1 prepared, storage refuses admission commit
+        (known not accepted, or commit outcome unknown).
+    Required durable before-effect profile not satisfied.
+    Do NOT enter wallet.withdraw; no seller.remove, no tax.
+    State may retain volatile intended record and error,
+        durable record may be absent or uncertain.
+    If commit unknown, read exact admission receipt when
+        storage recovers; if present but worker never entered
+        known from actual fenced dispatcher, owner may
+        authorize entry after basis revalidate.
+    If cannot prove non-entry across Host crash, unknown
+        admission evidence, not blindly execute.
+
+    def admitStep(s):
+        z=tryDurablyAcceptAdmission(s.exactAttempt)
+        if z!=confirmed:
+            fenceEntry(s.attemptId)
+            reportVolatileAttention("durable admission unavailable")
+            return NotEnteredIfFenceProvenElseUnknown
+        dispatchOnlyExactAdmittedAttempt(s)
+
+Fence required actual worker sees committed admission, not
+caller intent. If no effect entry occurred under actual
+gate, provider state unchanged. Do not claim user record
+durable if storage failed. Local UI may show transient
+warning, persist later if available. No generic "retry
+commit" without idempotent exact admission lookup. Owner
+can cancel intended purchase or retry local storage only
+if exact disposition known, not repeat wallet call. This
+is S1 already required behavior; actual implementation
+facility not established.
+
+Case B: after actual effect.
+    P2 durable admitted withdrawal A2, provider returns true
+        (debit17 authoritative), result in runtime memory.
+    storage fails recording observed result. Last durable
+        record only admitted A2.
+    Trader currently knows true from actual response, but
+        cannot fulfill promised durable outcome. Stop all
+        dependent stock/add/credit/refund admissions. Do
+        not label withdrawal "not performed" or rollback.
+    Keep exact volatile evidence pinned if possible, report
+        "withdrawal observed, evidence not durable; settlement
+        paused", buyer balance may be8. Tax not calculated
+        as paid; no Quest success.
+    If storage recovers while same evidence alive, persist
+        exact observed A2, then owner revalidate consent/
+        applicability and continue or compensate known17.
+    If process loses volatile evidence, only durable
+        admission remains -> unknown, no automatic repeat
+        or refund. Current balance not proof A2.
+
+    [CHANGE S3-22] owner persistence degradation record:
+        def onObservedButNotDurable(a,result):
+            pinVolatileEvidence(a,result,capacityReserved)
+            blockDependentAdmission(a.logicalOp)
+            exposeStatus(evidence="observed-volatile",
+                         requiredDurability="unmet")
+            registerReconciliationObligationInAvailableScope()
+        def storageRecovered(a):
+            if actualPinnedEvidence(a):
+                acceptOwn(exactObservedResult(a))
+                postOwnerReconcile(a)
+            else: attention("outcome no longer known")
+        # registering reconciliation in same failing store
+        # cannot promise durable obligation. Mark volatile
+        # unless separate trusted recovery storage available.
+
+If no capacity to pin, report evidence loss/degraded,
+unknown on restore; reservation limits reduce risk not
+guarantee disk. Failure after local commit with uncertain
+response differs: actual authoritative receipt may exist,
+query exact receipt from local authority before any effect
+or local reapply. S1 acceptOwn not proof of actual disk
+atomicity unless implementation confirms. S2 AcceptedFeed
+stores accepted domain state+receipt+due in same scope where
+chosen; if write fails before confirmed accept, observer
+cannot claim accepted; if state accepted but due delivery
+failed, producer fact remains. In separate opaque provider
+effect, no local rollback.
+
+Case C: callback/cleanup while persistence degraded.
+    Speech S9 already playing, valid NSFW verdict arrives.
+    Gate must close volatile admission/epoch and abort exact
+        live Speech even if durable censor receipt fails.
+    Do not delay safety cleanup because logging unavailable.
+    Actual abort stops ongoing TTS per given, terminal
+        callback may arrive, evidence volatile; not know
+        exact played prefix, no new speech.
+    If Gate lost before record, restore old response
+        CLOSED by default, do not replay raw/approved text.
+    If handle cleanup unknown, block new audio resource
+        until evidence or supervised isolation.
+The required durability-before-effect rule applies to NEW
+public speech admission; stopping already admitted output
+is safety cleanup obligation, not forbidden because record
+unavailable. Define explicit cleanup profile allowing
+volatile revocation/abort to reduce ongoing harm, later
+reconcile. Cannot claim censor record durable or exact stop
+if result lost. Similar Request.cancel cleanup, unsubscribe
+live scope, physical resource release only with actual
+evidence. If cleanup itself opaque irreversible business
+mutation (refund), not automatically exempt; needs new
+authorized settlement under selected durability. Distinguish
+safety cleanup from arbitrary compensation.
+
+    unrelated work:
+      A's purchase settlement blocked. B's independent
+      read-only local computation may continue if selected
+      volatile policy (no durable promise), label output
+      transient. Doc extraction on other App/provider/state
+      store may continue if its own recording available.
+      Other durable-required operations sharing failed store
+      also pause, not fake isolation. If all storage failed,
+      explicit degraded mode or safe close; no broad
+      persistence bypass. Optional observer delivery can
+      degrade coverage without blocking actual owner
+      acceptance only if acceptance storage itself healthy.
+
+Proposed reusable facilities: preadmission durability gate,
+volatile evidence holding with bounded capacity and actual
+status, dependent-scope fence, explicit cleanup exception,
+reconciliation obligations with truthful durability state.
+Domain decides which effect requires durable record, what
+new compensation authorized; runtime cannot invent receipt.
+Not every pure function needs write-ahead logging. Require
+stronger profile at irreversible external effects and exact
+accepted local continuity, not all transient callbacks.
+S1 already contains core distinction, S3 specifies degraded
+execution and scope of safety cleanup; unresolved actual
+implementation of storage/dispatch atomicity.
+
+08.04. Authority and failure isolation
+---------------------------------------
+A. Optional observer Quest watches actual PurchaseAccepted/
+CraftAccepted/CaptureAccepted/DeliveryAccepted feed (S2 03.01).
+Game creator grants read of typed receipts for selected
+actors, endpoint registration, own Quest state and optional
+own offer work. No Party/Wallet/Inventory mutation, no
+ability veto TradeCraft.acceptDomainChange. Misconfigured
+Quest receives duplicate capture receipt, tries to call
+party.applyDelta or wallet.deposit to grant reward without
+selected GameRewards authority; or throws after updating
+its own progress. Not hostile, mistaken configuration.
+
+    [TRACE] Craft C1 actual accepted1, feed due Quest/Skill.
+    Quest handler:
+        tries wallet.deposit -> mediated grant denied,
+        records own failure/coverage status (if storage OK).
+        If progress accepted before throw, seen C1 stored in
+        same local scope; redelivery ack existing, no double.
+        If exception before accept, retry exact retained C1
+        allowed under observer policy, no producer re-craft.
+    Skill independently receives C1, awards point once.
+    TradeCraft accepted kit remains, next craft can proceed.
+    If Quest had authorized independent external reward and
+        effect occurred then handler failed, reward uncertainty
+        belongs to Quest/Reward owner, not trade rollback;
+        no automatic repeat.
+
+    App binding:
+        Quest requires scoped accepted feeds + own state
+        denies Inventory mutation, Wallet deposit, Party changes
+        optional observer queue/retention budget
+        CraftingSkill separate registration
+    def mediate(ctx,cap,scope,args):
+        if not actualGrant(ctx.caller,cap,scope,args):
+            return deniedEvidence(ctx.caller,cap,scope)
+        return invokeBoundCapability(...)
+
+No direct access to private producer state through context
+or raw service. If observer registered broad filter without
+grant, reject registration, projection producer-side before
+transport. Error log safe code, not hidden full receipt.
+No "observer failure" propagated as producer veto; optional
+coverage gap. If observer uses same native process arbitrary
+Python memory access, language sandbox not assured; actual
+cooperative mediation is contract, not security isolation.
+For hard isolation need actual process/sandbox with only
+mediated channel. Do not promise protection from all native
+misbehavior merely because logical grants exist. Misconfigured
+participant using exposed APIs denied; accidental direct
+state access via raw object prevented only if adapter does
+not leak native refs. Actual adapter needs enforce member
+grant and scope, unresolved capabilities.
+
+B. Required movement rule or StatusEffects pure participant.
+Choose WeatherMovementRule S2 07: WorldTurn owns frozen
+full basis, actor-specific visibility, selected rule receives
+only candidate/unit type/points/destination weather observation
+for evaluation. S2 projectRuleBasis unspecified exact scope;
+stress restrict to needed fields, not private actor plans,
+hidden map membership or other effects. Weather rule need
+not know assassin's private brief. Misconfigured rule
+returns deny reason with unsupported field or negative cost,
+asks for full WorldTurn own state, or times out. Owner
+validates schema/source/limits, no external writes from
+rule. Mandatory rule failure blocks covered turn before
+Map mutation, not fallback "clear". Optional weather utility
+failure only if configured optional advisory; not this law.
+
+    [CHANGE] evaluateSelectedRule(binding,c,basis):
+        view={candidate:projectAllowedMoveFields(c),
+              weather:basis.weatherByCell[c.toXY],
+              observationId:basis.weatherObs[c.toXY],
+              T:basis.T,ruleVersion:binding.version}
+        z=callWithGrant(binding.cap,copy(view),
+                        allowedResultSchema=MovementRuleV1)
+        if z.error or !validRuleResult(z,binding,view):
+            return requiredRuleUnavailable(binding.id)
+        require z.pointCostDelta>=0 and withinConfiguredBound
+        require onlyDeclaredDenyReasons(z) and correctBasis(z)
+        return z
+
+If rule requests private actor plans or Party namespace,
+mediator denies. Owner sees "required movement rule
+unavailable", player sees only permitted public weather/
+unavailable reason, no hidden actor data/error dumps.
+Before actual effects, no clock advance, keep turn attention;
+unrelated assistant/document work can continue. If rule
+failed during local post-turn Status after actual kit
+consumed, local HP/cursor not accepted, known kit loss
+obligation (02.05); no pretending provider undo. Required
+rule absent blocks new covered actions, optional observer
+absence never vetoes. A trusted rule can still return valid
+but wrong domain result; validation bounds authority not
+semantic correctness. Need domain tests/review, not generic
+"safe" proof. If owner chooses no weather law between Runs,
+base behavior explicit new rules version, not hot bypass
+of required participant. If actual adapter cannot constrain
+rule to copied values/no external grants, pure patch guarantee
+conditional; choose isolated process or trust required
+creator and disclose limitation. Domain authority still
+validates allowed effect namespaces, no arbitrary global
+state modification by rule callback. Failure isolation is
+scope/contract and actual execution boundary, not magical
+exception catcher.
+
