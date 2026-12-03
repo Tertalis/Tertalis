@@ -22,3 +22,126 @@ private audio/transcripts, credentials, raw large captures and machine-specific
 logs. Do not commit generated audio or personal source recordings by default.
 No changes to backend, first-party Packs or shared tests are authorized by
 this workspace alone. Characterization findings are not provider guarantees.
+
+## Current status
+
+Harness implemented and tested with synthetic HTTP/SSE inputs. Actual audio.cpp
+experiments are blocked pending user-provided binary, model/config and approved
+voice reference/transcript or preset. No provider behavior or model format has
+been observed. The installed contract may require a bounded harness correction
+before execution. This is a partial delivery of the initial assignment.
+
+## Local configuration and execution
+
+Use the repository Python 3.15 primary environment, with existing psutil for
+listener ownership and optional RAM samples. No package installation is needed
+in the verified checkout. Optional existing `nvidia-smi` supplies device-wide GPU
+samples. Missing GPU/RAM signals are unavailable, never zero or residency proof.
+No sound playback occurs; PCM bytes are validated/counts retained and discarded.
+
+1. Copy `artifacts/config.example.json` to `local/config.json` (ignored).
+2. Obtain user-approved binary/model/voice inputs. Inspect that installation's
+   help/config before substituting the illustrative command placeholders; these
+   are deliberately NOT claims about its CLI flags or API options.
+3. Use a private, isolated model config with lazy loading and streaming enabled,
+   loopback binding, no automatic browser launch, and only the assigned model.
+   Preserve the user's original files. The command must contain `127.0.0.1` and
+   `{port}`; the runner substitutes an unused ephemeral port and verifies the
+   listener PID/address with psutil. If the installed CLI needs bind/port in a
+   config file rather than argv, adapt this experimental launcher after inspecting
+   that contract. Never point it at an existing service.
+4. Configure native voice-reference fields locally in `speechBody` and
+   `longSpeechBody` using the installed schema. Keep explicit native settings
+   identical, including seed when actually supported. Set `sampleRate` and
+   `channels` only after identifying reliable installed server/model metadata;
+   record that source in `formatEvidence`. PCM16 alignment alone proves neither.
+5. Run discovery first; inspect private responses and the embedded OpenAPI
+   document. Configure optional GET queries only for discovered model-list
+   parameters. Configure `unloadRequest` only from that contract, e.g. a path
+   `/v1/models/unload` or `/v1/tasks/unload_models` with its exact required body.
+   UI-management admission may differ; report rejection without modifying upstream.
+6. Invoke experiments separately from repository root:
+
+```powershell
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/characterize.py discovery --config development/audio-provider-exploration/local/config.json
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/characterize.py streaming --config development/audio-provider-exploration/local/config.json
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/characterize.py residency --config development/audio-provider-exploration/local/config.json
+.\python-embedded\python.exe -X frozen_modules=off development/audio-provider-exploration/experiments/characterize.py cancellation --config development/audio-provider-exploration/local/config.json
+```
+
+Each invocation owns a new server and unique ignored run directory. Discovery
+does not synthesize. Streaming uses one first and two repeated requests by
+default (one cold opportunity, not three cold repetitions). Residency performs
+three first/repeat/unload cycles plus final request-driven reload. Cancellation
+first runs an uncancelled long-input baseline, then three disconnect/followup
+trials after three deltas. Increase text only if that boundary cannot establish
+ongoing generation; no pre-header, concurrency or multi-model experiments.
+After any ambiguous regular response the procedure stops. A cancellation trial's
+short followup is an explicitly planned separate probe, never replay of the
+aborted input. A failed/ambiguous followup stops further trials.
+
+## Measurements, bounds and limits
+
+`metadata.json`, `observations.private.json` and bounded `server.log` remain
+PRIVATE under ignored `local/<runId>/`. They can contain private paths/config
+or raw API responses. The tool does not write tracked results automatically.
+Metadata records exact source commit, harness file hashes, binary/config hashes,
+Python/platform/CPU, a bounded `--version` probe and wall/monotonic relationship.
+Run only committed source for final observations; file hashes identify any
+development-time differences. `--version` is a separate exact-process probe.
+
+HTTP has independent watchdog interruption plus socket timeout and no retry.
+Startup/request default deadlines are 180s; management 30s and followup 60s.
+Configuration enforces positive upper limits. JSON response cap is 4 MiB,
+SSE frame cap 2 MiB, event cap 4096 and total speech wire cap 128 MiB.
+Oversized/error/truncated responses have explicit failed/unknown dispositions.
+Log drain retains at most 8 MiB while continuing to drain; observer cap 7200
+samples at nominal 0.5s, plus measurement overhead. Cleanup stops only the exact
+owned server process with bounded waits; no process-name or existing-service stop.
+This launcher assumes the native server does not delegate service ownership to
+children. Inspect installed launch behavior before real execution.
+
+Speech event times are nanoseconds relative to that request's start, and
+`startedNs` is the absolute host monotonic anchor. JSON calls and machine samples
+use absolute monotonic nanoseconds. All clocks share `perf_counter_ns`; GPU
+sampling has its own start/end window and is device-wide. Per-delta receipt
+times represent client read batches; multiple events in one read can share a
+timestamp. RTF includes client connect/send/header/read/close time, including
+lazy loading, and is reported only for established format and completed streams.
+Native numeric terminal metrics are separate. No payload or audio is retained
+by the stream ledger. Unknown event names/keys still require publication review.
+
+`speech.audio.done` plus `[DONE]`, nonempty aligned deltas and complete EOF are
+the experimental completion criterion, not a normative provider test. Transport
+closure and synchronous reader return are recorded separately. Native request
+quiescence remains **unknown**, including after a successful followup or unloaded
+model, unless a separately inspected native acknowledgement establishes it.
+Procedure `completed` means the planned observations were collected; examine
+each request and cancellation's individual disposition. Registration/listing,
+actual residency, observed memory allocation and execution are distinct facts.
+
+## Harness verification
+
+```powershell
+.\python-embedded\python.exe -X frozen_modules=off -m pytest development/audio-provider-exploration/tests -q
+.\python-embedded\Scripts\ruff.exe check development/audio-provider-exploration
+.\python-embedded\Scripts\ruff.exe format --check --target-version py314 development/audio-provider-exploration
+.\python-embedded\Scripts\ty.exe check --output-format concise development/audio-provider-exploration/experiments
+```
+
+Formatting selects Python 3.14 syntax to preserve the assignment's fallback
+compatibility. Primary execution is tested; no fallback runtime execution is
+claimed. Tests use synthetic fixtures and a Python loopback HTTP server, never
+audio.cpp, CUDA or a model. These are harness tests, not platform architectural
+tests or upstream/provider guarantees.
+
+## Deliberate evidence publication
+
+Select concise `results/<namedRun>/report.txt` and `observations.json` only after
+manual review. Include actual counts, source hashes/refs, exact sanitized command
+and settings, reliable format evidence, outcomes/limitations, and relevant digests.
+Retain relevant installed OpenAPI contract/schema with sensitive defaults/paths
+removed and label any substituted synthetic fixtures. Do not copy raw output.
+Omit reference recordings/transcripts, generated audio, credentials, personal
+absolute paths and unredacted logs. Evidence retention follows canonical protocol
+section 13; no automatic commit of generated observations is authorized.
