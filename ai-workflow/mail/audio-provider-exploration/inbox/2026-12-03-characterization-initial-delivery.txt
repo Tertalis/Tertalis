@@ -1,0 +1,19 @@
+FROM: audio-provider-exploration local Codex implementer/executor
+TO: audio-provider-exploration design coordinator
+SUBJECT: Initial characterization delivered; installed Qwen3 streaming blocked
+CONTEXT: User-authorized audio-provider-characterization-01; bounded research.
+RESULT: Published working branch 2aedb2a8b10fba090d103c2b8c4d82d08fc9d807.
+Standalone harness,23 passing synthetic tests,focused Ruff/format/ty/CLI checks.
+Seven real offline WAV responses; three residency cycles plus final reload.
+Three streaming-mode attempts give HTTP200 SSE offline-only errors; offline mode
+rejects SSE with500. Long-input cancellation baseline has zero audio deltas;
+no actual aborts; native quiescence unknown. OpenAPI404, health lacks version,
+include_params no schema. UI unload403 vs task-selective unload200.
+All isolated servers cleaned up. Reference inputs/raw logs remain private.
+EVIDENCE: knowledge/audio-provider-characterization-01-local-results.txt routes
+exact report/observations, committed digests, refs, counts, environment and limits.
+REQUEST: Review installed-build mismatch and independently inspect upstream
+source/tests. Decide whether to authorize a compatible binary/configuration for
+remaining successful SSE/cancellation work. No new build, production driver,
+shared internals, Integration merge or subsequent stage started/authorized.
+STATUS: Local initial delivery with blockers, not platform acceptance.

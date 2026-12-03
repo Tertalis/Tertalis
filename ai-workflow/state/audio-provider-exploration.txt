@@ -2,36 +2,66 @@ TERTALIS - AUDIO PROVIDER EXPLORATION STATE
 ===========================================
 IDENTITY
 Workstream: audio-provider-exploration
-Purpose: characterize actual audio.cpp behavior and identify generic provider
-architecture requirements before implementing a driver.
+Purpose: characterize actual audio.cpp and provider-neutral architecture pressure.
 Owner: user-directed coordinator/design conversation.
-Experiment implementation and local execution: local Codex agent, delegated by
-user; local session acknowledged and started 2026-12-03.
+Experiment implementation/execution: local Codex, bounded initial delivery made
+2026-12-03; awaiting coordinator review, no subsequent scope started.
 Repository: Tertalis/Tertalis; working branch: audio-provider-exploration.
-Base Integration commit: 725a4dccc6bea24c2ee517c3ae3d89c9f1903a60
-Verified initial workspace commit: 44d9de56306db07f5764cde2917f37816cd26a1e
-Canonical coordination: Tertalis/Tertalis integration only.
+Base Integration: 725a4dccc6bea24c2ee517c3ae3d89c9f1903a60.
+Initial workspace: 44d9de56306db07f5764cde2917f37816cd26a1e.
+Published delivery: 2aedb2a8b10fba090d103c2b8c4d82d08fc9d807.
+Executed final harness: aa269104c0388c51815e378ffca913425d83c30a.
+Canonical coordination: Tertalis/Tertalis integration ONLY.
 
 CURRENT POSITION
-Working architecture review published at ebf5cdf63cb3e01cebd9d54564058dae1156c3e6.
-Branch and research README created. Local implementer accepted the bounded
-assignment and verified origin plus branch baseline 44d9de56306d.
-Harness implementation in progress; real execution awaits user-supplied local
-binary/model/approved voice configuration. No real binary observations or
-accepted provider capabilities yet.
+Initial research implementation and selected sanitized results committed/pushed
+on working branch; not merged or accepted as a platform capability.
+Installed binary reports 0.8.2-audio8-perf-hotfix / ac16661d / 2026-09-24,
+Windows Release MSVC, CPU/CUDA. Binary/model/backend hashes in selected evidence.
+Actual /health lacks build identity, /openapi.json is 404, include_params=true
+adds no advertised fields. Three selected discovery runs reproduce these facts.
+Three Qwen3 streaming-mode requests return HTTP200 SSE error "only supports
+offline sessions", zero audio deltas/no terminal success. Offline-mode SSE
+request returns HTTP500 requiring mode=streaming. No successful SSE baseline.
+Mid-stream cancellation BLOCKED: long-input baseline returns same error;
+zero actual aborts or followups. Native request quiescence remains unknown.
+Residency diagnostic used offline WAV, clearly separate from SSE requirements:
+three first/repeat/unload cycles plus final reload, seven HTTP200 WAV responses.
+All 24kHz mono PCM16, 2.96s; first/reload client3.58-3.97s, warm0.478-0.484s.
+Observed loaded=false/true/false transitions and task-selective unload/reload.
+/v1/models/unload returns403 with UI management disabled; task unload succeeds.
+29 RSS/device-wide GPU sample windows; no capacity or attribution guarantee.
+Original FLAC reference rejected; approved reference converted to NEW private
+WAV with existing ffmpeg, original files preserved. No voice content published.
+23 synthetic harness tests pass on Python3.15.0b4; Ruff check/format(py314 syntax),
+ty on experiment source, CLI entrypoint and whitespace pass. No fallback run,
+platform suite, upstream tests or independent review claimed.
+Twelve isolated experiment servers exited; ten selected runs include cleanup;
+private configs/logs/converted reference remain ignored locally. No shared
+platform internals, production driver, package changes or application adoption.
+
 PROVIDES
-Working review and bounded characterization assignment; no executable capability.
+Standalone bounded owned-loopback harness, deterministic HTTP/SSE tests,
+configuration examples and intentionally retained sanitized research evidence.
+Working architecture review at ebf5cdf63cb3 remains a working design input.
+No accepted/executable Tertalis provider capability.
 REQUIRES
-Local Windows access, user's existing audio.cpp binary, Qwen3-TTS Base,
-approved reference audio and transcript or preset; local configuration.
-Upstream source/test revision if available, independently identified.
+Coordinator review of installed-build mismatch and decision on compatible
+binary/configuration before successful SSE or real cancellation can be tested.
+No binary update, source build or subsequent experiment automatically authorized.
 CURRENT OBJECTIVE
-Execute initial discovery, baseline SSE, residency and mid-stream cancellation
-characterization per ai-workflow/assignments/audio-provider-characterization-01.txt.
+Initial assignment delivered WITH explicit streaming/cancellation blockers;
+await coordinator review. Do not silently advance or call those experiments passed.
 OPEN COORDINATION
-Incoming assignment: ai-workflow/mail/audio-provider-exploration/inbox/2026-12-03-initial-characterization-assignment.txt
-Integration notified; no shared source modification or application adoption.
+Assignment archived: mail/audio-provider-exploration/archive/
+2026-12-03-initial-characterization-assignment.txt.
+Coordinator delivery: mail/audio-provider-exploration/inbox/
+2026-12-03-characterization-initial-delivery.txt.
+Integration findings: mail/integration/inbox/
+2026-12-03-audio-installed-build-characterization.txt.
+Durable summary: knowledge/audio-provider-characterization-01-local-results.txt.
 CONTINUATION
-Codex implements/tests harness while user supplies machine-local configuration;
-then executes only assigned experiments and publishes selected evidence/report.
-Coordinator reviews before authorizing subsequent concurrency or driver work.
+Coordinator inspects report/observations and installed revision/upstream tests;
+then separately authorizes any build/config change or remaining SSE/cancellation
+work. No concurrency, pre-header, multi-model, llama coexistence, driver,
+Integration merge or later assignment is in progress or authorized.
