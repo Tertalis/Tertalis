@@ -1,0 +1,155 @@
+AI BUDDY - JSON5 PROMPT COMPOSITION AND METRICS IMPLEMENTATION
+============================================================
+Owner/implementer: ai-buddy; originating user-directed Codex chat.
+Date: 2026-12-03 (Europe/Prague).
+Status: locally implemented and verified; pending independent review.
+Uncommitted working-tree delivery, no new accepted Application SHA.
+
+AUTHORITY AND EXACT POSITION
+----------------------------
+After the 2026-12-02 request/plan preparation, the user explicitly instructed:
+"Begin implementation". That authorizes the bounded Application implementation
+and supersedes the earlier wait for user go-ahead. There was no new addressed
+Integration reply; do not infer Integration design review or acceptance.
+Application: Tertalis/Tertalis-AI-Buddy integration, HEAD
+9bfd07c4bc940fa78299211b344e1511306c7e08 plus local changes listed below.
+Pinned platform: 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba, unchanged.
+Canonical coordination: Tertalis/Tertalis integration, observed HEAD
+d9ab79f46269679a3227f6b65c9f269a4863035a plus prepared coordination changes.
+No commit, push, platform adoption, independent review or acceptance performed.
+
+MATERIALIZED APPLICATION CHANGES
+--------------------------------
+- personality.json renamed to personality.json5 with initial values preserved.
+  New instances parse JSON5; saved personality remains authoritative on load.
+- prompt-template.json5 defines ordered active, memory-processing and
+  salient-subjects compositions. prompt-parts.json5 supplies named parts,
+  action descriptions and wording for material/situation/time/notice helpers.
+- Buddy-specific renderer in pack/codeEntry.py, format
+  aibuddy.prompt-template@1. Text, refs, data blocks, item formats, fact branches
+  and structured action entries. Root sections join with blank lines; part
+  arrays with newlines. No evaluation or recursive substitution of inserted data.
+- Managed readText + existing json5 dependency; explicit promptTemplate,
+  promptParts and promptOverrides settings/CLI options, pack-relative paths.
+  Named overrides replace whole definitions. Loaded/validated before registration
+  and executor work, detached into a per-run snapshot; no hot reload/global
+  mutable configuration shared across instances.
+- Duplicate keys, nonfinite JSON5 numbers, unknown refs/facts/fields/actions,
+  cycles, mixed nodes and invalid placeholders fail with source diagnostics.
+  Expansion bounds: 32 levels, 10,000 visited nodes, 1,000,000 characters.
+  Context requirements are also checked at preparation before any LLM request.
+- aibuddy.prompt-render@1 stored with each newly prepared inference: composition
+  root, configuration digest, rendered refs/sources, selected eligible versus
+  actually offered actions, and actual displayed IDs/numbered mappings.
+  Retrieval selection evidence remains separate under existing inputs.
+- Only rendered lifecycle notices are consumed. Recall exclusions use displayed
+  material; recalled results enter shownMemoryIds when a later prompt displays
+  them. Omission of previousSteps no longer marks undisplayed recall results
+  as already shown. Rule/choice number resolution uses stored display order.
+- New-format outputs may execute only structurally offered actions and ordinary
+  current applicability checks. Numbered rule edits require rendered rules;
+  game moves require board context. Passive roots cannot gain active actions.
+  Existing unavailable-action diagnostics/continuation-limit evidence preserved.
+- Prepared prompts/generated responses remain frozen across restart. Legacy
+  records without rendering evidence keep legacy semantics. Unknown rendering
+  contracts fail explicitly. Debugger text replacement preserves original
+  rendering/permissions and existing intervention records.
+- aibuddy.inference-metrics@1: monotonic LLM-invocation-to-first-nonempty-content
+  or reasoning latency, observed generation kind, validated provider generation
+  counts/time/rate. Metadata-only events ignored. No queue/model-load/debug pause
+  time included in that latency. Existing provider total duration retained.
+- Throughput from predicted_n/predicted_ms or predicted_per_second only; no
+  chunk/word estimates or mixing total request time with generated tokens.
+  Missing, invalid/nonfinite/overflow evidence is unavailable. Only small numeric
+  provider evidence retained, not private reasoning metadata. Failed/cancelled
+  calls get no successful metrics; cancellation/UNKNOWN behavior unchanged.
+- host/frontendBridge.py publishes compact metrics; Inference, history and
+  record details show latency/rate and provenance/composition. Missing/old values
+  show an unavailable marker, zero remains valid. History rows wrap; record
+  metadata wraps long digests/section lists. List tracks exclude full prompts,
+  output/configuration and provider reasoning payloads.
+
+OWNED FILES
+------------
+Application root README.md; first-party/applications/aiBuddy/README.md,
+ai-buddy-implementation-design.txt, prompt-configuration.md, run.py,
+host/frontendBridge.py, pack/codeEntry.py, pack/personality.json5 (rename),
+pack/prompt-template.json5, pack/prompt-parts.json5, pack/ui/model.mjs,
+pack/ui/panels/inference.mjs, pack/ui/panels/inferences.mjs, pack/ui/style.mjs.
+Tests: tests/first_party/applications/aiBuddy/conftest.py, ui.test.mjs,
+test_promptTemplates.py, test_inferenceMetrics.py.
+No shared backend, provider, manifest schema or dependency changes. The renderer
+exposes only Buddy's declared sources/facts/tags; no general-purpose platform
+composition service/library or new Python loader facility was introduced.
+
+VERIFICATION
+-------------
+Windows, repository embedded Python 3.15.0b4; Node v23.11.0, native Ruff.
+- Original Application suite after migration: 115 passed in 23.67s.
+- Expanded Application suite: 157 passed in 26.21s before the last compatibility
+  and validation cases were added. This is intermediate evidence, not the final
+  complete source test count.
+- Combined suite before final source-diagnostic/validation refinement:
+  python-embedded/python.exe -X frozen_modules=off -m pytest tests -q --maxfail=3
+  2183 passed in 49.19s, zero skips/failures.
+- Focused template/metrics suite after diagnostic-path refinement: 45 passed
+  in 2.52s, before one additional invalid item-field regression.
+- FINAL source, same combined-suite command: 2184 passed in 48.81s,
+  zero skips/failures. This includes 161 Application cases (46 new cases
+  beyond the accepted 115). No later Application source/test edits.
+- node --test tests/first_party/applications/aiBuddy/ui.test.mjs:
+  10 passed, zero skipped/failed. Includes zero/missing/nonfinite metric values,
+  provenance and composition details, ASCII/text-only/declaration checks.
+- Affected Python Ruff: pass. git diff --check: pass (normal LF/CRLF conversion
+  notices only). Launcher --help: exit 0 with all three prompt options.
+- Temporary baseline comparison helper: default wording/order matches unchanged
+  baseline in five active scenarios (task, input, choice, game, continuation)
+  and both passive roots, whitespace normalized. Helper remains outside source.
+- Actual browser UI through the real frontend host/kit and AppPack with scripted
+  provider, isolated temporary saves/override (no user's instance touched):
+  Inference/history show 20.00 tok/s; details show reasoning-first generation,
+  speed source, active composition/digest and the configured introduction.
+  Browser input creates second inference with 40.00 tok/s; refresh reconnects
+  with both history entries and metrics. No browser warning/error logs.
+  Screenshot visually inspected for wrapping/record layout; tab closed.
+  Harness stopped, temporary data cleaned up; two completed scripted inferences.
+  Browser smoke preceded the last error-path/item-field validation refinement;
+  UI/template sources were unchanged, and the final combined suite covers it.
+  No real llama-server/model throughput claim or screenshot artifact committed.
+- Source boundary: all 279 inspected platform paths at accepted SHA still match
+  Application HEAD by blob/mode, with no local shared code changes. Application
+  ai-workflow tree remains exactly its own index.txt. Not a new complete
+  291-path platform-adoption audit and no accepted platform advance.
+
+LOCAL REVIEW IDENTIFIERS (SHA-256 OF ACTUAL WORKING FILE BYTES)
+-------------------------------------------------------------
+cb3cf3b41515019066d445816e7af932bb7052d7df3658cbae18103349ae2d51  pack/codeEntry.py
+79040d5de5fc21a67eec0473074915268f8fc031b1e072e77c94ea114401e00e  pack/prompt-template.json5
+6374e3204a0de156557888b3873df50d123a28f6fac9e839199872737e801ceb  pack/prompt-parts.json5
+979ae5fdba8ff64201679f872c2d846aa3dba5cbc58f8b8cb663d8304f180ee6  pack/personality.json5
+97fb9b79a3bf1b73112e01af93461b5cc74328f2b3607585ba53762364a120ea  host/frontendBridge.py
+fcdaeccab01faf6519c91894d05c2cef1bd80268fac186acc958d9810ffacf03  pack/ui/model.mjs
+c5f392a2e1e9491b5da0542cdbd61293b65b842e05420fe20b56578729a043b9  tests/test_promptTemplates.py
+e4d7016af9f53605a61e156bbb37c84977034a97b4578aee1ddd6a4fa82457ef  tests/test_inferenceMetrics.py
+The first six paths above are relative to the AI Buddy Application root;
+tests/ here abbreviates tests/first_party/applications/aiBuddy/. These byte hashes
+identify local review material, not Git commits or accepted revisions.
+
+LIMITATIONS / NEXT OWNER
+------------------------
+Real-server availability of timing fields and real-model behavior remain
+unverified. Throughput correctly stays unavailable when the server omits it.
+Observed first output is not proof of the server's precise first-token instant.
+Configuration limits are not model token-budget fitting, and prose truthfulness
+cannot be validated mechanically. Structured situation blocks retain Application
+ordering within their data; templates control composition/wording, not arbitrary
+data-query semantics. No dynamic command registration or hot reload.
+
+Integration/reviewer next inspects the exact local Application diff, contract and
+evidence independently; any reusable platform scope needs separate disposition.
+No new accepted capability is claimed until that review. The originating assistant
+remains implementer for any corrections. User has not requested commit/push.
+Delivery: mail/integration/inbox/
+2026-12-03-ai-buddy-json5-prompts-and-metrics-local-delivery.txt.
+STATE/HANDOFF/index/board record this local delivery and its independent-review
+boundary. No remote publication or reviewer receipt is claimed.

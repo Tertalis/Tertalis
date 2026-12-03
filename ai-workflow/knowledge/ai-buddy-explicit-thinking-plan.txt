@@ -1,0 +1,188 @@
+AI BUDDY - EXPLICIT THINKING BEFORE ACTIONS
+==========================================
+Owner: ai-buddy. Date: 2026-12-03 (Europe/Prague).
+Status: subsequently authorized by user and locally implemented/verified;
+independent review remains pending. Actual evidence/hashes:
+knowledge/ai-buddy-explicit-thinking-implementation.txt.
+Designated implementer: the assistant in the originating user-directed Codex chat.
+
+01. AUTHORITY AND MATERIAL BASELINE
+------------------------------------
+User requests application-controlled thoughts inside <thinking>...</thinking>,
+starting the response before any command: first consider the latest experiences,
+then the received input, then decide what, if anything, to do. The intent is to
+rely on this explicit phase rather than model-native reasoning, which is harder
+to control. User requested a plan, then said "Prepare as ai workflow requires".
+At preparation that authorized coordination only. User subsequently issued a
+separate "Begin implementation" for THIS scope. Local delivery is now recorded
+in the linked implementation report; no Integration approval is inferred.
+
+Canonical coordination: Tertalis/Tertalis integration, local HEAD
+d9ab79f46269679a3227f6b65c9f269a4863035a plus prior uncommitted coordination.
+Application: Tertalis/Tertalis-AI-Buddy integration, HEAD
+9bfd07c4bc940fa78299211b344e1511306c7e08 plus locally implemented JSON5/metrics.
+Pinned accepted platform: 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba, unchanged.
+Prior local delivery: knowledge/ai-buddy-json5-prompts-and-metrics-implementation.txt.
+Observed pack/codeEntry.py SHA-256:
+cb3cf3b41515019066d445816e7af932bb7052d7df3658cbae18103349ae2d51.
+That local feature is still uncommitted and awaiting independent review; do not
+describe it as an accepted new revision or overwrite it to begin this proposal.
+No fetch, remote-publication, new test execution or native-reasoning/model proof
+is claimed for this planning task. Prior 2184-test/10-Node/browser evidence belongs
+only to the JSON5/metrics delivery, not the new thinking contract.
+
+02. PROPOSED RESPONSE CONTRACT
+------------------------------
+Newly prepared inferences declare a versioned expected result contract (proposed
+aibuddy.result.tags@7; exact spelling confirmed at the contract checkpoint).
+After optional leading whitespace, the response must begin with exactly one
+nonempty <thinking>...</thinking> block. It must close before any action.
+Only the suffix after that block can contain executable commands. Command-like
+text within the thought is literal/inert, not speech, memory writes or actions.
+Reject missing/empty/unclosed/nested/repeated or misplaced thinking blocks,
+nonwhitespace preambles and commands before the block. Reject ambiguous framing
+rather than extracting a seemingly valid command from a malformed response.
+An otherwise valid thinking-only response is allowed: deciding to do nothing
+need not manufacture a <say>. Existing work-kind completion rules still apply;
+<continue> after the thought requests another bounded inference with its own
+leading thinking block. No unbounded automatic continuation is introduced.
+
+Native <think> artifacts or provider reasoning metadata neither satisfy this
+contract nor grant command authority. Preserve the existing exclusion of native
+reasoning from actionable text. For a strict new response, a native text preamble
+is a format violation rather than a substitute for application thinking. Handle
+provider-private reasoning separately; never extract it as application thought.
+
+03. PROMPT AND EXPERIENCE COMPOSITION
+--------------------------------------
+Use the existing local JSON5 template/parts approach. Add a required thinking
+protocol/instruction section for the new contract, with editable wording and a
+structural inclusion check. Guidance orders attention: recent experience/changes,
+current input/undertaking, relevant memory/rules, then a decision about action.
+Replace the current invitation to think in unstructured plain text. Active,
+reflection and salience roots all start output with thinking; background wording
+and allowed actions remain distinct, and passive processing cannot speak/wake.
+
+Current recent-experience selection filters out experiences at/after the earliest
+input of an undertaking. Continued work can therefore miss newer events. Add an
+explicit bounded latestExperiences source, selected deterministically from the
+authoritative snapshot at preparation, plus a since-previous-preparation marker.
+Record selected/rendered IDs, snapshot cutoff and prior cutoff where available.
+Use experience order/IDs to break timestamp ties; do not select against changing
+wall-clock state during rendering. New input and the work's earlier steps remain
+separately labelled; avoid replaying a transcript or duplicating their full text
+in the latest-experience section. If the latest event is current input, reference
+that fact rather than misleadingly describing an older event as the latest.
+State explicitly when no new experiences occurred, or when recent context was
+excluded/limited by configuration; omission does not mean no experience exists.
+Experience that arrives while inference is running enters a later snapshot via
+the existing finish/cancel input policy. This is not a new event-loop/preemption
+or retrieval policy redesign. Preserve subject/context/action evidence.
+
+04. PARSING, VALIDATION AND FAILURE DISPOSITION
+-----------------------------------------------
+Replace regex-only extraction for the new contract with explicit framing parse:
+validate/extract the leading thought first, then parse only the action suffix.
+Current interpretResult protects <think>, not <thinking>; adding prompt wording
+alone would let embedded commands execute. Keep existing offered-action,
+numbered rule/choice mapping, applicability and passive restrictions afterward.
+Validate the entire response before applying any action, memory write, passive
+cursor advance or successful work completion. Native/thought text must not leak
+into communication just because it contains action-looking examples.
+
+On invalid format retain exact output and a diagnostic, then pause before normal
+processing. Do not silently conclude the work as a successful no-op, advance a
+passive cursor, or enter an automatic retry loop. Developer inspection/correction
+and explicit retry must be possible. Pin the minimal state/debugger adaptation
+at the contract checkpoint: preserve generated evidence and make a repeated
+validation failure stable/idempotent. Cancellation/truncation before the closing
+tag is incomplete thinking; no commands in partial output execute. Raw output
+and valid incomplete diagnostic material remain inspectable under existing rules.
+
+05. ENGINE, PERSISTENCE, DEBUGGER AND UI ADAPTATIONS
+----------------------------------------------------
+- prepareCycle/_preparePassive and context sources: expected output-contract
+  version, latest-experience snapshot and required protocol section evidence.
+- interpretResult/processInference/_processPassive: version-selected framing,
+  thought extraction, whole-response validation and no-action failure handling.
+- _stepLines/_situationLines/rechecks/provenance: use explicit application thought
+  as prior-step material, clearly labelled as prior data, never reparse it as an
+  executable response. Keep raw output separate from parsed thought/actions.
+- recordInterrupted: preserve incomplete application thought as incomplete;
+  never treat its embedded tags as actions or confuse it with native reasoning.
+- Stored records: retain the expected contract at preparation, not only after
+  interpretation. Prepared and generated records without it remain on the old
+  contract. Restart/template changes do not impose new syntax on old prompts.
+  Unknown contract versions fail explicitly; no bulk rewriting of saved output.
+- Developer output replacement: validate using that inference's original
+  contract and saved permissions. Add a clear format diagnostic/pause path;
+  editing text alone cannot widen actions. Preserve original/edited evidence.
+- Record details: distinguish explicit thinking, actionable suffix and format
+  errors. Conversation still receives only deliberate <say>. Keep list tracks
+  compact. Do not claim or expose provider-native reasoning as this thought.
+
+06. NATIVE REASONING AND BUDGETS
+--------------------------------
+Use already implemented model/provider controls where supported: model-specific
+serverReasoning and/or request reasoningEffort/chatTemplateKwargs. Existing code
+rejects conflicting authorities. Choose and document one coherent policy per
+selected model, including managed/external modes and switching. Do not treat
+reasoningFormat=none (presentation) as proof that generation was disabled.
+Do not silently edit user's private llama.local.json5 or override a deliberately
+conflicting model policy; report supported/unsupported/unknown behavior clearly.
+Detect unexpected native reasoning evidence where available, without copying
+private reasoning into the explicit thought field. Provider flag support must
+be verified against the actual selected model/server before claiming success.
+This does not remove learned model behavior or prove that no internal reasoning
+occurred. The controllable contract is observable application output and actions.
+
+Review current 3-second/30-second accumulated-thinking pressure, output-token
+caps and continuation limits. Prompt pressure should encourage completing the
+experience/input/decision consideration before concluding, without demanding
+padded text or a minimum token count. Preserve explicit upper bounds; truncation
+must be observable and cannot permit early commands. Final default pressure
+wording/budget policy is a review decision, not an already authorized setting.
+Generation metrics must keep their actual meaning: native generation, first
+<thinking> output, end of thinking and first action are different boundaries.
+Do not relabel existing first-observed-generation latency as time until action.
+No additional timing metric or rolling statistics are required by this request.
+
+07. ACCEPTANCE, DELIVERY AND REVIEW GATES
+-----------------------------------------
+T0: proposal/request recorded, followed by direct user implementation go-ahead.
+Same assistant implemented T1-T5 locally per the implementation report. T6
+independent review/acceptance remains separate. Steps below preserve the plan.
+T1: freeze result framing, expected-contract discriminator, diagnostic/pause/
+repair semantics, required template section, latest-experience selection and
+provider/budget policy. Confirm Application versus any genuine shared gap.
+T2: implement JSON5/context/parser/persistence/debugger/UI adaptations in the
+Application, preserving the existing local JSON5/metrics work and platform pin.
+T3: focused regressions for valid thought/actions; thought-only response;
+commands inside thought; preamble/early commands; empty/unclosed/nested/repeated
+blocks; truncation/cancel; native artifacts; offered/passive action restrictions;
+invalid-format idempotence; replacement/retry; old prepared/generated records;
+latest/new experiences, tied timestamps, omitted context and mid-call new input.
+T4: Application Python 3.15/Node suites, combined suite and affected static/
+whitespace checks. Browser verifies thought/error inspection, deliberate speech,
+breakpoint repair and unchanged metric labels. Scripted providers prove mechanics,
+not thinking quality or native-mode behavior.
+T5: explicitly identified real-model examples evaluate whether recent experience
+and current input are considered and action decisions are sensible. Compare
+observed behavior with native mode controls actually applied. Longer output is
+not evidence of better consideration. Report model/server configuration, actual
+results and unavailable assets; no fabricated semantic/native-mode guarantee.
+T6: exact Application/platform refs, owned-file changes, tests and limitations
+reported to Integration for independent acceptance. No automatic upstream import,
+platform adoption, commit/push or transfer to a second Application implementer.
+
+Expected source ownership: first-party/applications/aiBuddy/ and Application
+tests, with canonical coordination here. Shared provider/backend changes need a
+separate reviewed scope and adoption sequence if a real gap is demonstrated.
+Open review decisions: strict framing grammar, format-failure lifecycle,
+latest-experience limits/omission policy, native-mode precedence/fallback and
+pressure defaults. No new scheduler, generic template engine, mandatory lengthy
+thought transcript, training change or automatic repair/retry service is proposed.
+
+REQUEST
+--------
+mail/integration/inbox/2026-12-03-ai-buddy-explicit-thinking-request.txt

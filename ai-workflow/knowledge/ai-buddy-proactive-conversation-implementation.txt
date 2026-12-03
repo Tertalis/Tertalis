@@ -1,0 +1,154 @@
+AI BUDDY - PROACTIVE CONVERSATION LOCAL DELIVERY
+===============================================
+Owner/implementer: same originating user-directed Codex assistant.
+Date: 2026-12-03 (Europe/Prague).
+Authority: user explicitly said "Begin implementation" after workflow preparation.
+Status: local implementation; independent review/acceptance pending. No commit,
+push, remote receipt, new accepted SHA or shared-source adoption claimed.
+Plan: knowledge/ai-buddy-proactive-conversation-plan.txt.
+Request: mail/integration/inbox/2026-12-03-ai-buddy-proactive-conversation-request.txt.
+
+BASELINE / OWNERSHIP
+Application repository Tertalis/Tertalis-AI-Buddy, branch integration, HEAD
+9bfd07c4bc940fa78299211b344e1511306c7e08 plus existing uncommitted JSON5/metrics
+and explicit-thinking work. Accepted platform pin unchanged:
+9cb9b39e431dcfbf6848e57ead820ba84aabc6ba. Canonical coordination remains
+Tertalis/Tertalis integration, HEAD d9ab79f46269679a3227f6b65c9f269a4863035a
+plus local coordination edits. Remotes/branches verified. Prior deliveries and
+their pending independent review preserved; none imported into the platform.
+No shared backend/frontend/LLM-driver diff; Application ai-workflow tracked tree
+still contains exactly index.txt. This is a bounded working-diff check, not a
+new full platform-adoption audit. No other implementer/agent dispatched.
+
+DELIVERED BEHAVIOR / CONTRACT DECISIONS
+- Active, otherwise-idle Buddy establishes a durable conversation episode.
+  Initiate-conversation is a strict fallback behind all runnable ordinary and
+  background work. Future delayed/periodic entries do not prevent initiation.
+  Existing serialized executor nextat handles deadlines; no polling thread.
+- JSON5 policy defaults: enabled true, initial quiet grace 15 seconds, interval
+  60 seconds, limit five. Runtime aiBuddy.proactive overrides; positive timing
+  capped at one day, integer initiation cap 1-20. Invalid settings fail at start.
+  These timing choices were proposed in the plan and implemented under the user's
+  go-ahead; not described as independently specified exact user preferences.
+- A turn reserves its ordinal with work. Recall/continue before speech is bounded
+  by existing maxContinuations; speech ends the turn even when continue requested.
+  Several say fragments count as one initiation after all are acknowledged.
+  Pending/failed/uncertain delivery holds follow-ups. Duplicate ack/retry does not
+  increase count. Existing transport remains at least once across restart.
+- Intervening work resets quiet grace without shortening delivery-based spacing.
+  Counts/deadlines/pending delivery/exhaustion persist across saves/restarts.
+  Background events and debugger resume never replenish the budget.
+- Fifth turn's JSON5 guidance requests a considerate closing without another
+  question. After acknowledgement the engine enforces exhaustion/rest even if
+  the model omitted rest. Newly runnable normal work wins before final rest.
+  Earlier rest remains possible. Silent completion after bounded steps, or
+  provider failure, exhausts/rests without an automatic retry loop.
+- User participation supersedes prepared/generated proactive work and its pause.
+  The host registers pending input before enqueueing it; a reentrant submission/
+  speech lock stops unsent proactive chunks even between callback deliveries.
+  An already-running speech callback finishes before competing submission; speech
+  already delivered cannot be retracted. Both finish/cancel input policies remain.
+- Outbox entries carry the participation sequence. Restart snapshots suppress
+  obsolete pending proactive entries. Acks identify suppressed entries separately;
+  proactive memory experiences distinguish pending/delivered/suppressed speech,
+  and prompts do not claim unconfirmed/unsent speech was received by the user.
+- Explicit rest/inactivity never self-wakes for this activity. Explicit wake or
+  activation and actual new user participation permit a new quiet episode.
+  Quiescence restoration does not reset its budget. Disabling on restart discards
+  pending proactive work. Existing ordinary/passive rest policy is retained.
+- Only say, remember, recall, continue and rest are applicable to proactive work,
+  regardless of template overrides. Intentions/games/rule edits cannot evade cap.
+  Required leading thinking, full framing validation and explicit repair/retry
+  are preserved. Additive conversation@1 state defaults safely when absent under
+  existing state@5; older saved prepared prompts/contracts are unchanged.
+- Situation panel/status inspection exposes count, state and next eligible time.
+  Guidance/previous turns/closing live in conversation.* JSON5 phrases, using
+  the active template's structurally required situation source.
+
+SOURCE / TEST / DOCUMENT AREAS CHANGED IN THIS SCOPE
+first-party/applications/aiBuddy/pack/codeEntry.py
+  policy validation, persisted episode/user sequence, last-priority scheduling,
+  timed idle, prompt context/permissions, input/lifecycle supersession, delivery
+  accounting/provenance, failure/rest disposition and status/start inspection.
+first-party/applications/aiBuddy/host/buddyLoop.py
+  pending participation, serialized speech/submission, suppressed chunks/ack ids.
+first-party/applications/aiBuddy/pack/conversation.json5 (new)
+first-party/applications/aiBuddy/pack/prompt-parts.json5 (conversation phrases)
+first-party/applications/aiBuddy/pack/ui/panels/status.mjs (episode display)
+tests/first_party/applications/aiBuddy/test_proactiveConversation.py (new, 24 cases)
+tests/first_party/applications/aiBuddy/conftest.py
+  existing nonproactive suites opt out explicitly; new tests enable the feature.
+tests/first_party/applications/aiBuddy/test_explicitThinking.py
+  pure configuration mock supplies real configuration-file IO.
+README.md and App README, implementation design and prompt-configuration.md.
+Canonical state/handoff/index/board/plan and new delivery mail/report here.
+Earlier scope changes remain in the same local trees, so HEAD diff includes
+those changes too; exact final hashes below identify the reviewed material.
+
+VERIFICATION
+Windows repository embedded Python 3.15 (-X frozen_modules=off).
+Initial complete suite: 2235 passed, zero skips, 61.53s. Later source change
+explicitly distinguished suppressed/uncertain speech in memory; focused
+proactive/executor suite passed 40/40 afterward. FINAL complete rerun:
+2235 passed, zero skips, 60.72s, including all 212 Application cases.
+All 24 new proactive tests pass; 212 Application tests collected.
+56 proactive/template tests passed after tightening the closing phrase.
+Affected Ruff check passed. Node UI suite: 11 passed, zero skipped.
+git diff --check passed (ordinary autocrlf notices only).
+Cases cover grace/spacing, exactly five turns including closing, chunks counted
+together, recall bounds and early silence/rest, delivery failure, retry/error
+pause, duplicate ack, restore before/after delivery, exhaustion/wake, inactive/
+resting/paused behavior, due/background priority, input at prompt pause, input
+mid-generation under finish and cancel, and input from a speech callback before
+the next chunk/final rest. Suppressed memory provenance is asserted as well.
+
+ACTUAL BROWSER / REAL-MODEL EVIDENCE AND LIMITS
+Actual browser connected to temporary App frontend with scripted provider and
+ManualClock. Verified one visible opening and 1/5 waiting with future deadline;
+then five delivered turns including closing, 5/5 exhausted and resting; refresh
+preserved the display; browser warn/error log empty. Browser tab, bridge and
+temporary instance closed. Scripted output proves UI/scheduling, not LLM quality.
+Scratch session: C:/Users/Enter/.codex/tmp/buddy-proactive-browser-session.json
+(closed true, five inferences and five spoken turns).
+
+Two actual managed Qwen3-4B-Q4_K_M cases at ephemeral loopback port, context8192,
+maxTokens768, temperature0, native reasoning requested off. Opening case uses
+default five-turn policy and delivers a normal question, then waits. Closing
+case sets limit ONE to exercise final-turn prompt/rest in a separate fresh
+instance; it is NOT evidence of a complete five-turn real-model conversation.
+Initial closing wording produced malformed angle-bracketed bare speech, which
+correctly paused without effects. Tightened JSON5 example to a complete say tag;
+rerun opening and closing both validate/deliver, closing automatically rests
+without an explicit rest tag. No automatic repair or parser relaxation was used.
+Native reasoning not observed. Final examples first generation128.19/139.83ms,
+provider throughput148.28/147.36 tokens/sec. Small model/example evidence only;
+conversational quality and instruction-following remain model-dependent.
+This check preceded the final suppressed-delivery provenance adaptation; retained
+valid output syntax is unchanged and final regression tests exercise that path.
+Reports/scripts under C:/Users/Enter/.codex/tmp/buddy-real-proactive-report.json,
+buddy-real-proactive-initial-report.json, buddy_real_proactive_check.py and
+buddy_proactive_browser_check.py are local scratch, not repository artifacts.
+Instances and test model servers closed; no server on test ports55816/63301
+remained. A separate preexisting server (different model/port) was left untouched.
+No private model catalog or existing user save modified.
+
+FINAL SOURCE SHA-256
+pack/codeEntry.py
+47194228ca14f3a60762ec9d3914537fa6fd1799c2298a6e711ed1e104a3d729
+host/buddyLoop.py
+fb6d960062f27c2b93a9753693533357382d4058f5b2cbe23f292ec7388bbc60
+pack/prompt-parts.json5
+82fb693ab05ae5c2430adfe906f49a6f8da73e71fbe3baef82f13427cbc007b9
+pack/conversation.json5
+de7df5c20bc19cf5a21807f543808608739752561e581e662c350d2494c66765
+pack/ui/panels/status.mjs
+ec1a734ddbbaf72d9e5305bed0c55487f5274278cb0102c57be940fd02ccb361
+test_proactiveConversation.py
+f5ae3b9171725ac2093201be9f5dc9e40ee3d1f43b184d33f85f5bdf7b6b9fea
+
+NEXT / REVIEW
+Integration/reviewer independently inspects final local diff, saved-state and
+delivery boundary contracts, exact hashes and actual evidence; send findings to
+canonical ai-buddy inbox. Same assistant owns corrections. Prior local scopes
+still require their own review. No new platform adoption or source import, no
+automatic commit/push and no claim that local verification equals acceptance.

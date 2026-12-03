@@ -1,0 +1,117 @@
+AI BUDDY - HOLD PROACTIVE CONVERSATION WHILE COMPOSING
+====================================================
+Date: 2026-12-03 (Europe/Prague). Owner/implementer: same originating assistant.
+Authority: user requested that starting to write in the message box prevent the
+next unsolicited initiation, since composing is already work on a reply; user
+then said "Continue". This is a bounded follow-up to proactive conversation.
+Status: locally implemented/verified, uncommitted/unpushed. Independent review
+pending; no acceptance or new platform adoption claimed.
+
+BASELINE / SCOPE
+Canonical: Tertalis/Tertalis integration, local HEAD
+d9ab79f46269679a3227f6b65c9f269a4863035a plus prior coordination changes.
+App: Tertalis/Tertalis-AI-Buddy integration, local HEAD
+9bfd07c4bc940fa78299211b344e1511306c7e08 plus earlier local JSON5/metrics,
+explicit-thinking and proactive-conversation work; all preserved.
+Accepted platform pin unchanged:9cb9b39e431dcfbf6848e57ead820ba84aabc6ba.
+Both remotes/branches verified; ai-buddy inbox has no new assignments.
+No shared backend/frontend/LLM-driver diff; App ai-workflow still only index.txt.
+Original proactive delivery: knowledge/ai-buddy-proactive-conversation-implementation.txt.
+Its source hashes/tests describe that earlier checkpoint; current hashes below
+supersede the affected files, without rewriting historical delivery mail.
+
+IMPLEMENTATION / SEMANTICS
+- Nonempty textarea sends aiBuddy.composition with a random page clientId and
+  active boolean immediately. No draft text is transmitted or stored. Further
+  keystrokes do not submit Jobs; a10-second heartbeat renews while draft remains.
+  Reconnection renews the signal. Clearing sends false. Pagehide releases best
+  effort, stops timers; pageshow restores protection for a retained draft.
+- Successful send releases composition after message enqueue; failed send
+  restores the draft/protection. Actual user message retains existing behavior.
+- Bridge validates presence before forwarding setComposition to the host adapter.
+  Host gates pending proactive outbox delivery immediately, before the serialized
+  composition Job runs; it then uses the returned aggregate deadline. Suppressed
+  stale proactive entries are skipped ahead of the hold so normal replies do not
+  get stuck behind obsolete output. No automatic inference cancellation needed.
+- App input.composition capability stores run-scoped metadata at aibuddy/composition:
+  runId, per-page45-second leases, and quiet-resume deadline. Clients independent;
+  one tab cannot release another's draft. At most64 current clients; bounded ID,
+  strict boolean validation. Closed/disconnected browsers eventually expire.
+- Proactive scheduling, reoffering, prepared/generated inference selection and
+  execution/processing all honor the hold; ordinary work remains eligible.
+  Already-running generation may finish, but output waits. Existing debug pauses
+  remain pauses. Timed executor wake includes lease expiry; no new polling loop.
+- Clear restores the configured initial quiet grace (default15 seconds), without
+  shortening minimum spacing since previous delivery. Waiting episode deadlines
+  derived from an older run's composition are recomputed on restore. Saved old
+  presence never holds a new run. The state@5 envelope remains additive-compatible.
+- Typing is neither an experience nor a delivered initiation nor actual user
+  participation: it does not reset the five-initiation budget, end the episode,
+  wake resting Buddy, or block ordinary user-input replies/background work.
+- Presence Jobs do not create heartbeat autosave/diagnostic traffic; metadata can
+  be included in an unrelated save but is inert outside its owning run. Status
+  inspection/browser shows the composition/grace deadline to explain waiting.
+
+LIMITS
+This protects a nonempty browser draft with a live/recent presence signal. A lost
+or suspended browser whose heartbeat cannot renew for45seconds may lose its hold;
+no promise to infer user availability without a connection. Page closure releases
+best effort. Already-started speech callbacks finish; delivered speech cannot be
+retracted. A generation started before the first signal is not forcibly cancelled.
+No private draft extraction, native model-policy change or new platform facility.
+
+CHANGED APPLICATION-OWNED AREAS
+pack/codeEntry.py: composition capability/lease state, proactive gating/deadlines,
+  run recovery and inspection/start summary.
+host/buddyLoop.py: immediate delivery guard and serialized presence submission.
+host/frontendBridge.py: aiBuddy.composition mapping and payload validation.
+pack/ui/panels/conversation.mjs: draft lifecycle/heartbeat/send handling.
+pack/ui/panels/status.mjs: composition pause explanation.
+README.md and ai-buddy-implementation-design.txt under the App directory.
+tests/.../aiBuddy/test_proactiveConversation.py: six new engine/host cases.
+tests/.../aiBuddy/test_checkpointG.py: two new bridge cases.
+tests/.../aiBuddy/ui.test.mjs: actual conversation component interaction test.
+Canonical state/handoff/index/board, this record and addressed delivery below.
+
+VERIFICATION
+Windows embedded Python3.15:
+  python-embedded/python.exe -X frozen_modules=off -m pytest tests -q
+  2243 passed, zero skips,64.26seconds, including220 App tests.
+  Proactive suite30 passed (six new composition cases), plus two bridge cases.
+Node actual component/pure UI contracts:12 passed, zero skipped.
+Affected Ruff and git diff --check pass (autocrlf notices only).
+Tests cover sustained draft beyond several original deadlines; count/experience
+unchanged; fresh clear grace; disconnected expiry and independent clients;
+ordinary reply/explicit rest; draft during generation; draft between speech
+fragments followed by real input; save/restart; invalid bridge payload; first
+input signal, no keystroke flood, heartbeat without text, reconnect, successful
+send, failed-send draft restoration and pagehide/pageshow behavior.
+
+Actual browser using temporary real App frontend/scripted provider/ManualClock:
+typed a draft, observed composing status, advanced30seconds beyond initial15-second
+deadline:0 inferences/0 messages. Cleared draft, advanced15seconds:one idle opening.
+Typed/sent a reply:normal acknowledgement and requested rest delivered. Browser
+warn/error log empty; tab, bridge and temporary instance closed afterward.
+Scratch evidence/harness:
+C:/Users/Enter/.codex/tmp/buddy-typing-browser-session.json
+C:/Users/Enter/.codex/tmp/buddy_typing_browser_check.py
+No new real-model run: this follow-up changes deterministic presence gating only;
+prior narrow model examples remain qualified in their own report.
+
+FINAL SHA-256
+pack/codeEntry.py
+f9c1647a31d9a60511e93007a8acb5cdf6dcc701d3c53bf6f11bbdaf1924fe76
+host/buddyLoop.py
+e4f1a6fb84eaed421e5646d543a364ccb194d8fe7343e342e35dda27be753f57
+host/frontendBridge.py
+28452a110f45e315a8e8a520a850a2c7c41eb483952d0efe1cce6797ac81fca1
+pack/ui/panels/conversation.mjs
+372827f511eabbe30cc62843af5b5f3e3c74c9fe986befc22715ee44182839d9
+pack/ui/panels/status.mjs
+0e41c8636de6c7ef095140b8dcfb982ed3cf69eac219dfa86679d0d056574530
+
+NEXT
+Independent review of current local diff/lease and delivery guards, including
+previous local scopes. Same originating assistant owns corrections; no separate
+implementer dispatched. Send findings to canonical ai-buddy inbox. No automatic
+commit/push, new accepted SHA, upstream App source import or platform upgrade.

@@ -1,0 +1,67 @@
+FROM
+ai-buddy; originating user-directed Codex chat, designated Application implementer
+
+TO
+integration
+
+SUBJECT
+Review request: AI Buddy JSON5 template composition and inference metrics
+
+STATUS
+Request prepared locally on 2026-12-02; awaiting review and user go-ahead.
+No implementation, acceptance, commit or remote publication claimed.
+
+CONTEXT
+The user wants total inference time, tokens/second and time until generation;
+personality and prompt instructions in JSON5 with double-quoted properties;
+template-controlled section order, named parts, empty variants and overrides.
+After asking for a revised plan/weak-point audit, the user explicitly requested
+that the workflow request be prepared knowing this assistant will implement it.
+The earlier requirement to obtain plan approval before implementation remains.
+
+REQUEST / INFORMATION
+Review the concrete proposed contract and dependencies in:
+ai-workflow/knowledge/ai-buddy-json5-prompts-and-inference-metrics-plan.txt
+
+Confirm/adjust Application versus platform ownership, template/render-evidence
+contract, action/context invariants, saved-instance semantics and metric sources.
+Any general-purpose renderer or provider API gap needs separately scoped shared
+work, exact reviewed contracts and explicit platform adoption if applicable.
+Do not assign a second Application implementer: this chat's assistant is designated.
+
+OWNERSHIP EXPECTATION
+ai-buddy implements Application context/rendering/configuration, action bookkeeping,
+persistence compatibility, metrics and UI/tests in Tertalis/Tertalis-AI-Buddy.
+Integration coordinates shared-contract review and independent acceptance; design
+owner resolves genuine architectural ambiguity. This is a proposed Application
+change, not a request to merge Application source into the platform.
+
+BLOCKING
+Production implementation is waiting for reviewed scope and user go-ahead.
+Current accepted AI Buddy remains usable; no new runtime blocker demonstrated.
+Preparation itself is complete locally; publication/receipt is not claimed.
+
+RELEVANT MATERIAL
+Application integration: 9bfd07c4bc940fa78299211b344e1511306c7e08.
+Accepted platform: 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba.
+Canonical preparation HEAD: d9ab79f46269679a3227f6b65c9f269a4863035a.
+No runtime baseline advance. Current source evidence: AppPack codeEntry.py
+buildPrompt/buildPassivePrompt, prepareCycle/_preparePassive, processInference/
+_processPassive, load/run hooks; host/frontendBridge.py; pack/ui/model.mjs;
+platform StreamingLlmResult/provider metadata and managed readText/readJson.
+See plan sections 01 and 08 for actual inspection and proposed verification.
+
+REPORT BACK
+Return review/disposition to canonical ai-buddy inbox with binding decisions,
+approved scope, any shared dependencies and explicit authorization status.
+If acceptable, retain this assistant as implementer and review its eventual exact
+Application SHA/evidence independently. New requirements beyond this request
+must be explicit; no automatic platform upgrade or shared implementation grant.
+
+NOTES
+Most important findings: selection is not evidence that a template rendered it;
+numbered rule/choice commands require stored display mappings; current notices
+are consumed during preparation; some actions lack an offered-action check.
+Templates must not silently change these execution/persistence semantics.
+No feature tests/browser/model runs were performed during preparation. Existing
+accepted test results remain historical evidence at their original exact refs.

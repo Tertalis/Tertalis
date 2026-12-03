@@ -1,0 +1,179 @@
+AI BUDDY - BOUNDED PROACTIVE CONVERSATION
+========================================
+Owner: ai-buddy. Recorded: 2026-12-03 (Europe/Prague).
+Status: after recording the request, user explicitly said "Begin implementation"
+for THIS scope. Locally implemented; verification/delivery evidence is recorded
+in knowledge/ai-buddy-proactive-conversation-implementation.txt. Independent
+review/acceptance remains separate. No commit/publication claim.
+Designated implementer: same assistant in the originating user-directed chat.
+
+01. USER REQUEST AND CLARIFICATIONS
+----------------------------------
+When Buddy is active, has nothing to process and no background work running,
+it should initiate conversation instead of remaining idle indefinitely.
+Existing deliberate rest is unchanged: resting Buddy must not wake itself for
+this feature. After roughly five unanswered conversational initiations, assume
+the user is unavailable or does not want to participate, stop and go to rest.
+User corrected the initial unit from thoughts to responses, then initiations.
+The limit therefore counts conversational turns delivered to the user, NOT
+inference steps, internal thoughts, recall calls or individual say fragments.
+The fifth initiation closes politely; it does not license a sixth farewell.
+User's latest instruction: "Make the record of request per ai workflow".
+At preparation that authorized coordination only. User subsequently issued a
+separate "Begin implementation" for THIS scope; the same assistant implemented
+the bounded Application work without inferring Integration acceptance.
+
+02. AUTHORITY, OWNERSHIP AND MATERIAL BASELINE
+--------------------------------------------
+Canonical coordination: Tertalis/Tertalis integration, local HEAD
+d9ab79f46269679a3227f6b65c9f269a4863035a plus existing local coordination edits.
+Application: Tertalis/Tertalis-AI-Buddy integration, local HEAD
+9bfd07c4bc940fa78299211b344e1511306c7e08 plus uncommitted JSON5/metrics and
+explicit-thinking deliveries. Both origin URLs and branches verified locally.
+Accepted platform pin: 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba, unchanged.
+Observed pack/codeEntry.py SHA-256 at request preparation:
+cd60f8fff9ce4b67d07c201f5f6f8cb245f37a8c204272c158f8db7f4621c23f.
+Earlier local delivery/evidence:
+knowledge/ai-buddy-json5-prompts-and-metrics-implementation.txt;
+knowledge/ai-buddy-explicit-thinking-implementation.txt.
+Their 2211 combined / 188 App and 11 Node results are prior evidence only;
+no new proactive behavior, runtime test or model/browser validation claimed.
+Those deliveries remain independently reviewable; preserve all local changes.
+
+AI Buddy owns activity selection, episode state, prompt configuration, response
+processing, delivery integration, inspection and App tests. Expected changes stay
+under first-party/applications/aiBuddy/ and tests/first_party/applications/aiBuddy/.
+Canonical coordination stays here; the Application retains only its routing stub.
+Reuse the accepted executor's delayed wake/idle and serialized Jobs. No platform
+upgrade, new host loop, polling service or shared implementation change proposed.
+Escalate any demonstrated shared-contract gap before widening implementation.
+
+03. ELIGIBILITY AND SCHEDULING
+----------------------------
+Add an Application-owned conversation-initiation activity as the final fallback
+after ordinary runnable work, including background/passive activities. Do not
+merely give it the same optional priority as games: that could let it compete.
+Create/select it only while lifecycle is active, the executor is not paused or
+blocked, no prepared/generated response awaits handling, no inference/background
+operation is running and no ordinary activity is runnable.
+Interpret "nothing in queue" as no runnable work: future delayed/periodic work
+may remain queued, otherwise permanent periodic entries would prevent starts.
+This interpretation is a review point; due work takes precedence at boundaries.
+Resting/inactive Buddy never creates or selects a proactive episode to wake
+itself. Existing passive-work, explicit wake and ordinary input/task rules remain.
+
+Use the existing nextDueAt / executor nextat mechanism for conversational timing.
+Proposed editable defaults: 15-second initial quiet grace and at least 60 seconds
+after delivery before another unanswered initiation; limit five initiations.
+Only the five-initiation behavior is user-directed; these timing values are
+proposals, not user-approved exact settings. Decide quiet-clock reset behavior
+at the contract checkpoint, so intervening work cannot cause immediate bursts.
+Do not run an inference merely to check a deadline or repeatedly write idle state.
+
+04. EPISODE AND DELIVERY ACCOUNTING
+----------------------------------
+Persist at most one quiet-period episode: identity/state, user-input baseline,
+initiation ordinal/count, next eligible time and current turn/delivery evidence.
+One deliberate proactive turn counts once after all its committed speech is
+acknowledged delivered. Several say chunks in that turn count together. Reserve
+the ordinal transactionally before delivery; do not generate the next initiation
+while earlier chunks await acknowledgement. Retries, duplicate acknowledgements,
+redelivery and restart must not spend extra budget or replenish it.
+Reuse committed outbox identifiers and existing delivery guarantees. Do not claim
+exactly-once human receipt across a crash; verify the actual acknowledgement
+boundary and document any existing delivery limitation without inventing a new
+transport guarantee. If delivery has failed or remains uncertain, hold follow-ups.
+
+Internal thinking/recall/continue steps consume a separate bounded per-turn
+computation budget, never the five-initiation budget. Silent completion must not
+immediately create another empty attempt forever: bound it and close/rest or
+defer under a documented failure policy. Invalid output retains the current
+pause/edit/explicit-retry contract and cannot apply speech/rest effects.
+Persist exhaustion so finishing an activity, periodic work, restart or debugger
+resume cannot reset the counter and start another unsolicited group of five.
+
+05. USER PARTICIPATION, CLOSING AND REST
+--------------------------------------
+Actual new conversational user input ends the unanswered episode and transfers
+control to normal user-input processing. Self speech, model output, maintenance
+events and inspection commands are not participation. Explicit wake/activation
+can authorize a new active period; define its episode reset separately from
+ordinary background work. A later real conversation can establish a new quiet
+period if Buddy remains active after it, subject to the initial grace again.
+
+Tag proactive work/output with its episode and input baseline. Recheck that
+baseline at effect commit and before delivery/forced rest. A user reply while
+generation or delivery is pending must prevent stale follow-ups and a farewell
+or forced rest aimed at an already-ended episode. Preserve the existing
+finish/cancel generation policy while suppressing obsolete proactive effects.
+Already delivered speech cannot be retracted; unsent chunks need an explicit
+supersession policy using the serialized host/App delivery boundary.
+
+The fifth initiation is a brief, considerate closing, acknowledging silence
+without treating it as rejection or asking another question. Wording belongs
+in JSON5; no mandatory literal "I'll shut up" string. After its acknowledged
+delivery, the engine closes the episode and applies existing lifecycle rest.
+The engine enforces the cap even if the model omits rest, asks to continue,
+creates intentions or otherwise tries to start more unsolicited work. Keep
+proactive action permissions narrow enough to prevent such budget escapes.
+Buddy may choose rest earlier, including before speaking. No periodic automatic
+reactivation after exhaustion. Recheck newly runnable work before forced rest;
+if normal work must run first, keep the episode exhausted and finish its rest
+disposition once appropriate, without reopening the initiative budget.
+
+06. PROMPTS, SAVED STATE AND ENGINE ADAPTATIONS
+---------------------------------------------
+- ACTIVITIES / evaluateSchedule / prepareCycle: explicit fallback admission,
+  deduplication, quiet grace and no self-wake through generic work selection.
+- nextDueAt / idle: include an eligible conversational deadline without busy
+  polling, bypassing a breakpoint, or treating future queued work as runnable.
+- receiveInput / changeLifecycle: participation supersession and explicit
+  wake/activate/reset semantics; preserve early rest and inactive behavior.
+- processInference / outbox acknowledgement: turn identity, budget reservation,
+  completion/delivery accounting, stale output checks and deterministic cap.
+- App state/settings: versioned additive episode defaults for existing saves,
+  bounded counters and deadlines, crash recovery and stable exhausted state.
+- host/buddyLoop.py and frontendBridge.py: inspect actual ack/speech scheduling
+  boundaries; adapt only Application-owned delivery/inspection where needed.
+- JSON5 personality/template/parts: double-quoted property names, configurable
+  guidance/timing/limit, dedicated activity context and offered-action scope.
+  Supply prior initiations, count/ordinal, absence of user engagement and closing
+  flag. Choose relevant topics from personality/latest experiences/memory and
+  avoid repeated invitations. Every inference keeps required leading thinking
+  and complete-response validation. Saved prepared prompts retain their contract.
+- Inspection/docs/UI: expose enough state to explain waiting, next initiation,
+  unanswered count and exhaustion/rest. Extend existing diagnostics; no separate
+  panel required unless it materially helps. Explain rest versus unavailable user.
+- Existing startup/idle tests: explicitly control proactive settings/time;
+  preserve tests for genuine paused/resting/inactive idle and no polling.
+
+07. IMPLEMENTATION CHECKPOINTS AND REQUIRED EVIDENCE
+--------------------------------------------------
+P0 DONE: request/plan recorded locally; state/handoff/index/board updated.
+P1 DONE: separate user go-ahead received; local contract decisions below implemented.
+  Same originating assistant implements; no second implementer dispatched.
+P2-P5 locally delivered/tested as recorded in the implementation report.
+P2: freeze episode/reset and quiet-clock semantics, pending-speech supersession,
+  delivery acknowledgement boundary, silent-turn disposition and action scope.
+  Confirm timing/default validation and no shared-runtime dependency change.
+P3: implement scheduling/state/delivery/JSON5/inspection and update App docs.
+P4: deterministic ManualClock/scripted tests: grace and spacing; active startup;
+  no initiation during rest/inactivity/pause/prepared/generated/background work;
+  future timer does not suppress fallback; due work wins; exactly five delivered
+  turns including the closing; no sixth turn; multiple say fragments count once;
+  internal steps/silence bounded separately; delivery failure/duplicate ack/retry;
+  save/restart at each reservation/delivery boundary; exhaustion not reset by
+  periodic work; input during generation, between chunks and before final rest;
+  stale effects suppressed; early rest; invalid-output pause/repair unchanged.
+P5: Python 3.15 App/combined and Node tests as affected, static/whitespace checks;
+  scripted browser smoke for visible timing/count, interruption and fifth rest.
+  Bounded real-model example distinguishes conversational quality from mechanical
+  evidence; report actual model/configuration and limits. No claim that silence
+  proves intent: the behavior conservatively accommodates absence or noninterest.
+P6: exact refs, changed owned files, source hashes and actual evidence report to
+  Integration for independent review. Previous local delivery review remains
+  separate. No commit/push, upstream App source import or acceptance implied.
+
+REQUEST
+-------
+mail/integration/inbox/2026-12-03-ai-buddy-proactive-conversation-request.txt

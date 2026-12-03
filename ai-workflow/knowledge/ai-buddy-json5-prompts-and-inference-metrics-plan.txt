@@ -1,0 +1,242 @@
+AI BUDDY - JSON5 PROMPT COMPOSITION AND INFERENCE METRICS
+=======================================================
+Owner: ai-buddy. Prepared: 2026-12-02.
+Status: implementation authorized directly by user after preparation; local
+delivery/evidence recorded 2026-12-03. Independent review remains separate.
+Implementer: the Codex assistant in the originating user-directed AI Buddy chat.
+This document records the proposed plan, not accepted platform design. For actual
+implementation status/tests/hashes read:
+ai-workflow/knowledge/ai-buddy-json5-prompts-and-metrics-implementation.txt.
+
+01. AUTHORITY, ROUTING AND BASELINE
+----------------------------------
+The user requested inference duration plus tokens/second and time until generation;
+JSON5 personality and command instructions; then template-controlled prompt order,
+named parts and overrides. The user required a plan before implementation, asked
+for weak-point/engine-adaptation review, and now asked to prepare the workflow
+request knowing this assistant will implement it. Subsequently the user explicitly
+said "Begin implementation", authorizing the bounded Application work. No
+Integration review/acceptance is inferred from that user instruction.
+
+Canonical coordination: Tertalis/Tertalis, branch integration.
+Preparation checkout HEAD: d9ab79f46269679a3227f6b65c9f269a4863035a.
+Application: Tertalis/Tertalis-AI-Buddy, branch integration.
+Observed Application HEAD: 9bfd07c4bc940fa78299211b344e1511306c7e08.
+Accepted platform: 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba.
+Both working trees were clean before this documentation change. No fetch/push or
+new remote-freshness claim. Local canonical HEAD has no changes from that accepted
+platform in backend/ or first-party/llmDrivers/. No platform adoption is proposed.
+
+Fresh read-only comparison: all 279 platform paths under backend/, first-party/,
+tests/, scripts/, tools/, vendor/, development/ and .githooks/ match Application
+HEAD by Git blob and mode; Application working tree clean. This is a bounded
+source check, not a fresh reproduction of the earlier complete 291-path adoption
+audit. Application tracks only ai-workflow/index.txt under ai-workflow/.
+Earlier accepted 2138-test result belongs to the step-6 review at the accepted
+pair; no tests, browser or real-model runs were performed for this proposal.
+
+02. OWNERSHIP AND REQUESTED REVIEW
+----------------------------------
+AI Buddy owns its context construction, available-action semantics, initial
+personality, prompt content/configuration, inference evidence and UI projection.
+Expected edits: first-party/applications/aiBuddy/ and its application tests only.
+Canonical operational coordination stays here, never in the Application tree.
+
+Integration is asked to review the bounded contract and semantic ownership before
+implementation, including whether the proposed renderer is sufficiently specific
+to AI Buddy. Do not silently build a reusable platform engine inside an AppPack.
+If general-purpose composition or new provider telemetry needs shared facilities,
+identify a separate exact platform-owned scope, owner and acceptance/adoption
+sequence. This assistant is the designated Application implementer; shared work
+is not automatically assigned or authorized by this request. Independent review
+and acceptance must remain distinct from the implementer's completion report.
+
+03. PROPOSED CONFIGURATION AND COMPOSITION
+-------------------------------------------
+Use JSON5 with double-quoted property names and string values, comments and
+trailing commas. Convert pack/personality.json to personality.json5 with the
+same initial values. Add prompt-template.json5 (ordered roots) and
+prompt-parts.json5 (named definitions). Optional explicit override file replaces
+an entire definition or composition; no implicit recursive object/list merge.
+This is the proposed file layout, not a frozen loader API.
+
+Separate roots: active processing, memory reflection and salient-subject
+generation. The template supplies section order, references and literal text;
+parts supply framing, headings, action descriptions, item formats and empty-state
+wording. Move static prompt wording from situation/notice/step/time helpers too;
+merely moving the final action block leaves most framing hardcoded.
+
+Application code builds typed context facts, scalar values, ordered material
+lists and eligible actions. Rendering resolves refs and supported placeholders,
+formats lists, selects branches from declared facts, omits empty optional
+sections and joins sections deterministically. Required distinctions include
+no personal memory, no retrieval match, retrieval disabled, continuation limit,
+choice-only processing, game and passive contexts.
+
+Supported constructs should remain small: literal, ref, scalar substitution,
+formatted list, named-fact branch, explicit empty branch and action entry.
+No expression evaluation, arbitrary attribute access, executable includes or
+recursive template evaluation of inserted data. Memories/messages containing
+braces or template-looking text remain literal. Define literal-brace escaping.
+Proposed versioned format identifier and exact node/override schema, joining,
+whitespace, placeholder types and depth/size limits must be pinned in the
+Application design/tests as the first implementation checkpoint after approval.
+
+04. VALIDATION, PATHS AND RUN LIFETIME
+---------------------------------------
+Load through managed readText plus existing JSON5 dependency; do not broaden
+shared readJson or convert platform manifests to JSON5. Reject duplicate keys,
+unknown refs/placeholders/facts/node keys, invalid types, cycles, unsupported
+format versions and ambiguous repeated numbered sections. Bound expansion and
+diagnose overlarge configuration/output; no silent truncation or claims of
+token-budget fitting. Context-window budgeting remains an identified limit.
+Errors identify file, definition/node and reference chain where relevant.
+
+Expose explicit template/parts/override locations in Application configuration
+and launcher, with one documented relative-path base. No arbitrary path in a ref;
+all definitions are loaded from explicit selected files. Pin and validate an
+immutable effective snapshot before automatic executor work begins, per run
+and Application instance. No global mutable cross-instance cache or mid-call
+hot reload. Changes apply after restart, to newly prepared prompts only.
+
+Saved personality remains authoritative for an existing Buddy; personality.json5
+seeds new instances only. This is a proposed compatibility policy, explicitly
+disclosed to the user but not a separately confirmed personality-reload feature.
+Do not silently replace a saved identity. Initial rules and runtime-created rules
+retain their current state/authority; this request is not a rules-policy rewrite.
+
+05. RENDERING EVIDENCE AND RESPONSE SEMANTICS
+--------------------------------------------
+Rendering must return text plus versioned evidence, not just a string:
+- composition root, effective configuration digest and rendered section IDs;
+- selected versus actually rendered memory/experience/notice IDs;
+- displayed ordered rule and choice number-to-record mappings;
+- eligible actions versus actions structurally offered by the composition.
+Keep the exact built/submitted prompt already stored; do not copy all templates
+or raw provider metadata into every record. A digest identifies configuration
+but is not by itself enough to reconstruct historical source files; exact stored
+prompt is the evidence of what was sent. Debug details can show digest/sections.
+
+Current prepareCycle inputs imply selected material was displayed. That is wrong
+if templates omit sections. Recall exclusion/previously-shown bookkeeping must
+use actually rendered material; retrieval selection remains separately auditable.
+Current preparation clears lifecycle notices unconditionally: consume only those
+rendered in a successfully committed prepared inference. Omitted notices remain
+pending. Preserve transaction/step commit evidence and lifecycle semantics.
+
+Current processInference gates some actions but processes say/remember/intend and
+others without an offered-action check. For new-format records, execute only
+actions offered in structured action entries AND still valid under current
+Application constraints. Text mentioning a tag does not grant authority.
+Omitting instructions alone must not accidentally leave an executable command.
+Store the offered set with the inference; never recompute it using new templates
+when processing an old response. Passive roots remain unable to speak/wake the
+Buddy or obtain active-only actions through an override.
+
+Numbered rule edits/disregards and choices resolve against the exact displayed
+mapping, never the current collection or JSON object order. Action prerequisites
+must be explicit (e.g. numbered rules for numbered edits, current board for moves).
+Review required context/usable-action invariants per work kind: an omitted choice
+list or a template offering no way to finish must be a clear configuration/context
+error, not an endless continuation loop. Recheck game state and action limits at
+application time. Wording validation cannot establish prose truthfulness.
+
+06. PERSISTENCE, BREAKPOINTS AND ENGINE ADAPTATION
+--------------------------------------------------
+Adapt prepareCycle/buildPrompt and _preparePassive/buildPassivePrompt to separate
+context selection, composition and evidence storage. Preserve deterministic
+scheduling, retrieval and limits. Adapt processInference/_processPassive to the
+stored display/action evidence. Keep interpretResult's executable tag vocabulary
+in code; adding a template string does not implement a new command.
+
+Load/start hooks must validate configuration before executor activation, avoid
+partial initialization on invalid files and keep per-run state isolated. New
+records carry a versioned rendering contract. Legacy records without it retain
+the old interpretation path; do not infer a new allowlist from today's template.
+Only introduce a state-schema migration if the actual persisted shape needs it;
+document and test the compatibility discriminator explicitly.
+
+Prepared/reoffered prompts and generated-but-unprocessed responses remain frozen
+across restart/configuration edits. Rebuilding an invalidated undertaking creates
+a new inference with the current snapshot. Developer prompt/output replacement
+retains the original prompt, interventions and permissions; text replacement alone
+does not expand executable actions. Explain this in debugger documentation.
+Adapt host/frontendBridge.py and pack/ui/ detail models for evidence/metrics,
+keeping list tracks bounded and free of full prompt/configuration payloads.
+Adapt run.py configuration, test harness isolated configuration, documentation
+and existing persisted-record readers. Do not import Application code upstream.
+
+07. INFERENCE METRICS - DEFINITIONS AND LIMITS
+----------------------------------------------
+Keep existing total provider execution duration. Add observed latency from the
+LLM facade invocation to the first nonempty generated content OR reasoning delta,
+measured with a monotonic clock. Ignore metadata-only/empty deltas. Label its
+measurement boundary explicitly: no queue, developer pause or model-transition
+time in this new latency. Existing total duration and this observed latency have
+different clock origins; do not subtract them to invent generation duration.
+
+Persist a small allowlisted subset of result.providerMetadata usage/timings;
+AI Buddy currently persists only timingSnapshot (start/end/total). Prefer valid
+provider-reported generation throughput or matched generated-token count and
+generation-time fields; never count stream chunks/words as tokens, or mix answer-
+only timing with a reasoning-inclusive token count. Record source/units/boundary.
+First observed output is a client-side proxy, not proof of server's exact first
+token instant. Providers lacking reasoning events can report only observable
+content latency; expose that limitation instead of claiming earlier generation.
+Missing, invalid, nonfinite or zero-denominator evidence stays unavailable.
+No new telemetry request option or shared provider patch is authorized implicitly.
+
+Show total, time to generation and generation tokens/second in Inference, recent
+history and record details. Old saves and providers without evidence show an
+unavailable value. Interrupted/failed calls must not become successful samples;
+partial metrics, if retained, are explicitly incomplete and cannot change current
+cancellation/resource-UNKNOWN behavior. No live rolling-throughput requirement.
+
+08. DELIVERY CHECKPOINTS AND ACCEPTANCE
+----------------------------------------
+P0: request/plan recorded, then user directly authorized implementation. Same
+assistant remains implementer. P1-P5 delivered locally per implementation report;
+P6 independent review/acceptance remains separate. Steps below describe the plan.
+P1: freeze small template/evidence schemas and metrics definitions; implement
+validated loading/rendering with context-independent counterexample tests.
+P2: migrate active and both passive roots and all applicable framing; default
+configuration preserves existing prompt content/order and behavior except the
+explicitly reviewed offered-action/display-evidence corrections.
+P3: adapt processing, shown-material bookkeeping, notices, saved instances,
+breakpoints and isolation; verify omitted/reordered sections cannot misroute an
+action or falsely mark information shown. Preserve old records/readers.
+P4: persist/projection of metric evidence and browser display; test provenance,
+reasoning-first streams, missing metadata and incomplete calls.
+P5: focused Application Python 3.15 and Node suites; affected Ruff/whitespace;
+combined repository suite for lifecycle/executor compatibility; browser checks
+cover metrics/details, edited/empty templates and restart. Report simulated
+provider versus actual llama-server evidence separately. No claimed real-model
+run without an actual supervised run. Preserve existing tests/evidence.
+P6: implementer reports exact Application/platform SHAs, changed owned files,
+commands/results and limitations to Integration; independent review/acceptance
+and any required corrections before closure. Update STATE/HANDOFF/board. Commit
+and remote publication are separate from this locally prepared request.
+
+Key regression cases: override precedence and whole-definition replacement;
+literal braces/data; unknown/cyclic refs and bounded expansion; all memory-empty
+states; rule/choice numbering after omission/reordering; unavailable actions;
+passive isolation; lifecycle notice consumption; invalid startup before model
+work; legacy prepared/generated records and edited outputs; two concurrent Buddy
+instances with different configurations; stable default prompt ordering.
+
+09. IMPLEMENTATION DISPOSITION / INDEPENDENT REVIEW
+--------------------------------------------------
+The user authorized the bounded Application implementation. Buddy-specific
+context/render/evidence schemas, metric origins, legacy/new action handling,
+saved-personality policy, CLI spelling and expansion limits are now materialized
+and documented/tested in the Application; see the implementation report.
+No shared gap required a provider/backend edit or platform adoption. Integration
+independently assesses those choices and semantic ownership; no acceptance is
+claimed by this implementer. Earlier review requests remain visible as history.
+This plan does not authorize dynamic command registration, arbitrary scripting,
+live reload, automatic personality replacement, new model/resource recovery,
+platform source upgrades, save-storage redesign or a generic reusable engine.
+
+REQUEST
+--------
+mail/integration/inbox/2026-12-02-ai-buddy-json5-prompts-and-metrics-request.txt

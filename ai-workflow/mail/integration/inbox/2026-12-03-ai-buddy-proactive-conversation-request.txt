@@ -1,0 +1,53 @@
+FROM
+ai-buddy; originating user-directed Codex chat, designated Application implementer
+
+TO
+integration
+
+SUBJECT
+Review request: bounded proactive conversation when AI Buddy is active and idle
+
+STATUS
+Prepared locally 2026-12-03 (Europe/Prague). Proposal only for THIS scope;
+not implemented, committed/pushed, independently reviewed or accepted.
+
+CONTEXT / USER REQUIREMENT
+User wants active Buddy to initiate conversation when no input/work/background
+activity is runnable, preserving deliberate rest. Clarified limit is five
+unanswered conversational initiations, not thoughts or inference steps. After
+that assume the user is unavailable or does not want to participate, close
+politely and rest. Fifth initiation includes the closing, with no sixth message.
+Latest user authorization is to record the request per ai-workflow only.
+
+REQUEST / INFORMATION
+Review knowledge/ai-buddy-proactive-conversation-plan.txt. Confirm last-fallback
+admission, future timers versus runnable work, one durable episode, delivery-based
+turn counting and pending-speech supersession on user participation. Resolve
+reset/quiet-clock semantics, silent-turn bounds, final rest versus new work and
+restricted actions preventing budget escapes. Proposed 15-second initial grace
+and 60-second follow-up interval are editable defaults, not user-set timings.
+The five-initiation limit is user-directed. No rest self-wake or automatic restart
+of exhausted episodes; preserve existing executor/debugger/input contracts.
+
+OWNERSHIP / DEPENDENCIES
+AI Buddy owns this App behavior/configuration/state/delivery integration/tests.
+Same originating assistant is the designated implementer; do not dispatch a
+second implementer. Integration reviews shared boundaries and independent final
+compatibility. No platform upgrade or shared source changes proposed; any real
+shared gap requires separate bounded review. Prior JSON5/metrics and explicit-
+thinking changes remain local and separately awaiting independent review.
+
+BASELINE / EVIDENCE
+Application integration HEAD 9bfd07c4bc940fa78299211b344e1511306c7e08 plus local
+prior deliveries. Platform pin 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba unchanged.
+Canonical integration HEAD d9ab79f46269679a3227f6b65c9f269a4863035a plus prior
+coordination edits. Plan records codeEntry.py hash and affected source areas.
+Only read-only baseline checks/document edits for this request; prior tests
+do not establish proactive behavior. No new runtime/model/browser test claim.
+
+BLOCKING / REPORT BACK
+Implementation awaits separate user go-ahead; review dispositions should be
+recorded before materializing disputed semantics. No runtime blocker claimed.
+Return findings/disposition to canonical ai-buddy inbox. Preserve implementer,
+accepted platform pin and earlier delivery evidence. No remote receipt claimed;
+this request and related workflow records remain local/uncommitted/unpushed.

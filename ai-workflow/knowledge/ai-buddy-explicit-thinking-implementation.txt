@@ -1,0 +1,158 @@
+AI BUDDY - EXPLICIT THINKING IMPLEMENTATION AND VERIFICATION
+===========================================================
+Owner/implementer: ai-buddy; originating user-directed Codex chat.
+Date: 2026-12-03 (Europe/Prague).
+Status: locally implemented/verified, uncommitted; independent review pending.
+
+AUTHORITY / EXACT SOURCE POSITION
+----------------------------------
+After the thinking plan/request was prepared, the user explicitly said
+"Begin implementation" for THIS scope. That supersedes its preparation-only
+wait; no Integration review/approval/acceptance is inferred.
+Application: Tertalis/Tertalis-AI-Buddy integration, HEAD
+9bfd07c4bc940fa78299211b344e1511306c7e08 plus local changes. No new commit/push.
+Pinned accepted platform: 9cb9b39e431dcfbf6848e57ead820ba84aabc6ba, unchanged.
+Canonical coordination: Tertalis/Tertalis integration, local HEAD
+d9ab79f46269679a3227f6b65c9f269a4863035a plus prepared coordination changes.
+The earlier local JSON5/metrics implementation was preserved and extended;
+its predecessor codeEntry.py hash cb3cf3b4... remains historical evidence in
+knowledge/ai-buddy-json5-prompts-and-metrics-implementation.txt. That report's
+tests/real-model limitations refer to its original source, not this new delivery.
+
+IMPLEMENTED CONTRACT / CONTEXT / FAILURE POLICY
+------------------------------------------------
+Newly prepared active/passive records declare aibuddy.result.tags@7. After optional
+whitespace, exactly one nonempty, non-nested <thinking>...</thinking> block must
+precede a suffix of closed supported commands. Framing and ALL suffix syntax
+validate before any effects. Missing/unclosed/repeated/misplaced thought blocks,
+plain preambles/tails, unknown tags and unclosed action commands reject the whole
+response. Commands in thought or in an action's textual value are inert data.
+Thought-only silence is valid. Complete native <think> artifacts cannot satisfy
+the required leading block or grant actions; they are excluded when top-level
+in the suffix. Legacy regex parsing is retained only for old tags@6 records.
+
+JSON5 template/parts format is now aibuddy.prompt-template@2; required typed
+thinkingProtocol/latestExperiences sources in all roots. Words remain editable
+in JSON5. Rendering evidence is aibuddy.prompt-render@2. Legacy render@1 and
+records lacking expected resultContract keep their prior parsing semantics;
+prepared/generated records are not rebuilt on restart. Version-1 partial
+overrides remain usable over v2 defaults, subject to required context; full old
+base files need an explicit version/schema update. No silent protocol downgrade.
+
+Latest experiences use stable numeric recording order, recentLimit and a snapshot
+cutoff plus previous preparation cutoff for the undertaking. Record selected/new
+IDs and new count; the new-ID list is bounded to selected content. Current input,
+passive material and earlier own speech reference their actual other sections,
+with full-text fallback when the referenced section is absent. Newer experience
+is no longer excluded merely because an undertaking's first input is older.
+No-new/limited/disabled windows are explicitly labelled. Mid-call input remains
+subject to existing finish/cancel scheduling and a later preparation snapshot.
+Memory selection/shown/action evidence from the prior feature remains in force.
+
+Invalid output stays generated with formatError/hash and pauses at the output
+debugger before actions, memory writes, passive cursor advance or work closure.
+Repeated Continue revalidates without another model call or automatic retries.
+Replace output clears the stale diagnostic and validates under the frozen
+contract/permissions. Explicit /retry or browser Retry generation preserves a
+rejectedAttempts snapshot (output, timing, metrics, error) and reruns the same
+prompt. Stale pause IDs still conflict. Interrupted output is marked incomplete;
+its action-looking text is never executed. UI distinguishes thoughts/action
+suffix/format errors; compact tracks stay compact and no longer show an invalid
+paused response as still generating. Only deliberate valid speech is delivered.
+
+NATIVE MODE / PRESSURE / METRICS
+--------------------------------
+Application nativeReasoning=off by default requests existing llama.cpp
+reasoningEffort=none and enable_thinking=false. Conflicting explicit request
+settings or selected model serverReasoning=on are reported. preserve mode keeps
+explicit provider settings; CLI --native-reasoning exposes that choice. Private
+llama.local.json5 was never modified. The example catalog recommends off.
+Observed native metadata/top-level artifacts are diagnosed separately; no private
+reasoning is copied into explicit thought. No claim about unobservable internal
+reasoning or universal model support. Legacy saved syntax remains separate.
+
+3/30-second accumulated pressure now encourages consideration/focus; 120-second
+conclusion reminder and existing token/continuation limits remain. Wording is
+JSON5-editable; explicit user timePressure text is preserved. No minimum word
+count or unbounded extra inference. Existing generation metrics keep their
+boundaries and do not become time-to-action measurements.
+
+OWNED FILES / SOURCE BOUNDARY
+------------------------------
+Changes in this scope extend AppPack codeEntry.py, prompt-template.json5,
+prompt-parts.json5; host/buddyLoop.py/frontendBridge.py; pack/ui/model.mjs and
+panels/breakpoint.mjs; run.py; llama.example.json5; Application README,
+prompt-configuration.md, implementation design and root README orientation.
+Tests: new test_explicitThinking.py; scripted harness emits the new valid format,
+with verbatim fixtures for invalid/legacy wire data; existing A/B/D/G/H,
+template/metrics and UI cases migrated to the new protocol. Legacy malformed-tag
+behavior still asserted explicitly on tags@6. No test assertions were disabled.
+No shared backend/provider/manifest/dependency or platform projection change.
+Application source/tests remain downstream, canonical operational mail here.
+
+ACTUAL VERIFICATION
+--------------------
+Windows, embedded Python 3.15.0b4; Node v23.11.0, native Ruff.
+- python-embedded/python.exe -X frozen_modules=off -m pytest tests -q --tb=short --maxfail=3
+  FINAL: 2211 passed in 58.98s, zero skips/failures (188 Application cases,
+  27 explicit-thinking cases added to prior 161). No later source/test edits.
+- node --test tests/first_party/applications/aiBuddy/ui.test.mjs:
+  11 passed, zero skips/failures; thought/action display, error repair model,
+  existing metrics/ASCII/text-only/declaration contracts.
+- Affected Application Python/tests Ruff: pass. git diff --check: pass (normal
+  LF/CRLF notices only). Launcher --help passes including --native-reasoning;
+  terminal help documents /retry.
+- Browser through actual AppPack/frontend host/kit and isolated scripted
+  provider: initial invalid output pauses with no delivered speech/memory;
+  explicit Retry generation succeeds and retains one rejected attempt. New
+  input with unclosed thought pauses; replacing output then Continue succeeds.
+  Record details show original/edited output, tags@7, explicit thinking and action
+  suffix; generation labels remain correct. Refresh reconnects with both entries.
+  No browser warn/error logs; layout screenshot visually inspected. Tab/harness
+  closed, temporary saves cleaned. Final spoken list: Retry worked.; Edited
+  response. Invalid speech was never delivered. No screenshot committed.
+- Real managed llama.cpp + Qwen3-4B-Q4_K_M.gguf (2.33 GiB): TWO actual calls on
+  an isolated ephemeral loopback port and temporary store. Selected one model,
+  context 8192, maxTokens 512, temperature 0, serverReasoning=off plus request
+  effort=none/enable_thinking=false. Harness ManualClock supplies synthetic
+  situation timestamps; monotonic inference measurements are real. No existing
+  Buddy/save/catalog or running configured server was changed.
+  Case 1: synthetic user says basil was moved to the north window. Model starts
+  with explicit thinking, considers the input, then acknowledges and rests.
+  Case 2: asks location. Model starts with explicit thinking, cites latest
+  experience/no subsequent change, then correctly answers north window.
+  Both completed, native output not observed, first generation type content.
+  Recorded rates: about 145.07 / 146.91 tok/s; latencies about 135.27 / 126.52 ms.
+  These are two observations, not a performance benchmark or broad quality proof.
+  Actual calls preceded the stricter suffix scanner; both retained exact outputs
+  subsequently passed the FINAL strict parser with identical communications.
+  Runtime shut down cleanly; no llama-server process remained. Local raw report:
+  C:/Users/Enter/.codex/tmp/buddy-real-thinking-report.json, SHA-256
+  0f319d7ab528379d73154a83be31d8cac622dfdd8e1ab66520d687e19e0c5258.
+  This temp report is supplementary; it is not guaranteed permanent storage.
+
+FINAL LOCAL BYTE HASHES (SHA-256)
+----------------------------------
+Paths below relative to first-party/applications/aiBuddy/ unless prefixed tests.
+cd60f8fff9ce4b67d07c201f5f6f8cb245f37a8c204272c158f8db7f4621c23f  pack/codeEntry.py
+800fd19c1ec71ac7ad0b0b448c23eee4aef3bee80ed63bed46147e9cc6639b8d  pack/prompt-template.json5
+80190dabb423604ca608ffc347b1749e7c2e1bbc409c7580b00906c4329a17fc  pack/prompt-parts.json5
+2e25a479da7174913b8965d6bbf68e385dc3a28e11a7ee8d909eebf86be486e1  host/buddyLoop.py
+0547933a994559706b23206e9640f824e11711e1d15c84b0fbf5a75306234907  host/frontendBridge.py
+527fb792d4eca43c3d8de16e410b20d441e71a1c88b0504d09f9565182429c36  pack/ui/model.mjs
+4a78196d99b347ba1ed1ff892920a1e1316c274090392f6d829ee1d33fa84a06  pack/ui/panels/breakpoint.mjs
+199a9ac1dcc392a48fdfa8cfb4c310e5a594ac50e8a271a21aba3b04c5b23455  run.py
+25f14be322e9e539cf2d68dec4b2c782d3327d7ad1a371cf16f4970bbc603991  tests/first_party/applications/aiBuddy/test_explicitThinking.py
+These identify working files, not committed/accepted Application revisions.
+
+LIMITATIONS / NEXT OWNER
+-------------------------
+Independent review/acceptance is next; originating assistant owns corrections.
+No commit/push or remote reviewer receipt is claimed. Native disable behavior
+and quality were exercised on one actual model only. Learned internal behavior
+is not removed; context/prose correctness and thought quality are not proved by
+syntax validation or output length. Full old custom base templates need format@2
+adaptation. Retry reuses a frozen snapshot and retains output history by design;
+it is not a new task/updated-context retry or platform resource recovery.
+No platform adoption or source import upstream. This delivery preserves all
+previous local work; previous delivery and this follow-up may be reviewed together.
