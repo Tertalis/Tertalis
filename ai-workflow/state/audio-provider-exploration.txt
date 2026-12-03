@@ -1,77 +1,84 @@
 TERTALIS - AUDIO PROVIDER EXPLORATION STATE
 ===========================================
 IDENTITY
-Workstream: audio-provider-exploration.
-Purpose: characterize actual audio.cpp and provider-neutral architecture pressure.
-Owner: user-directed coordinator/design conversation.
-Local Codex implementer/executor: updated-build continuation delivered2026-12-03;
-coordinator reviewed report/protocol and selected pinned upstream source/tests.
-User confirmed scope expansion in local chat; Execution Control and
-Synchronization acknowledged/in progress2026-12-03.
-Repository: Tertalis/Tertalis; working branch: audio-provider-exploration.
-Canonical coordination: Tertalis/Tertalis integration ONLY.
-Initial workspace:44d9de56306db07f5764cde2917f37816cd26a1e;
-base Integration:725a4dccc6bea24c2ee517c3ae3d89c9f1903a60.
-Initial published delivery:2aedb2a8b10fba090d103c2b8c4d82d08fc9d807.
-Updated published delivery:11f33d8481fc003a04ce835e2d3f486cb439c277.
-Executed updated harness:89cd3e33; full ref/file hashes in selected metadata.
+Workstream:audio-provider-exploration.
+Purpose:characterize audio.cpp and provider-neutral architecture pressure.
+Owner:user-directed coordinator/design conversation.
+Local Codex implementer/executor:Execution Control and Synchronization delivered
+2026-12-03 after explicit user scope confirmation; awaiting coordinator review.
+Repository:Tertalis/Tertalis; working branch:audio-provider-exploration.
+Canonical coordination:Tertalis/Tertalis integration ONLY.
+Initial workspace44d9de56306db07f5764cde2917f37816cd26a1e;
+base Integration725a4dccc6bea24c2ee517c3ae3d89c9f1903a60.
+Prior deliveries2aedb2a8b10fba090d103c2b8c4d82d08fc9d807 and
+11f33d8481fc003a04ce835e2d3f486cb439c277; their result blobs unchanged.
+Latest delivery7a4da2a7128acba50b755838c6663800fb9293e7,pushed.
+Executed/tested source39168f5c4a3f12753e3d1eba50ecde9479e30b0b.
 
 CURRENT POSITION
-Updated installed binary identifies0.9.7/b913f2e4/2026-11-30; binary, model,
-DLL/spec hashes retained. Same Qwen3 Base GGUF hash as initial campaign.
-No installation, source build, upstream edit or additional privilege enabled.
-Three discovery runs: health now has build identity, params query exposes19
-controls, model listing adds device/configured fields. OpenAPI still404.
-UI model-unload403 vs task-selective unload200 without UI management persists.
-Successful normal SSE: three measured short requests plus three exploratory;
-PCM deltas, nested native timing, speech.audio.done/[DONE]/clean EOF verified.
-Format established for this exact profile from SAME streaming-configured model
-WAV metadata24kHz/mono/PCM16 plus GGUF embedded output rate. SSE itself omits
-format metadata. Known-channel full-frame checks enabled after format probe.
-Separate streaming and offline residency: three first/repeat/unload cycles plus
-final reload EACH, seven successful responses EACH, loaded flags and task unload
-acknowledgments recorded. Short audio2.8s vs initial2.96s; no byte/quality claim.
-Updated offline full first/reload2.607-2.905s, warm0.391-0.407s; streaming timing
-and native metrics separate. Defaults/DLL/spec/ambient load confound comparison.
-Long uncancelled baseline22 deltas/18.16s audio. Three aborts after3 deltas each,
-0.56s received, no terminal already in the read batch. Raw socket shutdown,
-HTTP response/file close, descriptor closure and reader return established.
-Reader return0.226-0.302ms after client abort boundary; three short followups
-succeeded. Native log socket-send failures do NOT acknowledge specific request
-termination/quiescence. Native quiescence at disconnect/followup remains UNKNOWN.
-Owned-server termination afterward completed local cleanup; no live process or
-ongoing native-effect cleanup responsibility is left with this experiment.
-Nine owned experiment/support servers exited; all log readers terminated.
-28 synthesis requests total:25 complete responses,3 deliberate unknown aborts.
-Primary measured cohort24 requests:21 complete/3 aborted; exploratory/support4.
-26 synthetic harness tests pass on Python3.15.0b4; focused Ruff/format(py314),
-ty experiments,CLI/whitespace and evidence/redaction/old-digest audits pass.
-No Python3.14 fallback available at documented local path/PATH launcher; no
-fallback run, platform suite, upstream test execution or independent rerun claimed.
-Initial results unchanged byte-for-byte; new evidence in separate build directory.
+All seven assigned single-model ordinary-runtime scenarios exercised locally.
+Same installed0.9.7/b913f2e4/2026-11-30; binary/model/DLL/spec hashes reverified
+against prior campaign; model checked after runs. No install/build/privileges.
+Nine isolated servers,97 synthesis attempts:82 complete,3 explicit busy SSE
+rejections,12 deliberate unknown disconnects. Additional status/management calls.
+Thirteen selective unloads returned actual owned model ID,not empty ack;
+loaded=false observed and reload/followup successful. Idle unload419ms,
+post-third-delta-abort unload455-489ms; active-generation unload4302-4330ms,
+returning365-379ms after A reader return. These are client order/latencies,
+not native lock-release or request-quiescence proof; source audit candidate.
+Same-model overlap3/3:B sent while A had audio/before received terminal;
+B audio followed A received terminal. Connected lifetimes overlap,not proof
+of native computation concurrency/serialization,queue order or fairness.
+Busy server policy50ms:3/3 B HTTP200 SSE errors,zero audio,failed disposition;
+all A/reuse complete despite diagnostic saying previous request likely wedged.
+8000ms policy:all3 A/B/reuse complete. Admission policy not active-run deadline.
+Pre-header6 attempts:first3 requested0.5ms already had response bytes,correctly
+MISSED; immediate-peek3 had no available bytes at final peek. Peek-to-shutdown
+race and native admission/nonexecution unknown; all followups/unloads succeed.
+Waiting-abandonment3/3:B fully sent,headers received,no observed B audio while
+A continues; B reader returns34-35ms after stop,A and separate C complete.
+Native queue/admission and abandoned B execution remain UNKNOWN; log socket
+send errors are consistent with delivery attempts,not a native operation ACK.
+Slow consumer:3 normal/delayed/paused comparisons,all9 long streams complete
+with22 deltas/871680PCM bytes/18.16s. Pause1.5s creates large client gaps;
+paired native wall time association is not causal producer-backpressure proof.
+329 RSS/device GPU sample windows,not per-provider attribution/reservation.
+All97 descriptors closed,91 threaded readers returned,six raw calls returned;
+all9 servers/log readers exited. No active cleanup obligation remains after
+owned-process exit; earlier per-request native quiescence still unproven.
+39 synthetic Python3.15 tests pass;focused Ruff/format(py314),ty experiments,
+CLI/whitespace and evidence/redaction/count/old-digest audits pass. No fallback,
+platform suite,upstream tests or independent rerun. Windows header-wait stop
+needed research-local nonblocking poll/raw-reader transport; no platform edits.
+Prior characterization remains historical:old build rejected streaming;
+0.9.7 successful SSE/residency/three local aborts at11f33d84. Coordinator's prior
+report/protocol/selected pinned source/test review does not accept this delivery.
 
 PROVIDES
-Standalone bounded owned-loopback harness; numeric nested timing, complete PCM
-frame checks, exact local disconnect cleanup and buffered-terminal detection.
-Selected sanitized local comparison/evidence, not a production Tertalis provider
-or accepted shared capability. Working design review remains noncanonical.
+Bounded isolated research runner for seven execution-control scenarios;
+selected sanitized observations and concise report with exact clocks/counts,
+source/config/identity,limits and private artifact digests. No production driver,
+accepted platform contract or operational-history facility.
 REQUIRES
-Local Codex reuses the installed 0.9.7/b913f2e4 binary and approved Qwen3 Base
-inputs. Reverify identity/configuration. Coordinator's source audit remains
-partial, especially native callback exception propagation and lock lifetime.
+Coordinator reviews new delivery and maps ordinary BusyGuard,stream callback/
+exception/unload lifetimes in pinned upstream source. No native admission,
+resource-safe release or causal-backpressure guarantee inferred from these runs.
 CURRENT OBJECTIVE
-Execution Control and Synchronization: bounded single-model characterization.
-Current assignment: ai-workflow/assignments/audio-provider-execution-control-and-synchronization.txt
+Assigned Execution Control and Synchronization research delivered; stop pending
+coordinator review. No subsequent stage automatically authorized.
 OPEN COORDINATION
-Updated delivery reviewed and archived; no platform acceptance or complete
-independent harness audit. Coordinator review: ai-workflow/knowledge/audio-provider-characterization-coordinator-review.txt
-New assignment: ai-workflow/mail/audio-provider-exploration/inbox/2026-12-03-execution-control-and-synchronization-assignment.txt
-Integration notified. Prior results preserved; initial and updated durable
-summaries: knowledge/audio-provider-characterization-01-local-results.txt
+Assignment archived:mail/audio-provider-exploration/archive/
+2026-12-03-execution-control-and-synchronization-assignment.txt.
+Coordinator delivery:mail/audio-provider-exploration/inbox/
+2026-12-03-execution-control-and-synchronization-delivery.txt.
+Integration findings:mail/integration/inbox/
+2026-12-03-audio-execution-control-and-synchronization-results.txt.
+Latest evidence routing:knowledge/audio-provider-execution-control-results.txt.
+Prior review:knowledge/audio-provider-characterization-coordinator-review.txt.
+Prior summaries:knowledge/audio-provider-characterization-01-local-results.txt
 and knowledge/audio-provider-characterization-01-updated-results.txt.
 CONTINUATION
-Local Codex implementing bounded concurrent-reader/barrier controls; then run
-the seven assigned experiments and report
-exact refs, findings and limits. Coordinator separately continues upstream audit.
-No multiple models, parallel-runtime activation, llama.cpp coexistence,
-driver, shared internals change, Integration merge or application adoption.
+Design coordinator independently reviews exact research commit/results and
+continues pinned native source audit,then separately authorizes any next work.
+No multiple models,parallel runtime,llama coexistence,production driver,
+backend/shared tests,Application adoption or Integration merge authorized/done.

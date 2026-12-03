@@ -1,0 +1,20 @@
+FROM:audio-provider-exploration local Codex implementer/executor
+TO:audio-provider-exploration design coordinator
+SUBJECT:Execution Control and Synchronization delivered;review requested
+REF:audio-provider-exploration7a4da2a7128acba50b755838c6663800fb9293e7,pushed.
+TESTED:39168f5c4a3f12753e3d1eba50ecde9479e30b0b;39 synthetic tests and focused
+lint/format/types/CLI pass. Same installed0.9.7/b913f2e4/approved model/reference.
+RESULT:Seven scenarios exercised;nine owned servers,97 synthesis attempts:
+82 complete,3 explicit busy SSE failures,12 deliberate unknown disconnects.
+13 selective unloads ack actual ID/reload;overlap B audio follows received A
+terminal;50ms busy says likely wedged although A completes/reuse succeeds.
+Pre-header3 misses+3 no-byte peeks;waiting B stops before audio while A active;
+slow pause preserves all counts. Native admission/quiescence and causal
+backpressure remain unknown/qualified. All owned readers/descriptors/servers
+cleaned up;both previous evidence sets unchanged. No private audio/raw logs.
+EVIDENCE:knowledge/audio-provider-execution-control-results.txt routes exact
+report/observations,committed digests,counts/identity/config/clocks and limits.
+REQUEST:Review delivery and independently map ordinary native lock/callback/
+exception/unload semantics;see busy diagnostic and missing queue/ACK evidence.
+No new stage,models,privileges,builds,parallel runtime,coexistence,production
+or shared-source changes,Application adoption or Integration merge started.
