@@ -44,6 +44,7 @@ class OwnedConnection:
     def __init__(self, port, deadlineSeconds):
         self.connection = http.client.HTTPConnection("127.0.0.1", port, timeout=deadlineSeconds)
         self.socket = None
+        self.response = None
         self.expired = threading.Event()
         self.timer = threading.Timer(deadlineSeconds, self.expire)
         self.timer.daemon = True
@@ -72,6 +73,8 @@ class OwnedConnection:
         self.timer.cancel()
         self.timer.join(timeout=1)
         self.interrupt()
+        if self.response is not None:
+            self.response.close()
         self.connection.close()
 
 
@@ -85,6 +88,7 @@ def requestJson(port, method, path, body=None, timeout=30, maxBytes=4 * 1024 * 1
             owned.connection.request(method, path, body=payload, headers={"Content-Type": "application/json"})
             row["sendEndNs"] = nowNs()
             response = owned.connection.getresponse()
+            owned.response = response
             row.update(status=response.status, headersNs=nowNs(), contentType=response.getheader("Content-Type"))
             data = response.read(maxBytes + 1)
             if len(data) > maxBytes:
@@ -102,7 +106,7 @@ def runSpeech(port, body, timeout, cancelAfter=None, sampleRate=None, channels=N
     started = nowNs()
     row = {"startedNs": started, "disposition": "unknown", "cancelAfterDeltas": cancelAfter}
     parser = SseParser()
-    ledger = StreamLedger()
+    ledger = StreamLedger(channels=channels)
     eof = False
     cancelled = False
     received = 0
@@ -117,9 +121,13 @@ def runSpeech(port, body, timeout, cancelAfter=None, sampleRate=None, channels=N
             )
             row["sendEndNs"] = nowNs() - started
             response = owned.connection.getresponse()
+            owned.response = response
             row.update(
                 status=response.status, headersNs=nowNs() - started, contentType=response.getheader("Content-Type")
             )
+            row["audioFormatHeaders"] = {
+                k: v for k, v in response.getheaders() if k.lower().startswith(("x-audio-", "x-sample-"))
+            }
             if response.status != 200 or "text/event-stream" not in (row["contentType"] or ""):
                 diagnostic = response.read(65536)
                 row["bodyBytes"] = len(diagnostic)
@@ -137,15 +145,25 @@ def runSpeech(port, body, timeout, cancelAfter=None, sampleRate=None, channels=N
                     received += len(chunk)
                     if received > maxBytes:
                         raise ValueError("wire bound")
-                    for event, data in parser.feed(chunk):
+                    batch = parser.feed(chunk)
+                    for frameIndex, (event, data) in enumerate(batch):
                         ledger.observeFrame(event, data, elapsed)
                         if ledger.error:
                             row.setdefault("privateErrorFrames", []).append(data[:65536])
                         if cancelAfter and ledger.deltaCount >= cancelAfter:
                             row["cancelBoundaryNs"] = nowNs() - started
-                            row["cancelBeforeAudioDone"] = not ledger.audioDone
+                            remaining = batch[frameIndex + 1 :]
+                            row["receivedButUnprocessedFrames"] = len(remaining)
+                            row["terminalAlreadyReceived"] = any(
+                                payload == "[DONE]" or json.loads(payload).get("type") == "speech.audio.done"
+                                for _, payload in remaining
+                            )
+                            row["cancelBeforeAudioDone"] = not ledger.audioDone and not row["terminalAlreadyReceived"]
                             owned.interrupt()
                             row["socketShutdownReturnedNs"] = nowNs() - started
+                            response.close()  # Release the HTTP reader's socket-file reference on this thread.
+                            row["responseClosedNs"] = nowNs() - started
+                            row["socketClosed"] = owned.socket.fileno() == -1
                             cancelled = True
                             break
                     if cancelled:
@@ -178,6 +196,7 @@ def runOfflineSpeech(port, body, timeout, maxBytes=128 * 1024 * 1024, **unused):
             )
             row["sendEndNs"] = nowNs() - started
             response = owned.connection.getresponse()
+            owned.response = response
             row.update(
                 status=response.status, headersNs=nowNs() - started, contentType=response.getheader("Content-Type")
             )
@@ -464,6 +483,8 @@ def performExperiment(config, experiment, directory):
                             config["longSpeechBody"],
                             config.get("requestSeconds", 180),
                             cancelAfter=config.get("cancelAfterDeltas", 3),
+                            sampleRate=config.get("sampleRate"),
+                            channels=config.get("channels"),
                         )
                         if not trial["aborted"].get("cancelBeforeAudioDone"):
                             row["disposition"] = "blocked"

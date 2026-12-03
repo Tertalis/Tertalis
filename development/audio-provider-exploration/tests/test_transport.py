@@ -117,7 +117,60 @@ def testCancellationExactBoundary():
     assert row["cancelBeforeAudioDone"]
     assert row["cancelBoundaryNs"] <= row["socketShutdownReturnedNs"] <= row["closedNs"]
     assert row["readerTerminated"]
+    assert row["socketClosed"]
+    assert not row["terminalAlreadyReceived"]
     assert handler.calls == 1
+
+
+def testCancellationCannotIgnoreAlreadyBufferedTerminal(monkeypatch):
+    # One synthetic receive batch already contains the entire stream.
+    wire = (
+        b"".join(b'data: {"type":"speech.audio.delta","audio":"AAAAAA=="}\n\n' for _ in range(3))
+        + b'data: {"type":"speech.audio.done"}\n\ndata: [DONE]\n\n'
+    )
+
+    class Response:
+        status = 200
+
+        def getheader(self, name):
+            return "text/event-stream"
+
+        def getheaders(self):
+            return []
+
+        def close(self):
+            pass
+
+        def read1(self, size):
+            return wire
+
+    class Connection:
+        def request(self, *args, **kwargs):
+            pass
+
+        def getresponse(self):
+            return Response()
+
+    class FakeOwned:
+        def __init__(self, *args):
+            self.connection = Connection()
+            self.socket = type("Socket", (), {"fileno": lambda self: -1})()
+            self.expired = threading.Event()
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def interrupt(self):
+            pass
+
+    monkeypatch.setattr(runner, "OwnedConnection", FakeOwned)
+    row = runner.runSpeech(1, {}, 2, cancelAfter=3)
+    assert row["receivedButUnprocessedFrames"] == 2
+    assert row["terminalAlreadyReceived"]
+    assert not row["cancelBeforeAudioDone"]
 
 
 def testResponseBound():

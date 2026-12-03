@@ -88,3 +88,33 @@ def testPartialFrameAndPostAudioTerminal():
     observe(ledger, "speech.audio.done")
     with pytest.raises(protocol.ProtocolError):
         observe(ledger, "speech.audio.delta", 2, delta="AAAAAA==")
+
+
+def testNestedNativeTimingAndPrivateOmission():
+    ledger = protocol.StreamLedger()
+    observe(
+        ledger,
+        "speech.audio.done",
+        timing={
+            "ttft_ms": 12.5,
+            "wall_ms": 50,
+            "unavailable": None,
+            "message": "private reference",
+            "nested": {"audio": "AAAA"},
+            "flag": True,
+            "invalid": float("nan"),
+        },
+    )
+    assert ledger.events[0]["nativeTiming"] == {"ttft_ms": 12.5, "wall_ms": 50, "unavailable": None}
+    assert "private reference" not in json.dumps(ledger.summary())
+    assert "AAAA" not in json.dumps(ledger.summary())
+
+
+def testKnownChannelFrameAlignment():
+    ledger = protocol.StreamLedger(channels=2)
+    with pytest.raises(protocol.ProtocolError, match="frame"):
+        observe(ledger, "speech.audio.delta", delta="AAA=")  # One sample, half a stereo frame.
+    ledger = protocol.StreamLedger(channels=2)
+    observe(ledger, "speech.audio.delta", audio="AAAAAA==")
+    assert ledger.summary()["pcmFrameValidation"] == "full-frame"
+    assert protocol.StreamLedger().summary()["pcmFrameValidation"].startswith("sample-only")

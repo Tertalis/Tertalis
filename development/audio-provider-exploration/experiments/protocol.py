@@ -3,6 +3,7 @@
 import base64
 import binascii
 import json
+import math
 
 
 class ProtocolError(ValueError):
@@ -56,7 +57,10 @@ class SseParser:
 
 
 class StreamLedger:
-    def __init__(self, maxEvents=4096):
+    def __init__(self, maxEvents=4096, channels=None):
+        if channels is not None and (type(channels) is not int or channels <= 0):
+            raise ValueError("channels must be a positive integer or unknown")
+        self.channels = channels
         self.events = []
         self.maxEvents = maxEvents
         self.audioBytes = 0
@@ -97,6 +101,8 @@ class StreamLedger:
                     raise ProtocolError("invalid base64") from exc
                 if len(decoded) % 2:
                     raise ProtocolError("unaligned PCM16")
+                if self.channels and len(decoded) % (2 * self.channels):
+                    raise ProtocolError("unaligned PCM16 frame")
                 row["pcmBytes"] = len(decoded)
                 self.audioBytes += len(decoded)
                 self.deltaCount += 1
@@ -106,6 +112,12 @@ class StreamLedger:
                 self.audioDone = True
                 # Numeric native metrics are useful; never retain strings/audio here.
                 row["nativeNumbers"] = {k: v for k, v in obj.items() if type(v) in (int, float)}
+                timing = obj.get("timing")
+                if isinstance(timing, dict):
+                    # Preserve numeric timing/null availability only; omit strings and nested payloads.
+                    row["nativeTiming"] = {
+                        k: v for k, v in timing.items() if v is None or (type(v) in (int, float) and math.isfinite(v))
+                    }
             elif kind in ("error", "speech.audio.error") or "error" in obj:
                 self.error = True
         self.events.append(row)
@@ -128,6 +140,7 @@ class StreamLedger:
             "audioDone": self.audioDone,
             "doneMarker": self.done,
             "errorFrame": self.error,
+            "pcmFrameValidation": "full-frame" if self.channels else "sample-only; channels unknown",
             "firstDeltaNs": deltas[0]["elapsedNs"] if deltas else None,
             "deltaGapsNs": [b["elapsedNs"] - a["elapsedNs"] for a, b in zip(deltas, deltas[1:])],
         }
