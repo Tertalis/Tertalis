@@ -1,8 +1,10 @@
 TERTALIS - PROVIDER AND AUDIO EXECUTION ARCHITECTURE REVIEW
 ==========================================================
-Date: 2026-12-03
+Date: 2026-12-03; design-direction revision 2026-12-04
 Status: Working analysis; not an authoritative specification or implementation
-assignment. User-directed design discussion. No existing contracts superseded.
+assignment. User-directed design discussion. No existing contracts superseded. The user-approved investigation direction
+below qualifies all earlier candidate component boundaries and implementation
+sequences; it does not authorize implementation or a platform migration.
 
 Purpose
 -------
@@ -18,7 +20,138 @@ are useful for lookup, compact tables and sequencing, not as the primary names
 of implemented facilities. A descriptive name may include a version or number.
 Do not globally rename historical records or public APIs merely for consistency.
 This review uses names such as Execution Resource Service, Provider Composition,
-Execution Bindings, Stream Observation and Machine Telemetry.
+Execution Bindings, Stream Observation and Machine Telemetry. These are names
+of existing facilities, not predetermined roles for the resulting architecture.
+See Design direction below before interpreting any historical candidate.
+
+Design direction (user-approved, 2026-12-04)
+--------------------------------------------
+Investigate responsibilities before choosing component boundaries or names.
+The terms driver, adapter, provider, runtime and engine have been used as
+convenient distinguishing labels. Their current names are not evidence that
+their contents implement a particular design pattern or belong together.
+Do not design toward an inherited generic driver or adapter architecture.
+Existing implementation, including llama.cpp and the Execution Resource
+Service, is evidence and a source of useful techniques, not an architectural
+constraint on the final proposal. Existing guarantees remain in force until
+an explicit, separately authorized replacement or migration preserves or
+deliberately revises them.
+
+Responsibility discovery
+~~~~~~~~~~~~~~~~~~~~~~~~
+Investigate independently: description of supported capabilities and topology;
+construction and lifetime of execution environments; model registration and
+materialization; admission and execution control; request construction;
+transport or direct engine calls; result interpretation; stream and output
+distribution; observation; and application policy. This is a list of questions,
+not a mandatory decomposition, interface list, or Pack catalogue. Some
+responsibilities may be naturally combined, distributed among cooperating
+components, delegated to the underlying implementation, or absent altogether.
+The component that describes llama.cpp capabilities need not assemble inference
+input, perform HTTP requests, parse the output, or forward it to consumers.
+Likewise, runtime construction, process management, direct native calls and
+handling multiple model requests need not be owned by the same component.
+Choose boundaries based on concrete implementation and ownership requirements.
+Do not introduce a facade or empty interface merely for uniformity.
+
+Capability and topology truth
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Represent the actual selected implementation, version, build, model, backend
+and configuration, not assumed properties of a software family. Distinguish:
+- what topology can be constructed (number of runtime instances, registrations,
+  resident models, task sessions and independently progressing operations);
+- what configuration scope constrains compatibility (runtime-wide backend,
+  model device, session options, request options);
+- what allocations can be shared and what state needs independent ownership;
+- what the deployment has configured and what is currently observed;
+- what can be guaranteed, what is conditional, and what is unknown.
+
+A single-model implementation may require separate runtime instances for two
+models. A multi-model implementation may permit both within one runtime.
+An implementation with a runtime-wide backend may require separate CPU and
+CUDA runtimes while allowing several models within either. These are examples
+of truthful constraints, not permanent llama.cpp, vLLM or audio.cpp contracts.
+In particular, vLLM multi-model capability is not verified by this review.
+Do not equate multiple advertised model names, adapters or aliases with
+multiple independently resident base models. Likewise, multiple registrations
+or resident models do not establish parallel execution or shared weights.
+
+A runtime is not necessarily a process. External and managed servers, direct
+native engine calls, in-process language implementations, remote services and
+distributed runtimes may exhibit different topology and ownership. Do not
+force the HTTP-server arrangement onto other integrations. Static capability
+knowledge may be available without any active runtime; observations of live
+state are separate and have their own validity and lifetime. Describing a
+capability need not confer authority to execute or manage it.
+
+Physical resource pressure
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+CPU execution is first-class, not just a GPU-memory fallback. CPU cores,
+threads, host memory, memory bandwidth, GPU computation and VRAM can be shared
+by independent implementations and processes, including CPU-offloaded LLM
+layers, native engine users, host applications, audio processing and Tertalis.
+CUDA execution also consumes host resources. Topology compatibility, available
+physical capacity and achievable performance are different questions. Supporting
+a concurrent topology does not guarantee capacity or acceptable latency.
+Measure actual resource and latency consequences, including incremental
+allocation per runtime/model/session, CPU thread contention, aggregate
+throughput, first-output latency and performance under coexistence.
+No mandatory global scheduler, automatic migration or resource prediction is
+implied. Distinguish observation from ownership and reservations.
+
+Application responsibility and legitimate unavailability
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+An Application owns the meaning and policy of its features. Multiple AI Buddy
+Application instances can have independent personalities, memories and
+intentions. Speaking aloud is an optional Application capability. The
+Application may offer independent simultaneous speech, concurrent playback of
+sequential synthesis, turn-taking, one active audible participant with others
+text-only, selective availability, or no speech when no suitable model exists.
+Those are Application decisions, not mandatory Tertalis modes.
+
+Distinguish simultaneous audible playback from genuinely concurrent inference.
+One fast sequential synthesizer might sustain several playback streams while
+still failing an Application requirement for independent immediate synthesis.
+An Application may decline to expose that feature or offer an explicitly
+different arrangement. A missing capability is not automatically a platform
+defect to be worked around. Do not silently relax requirements, duplicate
+weights, launch another runtime, switch devices, add scheduling or impose
+turn-taking to compensate. Such decisions require appropriate ownership and
+authorization. Neither the platform nor an implementation-specific component
+needs to solve every optional Application feature.
+
+Promotion by demonstrated need
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Start Application-specific policy at the Application boundary. Reuse through
+Packs or shared functionality when independent consumers have meaningful
+common requirements. Consider internals only when platform-level authority,
+lifecycle or infrastructure is actually necessary. Similar code or repeated
+requests are evidence to investigate, not an automatic promotion rule. A
+reusable Pack may remain the appropriate boundary indefinitely. This does
+not prohibit independently justified platform facilities or shared guarantees.
+Avoid making speculative reuse a prerequisite for implementing useful features.
+
+Investigation implications
+~~~~~~~~~~~~~~~~~~~~~~~~~~
+The next synthesis must be free to dismantle previous proposals, names and
+component boundaries. Preserve findings, not the shape of the proposed
+implementation. Ask who needs each responsibility, who has authority, which
+guarantee is required, and which concrete evidence justifies sharing it.
+The earlier candidate single driver Pack, provider-neutral contracts,
+composition extraction and managed residency sequence are hypotheses, not
+required deliverables. Investigate whether they should exist, in what form,
+and at which boundary; retain narrower useful components where appropriate.
+
+The next proposed research area is Model Residency, Execution Topology and
+Backend Characterization: Qwen3-TTS plus user-supplied Qwen3-ASR; independent
+registrations of the same model, different voice references and cache effects;
+separate runtime instances; parallel-session capability discovery before
+attempting unsupported slots; CPU-only TTS/ASR performance across bounded
+thread counts; actual allocation and execution differences. Later coexistence
+research includes CPU as well as GPU competition with llama.cpp, audio.cpp
+and other implementations, including direct engine use where practicable.
+These are proposed investigations only; no new local assignment, runtime
+change, model acquisition or production implementation is authorized here.
 
 Inspection basis
 ----------------
@@ -93,8 +226,9 @@ ExecutionResourceService and ExecutionResourceDomain already abstract controlled
 residency, profile compatibility, participants, operation claims, exclusive
 reservations, retained-context pins, stop binding and explicit ProviderEffect /
 Quiescence. One domain has one current residency; multiple domains are supported.
-Preserve explicit idle transitions, rejection of conflicting claims, and unknown
-disposition rather than unsafe reuse. SharedServiceRegistry provides compatible
+Evaluate the existing explicit idle transitions, rejection of conflicting claims,
+and unknown disposition as useful guarantees; preserve their required semantics
+until an authorized replacement establishes an appropriate alternative. SharedServiceRegistry provides compatible
 shared lifetimes, not scheduling or physical capacity arbitration.
 
 Machine Telemetry is already provider-independent: shared subscriptions with
@@ -129,7 +263,8 @@ non-inference services, rather than a universal inference API. Convenient typed
 facades may remain; they must not each require a new platform lifecycle protocol.
 Do not weaken exact CodeEntry identity, host approval, activation barriers,
 revocation, outside-lane cleanup or isolation of other Applications. Existing
-llama.cpp tests are regression requirements. No wholesale rewrite is proposed.
+llama.cpp tests are regression requirements. No wholesale rewrite is authorized; the investigation may propose revised
+boundaries if concrete responsibilities and guarantees justify them.
 
 04. Resource topology, capacity and residency (high/critical)
 -------------------------------------------------------------
@@ -246,9 +381,10 @@ Retention follows requested observation or intentional domain requirements.
 --------------------------------------------------------------------
 Use independent typed contracts for speech synthesis, recognition, LLM
 generation and other meaningful operations. Do not force all through an LLM
-query or universal InferenceRequest. Audio.cpp is one driver Pack that may
-offer several capabilities; activate only configured capabilities. A candidate
-location is first-party/audioDrivers/audioCpp; final naming/layout is undecided.
+query or universal InferenceRequest. An earlier candidate was one audio.cpp Pack offering several capabilities,
+with location first-party/audioDrivers/audioCpp. This is not a requirement:
+reconsider whether those capabilities, implementation knowledge, transport,
+execution and lifetime responsibilities belong together at all.
 
 Common speech semantics could include text, explicit voice selection/reference,
 language, supported requirements, cancellation and typed audio output.
@@ -301,7 +437,8 @@ First investigate generic execution authority/lifecycle, resource topology and
 residency, streams/observation, and capability replacement. These are separable
 responsibilities, not a mandate to construct a monolithic inference subsystem.
 
-Candidate incremental implementation:
+Historical candidate incremental implementation (subject to the user-approved
+design direction above; not a prescribed architecture or sequence):
 - Define narrowly scoped provider-neutral speech synthesis and audio data contracts.
 - Exercise external audio.cpp offline and streaming TTS against actual API,
   validating format, errors, terminal events and transport cancellation.
