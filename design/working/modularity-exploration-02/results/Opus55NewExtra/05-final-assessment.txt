@@ -1,0 +1,2230 @@
+===============================================================================
+TERTALIS - MODULARITY EXPLORATION #2 - STAGE 5 - FINAL ASSESSMENT
+===============================================================================
+
+Analyzer ID:
+    Opus55NewExtra
+
+Stage:
+    5 (final assessment; 06-final-assessment.txt draft 2)
+
+Date:
+    2026-12-05
+
+Status:
+    NON-AUTHORITATIVE EXPLORATORY WORKING MATERIAL.
+    This assessment concludes one independent lineage. It selects no
+    architecture for Tertalis, is not an implementation plan, and does not
+    compare or reconcile other analyzers' proposals. All design evidence
+    is illustrative pseudocode and reasoning; NO code was executed and NO
+    test was run in any stage of this lineage.
+
+Source documents (Tertalis/Tertalis integration,
+34e9db8e94d1aa08ce49e6687ba679c5214bd2c0):
+file: design/working/processing-orchestration-scenarios-01.txt
+file: design/working/processing-orchestration-scenarios-01-Opus55NewExtra.txt
+file: design/working/modularity-exploration-02/00-assignment.txt
+file: design/working/modularity-exploration-02/01-existing-packs.txt
+file: design/working/modularity-exploration-02/02-core-tasks.txt
+file: design/working/modularity-exploration-02/03-extension-tasks.txt
+file: design/working/modularity-exploration-02/04-stress-tasks.txt
+file: design/working/modularity-exploration-02/05-free-design.txt
+file: design/working/modularity-exploration-02/06-final-assessment.txt
+file: design/working/modularity-exploration-02/results/Opus55NewExtra/01-core-implementation.txt
+file: design/working/modularity-exploration-02/results/Opus55NewExtra/02-extension-implementation.txt
+file: design/working/modularity-exploration-02/results/Opus55NewExtra/03-stress-analysis.txt
+file: design/working/modularity-exploration-02/results/Opus55NewExtra/04-preferred-design.txt
+file: design/index.txt
+file: design/architecture.txt
+file: design/area/flow.txt
+
+    References used below:
+      ORIG x.y   the original analysis (first exploration), position A
+      S1 x.y     Stage 1, commit c3eab5b    \
+      S2 x.y     Stage 2, commit 75bd439     > position B
+      S3 x.y     Stage 3, commit 725a4dc    /
+      S4 x.y     Stage 4, commit 9f63686      position C
+    All four submissions were read again for this stage; each is
+    byte-identical to its committed version and unchanged.
+
+Repository rules (same ref): AGENTS.md, ai-workflow/index.txt and
+ai-workflow/coordination-protocol.txt; AGENTS.md, the coordination protocol
+and assignment documents 00-05 are unchanged since the Stage 3 reference.
+
+Independence statement:
+    Only this lineage's original analysis and its own Stage 1-4
+    submissions were read among analyzer material. The reference commit
+    contains Stage 4 results of other lineages (ChatGPTActualHigh,
+    ChatGPTNewHigh, Opus55High) and a file under
+    results/ContractComposition/; their commit subjects were visible in the
+    log, their files were not opened. The working checkpoint
+    design/working/provider-and-audio-execution-architecture-review-01.txt
+    belongs to another workstream and was deliberately not read. No
+    cross-analyzer synthesis is attempted.
+
+Coordination statement:
+    Bounded, user-assigned exploration; no workstream, ownership or
+    implementation scope is acquired. Read-only repository access: the
+    file is delivered as a download and is NOT committed. No STATE, board,
+    mail or handoff record was changed. Intended placement:
+file: design/working/modularity-exploration-02/results/Opus55NewExtra/05-final-assessment.txt
+
+
+===============================================================================
+01. SCOPE, POSITIONS AND EVIDENCE
+===============================================================================
+
+01.01. The three positions assessed
+-----------------------------------
+
+    A   The original proposal (ORIG 10-12, 17). No engine: a small set of
+        FACTS and RULES. Keep the executor/step; transactions as small
+        acceptance units; stage reactions with the change; pull outcomes
+        by identity, callbacks only as optimization; verify external
+        material on read; effects name the fact they wait for (accepted
+        or durable); revalidate where the action is performed; audience-
+        scoped views for hidden information; record nondeterminism,
+        recompute determinism (keyed randomness); long waits are domain
+        "awaiting" states. Preferred next step: ALT-6 layer 1 (outcome
+        registry U1, waited fact, identity guidance U7, carried basis,
+        audience scope U3, off-lane wait U4) and R1 owner routing for
+        ambient participants (ORIG 17.02). Mechanisms M01-M20 (S1 02.02).
+
+    B   The constrained design, in three layers:
+        B1  Stage 1 core: A applied to the fixed catalog, which forced N1
+            mediated handles, N2 callbacks as queued Jobs, N3 work queue
+            with work kinds and now/onAccept, N4 activity requests, N5
+            creator-side effect ledger, N6 off-lane calls, N7 Host
+            admission gate, N8 private namespaces (proposed only), N9
+            result store, N10 persisted onAccept work (S1 13.02).
+        B2  Stage 2 additions for strangers: N11 accepted outcome topics,
+            N12 owner-declared participation points, N13 streams, N14
+            submission approval bound to digests, N15 execution feed,
+            N16 admission policy module, N17 declared request kinds, N18
+            pipeline profile v2; patterns P1-P6 (S2 13).
+        B3  Stage 3 repairs under stress: N19 queued-work identity, N20
+            provider incarnations, N21 deadlines, N22 coalesced delivery,
+            N23 work after durability; patterns P7-P12; corrections S1-C5
+            to S1-C8 and S2-C1 to S2-C8 (S3 13).
+
+    C   The preferred design (S4): private namespaces and caller identity
+        (F01); Jobs with an atomic outbox and durable inbox, one lane per
+        Application, savepoints that refuse external calls (F02); a Job
+        journal with replay (F03); a commit log and the output rule (F04);
+        messages, sender keys, withdrawal, work kinds, references (F05);
+        operations with declared effect classes EC-R/T/I/A/O (F06); facts
+        with platform-kept cursors (F07); decision points (F08); timers
+        (F09); streams (F10); Host broker and feed (F11); egress gate
+        (F12); lifecycle (F13); adapters (F14). Several supplied Pack
+        interfaces were redesigned by their authors (S4 06.09).
+
+01.02. Evidence vocabulary
+--------------------------
+
+    DEMO       demonstrated in illustrative pseudocode in a named section;
+               never execution evidence
+    COND       demonstrated under a named assumption
+    PROP       depends on a proposed facility or provider contract
+    CUR-DOC    an existing documented Tertalis contract or design
+               (design/, docs/; not necessarily implemented)
+    CUR-OBS    existing implementation as observed by READING code in the
+               first exploration (ORIG 03.01-03.02); not re-verified here
+    TESTED     actual test evidence. None exists for any claim of this
+               lineage.
+    INCOMPAT   impossible under a named contract; reported instead
+    OPEN       unresolved
+
+01.03. Corrections to Stage 4 made in this assessment
+-----------------------------------------------------
+
+Re-reading S4 for this assessment found inconsistencies. They are
+corrected here; S4 is preserved unchanged (06-final-assessment 01.06).
+
+S4-C1 Journaling rule. S4 05.03 journals calls "whose callee is outside
+      the Application root". S4 13.01 then shows an IN-ROOT provider
+      (tts.local) performing an irreversible effect (device output) inside
+      a handler. Under the S4 rule that call is not journaled, so a replay
+      after a crash would play the sound again. The rule must follow the
+      effect class, not the provider's location: journal every EC-I, EC-A
+      and EC-O call wherever its provider runs, and EC-R calls that leave
+      the root. Consequence: S4 13.01's "same semantics in and out of
+      process" holds only with this correction.
+
+S4-C2 An in-process provider's own irreversible effect. Even with S4-C1,
+      tts.local's append() performs device output inside its own
+      transactional handler and records lastSeq in the same transaction. A
+      crash after the output and before that commit loses lastSeq; replay
+      outputs again. Device or network effects of a Tertalis-hosted
+      provider must be performed OUTSIDE transactional handlers - by the
+      operation-release machinery after durable admission, with an
+      "attempting" record - or the provider is honestly EC-A with Unknown
+      after crashes. S4 13.01's in-process code is wrong as written.
+
+S4-C3 Effects that must follow acceptance. S4 08.04 makes a remote
+      memory save (EC-I) SYNCHRONOUSLY inside the run's processing Job. A
+      later failure or veto in the same Job discards the run but the memory
+      exists: this violates SC-03 ("if a later hook vetoes the run, memory
+      must not become authoritative"). The journal makes such calls safe
+      against CRASH replay, not against REJECTION of the deciding Job. Any
+      effect that must happen only if the decision is accepted must be a
+      STAGED operation (ops.start, released after the commit), never a
+      synchronous call. S4 03.05 used "creators would again split decide
+      and perform" as the reason to add the journal; that reason is only
+      half true (see S4-C4).
+
+S4-C4 The journal's necessity was overstated. Checking every S4
+      demonstration: the bank transfer (07.04.7), questions (07.07.4),
+      model calls (08.03, 10.02), notifications (10.06, 11.06), extraction
+      (11.02) and classification (08.08.4) are STAGED operations; they
+      need the outbox (F02), the output rule (F04) and keys (F06), not the
+      journal. "No redraw of a dice result a person saw" (S4 07.08, 15.01)
+      follows from the output rule alone: the display is released only
+      after the commit containing the draw is durable, and a lost commit
+      means nothing escaped. The only demonstrated synchronous external
+      effects were the remote memory save (wrong per S4-C3) and the gate's
+      TTS append (which can be staged). Consequence: F03 is reclassified
+      from core to EXPERIMENTAL/OPTIONAL (06.02 below), and ALT-E of S4
+      03.05 in its strict form - external effects ONLY as staged
+      operations - becomes the strongest competing alternative inside this
+      lineage (07.02).
+
+S4-C5 Durability of Host commands (S4 F02 "Host commands enter at
+      arrival") is unspecified: if the UI is told "accepted" before the
+      command is durable, a crash can lose an acknowledged command. Not an
+      error of the demonstrations, but an open requirement (07.01 Q-09).
+
+01.04. What this assessment does not do
+---------------------------------------
+
+    - It does not compare with other lineages or adopt their vocabulary.
+    - It does not redesign C. Where S4-C1..C4 change C, the change is
+      stated and the remaining investigation is named.
+    - It repeats earlier material only where needed to make a conclusion
+      understandable; otherwise it cites the section.
+
+
+===============================================================================
+02. EXECUTIVE ARCHITECTURAL FINDING
+===============================================================================
+
+02.01. The problems the platform should solve for Pack creators
+---------------------------------------------------------------
+
+The exploration's tasks reduce to seven creator problems. None of them is
+"orchestrate a workflow":
+
+    P-1 Coherent change. A creator must know which changes - its own and
+        those of the Packs it calls - are accepted together, and that a
+        rejected decision leaves nothing behind (trade, crafting, turns,
+        world steps, memory saves).
+    P-2 Follow-up work that is neither lost nor repeated. "After this is
+        accepted, do that" must survive restarts without every Pack writing
+        its own reconciliation (first aid, next game move, battle request,
+        reminders, deliveries to observers).
+    P-3 Truthful effects. A creator must learn, before calling, whether an
+        operation is atomic with its work, safely repeatable, or may end in
+        Unknown; and must never be told an uncertain effect is known
+        (payments, notifications, speech, saves).
+    P-4 Participation by strangers. Independent authors must be able to
+        observe accepted outcomes and take part in another owner's decision
+        without that owner knowing them and without gaining its authority
+        (status effects, tax, quests, skills, prompt contributors, rules).
+    P-5 Privacy and authority. Hidden information and "may read but not
+        change" must be guarantees where the design claims them (assassin,
+        observers, prompt participants).
+    P-6 Independent rates and long waits. People, models, classifiers and
+        TTS progress independently; nothing may hold a transaction or a
+        lane while waiting (questions, streaming speech, moderation).
+    P-7 Shared resources across Applications, with admission separate
+        from execution and no false promise of preemption (Task F).
+
+02.02. The preferred position in brief
+--------------------------------------
+
+The position this lineage arrives at, after the corrections of 01.03:
+
+    1. OWNED STATE. Every value belongs to one Pack's private namespace in
+       its Application's root; others reach it only through the owner's
+       contracts. Independently authored Packs of one Application share
+       TRANSACTIONS, not state. (F01)
+    2. ATOMIC JOBS WITH AN OUTBOX. Pack code runs in short Jobs on one lane
+       per Application. A Job's trigger consumption, state changes and
+       everything it wants to happen next - messages, facts, timers,
+       operation starts - commit in one step. Failures park the trigger
+       with evidence; nothing waits inside a Job. (F02, F05)
+    3. DURABLE BEFORE OUTPUT. Commits are accepted, then durable. Nothing
+       leaves the Application - an external operation, a message to another
+       Application, sound, display - before the state it depends on is
+       durable. (F04)
+    4. DECLARED EFFECTS. Every operation's provider declares its effect
+       class: read, transactional (same root), keyed/idempotent,
+       at-most-once, or irreversible output. External effects are staged
+       operations with keys; their outcomes return as triggers; Unknown is
+       an explicit outcome, never retried by the platform. (F06)
+    5. DECLARED PARTICIPATION. Owners who want strangers in their decisions
+       declare decision points with vocabulary, combination rule and
+       failure policy (synchronous, inside the decision); owners who want
+       observers publish facts (asynchronous, after acceptance, cursors
+       kept by the platform). (F07, F08)
+    6. DOMAIN OWNERSHIP of meaning, scheduling, staleness, compensation,
+       visibility and policy - unchanged from A.
+    7. HOST ARBITRATION of shared resources, with admission, preemption
+       only where declared, and execution evidence by audience. (F11, F12)
+
+Timers (F09), streams (F10), lifecycle (F13) and adapters (F14) serve
+specific needs. The Job journal (F03) is retained only as an experimental
+convenience (S4-C4).
+
+02.03. Division of responsibilities
+-----------------------------------
+
+    party            owns                                 never does
+    ---------------- ------------------------------------ ------------------
+    Pack (provider)  its state, its operations, its       read others'
+                     declared effect classes, its facts   state; hold
+                     and points                           callables
+    domain owner /   progression of its activity,         rely on platform
+    coordinator      scheduling of its requests,          scheduling or
+    (battle, world,  staleness rules, policies of its     meaning
+    assistant)       points, visibility, compensation
+    extension author its participation or subscription;   write the owner's
+                     its own state                        state; veto
+                                                          without a point
+    assembler        composition, bindings, grants,       decide domain
+    (AppPack)        isolation, durability strictness,    outcomes
+                     degraded compositions, classes
+    platform         identities, atomic commit, inbox and interpret values,
+                     outbox, durability and output rule,  schedule domain
+                     operation records, fact logs, points work, retry
+                     registry, timers, streams, grants    uncertain effects
+    Host             shared resources, admission policy,  read prompts
+                     execution feed, routes               (except granted
+                                                          views)
+
+02.04. Structural picture
+-------------------------
+
+    Application A (one lane)                        outside A
+    +-------------------------------------------+
+    | Pack X [ns X]   Pack Y [ns Y]   Pack Z    |
+    |    |  ctx.call (same transaction, EC-T)   |
+    |    |  ctx.points.invoke (owner's Job)     |
+    |    v                                      |
+    |  Job = trigger + state + OUTBOX           |
+    |        (messages, facts, timers, ops) ----+--> operations (EC-I/A/O)
+    |    ^                                      |    released after the
+    |    |  triggers: messages, fact batches,   |    commit is durable
+    |    |  timers, op replies, stream wakes <--+--- replies, stream chunks
+    |  commit log: accepted -> durable          |
+    +-------------------------------------------+
+        Host: broker (admission, preemption), feed, routes, egress
+
+Three kinds of cooperation, deliberately distinct:
+
+    synchronous, atomic   calls to EC-T providers; decision points
+    asynchronous, after   facts to subscribers; messages; timers
+    acceptance
+    external, uncertain   staged operations with keys; replies as
+                          triggers; Unknown as an outcome
+
+02.05. End-to-end example: a taxed purchase observed by a quest
+---------------------------------------------------------------
+
+Participants: rpg.trade (game author), inventory.basic and wallet.basic
+(independent authors, state in the root), tax.city (extension author,
+decision point), quests (extension author, subscriber). Code from S4
+07.04.2-07.04.3, 07.10.1, condensed; the corrections of 01.03 do not
+affect it.
+
+    # tax.city - participant, declared in its manifest:
+    #   participates "trade.terms@1" stage "charges" with "tax.lines@1"
+    def lines(ctx, x):
+        if x["city"] != "Ashford": return []
+        sub = x["unitPrice"] * x["qty"]
+        return [{"label": "city tax 10%", "payee": "treasury:ashford",
+                 "amount": -(-sub // 10)}]
+
+    # rpg.trade - owner of the decision
+    def purchase(ctx, p):                          # trade.purchase@2
+        prior = ctx.state.get(f"trades/{p['intentId']}")
+        if prior: return prior["result"]           # repeated request
+        q = validQuote(ctx, p)                     # single-use terms
+        with ctx.atomic() as s:                    # EC-T only inside
+            got = ctx.call("inventory.take@2", q.stock, q.kind,
+                           p["qty"], q.mode)
+            if got == 0: s.rollback("insufficient-stock")
+            if ctx.call("inventory.put@2", q.bag, q.kind, got,
+                        "exact") < got: s.rollback("no-capacity")
+            charges = chargesFor(ctx, q, got)      # point re-invoked on
+            if charges is None: s.rollback("terms-unavailable")  # actual
+            for payee, amount in [(q.merchant, got * q.unitPrice)] + \
+                    [(c["payee"], c["amount"]) for c in charges]:
+                if not ctx.call("wallet.transfer@2", q.buyerWallet,
+                                payee, amount):
+                    s.rollback("insufficient-funds")
+        r = result(s, got, q, charges)
+        if not s.rolledBack:
+            ctx.facts.publish("trade.completed@2",
+                              {"tradeId": p["intentId"], "kind": q.kind,
+                               "bought": got, "buyer": q.buyer})
+        ctx.state.put(f"trades/{p['intentId']}", {"result": r})
+        return r
+
+    # quests - subscriber, declared in its manifest:
+    #   subscribes "trade.completed@2" with "quests.onFacts@2"
+    def onFacts(ctx, batch):
+        for e in batch.entries:
+            for q in active(ctx, kind="buy", item=e.value["kind"]):
+                q["have"] += e.value["bought"]         # partials add up
+                if q["have"] >= q["need"]:
+                    q["state"] = "completed"
+                    ctx.call("game.grantReward@1",
+                             {"key": f"quest:{q['id']}", "reward":
+                              q["reward"]})          # game owns money
+                save(ctx, q)
+
+Trace (5 beer at 3, Ashford, Bram has 20):
+
+    J1 trade.purchase: point -> tax 2 (quote); take 5; put 5; transfer
+       15 to grete; transfer 2 to treasury; fact trade.completed;
+       trades/i-7 stored -> ONE commit
+    J2 quests.onFacts (a platform-delivered batch): progress 5/5 ->
+       reward requested from the game (its contract, its authority)
+    failure variants:
+       Bram has 16: transfer of 2 fails -> rollback -> nothing taken,
+       nothing paid, no fact; the quest never hears of it
+       crash after J1's commit, before durability: J1's trigger is
+       processed again; nothing outside depended on the lost commit
+       crash after J1 is durable, before J2: J2 runs after restart; the
+       platform cursor delivers the fact once
+       quests uninstalled: J1 unchanged; the fact waits in retention
+
+What each author knew: tax.city - the point's vocabulary; quests - the
+fact schema and the reward contract; trade - its providers' contracts and
+their effect classes; inventory and wallet - nothing about trades.
+
+The same purchase when money lives in another Application (S4 07.04.7)
+needs a two-step protocol: hold the stock (EC-T), STAGE the remote
+transfer with key intentId+":pay", and settle in the reply's Job. A lost
+reply is resolved by querying the key - but only because the bank offers
+keys (EC-I). With the supplied Wallet (no keys), the outcome stays
+Unknown (S4 14.02). This variant is the honest boundary of the example.
+
+02.06. The most important changes since the first exploration
+-------------------------------------------------------------
+
+    1. A's rules were right, but A expected them to be CONVENTIONS used by
+       Application code; the exploration showed that the conventions that
+       carry correctness (staged reactions, pull by identity, durable
+       admission, observer delivery) must be properties of the execution
+       model. In B the creators implemented them and the cost was high
+       (S1 06.04.1, S2 03.01, A-L5).
+    2. A's finding 13 ("inside one ApplicationRun, atomic multi-owner change
+       already exists; what is missing is authority enforcement",
+       ORIG 17.01) was confirmed - but only for providers whose state is
+       in the root. B was forced away from it by the catalog's external
+       providers (A-R1); C returns to it and adds the missing authority
+       (F01).
+    3. A's preference for owner routing of ambient participants (R1)
+       failed for observers nobody knows (S2-F1). Platform-delivered,
+       committed facts with platform cursors replaced it - a restricted
+       form of A's own "R2 limited to after-U-accepted" (ORIG 12.07).
+    4. Participation inside another owner's decision needed DECLARED
+       points with failure policies (S2 03.02), which A had only as the
+       pipeline-hook special case (M12).
+    5. Callbacks were not a viable creator-facing contract between Packs
+       (S0-F2, B-R1); providers should hold operation identities and reply
+       addresses.
+    6. Durability must be per commit, with outputs after durability; A
+       named this gap (U6, M20) but underestimated how much depends on it
+       (X-R1, S3 03.05 a2, N23).
+
+02.07. The strongest evidence against the preferred design
+----------------------------------------------------------
+
+    E1 The decisive Task A, C and D improvements come from CHANGED
+       PROVIDER CONTRACTS and from co-locating provider state in the root
+       (S4 15.08). For providers that stay outside the root - a shared
+       bank, a world map shared by Applications, the supplied Wallet -
+       C reverts to two-step protocols, holds, keys and Unknown (S4
+       07.04.7, 10.04 last paragraph, 14.02). The architecture does not
+       solve D3/D9 in general; it makes the common in-Application case
+       easy and states the rest.
+    E2 C's most novel facility, the journal (F03), was found unnecessary
+       for the demonstrated code and internally inconsistent (01.03,
+       S4-C1..C4). That a central mechanism of the preferred design did
+       not survive its own author's review is evidence that C is not
+       mature.
+    E3 C moves a large amount of machinery into the platform: commit log,
+       durable inbox, outbox, operation records, fact logs with cursors,
+       a point registry with deadlines, timers, streams, broker, egress,
+       migration. None exists; much overlaps with the designed but
+       unimplemented Flow (07.01 Q-04). The cost has been relocated, not
+       removed (03.03).
+    E4 The output rule's latency is unmeasured. Local-first Tertalis runs
+       on desktop storage (Windows setup); if a flush costs tens of
+       milliseconds, streaming speech and UI responsiveness suffer, and
+       the obvious mitigation (release UI output unsaved, S4 13.04) gives
+       back part of the guarantee.
+    E5 Extension by strangers is no better than in B where it matters
+       most: a participant can do only what an owner declared. The Bounty
+       extension cannot veto lethal attacks (S4 14.03); status effects
+       needed a battle amendment in B (S2-L1) and would need one in C if
+       the battle had not declared its stages.
+    E6 Co-location couples Packs: one lane, one commit log, one
+       reconfiguration boundary per Application. A slow provider or a
+       blocking call stalls everything in the Application (S4-L3); a
+       provider's schema migration needs an Application restart (S4 13.03).
+    E7 Effect-class declarations are unverifiable (S4-B3): a provider that
+       declares EC-T but writes its own files silently breaks atomicity
+       and replay.
+    E8 All evidence is pseudocode written by the same author who designed
+       the mechanisms; line counts in S4 15 are rough; no failure was
+       injected into running code.
+
+02.08. Main limits and unresolved issues
+----------------------------------------
+
+    - Atomicity ends at the Application root; across it only keys, holds,
+      protocols and evidence (D3, D9).
+    - Missed ASR input, exact audible prefix without provider positions,
+      retraction of delivered or played content, resumed generation and
+      in-process containment remain unavailable (S4-L6, S4-L7).
+    - Synchronous effects versus staged-only effects (the journal
+      question) is open (07.01 Q-01).
+    - The relation of messages, operations and facts to Flow is open
+      (07.01 Q-04).
+    - Lane granularity, output latency, retention bounds and namespace
+      enforcement in process are unmeasured (07.01).
+
+
+===============================================================================
+03. EVOLUTION OF THE PROPOSAL
+===============================================================================
+
+03.01. Change inventory
+-----------------------
+
+Original ideas (A) and their fate. "Stage" is where the decisive
+observation was made.
+
+    A idea                     fate in B          fate in C        stage /
+                                                                   evidence
+    -------------------------- ------------------ ---------------- ----------
+    M01 outcome ladder         retained (records) retained; the    S1 04.05
+        (accepted, durable,                       platform marks
+        effected, unknown ...)                    accepted,
+                                                  durable,
+                                                  released, unknown
+    M02 owner step, state-     retained; proved   retained as      S1 06.06,
+        driven continuation    sound in every     owner state      07.03,
+                               task               machines         09.05
+    M03 stage reactions with   creator-written    platform outbox  S1 X-R1,
+        the change             (N3 onAccept, N5)  (F02)            A-L5
+    M04 pull outcome by        INVERTED for       restored: op     S0-F2,
+        identity; callbacks    supplied           records, replies B-R1
+        only optimization      callables (N2)     as triggers
+    M05 verify-on-read         not applicable to  retained for     B-R2,
+                               Memory; escrow     revisions and    S6A-F1
+                               owners as a        equivalence
+                               substitute         classes
+    M06 revalidation where     retained, central  retained         S1 06.07,
+        performed                                                  S3 03.04
+    M07 action kind decides    retained as N5     REVISED into     S4 05.06
+        the arrangement        policies           declared effect
+                                                  classes
+    M08 intention values       retained           retained         S1 09.01
+    M09 joins = predicates +   retained           retained         S1 09.05
+        wake
+    M10 record nondeterminism; keyed randomness   recorded by the  A-R2,
+        keyed randomness       IMPOSSIBLE (no     output rule;     S4-C4
+                               seed); record      keyed draws
+                               draws by hand      optional
+    M11 audience views         cooperative only   F01 namespaces   S2-L12,
+                               (G4)               + isolation      S3-F3
+    M12 prompt participants    needed a shared,   a domain         S2 06.02
+        (pipeline hooks)       versioned profile  contract on F08
+                               (C-R1, N18)
+    M13 truthful absence       retained           retained         S1 07.05
+    M14 unique ids across      retained           retained         S1 06.04
+        discards
+    M15 co-locate atomic state FAILED with        REALIZED, by     A-R1;
+        under one authority    external providers moving provider  S4 07.04
+                               (A-R1)             state into the
+                                                  root
+    M16 off-lane waits         N6                 operations (F06) S1 07.06
+    M17 lazy validity          retained (quotes)  retained (holds) S1 06.04
+    M18 awaiting states        retained           retained         S1 09.07
+    M19 transactions as        retained           retained         all
+        acceptance units
+    M20 effects name the fact  N5 waits F9/F10    simplified into  S3 09.03
+        they wait for                             the output rule
+    U1 outcome registry with   never needed by    UNNECESSARY as a S4 05.02
+       transaction lineage     any task; commit   creator facility:
+                               tokens done by     follow-ups are in
+                               hand               the commit
+    U2 execution of            R1 insufficient    facts with       S2-F1
+       participant reactions   for strangers;     platform cursors
+       (R1/R2/R3)              N11 added          (a limited R2/R3)
+    U3 audience-scoped         projections by     enforced by F01  S1 09.03
+       observation             value, cooperative (isolation)
+    U4 off-lane waits          N6                 F06              S1 07.06
+    U5 accepted-change feed    REPLACED by domain F07              S2 03.01
+       (address level)         topics (N11)
+    U6 durability per unit     missing; N23 as a  F04 commit log   X-R1,
+                               dependency         and output rule  S3 09.03
+    U7 identity allocation     newUniqueId        ctx.newId        S1 06.04
+    U8 authority for executing caller identity    no platform-run  S2 Q16
+       call descriptions       missing (G4)       call descriptions;
+                                                  grants (F01)
+    U9 time bases              retained (domain   retained; F09    S2 05.03,
+                               time, commit order wall clock only  04.08
+                               as a basis)
+    U10 provider availability  N20, N21 (S3)      F06 incarnations S3 04.02
+        signals                                   and deadlines
+    U11 collection basis       G5 workaround      own-namespace    S1 07.03
+        without enumeration    indexes            scan; provider
+                                                  watermarks
+    carried basis (S4-C01 of   never used         UNNECESSARY as   S1 07.09,
+    ORIG)                      (domain basis      platform: domain S4 10.03
+                               fields instead)    basis fields
+    ALT-4 log-first domain     parked             parked; facts    -
+    state                                         cover observers
+    ALT-5 actors through Flow  not exercised      kept only for    S4 03.03
+                                                  cross-boundary
+                                                  relations
+
+New ideas that arose later, with their motivating observation:
+
+    idea                          stage  observation
+    ----------------------------- ------ ----------------------------------
+    work kinds bound by           S1     Map's UnitBattle must reach an
+    composition (N3)                     unknown battle implementation
+    mediated handles, callbacks   S1     catalog objects and callables;
+    as Jobs (N1, N2)                     REMOVED in C
+    escrow owners for attribution S1     only way to reconcile Inventory/
+                                         Wallet after a crash (S6A-F1);
+                                         REMOVED in C
+    Host admission gate (N7)      S1     two Applications on one driver
+    participation points (N12)    S2     effects, tax, recipes, prompt
+                                         admission, rules
+    accepted outcome topics (N11) S2     observers nobody knows (S2-F1)
+    streams (N13), release gate   S2     incremental speech and moderation
+    (P6)
+    approval bound to digests     S2     confidential context; export
+    (N14, P3)
+    request identity, epochs,     S3     duplicate purchases, stale Chess,
+    single flight (P7, P10, P11)         stale alarms
+    incarnations, deadlines (N20, S3     restarts invisible; classifier
+    N21)                                 unavailable
+    work after durability (N23)   S3     admission before effect needed a
+                                         save the creator could not ask for
+    private namespaces (N8 in S1, S1/S4  authority only cooperative (G4,
+    adopted as F01 in S4)                S2-L17, S3-F3)
+    atomic outbox and durable     S4     A-L5, N10, N19 patches
+    inbox (F02)
+    commit log and output rule    S4     X-R1, S3 03.05 a2, N23
+    (F04)
+    declared effect classes (F06) S4     every caller re-derived provider
+                                         guarantees by reading prose
+    Job journal (F03)             S4     DEMOTED in S5 (S4-C4)
+    timers with exact cancel      S4     S1-C7, S3 04.05 alarm races
+    (F09)
+    egress gate (F12)             S4     approval had to bind the bytes
+                                         actually sent, outside owner code
+
+03.02. Causes of the difficulties
+---------------------------------
+
+Five causes, often combined: TP limited third-party contract, PA the
+processing architecture (A or B), DR a missing domain rule, AC Application
+configuration, PS missing platform support.
+
+    difficulty                     causes   wrapper or revised interface?
+    ------------------------------ -------- -------------------------------
+    all-or-nothing purchase        TP, PS   no wrapper can make Inventory
+    (A-R1)                                  and Wallet atomic; requires
+                                            providers in the root or
+                                            holds plus keys
+    unattributable lost withdrawal TP       wrapper reports Unknown; only
+    (S3-F1)                                 provider keys fix it
+    crash between linen removal    TP, PA   wrapper with escrow makes it
+    and kit (S3-L3)                         visible, not prevented
+    callbacks as only outcome      TP, PA   N2 converted them to Jobs but
+    path (S0-F2)                            could not make them durable
+    reconciliation of onAccept     PA       no wrapper; fixed in the
+    work in every Pack (A-L5)               execution model (F02)
+    observers with no execution    PA, PS   no wrapper; needs platform-
+    opportunity (S2-F1)                     delivered triggers
+    status effects need a battle   DR       not a wrapper problem: the
+    amendment (S2-L1)                       owner must declare a point
+    every new user command changes PA, AC   composition rule, not a Pack
+    the AppPack (S2-F2)                     wrapper
+    Minesweeper duplicate-free     TP       an adapter can derive outcomes
+    recovery (S3-L11)                       (P5) but not atomicity with
+                                            Minesweeper's own store
+    hidden information             PS       cooperative views are possible
+    cooperative only (S2-L12)               (wrapper); a guarantee needs
+                                            namespaces and isolation
+    streaming speech impossible    TP       a driver contract change, not
+    with llm.infer (S2-L8)                  a wrapper
+    gapless TTS, audible prefix    TP       successive say.loud calls are
+    (S2-L8, S3-L10)                         a workaround with gaps
+    accepted rolls seen and later  PS       no wrapper; durability before
+    redrawn (S3 03.05 a2)                   output
+    missing-actor policy (S3       DR       domain rule, correctly not a
+    06.01)                                  platform feature
+    admission cannot preempt (S2-  TP, PS   broker policy works only with
+    L15)                                    driver cancellation
+    scheduling of independent      DR, AC   owner contract (activity
+    games (S2 S8-F1)                        requests), not platform
+
+Rule distilled: a wrapper can translate shapes (callables to messages,
+objects to references), serialize its own calls, record evidence and
+report Unknown. It cannot create deduplication, atomicity, reservations,
+revisions, positions or cancellation that the wrapped provider lacks
+(S1 03.03 principle; S4 14.02 shows it for Wallet).
+
+03.03. Cost reduction versus cost relocation
+--------------------------------------------
+
+    cost                            in B (who paid)      in C (who pays)
+    ------------------------------- -------------------- --------------------
+    compensation, obligations,      trade creator        gone in-root; bank
+    escrow for exchange             (~120 lines, S4      protocol remains
+                                    15.02)               for remote money
+    start-up reconciliation of      every Pack using     platform (durable
+    pending follow-ups              onAccept (A-L5)      inbox, outbox)
+    cursors, gaps, coalescing       every observer       platform (fact log,
+                                    (S2 03.01)           cursors)
+    durable admission before        creator pipeline     platform (commit
+    effects                         plus Host saves      log, output rule)
+                                    (S1 06.04.1)
+    callback registration per run,  consumers (N2)       providers (operation
+    registration ids                                     ids, replies)
+    effect guarantees               every caller reads   provider authors
+                                    prose                declare classes and
+                                                         offer keys, holds,
+                                                         revisions
+    grants, isolation, degraded     undefined            assembler
+    compositions
+    persistence                     snapshot per save    commit log writes per
+                                                         Job; fact retention;
+                                                         durable inbox; op
+                                                         records; namespaces
+    latency                         none added           one flush per output
+                                                         burst
+    coupling                        Packs read each      one lane and commit
+                                    other's state (G4)   log per Application;
+                                                         explicit contracts
+    freedom                         anything in-process  no foreign reads, no
+                                                         callables, no effects
+                                                         outside ctx;
+                                                         determinism if the
+                                                         journal is used
+
+Net: creator code shrinks substantially for in-Application cooperation;
+platform code grows substantially; provider authors take on declarations
+and, where they want stronger guarantees, keys, holds and revisions;
+assemblers take on authority configuration. Persistence cost per Job
+rises (a log write per commit instead of an occasional snapshot). These
+are relocations; only the in-root exchange is a genuine reduction of
+total work, and it depends on where provider state lives.
+
+03.04. Surprising results
+-------------------------
+
+Worked better than expected:
+
+    - Participation points (N12/F08) carried seven independent extensions
+      (status effects, tax, recipes, prompt contribution and review,
+      movement rules, statistics modifiers) with one-time, local owner
+      amendments and no knowledge between extensions (S2 12.01, 12.03).
+    - Accepted facts (N11/F07) served quests, skills, the Curator,
+      statistics, Poison and entity extraction with one publisher-side
+      line each (S2 12.02).
+    - The single public-output authority with monotonic censorship (P6)
+      survived every streaming stress race once channel arbitration and
+      stale verdicts were fixed (S3 04.06).
+    - Approval bound to a content digest (P3) turned out to be the same
+      mechanism for prompts and exports (S2 06.04, 10.05; S4 F12).
+
+Exposed hidden coupling:
+
+    - Status effects could not be added without the battle maintainer
+      (S2-L1): the battle had no declared variability.
+    - Every user-facing command changed the AppPack (S2-F2).
+    - A second game required the assistant's private scheduling tables to
+      change (S2 S8-F1) until a request contract existed (N17).
+    - Quests, tax and skills were impossible until owners published facts
+      and declared points nobody had planned (S2-F0; S2 05.01 finding
+      S5-F1).
+    - Interpretation and next-move scheduling of Minesweeper were coupled
+      to its private storage in ways no contract described (S3-L11).
+
+Ordinary code was more suitable than advanced coordination:
+
+    - Simulation resolution as a pure function over a snapshot, locked
+      intentions and recorded draws (S1 09.06) needed no platform barrier,
+      graph or engine; it survived to C unchanged.
+    - The battle loop in one Job until a person must decide (S1 06.08).
+    - Encounter deduplication as a domain authority (S3 03.04), missing-
+      actor policy (S3 06.01), per-consumer completeness (S1 10.04): domain
+      rules, correctly not platform features.
+    - The results store is a library Pack, not a platform facility
+      (S4 11.02); holds are a provider contract (S4 07.04.5).
+
+A case that challenges the original proposal (A): the supplied callables
+(Speech.onFinish, Request.onAnswer, alarms) made "pull by identity,
+callbacks only optimization" inapplicable - the callable was the only
+outcome path (S0-F2). A had assumed outcome records exist to pull. A
+second: A's keyed randomness was impossible with a seedless Dice (A-R2).
+A third: A's preference for owner routing (R1) left unknown observers with
+no execution opportunity (S2-F1).
+
+A case that challenges the preferred design (C): the journal - added in
+S4 to let creators perform external calls inside a deciding Job - either
+breaks acceptance semantics (S4-C3, remote memory save before a possible
+veto) or is unnecessary (S4-C4, every other demonstration used staged
+operations). A second: the Bounty extension (S4 14.03) shows C gives
+strangers nothing beyond what owners declared. A third: the legacy Wallet
+(S4 14.02) keeps S3-F1 exactly as in B.
+
+Limits of the exploration: no executed code; one author wrote both the
+mechanisms and the tests of them; Tasks were separate probes, never one
+running Application; cross-Application relationships (Flow) were touched
+only in Task F and the bank variant; lane concurrency was never varied.
+
+
+===============================================================================
+04. COMPARABLE TASK FINDINGS
+===============================================================================
+
+Each record uses the same functional requirement for A, B and C. "A"
+means what the original proposal said or implied; it contained no Pack
+code for the catalog.
+
+04.01. Task A - characters, trade, crafting and battle
+------------------------------------------------------
+
+Problem: coherent change across independently authored owners of goods,
+money and characters; competition for scarce items; deferred encounters
+that go stale; nondeterministic turns that must not be redrawn once
+relied on; strangers who adjust statistics, add charges or observe
+outcomes.
+
+    A  One Job, capability calls sharing the Job transaction (SC-05 E2,
+       ORIG 08.04); offers as information with lazy validity (M17);
+       competing buyers resolved by revalidation, not first-commit-wins
+       (S5-D04); keyed randomness. Silent on: external authorities,
+       third-party queue insertion, extensions.
+    B  DEMO (S1 06.04-06.11): purchase with compensation, partial
+       outcomes and obligations; all-or-nothing INCOMPAT (A-R1); a
+       crash-safe variant needs five Jobs and five saves (S1 06.04.1);
+       escrow owners for attribution (S6A-F1); battle bound to Map's work
+       kind (N3); draws recorded by hand. Extensions DEMO via N11 and N12
+       after one battle amendment (S2 04-05). Stress: last-item contention
+       S with revalidation, reservation binding all users INCOMPAT; lost
+       withdrawal response unattributable (S3-F1); crash between linen and
+       kit only visible with escrow (S3-L3); duplicate battle requests
+       need N19 and an encounter authority (S3 03.04).
+    C  DEMO (S4 07): all-or-nothing purchase and crafting in one
+       savepoint; holds as a provider profile; intent ids against double
+       charge; Map v2 with unit ids, atomic move, encounter request ids
+       and withdrawal while the battle stays deferred at the tail; first
+       aid and heal in one commit; effects, tax, quest and skill with
+       platform cursors. WHY it differs: mostly CHANGED PROVIDER CONTRACTS
+       (state in the root, transfer, holds, Map ids) plus F01 namespaces
+       and the savepoint rule; observable changes listed in S4 06.09 (an
+       encounter request is now enqueued at the requester's commit, not at
+       the call; withdraw/deposit replaced by transfer).
+    revealing extension: Status Effects (S2 04) - showed that strangers
+       need an owner-declared point, and that one amendment then serves
+       all later effects.
+    revealing stress case: S3 03.02 (partial exchange with failed
+       reversal; lost withdrawal response) - showed what no wrapper can
+       repair.
+    creator knowledge: providers' contracts and effect classes; the point
+       vocabularies; fact schemas. Authority: HP changes only through
+       granted characters.damage/heal; quests cannot move money.
+    limits: remote money or a shared world map bring back protocols and
+       Unknown (S4 07.04.7, 14.02); hold expiry is domain policy (S4-B5);
+       ASM-S4-1 (providers can keep state in the root).
+
+04.02. Task B - assistant input, memory, thinking and speech
+------------------------------------------------------------
+
+Problem: continuous input of uncertain identity; fresh prompts assembled
+by independent contributors under a mandatory privacy rule; memory that
+must become authoritative only after acceptance; independent rates of
+generation, classification and playback; public output that may have to
+be suppressed while the private record is kept.
+
+    A  Prompt participants (M12), truthful absence (M13), "shown" as a
+       distinct fact (ORIG 05.04), effects after acceptance (M03), off-lane
+       inference (M16). Silent on: streaming, moderation, callables,
+       external memory providers.
+    B  DEMO (S1 07): hearing with session-local speaker keys, retrieval
+       with getRecent to cover index lag (gap of unknown size, B-L3),
+       recall continuation, memory save as an after-acceptance effect that
+       can end Unknown (B-L4), speech and abort via callbacks as Jobs,
+       alarms with cancellers. S2 06: clock, confidential review with
+       approval bound to digests (N14), evidence from a Host feed (N15),
+       Curator after accepted completion. S2 07: streaming through N13 and
+       a release gate; required driver change (S2-L8). S3 04.06 corrected
+       the speech Pack and gate (S2-C2, S2-C3, S2-C5, S2-C6, S2-C7) and
+       added a restart rule.
+    C  DEMO (S4 08): the same participants on a declared prompt point;
+       admission enforced at release (F12); watermark closes the index
+       gap; memory in the root is atomic with acceptance; remote memory by
+       key (staged - correction S4-C3); timers replace alarms; TTS append
+       with played positions (provider change); visible ASR restarts.
+    public release guarantees and latency (the requested comparison):
+
+       policy / position   B (S2 07, S3 04.06)       C (S4 08.08)
+       ------------------- ------------------------- ------------------------
+       family: hold until  nothing unapproved is     same guarantee; plus
+       approved            released; latency = check  no release before the
+                           cadence + classifier;     approving commit is
+                           successive say.loud per   durable (one flush);
+                           segment: audible gaps     one utterance with
+                                                     append: no gaps
+       relaxed: optimistic exposure window = one     same window, plus one
+                           classifier round trip     flush per release
+       cutoff at NSFW      queued text never leaves; same; scoped abort of
+                           abort current Speech;     one utterance; played
+                           display withdrawal is an  prefix with stated
+                           assumption (ASM-S2-2)     precision
+       classifier absent   held; closed as withheld  same, with operation
+                           after a deadline (N21)    deadlines (F06)
+       private record      intended text kept; no    same; played position
+                           exact audible prefix      only as precise as the
+                                                     provider reports
+       restart after       never replay suppressed   same
+       censorship          speech
+
+       C's release guarantee equals B's; C changes gaps (provider change)
+       and adds a durability flush to every release (cost, E4).
+    revealing extension: Confidential Context with Prompt Evidence (S2
+       06.04-06.05) - contribution, validation, submission authority and
+       evidence needed four different semantics.
+    revealing stress case: S3 04.06 (streaming races) - five defects in
+       B's own speech Pack and gate; and S3 04.04 (memory save interrupted
+       after the provider saved).
+    creator knowledge: point stages and their policies; the response
+       convention; the gate's contract; provider effect classes.
+    limits: missed ASR is unrecoverable; audible prefix needs provider
+       positions; output latency unmeasured (E4); ASM-S4-5..7.
+
+04.03. Task C - independent game continuations
+----------------------------------------------
+
+Problem: third-party activities that request their own next inference,
+supply private material and interpret responses, inside an Application
+whose scheduling belongs to someone else; stale results after stop or
+board change; duplicate-free continuation across crashes.
+
+    A  Movea as composite decision/action (ORIG 07), owner routing of
+       participant intentions (R1), continuation as owner decision (M02).
+       Silent on: a participant inserting work into "the queue".
+    B  DEMO (S1 08): Minesweeper through an activity request into the
+       assistant's queue (N4), participant material, interpretation
+       routed by run; scheduling owned by the assistant. Chess required
+       changing the assistant's tables (S2 S8-F1) or N17. Statistics only
+       DERIVED for Minesweeper (P5). Stress: stale Chess result fixed by
+       sessions (S2-C4); duplicate-free Minesweeper recovery INCOMPAT
+       without ASM-C2 (S3-L11).
+    C  DEMO (S4 09): an activity contract published by the assistant's
+       author; interpret runs synchronously in the host's Job, so the
+       move, its fact and the next request are one commit; withdrawal by
+       session; scheduling by published classes. WHY it differs: the
+       Minesweeper author ADOPTED the contract (interface change) and its
+       state is in the root. Correction: duplicate-free continuation is
+       conditional on that (S4 09.07 did not state it); legacy Minesweeper
+       keeps S3-L11 (S4 14.02).
+    revealing extension: Chess (S2 08) - exposed the closed scheduling
+       policy.
+    revealing stress case: S3 05.02 (interruption between move and
+       continuation).
+    creator knowledge: the activity contract, the prompt point, the
+       response convention; nothing of the assistant's scheduling.
+    limits: a game cannot choose priority; games outside the root lose
+       atomicity with the host.
+
+04.04. Task D - simulation with independent actors
+--------------------------------------------------
+
+Problem: barrier-based planning by authors with different decision
+methods; private intentions; order-independent resolution with emergent
+interactions; a human decision while simulated time is paused; atomic
+publication of a step; independent rules.
+
+    A  The richest part of A: turn as domain state, barriers as predicates
+       plus wake, audience views, record nondeterminism and recompute
+       resolution, encounters as pending domain state, no platform phase
+       order (ORIG 09, S6-F1..F3). Silent on: Map's external mutations.
+    B  DEMO (S1 09): actor contract Pack, projections by value, phases as
+       a pure function, recorded draws, the required assassin outcome, a
+       pending encounter policy. S2 09: rules through a resolution point.
+       Stress: missing actors as domain policy (S3 06.01); a change
+       between decision and application needs a save (N23); visible Map
+       effects cannot be re-staged; atomic publication with Map INCOMPAT
+       (S3-F2); answers lost while down (S3-L13).
+    C  DEMO (S4 10): the same contract and resolution; idle versus missing
+       explicit; GM decides when to proceed; fixpoint resolution and
+       application in one Job; durable questions; atomic publication with
+       Map in the root; Poison as a participant of the advance. WHY it
+       differs: Map in the root and a persisting UI provider (interface
+       changes); F04 removes the save gap.
+    revealing extension: Weather and movement rules (S2 09) - independence
+       of provider and rule authors, precedence owned by the world.
+    revealing stress case: S3 06.02 (newly connected conflict groups with
+       visible effects).
+    creator knowledge: sim.actor contract only; rule authors the
+       resolution point; nobody the other actors' methods.
+    limits: a Map shared by Applications keeps S3-F2; hidden information
+       is a guarantee only with isolation (S3-F3).
+
+04.05. Task E - document processing and external release
+--------------------------------------------------------
+
+Problem: reusable derived results with independent consumers and their
+own completeness; failed versus empty; cancellation of one consumer;
+source revisions and provider versions; release only of approved bytes;
+uncertain external delivery.
+
+    A  Derived material retained by basis (S1-D03), verify-on-read
+       (M05), truthful absence. Silent on: external release.
+    B  DEMO (S1 10, S2 10): single extraction with per-consumer policies;
+       privacy approval bound to a package digest; Notification error
+       never proves non-delivery (S2-L14). Stress: extraction cannot be
+       stopped (S3-L14), revisions undetectable (E-L1), exactly-once
+       delivery INCOMPAT.
+    C  DEMO (S4 11): a results store library with interest and
+       cancellation; revisions and extractor equivalence classes; egress
+       approval enforced at release; delivery outcome by channel class.
+       WHY it differs: document provider revisions and cancellation,
+       notification keys (interface changes); F12 enforcement (facility).
+    revealing extension: Export with Privacy Analysis (S2 10.04-10.05).
+    revealing stress case: S3 07.03 (approved material changes before
+       sending; delivery error after possible delivery).
+    creator knowledge: store keys and the privacy contract.
+    limits: email-like channels stay at most once; no retraction.
+
+04.06. Task F - two Applications sharing a driver
+-------------------------------------------------
+
+Problem: separate lifecycles and state against one model server;
+priority before admission versus interruption of running work; caller
+association; failure and late results; usage observation without content.
+
+    A  Off-lane waits with attempt identity (U4); Application owns work
+       selection, platform owns execution opportunity (DS-06). Silent on
+       multi-Application arbitration.
+    B  DEMO (S1 11, S2 11): Host admission gate with classes, policy
+       module, aging, feed with audience views; capacity released on
+       return (S3 08.01); no preemption (S2-L15); restarts and late
+       results via N20/N21.
+    C  DEMO (S4 12): the same broker; preemption only of operations
+       declared preemptible and only with driver cancellation; model
+       swaps as broker decisions. WHY it differs: driver cancellation
+       (interface change).
+    revealing extension: resource policy and usage observer (S2 11).
+    revealing stress case: S3 08.02 (shared provider failure, late
+       result from the old incarnation).
+    creator knowledge: a class within the Application's grant.
+    limits: no resume of generation; preemption wastes work.
+
+04.07. The original scenario catalog (SC-01 to SC-06)
+-----------------------------------------------------
+
+    scenario       exercised by            status in C and what remains
+    -------------- ----------------------- --------------------------------
+    SC-01 auto     Task B prompt           exercised. Experience and memory
+    experience     contribution; S3 04.03  remain distinguishable; index lag
+    search                                 closed by a watermark (provider
+                                           change). NOT exercised: the
+                                           policy "rebuild if new
+                                           experiences arrive before
+                                           generation" beyond labelling
+                                           stale retrieval.
+    SC-02 explicit Task B recall and       exercised for continuation and
+    recall         continuation            reuse. NOT convincingly solved:
+                                           "when does a recall count as
+                                           shown" - A distinguished selected
+                                           / rendered / submitted /
+                                           generated / accepted (ORIG
+                                           05.04); B and C record a run's
+                                           prompt and submission evidence
+                                           but no Pack demonstrated using
+                                           "shown" as a fact.
+    SC-03 adding   Task B remember,        exercised. In-root: atomic with
+    to memory      Curator; S3 04.04       acceptance. Remote: staged and
+                                           keyed (correction S4-C3). NOT
+                                           exercised: index/embedding work
+                                           before or after acceptance and
+                                           its reconciliation.
+    SC-04 movea    Task B movea (S1 07.09) exercised in B; in C only
+                                           described (S4 08.04). NOT
+                                           exercised: other Packs
+                                           contributing or evaluating
+                                           candidate actions; abandonment
+                                           of long thinking.
+    SC-05 purchase Task A trade; S3 03.01, exercised for offers, partial
+                   03.02                   fulfilment, competing buyers,
+                                           unknown payment. NOT exercised:
+                                           negotiation and counteroffers;
+                                           an asynchronous or absent NPC;
+                                           buyer and NPC in different
+                                           Applications beyond the bank
+                                           sketch.
+    SC-06 advance  Task D; S3 06           thoroughly exercised, including
+    simulation                             hidden information, barriers,
+                                           emergent interactions, paused
+                                           decisions, recomputation and
+                                           atomic publication. Remaining:
+                                           planners that see other NPC
+                                           plans (coalitions) were not
+                                           exercised.
+
+The modularity tasks did not replace the first exploration's needs:
+SC-02's "shown" semantics, SC-04's contributed candidates and SC-05's
+negotiation still lack demonstrations in this lineage.
+
+04.08. Stress-matrix differences that remain material
+-----------------------------------------------------
+
+From S3 10 and S4 15.10, with the corrections of 01.03:
+
+    - Removed by the execution model (facility): pending follow-ups lost
+      on restart; observer cursors; redraw after a person saw a result;
+      alarm races; reentrancy through callables; durability gaps before
+      effects. Obligations: handle Unknown and parked triggers; no effects
+      outside ctx.
+    - Removed by changed provider contracts (marked as such; new
+      obligations on provider authors): all-or-nothing exchange in-root;
+      Map interruption windows; duplicate encounter correlation; atomic
+      world publication; answers during outages; source revisions;
+      cancellable extraction and inference; gapless TTS; exactly-once
+      delivery on keyed channels.
+    - Unchanged: replay of missed ASR; retraction; resumed generation;
+      in-process containment; atomicity with parties outside the root;
+      exact audible prefix without provider positions.
+    - Changed by this assessment: S4 15.10 row 03.04 "interrupted save:
+      EC-I resolved by query" holds only for a STAGED remote save (S4-C3);
+      rows that cited F03 for "recorded draws reused" depend on F04, not
+      F03 (S4-C4); row 04.02 "duplicate-free Minesweeper" is conditional
+      on Minesweeper state in the root.
+
+
+===============================================================================
+05. CREATOR EXPERIENCE AND MODULARITY COMPARISON
+===============================================================================
+
+05.01. Dimensions
+-----------------
+
+Concrete findings, no scores. "n/a" means the position did not address
+the dimension.
+
+Independent authorship and knowledge of other participants
+    A  implied by "facts and rules"; no catalog Packs written
+    B  achieved for providers and most extensions; newcomers needed
+       published contracts that Stage 1 lacked (S2-F0); Packs could read
+       each other's private state (G4) and some designs leaned on that
+    C  same contracts; private namespaces remove the temptation; a
+       provider knows nothing of its callers (S4 06.07)
+    evidence: S2 12.03 author table; S4 06.07
+
+Explicit dependencies, discovery, configuration, activation
+    A  n/a beyond capability names
+    B  requires by capability; work-kind bindings and grants in the AppPack
+       (S2 03.03); "installed but inert" reported
+    C  requires by contract; describe() for effect classes; activation
+       report; degraded compositions declared by the assembler (S4 F13)
+
+Public contracts, encapsulation, compatible replacement
+    A  n/a
+    B  version bump protected old buyers (P4, trade@2); private formats
+       were readable (G4); replacement not shown
+    C  compatibility defined per contract (data, behavior, ordering,
+       authority, lifecycle); migration grant for a replacement with a new
+       namespace (S4 13.03); no live replacement of state providers
+
+Extension without modifying the original Pack
+    A  only through pipeline hooks (M12)
+    B  possible for observers once owners published facts; participation
+       required a one-time owner amendment per variability (S2-L1)
+    C  identical in principle: only declared points; strangers cannot
+       manufacture participation (S4 14.03). No improvement where the
+       owner did not foresee it (E5)
+
+Optional participation and removal
+    A  n/a
+    B  fail-open/closed/required per point; removal at the next run;
+       optional absence never disables unrelated work (S2 04.10)
+    C  same; live detach for subscribers and feed observers; required
+       absence refuses only covered work (S4 13.03)
+
+Creator-facing complexity, ordinary versus sophisticated work
+    A  ordinary work unchanged; sophistication by conventions
+    B  ordinary calls unchanged; any external effect or follow-up pulled
+       in ledgers, onAccept work, reconciliation and saves (S1 06.04.1,
+       06.08)
+    C  ordinary work: manifest and handlers (S4 06.02-06.03); external
+       effects: staged operations and reply handlers; Unknown handling
+       remains. The journal would add a determinism obligation (S4-C4)
+
+Independent continuation and coexistence of strategies
+    A  owner steps; awaiting states
+    B  owner steps, N3 queue, N4/N17 requests; ordinary and advanced work
+       coexist on one lane
+    C  the same plus a durable inbox; blocking calls allowed and visible
+       (S4 14.04)
+
+Ordering, synchronization, dynamically introduced dependencies
+    A  joins as predicates plus wake; canonical order for resolution
+    B  FIFO start order of the executor; Map's tail-of-queue preserved;
+       dynamic groups in resolution (S1 09.06)
+    C  FIFO by commit; sender keys and withdrawal; fixpoint resolution in
+       one Job (S4 10.04)
+
+Ownership, visibility, permission, mutation authority
+    A  audience views (U3); authority enforcement missing (U8)
+    B  cooperative under G4 (S2-L17); exclusive public output cooperative
+       (S2-L9)
+    C  namespaces and grants at the API; physical only with isolation
+       (S4 F01, S4-L7)
+
+Semantic acceptance and outcome-dependent participation
+    A  stage reactions with the change; pull by identity
+    B  facts only from committed Jobs (N11); provider effects in failed
+       Jobs produce no facts and observers under-count (S2-L2)
+    C  facts iff committed; failed Jobs park with a summary of performed
+       effects (S4 F02); effects that must follow acceptance are staged
+       operations (S4-C3)
+
+Cancellation scope, failure containment, unrelated work
+    A  per Job cancellation; domain abandonment
+    B  cancellation semantics differ per supplied Pack (S1 X-A5); the
+       Host withdraws tickets; a looping in-process participant stalls its
+       Application (S3 09.04)
+    C  exact withdrawal of messages and timers; operation cancel outcomes;
+       isolation turns a loop into a deadline (S4 13.05)
+
+Continuity, recovery, nondeterminism, uncertain effects
+    A  record nondeterminism; never repeat unknown effects (DS-02)
+    B  achieved by creator ledgers, escrow, recorded draws; Unknown is
+       common (S3 03.02, 04.04, 07.03)
+    C  durable triggers and outbox; output rule; keys where providers
+       offer them; Unknown remains for EC-A/EC-O and legacy providers
+
+Cross-language and cross-process interoperability
+    A  Flow for cross-boundary relations (ALT-5)
+    B  handles and callbacks as mediated objects; OutcomeUnknown from
+       transports (S3 09.02)
+    C  same contracts in and out of process (S4 13.01, with S4-C1/C2);
+       out-of-process root-state participation is speculative (ASM-S4-4)
+
+Application isolation and shared resource arbitration
+    A  n/a beyond off-lane waits
+    B  Host gate, policy module, feed views (S2 11)
+    C  the same plus declared preemption with driver cancellation
+
+Observability, diagnostic evidence, testability
+    A  test candidates per scenario (ORIG 14)
+    B  ledgers, feeds, activation reports; S3 architectural test specs
+    C  parked-trigger summaries, op records, fact gaps, lane-hold
+       diagnostics, describe(); AT4-01..08 (S4 17.06). Nothing executed
+
+Cost and complexity of the claimed guarantees
+    A  low claims, low cost
+    B  guarantees bought with creator code; several remain impossible
+    C  guarantees bought with platform machinery and provider contracts
+       (03.03); persistence and latency costs per Job and output
+
+05.02. How many components must know about a new participant
+------------------------------------------------------------
+
+    new participant       B: what changes                C: what changes
+    --------------------- ------------------------------ -------------------
+    a second statistic    nothing after the first        nothing
+    modifier              battle amendment
+    a quest-like observer the owners must publish facts  nothing if owners
+                          (once); the observer writes    publish; observer
+                          cursor code                    declares a
+                                                         subscription
+    a charge (tax)        trade@2 point and version bump same, if trade
+                          (once)                         declared the point
+    a second game         the assistant's tables (S1) or nothing: activity
+                          nothing with N17               contract + grant
+    a movement rule       sim.world point (once)         same
+    an export consumer    nothing (pagetext want)        nothing (results
+                                                         store)
+    a new user command    the AppPack (S2-F2)            an input-point
+                                                         participant or the
+                                                         AppPack
+    a new provider of     every caller re-reads prose    callers read
+    stronger guarantees                                  describe()
+
+Code written by a newcomer shrank in C mainly by cursor and
+reconciliation code; the NUMBER of components that must know about a
+newcomer is the same in B (after its Stage 2 additions) and C. C's
+gains are in failure handling, not in extensibility.
+
+05.03. Creator-facing comparisons
+---------------------------------
+
+Comparison 1 - an ordinary operation: a merchant quote with a stock check
+
+    A (implied by ORIG 08.03): read stock and price inside a Job; an
+      offer is information with a validity window; nothing else needed.
+    B (S1 06.04 quote):
+        stock = call("inventory.get@1", m["stockOwner"])      # handle N1
+        stacks = [s for s in stock.getItems() if s.item.id == kind]
+        observed = sum(s.quantity for s in stacks)
+        return {"quoteId": newUniqueId(), "observedStock": observed,
+                "validUntil": ctx.clock.now() + m["validity"], ...}
+    C (S4 07.04.2):
+        view = ctx.call("inventory.view@2", m["stockOwner"])
+        avail = view.available(kind)            # stock minus holds
+        lines = charges(ctx, m, buyer, kind, price, qty)   # point
+        q = {"quoteId": ctx.newId(), ..., "used": False}
+    declarations: B requires inventory.get@1 (handle semantics, N1); C
+      requires inventory@2 (EC-R view). Error handling: identical (a
+      failed read raises; "out-of-stock" is a domain answer).
+    verdict: the ordinary path was already fine in A and B. C adds
+      capacity and holds only because the stress cases needed them.
+
+Comparison 2 - an independently introduced extension: city tax
+
+    A: not addressed (no participation contract outside pipelines).
+    B (S2 05.05): rpg.trade amended once to declare "charge" stages and
+      raise trade@1 -> trade@2; tax.city participates; settlement and
+      remittance with Wallet withdraw/deposit; collected but unremitted
+      tax could be in no wallet (S2-L4); refund failure paid undelivered
+      goods (S2-C1, found in S3).
+    C (S4 07.04.2-07.04.4): the same point; settlement is a transfer in
+      the purchase's savepoint; "owed but unpaid" cannot arise in-root.
+    declarations, both: a point declaration in trade; a participation
+      declaration in tax.city; a composition grant; a required-charge
+      policy per merchant.
+    verdict: the EXTENSION mechanism is the same in B and C; the
+      SETTLEMENT is simpler in C because of the transfer operation and the
+      shared transaction (provider and placement changes).
+
+Comparison 3 - a difficult coordination and failure case: uncertain
+payment
+
+    A: pull the outcome of the transaction by identity (U1); effects wait
+      for durability (M20); an unknown effect is never repeated.
+    B (S3 03.02): withdraw from the buyer's shared wallet; the response
+      is lost while another withdrawal happens:
+        try: paid = call("wallet.withdraw@1", owner, total)
+        except OutcomeUnknown:
+            L.obligation("payment-unknown"); stock.add(item, got)
+            return L.close("payment-unknown")
+      plus a person-facing obligation, trade.unsettled@1 and
+      trade.reconciled@1 - and the withdrawal stays unattributable
+      (S3-F1), even with escrow.
+    C in-root: the case does not exist (one commit).
+    C with a remote bank (S4 07.04.7):
+        # Job P1
+        hold = ctx.call("inventory.hold@1", stock, kind, n, until=t)
+        ctx.ops.start("wallet.transfer@2", {...},
+                      key=f"{intent}:pay", reply="rpg.trade.onPaid@2")
+        # Job P2 (reply; after a lost reply the platform queries the key)
+        if m.state == "done":  confirm(hold); deliver(); record("bought")
+        elif m.state == "failed": release(hold); record("insufficient")
+        else: record("payment-unknown")      # only without keys
+    verdict: C resolves the case only with a keyed bank. With the
+      supplied Wallet, C's handling equals B's minus the creator ledger
+      (S4 14.02). This comparison is the clearest evidence that the
+      improvement is a provider property (E1).
+
+
+===============================================================================
+06. INVENTORY OF PROPOSED PLATFORM FACILITIES
+===============================================================================
+
+06.01. From demonstrated cooperation to facilities
+--------------------------------------------------
+
+    cooperation that needed something beyond   facility
+    ordinary code (where demonstrated)
+    ------------------------------------------ ----------------------------
+    independent providers changed atomically   owned state + atomic Jobs
+    with the caller (S4 07.04.3, 07.05)        (F01, F02)
+    follow-up work that must not be lost or    atomic outbox, durable inbox
+    repeated (first aid, next move, encounter, (F02, F05)
+    reminders: S4 07.07, 09.02, 07.06, 08.06)
+    nothing outside depends on revertible      commit log, output rule (F04)
+    state (S3 03.05 a2, S3 09.03)
+    external effects with identity and         operations, effect classes
+    truthful outcomes (S4 07.04.7, 11.06)      (F06)
+    strangers observing accepted outcomes      facts (F07)
+    (quests, skill, curator, statistics)
+    strangers inside a decision (effects, tax, decision points (F08)
+    recipes, prompt review, rules)
+    wall-clock follow-ups with exact cancel    timers (F09)
+    (reminders, planning windows)
+    incremental data between rates (speech,    streams (F10)
+    moderation)
+    one model server, several Applications     broker and feed (F11)
+    release only of approved bytes (prompts,   egress gate (F12)
+    exports)
+    activation, absence, replacement           lifecycle (F13)
+    foreign providers and isolated Packs       adapters (F14)
+    synchronous external effects in a Job      journal (F03) - experimental
+
+06.02. Facility records
+-----------------------
+
+F01 OWNED STATE AND AUTHORITY
+  definition   every value has one owning Pack; its namespace is
+               reachable only by that Pack's code; every call carries the
+               caller's identity; contracts, topics, points, routes and
+               resource classes can require grants from the composition
+  serves       P-1, P-5; S2-L9, S2-L12, S2-L17, S3-F3; S4 07.02, 10.01
+  contract     ctx.state.get/put/delete/scan; ctx.caller; manifest
+               requires/provides; composition grant/isolate
+  provider     platform loader, state API, call mediation; consumers: every
+               Pack; authority: the assembler grants
+  semantics    no ambient foreign reads; a Pack with "isolate: process" is
+               enforced physically
+  guarantees   API-level enforcement for all Packs; physical only isolated
+  depends on   MemoryValueSystem roots; F13 for migration grants
+  excluded     secrecy against in-process code that bypasses the API
+  status       NECESSARY (everything shared-transaction depends on it)
+  relation     CUR-OBS: flat capability namespace, no caller identity, one
+               unpartitioned root (G4, IF-07); CUR-DOC: DA-16 mediation,
+               DD-03 03.06-03.08 (in-process does not erase authority)
+  evidence     DEMO only; open: enforcement cost in Python, isolation
+               latency (07.01 Q-06)
+
+F02 ATOMIC JOBS (trigger, state and outbox in one commit)
+  definition   Pack code runs in Jobs on one lane per Application; a Job's
+               trigger consumption, state changes and outbox (messages,
+               facts, timers, operation starts) commit atomically; failures
+               park the trigger with a summary; savepoints refuse external
+               calls
+  serves       P-1, P-2; A-L3, A-L4, A-L5, N10, N19, S1-C5, S3-L3
+  contract     handlers; ctx.call; ctx.atomic(); onFailed; ctx.work.current
+  provider     platform executor and MemoryValueSystem; consumers: all
+  semantics    FIFO start order by commit; at-least-once code execution;
+               exactly-once state effect per trigger; nothing waits inside
+               a Job
+  guarantees   rollback leaves no internal trace; parked triggers are never
+               retried automatically
+  depends on   F04 (durability of the inbox), F05 (messages)
+  excluded     waiting for people or operations inside a Job; automatic
+               retry; parallel Jobs within an Application
+  status       NECESSARY
+  relation     CUR-OBS: one Job, one transaction, run lane, nested child
+               transactions, executor FIFO before the step (IF-03..IF-05);
+               PROP: durable inbox, outbox, parking, savepoint rule
+  evidence     DEMO; open: lane granularity (Q-05)
+
+F04 COMMIT LOG AND OUTPUT RULE
+  definition   commits are accepted, then durable; an external output is
+               released only after every commit it depends on is durable;
+               degradation is reported and holds outputs with deadlines
+  serves       P-2, P-3; X-R1, S3 03.05 a2, S3 09.03, N23
+  contract     ctx.durability.status(); implicit for every output
+  provider     platform storage; consumers: every Application implicitly
+  semantics    group flush; immediate flush when an output waits; no
+               retroactive durability
+  guarantees   no person or external party observes revertible state
+  depends on   MemoryValueSystem commit; F02
+  excluded     per-Pack durability units; outputs during degradation
+               (unless an Application opts into "unsaved" UI output)
+  status       NECESSARY
+  relation     CUR-OBS: snapshot SaveBundle generations by Host save
+               (IF-09); CUR-DOC: Flow 04.01-04.05, 06.01-06.06 (durable
+               admission before effect; degradation first-class)
+  evidence     DEMO; open: flush latency on desktop storage (Q-02)
+
+F05 MESSAGES, KEYS, WITHDRAWAL, WORK KINDS, REFERENCES
+  definition   durable messages to declared endpoints; sender keys make a
+               pending message unique; withdrawal of an undelivered message
+               with an exact answer; work kinds bound by composition;
+               reference tokens with declared lifetimes
+  serves       P-2, P-6; D-L1, S1 X-A2, S3 03.04, S3 04.05
+  contract     ctx.send; ctx.withdraw; ctx.work.enqueue; tokens
+  provider     platform inbox; Flow across Applications
+  semantics    delivered after commit (internal) or after durability
+               (external); FIFO per sender/receiver; stored for stopped
+               receivers (bounded)
+  guarantees   no callables cross Packs; no reentrancy through messages
+  depends on   F02, F04
+  excluded     total order across Applications; unbounded inboxes
+  status       NECESSARY
+  relation     CUR-DOC: DA-30 callback endpoints (designed), Flow
+               relationship and operation identities (flow.txt 03); the
+               in-Application inbox is new. Overlap with Flow Invocation is
+               OPEN (Q-04)
+  evidence     DEMO
+
+F06 OPERATIONS AND DECLARED EFFECT CLASSES
+  definition   long or external work with an operation id, key, deadline,
+               class and reply endpoint; providers declare EC-R/T/I/A/O,
+               cancellation and key retention; replies are durable
+               triggers; incarnation changes make open operations lost or
+               queried
+  serves       P-3, P-6; S0-F2, S1 06.04.1, S3-F1, S3 08.02
+  contract     ctx.ops.start/status/query/cancel/call; describe()
+  provider     platform operation records; declarations by provider
+               authors
+  semantics    EC-R started after commit; EC-I/A/O after durability;
+               timeout and late results recorded; cancellation outcomes
+               always reported
+  guarantees   only as strong as the provider's declaration; Unknown is
+               never converted into success or failure by the platform
+  depends on   F02 (staging), F04 (release), F05 (replies)
+  excluded     automatic retry of EC-A/EC-O; resume; verification of
+               declarations (S4-B3)
+  status       NECESSARY
+  relation     CUR-DOC: DA-19 jobs and cancellation, PP segment B (off-lane
+               processor calls), Flow 04.06 (retry is not permission to
+               repeat); PROP: effect classes and describe()
+  evidence     DEMO; open: honesty checks (Q-10)
+
+F07 FACTS (accepted outcomes for strangers)
+  definition   owner-declared topics; an entry exists iff the publishing
+               Job committed; the platform keeps one cursor per subscriber
+               and delivers batches as the subscriber's Jobs; gaps are
+               reported
+  serves       P-4; S2-F1, S2 05, S2-C8
+  contract     manifest publishes/subscribes; ctx.facts.publish; handler
+               receives batch.entries and batch.gap
+  provider     platform log inside the commit log
+  semantics    exactly-once processing with respect to the subscriber's
+               state; subscribers never veto or delay publishers
+  guarantees   retention bounded; truncation reported
+  depends on   F02, F04, F01 (audiences)
+  excluded     history before a publisher began publishing; replay beyond
+               retention
+  status       NECESSARY wherever strangers observe
+  relation     CUR-DOC: Flow Subscriptions and Emits (listener obligations
+               independent, flow.txt 03.07); ORIG U5 (address-level feed)
+               replaced by domain topics. Overlap with Flow is OPEN (Q-04)
+  evidence     DEMO
+
+F08 DECISION POINTS
+  definition   an owner declares stages of its decision with input
+               projection, response vocabulary, combination rule, failure
+               policy, mutability and deadline; admitted participants are
+               invoked inside the owner's Job
+  serves       P-4; S2-L1, S2 04-06, 09
+  contract     declares point; participates; ctx.points.invoke
+  provider     platform registry and invocation; owner owns policy
+  semantics    deterministic order; namespace-limited writes; absence of a
+               required participant refuses
+  guarantees   participants never write the owner's state
+  depends on   F01, F02
+  excluded     participation the owner did not declare (S4 14.03)
+  status       NECESSARY for extensible owners; ordinary owners omit it
+  relation     CUR-DOC: DA-30 hook registry (designed), PP stage
+               participants; PROP: failure policies, read-only enforcement,
+               deadlines
+  evidence     DEMO across seven extensions (S2); open: asynchronous
+               variants for remote participants (Q-08)
+
+F09 TIMERS (wall clock)
+  definition   durable timers owned by the setting Pack; firing moves the
+               timer into the inbox atomically; cancel answers cancelled,
+               withdrawn, delivered or unknown; late firing reported
+  serves       P-2, P-6; S1-C7, S3 04.05, S3-L9
+  contract     ctx.timers.set/cancel
+  provider     platform timer table and inbox
+  depends on   F02, F05
+  excluded     simulated time; clock-jump semantics undefined (Q-11)
+  status       CONDITIONAL (Applications with wall-clock follow-ups)
+  relation     CUR-OBS: executor "at" directive; supplied Time alarms
+               retired
+  evidence     DEMO
+
+F10 STREAMS
+  definition   bounded per-operation chunk buffers; owner-named consumers;
+               per-consumer policy lossless, gap or latest; coalesced wakes
+  serves       P-6; S2-L8, S3 04.06, S3 09.01
+  contract     ops.start(..., stream=...); ctx.streams.read
+  provider     platform (or a first-party library; placement OPEN, 06.04)
+  excluded     durability; producer backpressure unless declared
+  status       CONDITIONAL (incremental work only)
+  relation     PROP; S2 N13
+  evidence     DEMO
+
+F11 HOST BROKER AND EXECUTION FEED
+  definition   Host-owned admission of operations on shared resources by
+               class within grants; release on return; preemption only of
+               declared-preemptible operations with driver cancellation;
+               execution feed with audience views
+  serves       P-7; Task F, S3 08.01-08.02
+  contract     cls= on operations; grants; feed subscriptions
+  provider     Host; policy module by the operator
+  excluded     resume; preemption without driver support
+  status       CONDITIONAL (shared resources)
+  relation     CUR-DOC: shared capabilities with resource authority
+               (architecture.txt 02.03); PROP otherwise
+  evidence     DEMO
+
+F12 EGRESS GATE
+  definition   on policed routes, an operation is released only with an
+               approval {opKey, argsDigest, route} from a granted approver
+  serves       P-5; S2 06.04, 10.05; S3 04.03, 07.03
+  contract     ctx.egress.approve; route= on operations
+  provider     platform at release; approvers are domain Packs
+  excluded     meaning of content
+  status       CONDITIONAL (Applications with egress policies)
+  relation     PROP; generalizes S2 N14
+  evidence     DEMO
+
+F13 LIFECYCLE
+  definition   activation with contract resolution and required
+               participants; declared degraded compositions;
+               reconfiguration boundary; live detach of observers;
+               replacement with declared compatibility and migration grants
+  serves       P-4, P-5; S3 08.03
+  provider     platform loader; assembler decisions
+  excluded     live replacement of state providers
+  status       NECESSARY in some form
+  relation     CUR-DOC: DA-20 Application lifecycle
+  evidence     DEMO; open: migration semantics (Q-07)
+
+F14 ADAPTERS AND PROCESS BOUNDARIES
+  definition   same Pack-facing contracts across languages and processes;
+               native callbacks become replies, objects become references,
+               restarts become incarnation changes; root-state Packs out of
+               process join transactions through a state protocol
+  serves       cross-language; S3 09.02, S4 13.01
+  excluded     adding idempotency, positions or containment a native API
+               lacks
+  status       NECESSARY for foreign providers; root-state protocol
+               EXPERIMENTAL (ASM-S4-4)
+  relation     CUR-DOC: DD-03, DA-23 adapters
+  evidence     DEMO with corrections S4-C1, S4-C2
+
+F03 JOB JOURNAL (experimental)
+  definition   per Job attempt, records platform nondeterminism and the
+               results of external calls; on reprocessing returns recorded
+               results, re-issues keyed calls, returns Unknown for pending
+               at-most-once calls, stops on divergence
+  serves       ONLY synchronous external calls inside a Job (S4-C4)
+  costs        determinism obligation; divergence parks work; hazards
+               (hash-seeded iteration, OS time, threads)
+  must not be  a way to perform effects that must follow acceptance
+  used as      (S4-C3)
+  status       EXPERIMENTAL; omit unless an investigation shows that
+               staged-only effects are too costly for creators (Q-01)
+  relation     CUR-DOC: Flow 04.04-04.05 (durable admission before an
+               effectful callback; uncertain outcome not rerun)
+  evidence     DEMO, internally inconsistent in S4 (S4-C1..C4)
+
+06.03. Vocabulary and overlaps with existing Tertalis terms
+-----------------------------------------------------------
+
+    this lineage           closest existing term     overlap / difference
+    ---------------------- ------------------------- ----------------------
+    Job                    Job (executor), Orches-   same unit; adds inbox,
+                           trationUnit               outbox, parking
+    commit accepted /      root commit / SaveBundle  same facts; durable per
+    durable                generation                commit is new
+    message, reply         Flow Message, callback    in-Application
+                           endpoint (DA-30)          realization; relation
+                                                     to Flow OPEN
+    operation              Flow Invocation, DA-19    similar identity and
+                           job handle, PP segment B  outcome semantics;
+                                                     effect classes new
+    fact, subscription     Flow Emit / Subscription  similar delivery
+                                                     obligations; cursor
+                                                     kept by platform;
+                                                     facts are domain
+                                                     values, not
+                                                     communication occurr-
+                                                     ences (ORIG U5 note)
+    decision point         hook registry (DA-30),    adds failure policy,
+                           PP stage participants     mutability, deadlines
+    output rule            Flow durability before    applies the same rule
+                           effects                   to every output
+    feed                   tracing                   feed is execution
+                                                     evidence for granted
+                                                     consumers, not
+                                                     authority; tracing
+                                                     remains the evidence
+                                                     record
+    namespace              (none; G4)                new
+    effect class           (none)                    new
+
+No novelty is claimed for durability-before-effect, operation identity or
+listener independence: Flow's design already states them (flow.txt 03-06).
+The contribution is applying them uniformly inside one Application,
+between Packs, and making them visible in creator-facing contracts.
+
+06.04. Placement criterion
+--------------------------
+
+A facility belongs in the platform only if at least one holds:
+
+    (a) it must be atomic with the commit, the inbox or durability, so
+        that code outside the platform cannot build it correctly (F02,
+        F04, F05, F07, F09);
+    (b) it enforces identity or authority between independent authors
+        (F01, F08's write limits, F12);
+    (c) it arbitrates resources across Applications (F11);
+    (d) it defines the boundary contract itself (F06 declarations, F13,
+        F14).
+
+Applied:
+
+    item                         placement             reason
+    ---------------------------- --------------------- --------------------
+    F01 F02 F04 F05 F06 F07 F09  platform              (a)/(b)/(d)
+    F08 registry and enforcement platform; policies    (b); policies are
+                                 by owners             domain
+    F10 streams                  platform or library   only buffering and
+                                 (OPEN)                wakes; can be built
+                                                       on messages if wake
+                                                       coalescing is cheap
+    F11, F12                     Host                  (c), (b)
+    holds@1                      provider contract     only the provider can
+                                                       bind all its users
+    results store                first-party library   ordinary state and
+                                                       operations; no
+                                                       platform atomicity
+    activity contract,           domain contracts      meaning and policy are
+    sim contracts, prompt point                        the owners'
+    release gate                 domain Pack pattern   censorship is policy
+    encounter authority,         domain rules          meaning
+    missing-actor policy
+
+Not every shared dependency is a shared authority: games share the
+activity CONTRACT but the assistant keeps the scheduling AUTHORITY; tax
+shares the trade POINT but trade keeps the decision.
+
+06.05. Smallest coherent sets per kind of creator
+-------------------------------------------------
+
+    creator                 needs                    can omit
+    ----------------------- ------------------------ ------------------------
+    tool author (Dice,      manifest; F02 handlers   everything else
+    Weather)
+    state owner (Inventory) F01, F02; F07 if it      F06 (unless remote
+                            wants observers          callers), F08-F12
+    external provider       F06 declarations, F14    F07, F08
+    (Notification, LLM)     adapter
+    consumer of external    F02, F04, F06            F03, F08
+    effects (Export)
+    extension author        F07 or F08 (+ F01        F06 unless it performs
+                            grants)                  effects
+    coordinator (battle,    F02, F05, F06, F07/F08,  F10-F12 unless needed
+    world, assistant)       F09
+    assembler               F01 grants, F13          -
+    Host operator           F11, F12                 -
+
+Dependencies that cannot be broken without losing guarantees: F06
+requires F04 (otherwise an operation can escape before its decision is
+durable) and F02 (staging); F07 requires F02 (publication iff commit) and
+F04 (log); F09 requires the F02 inbox (atomic firing); F12 requires F06
+(it acts at release); F08's write limits require F01.
+
+Ordinary work coexists with advanced work on the same lane: a Dice call,
+an atomic purchase, a staged notification and a fact delivery are all
+Jobs; nothing in the platform needs to know which style a Pack uses
+(S4 14.04).
+
+06.06. Responsibilities deliberately outside the platform
+---------------------------------------------------------
+
+    responsibility                         accountable owner
+    -------------------------------------- --------------------------------
+    scheduling among an owner's requests   the owner (assistant classes,
+                                           battle turns, world phases)
+    what is a duplicate, stale, obsolete   the owner (encounter authority,
+                                           basis and session checks)
+    missing-actor policy, when to proceed  sim.world; the GM decides when
+    partial purchase and charge policy     rpg.trade; tax rules by tax.city
+    completeness of derived results        each consumer
+    censorship mode, approval cadence      the release gate (Application)
+    visibility and projections             the owner of ground truth
+    compensation, reconciliation,          the owner; people for Unknown
+    obligations for people                 obligations
+    reservations                           providers offering holds@1
+    reuse across revisions                 the results store's policy and
+                                           each consumer
+    whether a late reminder or answer is   the owner of the reminder or
+    still useful                           question
+    authorizing a resend that may          a person, through the owner's
+    duplicate a delivery                   contract (export.resend)
+    contract publication and versioning    the contract's author or a
+                                           first-party contracts Pack
+                                           (OPEN, Q-12)
+
+
+===============================================================================
+07. REMAINING INVESTIGATIONS AND ARCHITECTURAL TESTS
+===============================================================================
+
+07.01. Open architectural questions
+-----------------------------------
+
+Q-01 Staged-only external effects, or synchronous effects with a journal?
+     unknown    whether creators can write all needed cooperation with
+                external effects ONLY as staged operations (results as
+                reply triggers), and whether any real case needs a
+                synchronous external effect inside a deciding Job
+     why        S4-C3, S4-C4: the journal was barely needed and once misused
+     answers    (a) staged-only; (b) journal for synchronous calls whose
+                effect may precede acceptance; (c) opt-in per Pack
+     depends    F03; determinism obligations; retry semantics of parked
+                triggers; size of creator state machines
+     evidence   rewrite the S4 demonstrations staged-only; list every
+                place a reply handler or extra state was needed; find a
+                case that is wrong or unreasonable without synchronous
+                effects
+     undecided  whether the platform promises replay of recorded results
+
+Q-02 Latency of durable-before-output
+     unknown    flush cost on local desktop storage, under group commit,
+                for speech segments and UI updates
+     why        F04 is on every output path (E4)
+     answers    flush per output burst; exempt local display; per-sink
+                policy chosen by the Application
+     depends    F04, F10, the release gate, UI responsiveness
+     evidence   a prototype commit log over MemoryValueSystem measured on
+                the platforms Tertalis targets
+     undecided  any exemption from the output rule
+
+Q-03 How much provider state can live in an Application root?
+     unknown    whether real providers (AI Buddy memory and experiences,
+                game economies, world maps, documents) are per-Application
+                or shared services
+     why        C's main Task A and D gains require co-location (E1)
+     answers    mostly in-root (C holds); mostly services (C behaves like B
+                with better contracts); mixed (both paths documented)
+     depends    EC-T scope, lane contention (Q-05), the value of F02's
+                atomicity
+     evidence   survey existing and planned Applications; write the
+                shared-bank and shared-world variants completely
+     undecided  whether "keep your state in the root" is recommended to
+                provider authors
+
+Q-04 Relation to Flow
+     unknown    whether messages, operations and facts (F05-F07) are the
+                in-Application realization of Flow Invocations, Emits and
+                Subscriptions, or a separate layer
+     why        flow.txt already defines identities, durability before
+                effects and listener independence; duplicating them is a
+                risk (E3)
+     answers    one model with in-Application and cross-Application
+                transports; two layers with a bridge; facts as domain values
+                and Flow as communication only (ORIG U5 note)
+     depends    F05-F07, F11, cross-language adapters (F14)
+     evidence   map each F05-F07 guarantee to flow.txt rules; find
+                contradictions
+     undecided  naming and ownership of these facilities
+
+Q-05 Lane granularity
+     unknown    whether one lane per Application suffices once many
+                providers share a root
+     why        co-location concentrates work on one lane (E6)
+     answers    one lane; owner-scoped lanes with conflict detection
+                (MemoryValueSystem already detects read conflicts,
+                ORIG IF-02); per-Pack actors
+     depends    EC-T semantics, ordering guarantees (FIFO by commit)
+     evidence   workload of the game and assistant Applications with
+                measured lane holds
+     undecided  any promise of parallel Jobs
+
+Q-06 Enforcing namespaces and caller identity in process
+     unknown    the cost and reliability of API-level enforcement in the
+                current Python capability runtime; isolation latency
+     why        hidden information and read-only participation (P-5)
+     answers    API-level only; subinterpreters; processes per Pack
+     depends    F01, F08 write limits, F12 approver roles
+     evidence   prototype caller identity on capability calls (G4)
+     undecided  which Packs must be isolated by default
+
+Q-07 Replacement and migration of state providers
+     unknown    how a replacing Pack obtains its predecessor's state and
+                outstanding holds; who grants migration views
+     why        S4 13.03
+     evidence   a wallet replacement with open holds
+     undecided  whether live replacement is ever supported
+
+Q-08 Decision points with remote participants
+     unknown    synchronous with a deadline (lane held) or asynchronous
+                (owner continues in a later Job)
+     why        isolated or out-of-process participants (S4 F08, 13.05)
+     evidence   prompt review by an isolated confidential Pack under load
+     undecided  point semantics for remote participants
+
+Q-09 Durability of Host commands
+     unknown    when the Host may acknowledge a user command (S4-C5)
+     evidence   UI flows where a lost acknowledged command is harmful
+
+Q-10 Honesty of effect-class declarations
+     unknown    whether EC-T or EC-I declarations can be checked
+     why        S4-B3, E7
+     evidence   test harnesses that observe a provider's writes and replays
+
+Q-11 Timers and wall-clock jumps
+     unknown    semantics after clock changes and long downtime
+     evidence   reminders across a clock change
+
+Q-12 Publication and versioning of shared domain contracts
+     unknown    who publishes holds@1, the activity contract, actor and
+                prompt contracts; how versions coexist
+     why        S1 Q4, S2 Q17; every extension depends on them
+
+Q-13 SC-02 "shown" semantics, SC-04 contributed candidates, SC-05
+     negotiation (04.07)
+     unknown    whether the facilities suffice for these unexercised needs
+     evidence   demonstrations of each with C's facilities
+
+Q-14 Retention and inbox bounds
+     unknown    defaults for fact retention, inbox per sender, journal
+                retention (if F03 stays), operation records
+     evidence   long-running Applications with paused subscribers
+
+07.02. Competing choices that must not be collapsed prematurely
+---------------------------------------------------------------
+
+    choice                         keep open because
+    ------------------------------ ----------------------------------------
+    staged-only vs journal (Q-01)  the demonstrations favor staged-only;
+                                   real creator experience may not
+    co-located providers vs        the answer decides whether C's main
+    services (Q-03)                gains apply; investigate TOGETHER with
+                                   Q-05 (lane) and Q-01 (more services ->
+                                   more staged operations)
+    one lane vs owner lanes (Q-05) depends on Q-03
+    facts as platform vs Flow      depends on Q-04
+    (Q-04)
+    synchronous vs asynchronous    independent of the others
+    points (Q-08)
+    holds in providers vs a        rejected for now (only providers can
+    reservation service            bind all users); would change if
+                                   reservations had to span providers
+    log-first domain state (ORIG   rejected as a model for creator burden;
+    ALT-4)                         may return for audit-heavy simulations
+    actors per Pack (S4 ALT-C)     rejected for atomic exchange; may return
+                                   if in-process enforcement proves
+                                   impossible (Q-06) and isolation makes
+                                   Packs actor-like anyway
+    workflow engine (S4 ALT-B)     rejected; may return if staged-only
+                                   effects produce unmanageable reply
+                                   state machines (Q-01)
+    outcome registry (ORIG U1)     found unnecessary in-Application; may
+                                   return for cross-Application callers
+                                   that need "did my request commit"
+                                   beyond replies (Q-04)
+
+Independent questions: Q-02, Q-06, Q-08, Q-09, Q-10, Q-11. Coupled:
+Q-01 with Q-03; Q-03 with Q-05; Q-04 with F05-F07 placement and Q-14.
+
+07.03. Prioritized investigation candidates
+-------------------------------------------
+
+    rank  candidate                        kind          why first
+    ----- -------------------------------- ------------- -------------------
+    1     commit log and output rule over  fundamental   every guarantee of
+          MemoryValueSystem, with atomic                 C depends on it;
+          inbox and outbox; latency                      wrong choice is
+          (Q-02)                                         costly
+    2     relation of F05-F07 to Flow      fundamental   avoids duplicating
+          (Q-04)                                         a designed
+                                                         subsystem
+    3     co-location survey and the       fundamental   decides whether C's
+          shared-provider variants (Q-03,                main gains are real
+          with Q-05)                                     for Tertalis
+    4     staged-only rewrite of the S4    fundamental,  cheap; may remove a
+          demonstrations (Q-01)            cheap         facility
+    5     caller identity and namespace    fundamental   authority claims
+          enforcement in the capability                  rest on it
+          runtime (Q-06)
+    6     the unexercised SC needs:        domain        the first
+          "shown", negotiation,            exercise      exploration's needs
+          contributed candidates (Q-13)                  are not yet met
+    7     points with remote participants  refinement    after Q-06
+          (Q-08)
+    8     contract publication and         refinement /  needed before many
+          versioning (Q-12)                governance    authors
+    9     retention and bounds (Q-14),     refinement    after 1
+          timers and clocks (Q-11), Host
+          commands (Q-09)
+    10    effect-class verification        refinement    after 1 and 4
+          tooling (Q-10)
+    11    driver cancellation for          provider-     outside platform
+          preemption; TTS positions        dependent     control
+
+No estimates are given; ranks reflect importance, uncertainty,
+dependencies and the cost of a wrong choice.
+
+07.04. Prospective Architectural Tests
+--------------------------------------
+
+Specifications only; nothing was executed. Each states a guarantee or a
+limitation, not a data structure. Earlier tests are referenced where
+they are kept.
+
+AT5-01 Extension through a declared point (modular extension)
+  initial      a battle Pack declaring a statistic point; no participants
+  contracts    stats point (fail-open, read-only)
+  operations   install a modifier Pack at a reconfiguration boundary; run a
+               battle; remove the Pack; run again
+  evidence     effective values and their explanations
+  required     the battle Pack is unchanged; with the participant,
+               effective values include it; after removal, base values
+  forbidden    the participant writing battle state; a battle refused
+               because the optional participant is absent
+  uncertainty  none
+
+AT5-02 Ordinary work without advanced facilities
+  initial      a Pack with handlers only (no facts, points, operations) on
+               the same lane as a coordinator using all facilities
+  operations   interleaved triggers
+  required     the ordinary Pack's Jobs commit atomically and in FIFO
+               order; it needs no declarations beyond its manifest
+  forbidden    any facility required of the ordinary Pack; its work
+               blocked by the coordinator's waiting operations
+
+AT5-03 Authority boundary
+  initial      an observer granted a subscription only; a read-only point
+               participant
+  interference the observer calls a granted-only mutation; the participant
+               writes during a read-only stage; the same with the
+               participant isolated in a process
+  required     refused with a reported reason in all cases; with
+               isolation, also when the participant bypasses the API
+  permitted    in process, bypass of the API is not detected (reported as
+               a limitation, S3-F3)
+
+AT5-04 Independent progression
+  initial      the world paused awaiting a person; a document Application
+               extracting; the assistant answering (S3 AT-03, S4 AT4-07)
+  interference no answer for hours; a restart of the world's Application
+  required     the other Applications progress; after restart the
+               question is still pending or re-asked with a new key
+  forbidden    simulated time advancing without a decision; other
+               Applications waiting for the world
+
+AT5-05 Uncertain effect, automatic recovery forbidden
+  initial      a provider without keys (supplied Wallet, an EC-O sink)
+  interference the provider performs the effect; the reply is lost; crash
+  required     the outcome is Unknown with evidence; an obligation for a
+               person
+  forbidden    a second call by the platform or by replay (S3 AT-02,
+               S4 AT4-01)
+
+AT5-06 Effect after acceptance
+  initial      a deciding Job stages a remote save (EC-I) and then fails
+               or is vetoed before commit
+  required     no save is released
+  forbidden    the save existing while the decision was discarded
+  note         distinguishes staged operations from synchronous calls
+               (S4-C3)
+
+AT5-07 Durable before output
+  initial      a Job commits state S and stages a display of S (S4
+               AT4-02)
+  interference flush fails, then crash
+  forbidden    the display of S at any time
+  required     after restart, S absent and nothing displayed
+
+AT5-08 Atomic exchange among independent in-root owners
+  initial      stock, bag and wallets in the root; buyer funds short by
+               one charge line
+  required     nothing taken, nothing paid, no fact (contrast A-R1)
+  forbidden    partial money or goods movement
+
+AT5-09 Exchange with an external owner
+  initial      money in another Application; variant with keys; variant
+               without (supplied Wallet)
+  interference the transfer happens; the reply is lost; another transfer
+               of the same amount happens
+  required     keyed: resolved by query, goods delivered once; unkeyed:
+               "payment-unknown", stock hold released or kept per
+               domain policy, obligation recorded
+  forbidden    attributing the other transfer to this trade (S3-F1)
+
+AT5-10 Exactly-once observation
+  initial      publisher commits facts 1..10; subscriber counts them
+  interference crash inside the subscriber's batch Job (S4 AT4-05)
+  required     count 10
+  forbidden    9 or 11; the publisher delayed by the subscriber
+
+AT5-11 Exact cancellation of a wall-clock follow-up
+  initial      a timer due at t (S4 AT4-03)
+  interference cancel racing the firing; crash between firing and
+               processing
+  required     exactly one of: no run (cancelled or withdrawn) or one run
+               (delivered), and the answer says which
+
+AT5-12 Deferred encounter staleness and duplicates
+  initial      two units together; two independent requests for the pair
+               (S3 AT-08)
+  interference the units move apart before the first request runs; in a
+               variant they stay together
+  required     apart: "dissolved"; together: one battle, the second
+               request "duplicate"
+  forbidden    a battle for units no longer together; two battles from
+               two requests of one encounter
+
+AT5-13 Replacement of a state provider
+  initial      wallet provider A with balances and open holds
+  operations   replace with provider B (same contract) with and without a
+               migration grant
+  required     with the grant: balances and holds preserved, callers'
+               grants unchanged; without: B starts empty and the
+               activation report says so
+  forbidden    silent loss of holds; callers losing access
+
+AT5-14 Streaming censorship (S3 AT-04)
+  initial      family mode; part of a response approved and playing
+  interference an NSFW verdict for a longer prefix; a later safe verdict;
+               a restart
+  required     scoped abort; withheld display; later verdicts cannot
+               reopen; private record with intended, approved, released
+               and played-with-precision values
+  forbidden    any speech or display of the response after the verdict;
+               another response affected
+
+AT5-15 Replay divergence (only if F03 is adopted; S4 AT4-08)
+  initial      a Job made two keyed calls; the code changes the second
+  interference crash after the first; restart with the new code
+  required     "replay-diverged"; trigger parked
+  forbidden    the second call under the old key with new arguments
+
+
+===============================================================================
+08. FINAL RECOMMENDATION
+===============================================================================
+
+Preferred position. For independently authored Packs, Tertalis should
+make each Application a set of owners of private state whose code runs in
+small atomic Jobs; everything a Job wants to happen later or elsewhere is
+written into the same commit; nothing leaves the Application before the
+state it depends on is durable; external effects are staged operations
+with keys and declared effect classes, whose outcomes - including Unknown
+- return as triggers; strangers participate only through decision points
+the owner declares or facts the owner publishes; scheduling, meaning and
+policy stay with domain owners; shared resources are arbitrated by the
+Host. (F01, F02, F04-F08 necessary; F09-F14 conditional; F03 experimental.)
+
+Reasons. Across four stages the same seven creator problems recurred
+(02.01). The constrained design solved most of them with creator code
+that every Pack had to repeat (ledgers, cursors, reconciliation, durable
+pipelines) and still could not solve atomic exchange, durable
+relationships or truthful provider restarts (S3 10). The preferred
+facilities remove that repetition where it is platform-shaped (atomicity
+with the commit, the inbox and durability) and leave meaning to domains,
+as the original proposal intended.
+
+Strongest competing alternative. Inside this lineage: the same design
+WITHOUT the journal - external effects only as staged operations (S4 ALT-E
+strict, 07.01 Q-01). It is simpler, avoids the determinism burden, and
+covered every demonstration once S4-C3 is applied. Outside it: a
+platform-light position (ORIG ALT-6 layer 1 plus Flow, with ledgers and
+cursors as first-party libraries) - smaller platform risk, more creator
+code, guarantees by convention; B is the evidence of its cost.
+
+What should not be generalized: a platform scheduler or workflow engine;
+one participation mechanism for observation, contribution, validation and
+settlement; holds or reservations as a platform service; the release gate
+or censorship as platform features; "every provider in the root" as a
+rule; keyed randomness as a requirement; the journal before Q-01 is
+answered.
+
+Most important question before a binding decision: can atomic Jobs with a
+durable inbox and outbox, and a per-commit durability boundary with the
+output rule, be realized on the MemoryValueSystem with acceptable
+latency - and are they the in-Application form of Flow or a separate
+layer (Q-02, Q-04)? Almost every guarantee of the preferred design rests
+on that answer.
+
+Basis and scope of confidence. Moderate confidence in the problems
+(P-1..P-7) and in the direction (atomic outbox, durable-before-output,
+declared effects, declared participation), because they were reached from
+three different directions - the original scenarios, the constrained
+implementation and the stress cases - and survived self-review. Low
+confidence in specific interfaces and in the journal. No confidence can
+be claimed about performance, implementability or correctness: nothing
+was executed, the mechanisms were tested only by their author's
+pseudocode, and several of C's gains depend on provider contracts and on
+co-location that real Applications may not have (E1, Q-03).
+
+
+===============================================================================
+09. SUBMISSION RECORD AND HANDOFF
+===============================================================================
+
+09.01. Material used
+--------------------
+
+    - Repository Tertalis/Tertalis, integration,
+      34e9db8e94d1aa08ce49e6687ba679c5214bd2c0.
+    - The scenario catalog and this lineage's original analysis (ORIG).
+    - This lineage's submissions: 01-core-implementation.txt (c3eab5b),
+      02-extension-implementation.txt (75bd439), 03-stress-analysis.txt
+      (725a4dc), 04-preferred-design.txt (9f63686); all unchanged.
+    - Assignment documents 00-06; design/index.txt, design/architecture.txt,
+      design/area/flow.txt as current design context.
+
+09.02. Consequential assumptions
+--------------------------------
+
+    - Those of S4 17.01 (ASM-S4-1..7), especially ASM-S4-1 (providers
+      can keep state in the root) and ASM-S4-2 (a commit log with
+      millisecond flushes).
+    - Current-implementation statements rely on the first exploration's
+      reading of the code (ORIG 03.01-03.02); they were not re-verified.
+    - No assumption from the conversation is relied on that is not
+      written here or in the cited files.
+
+09.03. Known incomplete areas
+-----------------------------
+
+    - Corrections S4-C1..C5 are stated, not worked into a revised
+      design; the journal's fate (Q-01) is open.
+    - SC-02 "shown", SC-04 contributed candidates and SC-05 negotiation
+      were not demonstrated (04.07).
+    - Cross-Application relationships were sketched (bank variant, Task F)
+      but not developed; the relation to Flow is open (Q-04).
+    - No code was executed and no test was run in any stage.
+
+09.04. Tracing a finding to its source
+--------------------------------------
+
+    finding                               sources
+    ------------------------------------- ---------------------------------
+    atomic exchange impossible with the   S1 06.04 (A-R1); S3 03.02
+    supplied providers                    (S3-F1); S4 07.04, 15.02
+    observers need platform delivery      S2 02.03 (S2-F1), 03.01; S4 F07
+    callbacks cannot be the outcome path  S1 04.03 (S0-F2, B-R1); S4 F05
+    durability before output              S1 04.05 (X-R1); S3 03.05,
+                                          09.03 (N23); S4 F04
+    declared participation works          S2 03.02, 04-09, 12; S4 F08
+    the journal is not needed for the     this file 01.03 (S4-C3, S4-C4);
+    demonstrations                        S4 07.04.7, 08.04, 08.08, 11.06
+    extension depends on owner foresight  S2-L1; S4 14.03
+    improvements from provider changes    S4 06.09, 15.08; this file E1
+
+09.05. Status summary
+---------------------
+
+    A   validated in its rules (staging, pull, revalidation, durability
+        facts, audience views, recorded nondeterminism, no engine);
+        challenged in its assumptions about outcome records and callbacks,
+        keyed randomness and owner routing
+    B   demonstrated all six task families with fixed contracts at high
+        creator cost; several guarantees INCOMPAT with supplied contracts
+    C   demonstrated all six task families in pseudocode with redesigned
+        provider contracts; necessary core F01, F02, F04-F08; journal
+        experimental; main gains conditional on co-location and provider
+        cooperation; no implementation or test evidence
+
+
+===============================================================================
+END OF MODULARITY EXPLORATION #2 - STAGE 5 - Opus55NewExtra
+===============================================================================
