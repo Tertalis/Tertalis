@@ -4339,3 +4339,516 @@ access. Same principles as S2 09/S3 07; redesign mostly
 formalizes reusable lease/evidence contracts, not new
 driver abilities.
 
+===============================================================================
+11. CROSS-CUTTING COOPERATION, LIFECYCLE AND COMPATIBILITY
+===============================================================================
+
+11.01. Same interaction semantics across language boundaries
+-------------------------------------------------------------
+The purpose of language independence is not to make all
+providers behave like Python objects. Public contract,
+authority, identity and actual evidence should be invariant
+where the selected profile can be realized. Transport and
+execution realization may have different failure modes.
+Three examples exercise the proposed substrate.
+
+A. Audio SpeechSession in-process:
+    Audio owner opens S9 with exact response R1, lease L,
+    provider epoch P1. Native object H private to provider.
+    Adapter publishes proxy with logical session ID and
+    run-scoped control token, allowed members append/abort/
+    finish/observe; caller cannot access H or arbitrary
+    fields. Gate grant only actual approved token admission.
+    Gate calls S9.observe(endpoint("speechTerminal",R1,S9)).
+    Provider may call callback before observe returns.
+
+    def nativeMember(ctx,token,member,args):
+        e=lookupLiveToken(token)
+        require e.providerEpoch==currentEpoch
+        require grantForMember(ctx.caller,e.scope,member)
+        if member=="observe":
+            reg=reserveAndBindEndpoint(ctx,args.endpoint,
+                                       schema=SpeechEvidence)
+            e.native.observe(nativeTrampoline(reg))
+            return RegistrationReceipt(reg.id)
+        return adapt(e.native.invoke(member,validatedArgs(args)))
+
+    def nativeTrampoline(reg):
+        def callback(evidence):
+            # validate/copy; no retained ctx or private H
+            offerBoundedIngress(reg,evidence)
+            return
+        return callback
+
+Terminal ingress reserve one slot per exact session,
+coalesce verified duplicate same reason, contradiction
+attention. Handler is fresh invocation, not inline
+mutation under provider lock. If callback requests new
+inference, command accepts owner state and defers new
+model request (03.03); no waiting for it under registration
+lock. If callback on alarm requests cancellation of
+another owner activity, sends scoped cancel command,
+not direct cross-owner mutation. Callback may fail after
+effect (e.g. legacy experience record); effect remains
+known/unknown per receipt, not rolled back with handler.
+Native object address never durable reference. New Run
+query logical session if actual retained status profile,
+fresh token only if provider author supports authorized
+control rebind; otherwise cleanup authority only. This
+is a new explicit stronger profile for chosen Audio,
+not portable raw handle. Native in-process trust still
+required; accidental misuse through exposed interfaces
+denied, no hard sandbox guarantee.
+
+B. The same Audio control across a process/language boundary.
+Use a provider worker in another language (illustrative C#,
+not claim current Tertalis adapter), transport authenticates
+peer and actual scope, marshalling explicit nominal schemas.
+    MemberRequest {
+       logicalOperationId,physicalAttemptId,transportMessageId,
+       providerBinding,providerEpoch,appInstance,runEpoch,
+       sessionId,controlToken,member,exactCanonicalArgsDigest,
+       args,scope,protocolVersion
+    }
+    CallbackMessage {
+       registrationId,generation,sourceEpoch,eventIdentity,
+       sequence,typedEvidence
+    }
+Provider wrapper resolves actual private SpeechSession
+by token, checks caller/epoch/member/scope. No pointer
+or closure serialization. Callback invocation is message
+to registered endpoint, transport receipt != handler
+accepted outcome. Callback on actual terminal can be
+re-observed through retained provider status if profile,
+not arbitrary historical callback replay. ASR default
+transient gaps. Token grant not identity alone.
+
+Example append range:
+    Gate token T1 binds R1/epoch7/audio/range0..14/digest.
+    send M1 append(T1,text), provider admits range under
+    actual fence, records IngressReceipt(T1).
+    response lost; caller retries communication SAME T1.
+    provider live dedup table/cache returns exact receipt,
+    not second append. If provider table lost after actual
+    playback enqueue, old epoch revoked; cannot query
+    exact receipt -> admission/playback unknown. No blind
+    repeat, close old session or reconcile.
+If provider promises durable ingress receipt but uses
+separate physical hardware queue, receipt alone doesn't
+prove exactly-once played audio. It can atomically record
+logical append acceptance and its own queue intent, then
+hardware effect remains independently observed/unknown.
+No universal atomic audio+store. Chosen audio output
+profile never resumes suppressed/possibly played audio
+on restart. Strong local gate cutoff requires actual
+shared sink admission or remote fence checking current
+epoch at entry. If remote sink only caches old permit,
+cannot promise no post-latch display/append. Refuse
+strong profile, or use explicit weaker dispatch cutoff
+if domain accepts. For family mode chosen strong
+local admission/remote synchronized enforcement, not
+best-effort remote messages. Abort travel delay and
+hardware frames already released remain limits.
+
+    wrapper.receive(msg):
+        require authenticatedPeerAndLiveToken(msg)
+        key=(msg.providerEpoch,msg.physicalAttemptId)
+        if exactRetainedResponse(key,msg.digest):
+            return cachedResponse(key)
+        if sameAttemptPending(key): return Pending
+        if keyExpiredOrEpochOld: return UnknownOrRejected
+        reserveAttemptBeforeActualMemberEntry(key,msg.digest)
+        z=invokeActualMember(msg)
+        cacheExactObservedResponse(key,z)
+        return z
+
+This cache provides same live-attempt response retrieval,
+not atomic opaque effect+receipt across crash. For append,
+actual provider logical idempotent queue admission if
+declared, stronger than cache; hardware independent.
+Provider restart uses new epoch, never reuse lost table
+under same identity. Old attempt must not be interpreted
+as new command; expired retry horizon rejected. Late exact
+terminal observations can enrich old evidence, never apply
+new session. Transport ACK means frame receipt, admission
+record means accepted request, actual response observed,
+owner accept and consumer delivery ACK distinct. An
+attempt transmission duplicate cannot authorize new physical
+execution. If provider offers query receipt, query; if
+opaque and lost response, return Unknown. Cancellation of
+wait not cancel session, abort explicit separate control.
+Same semantics as native where actual profile satisfied,
+failure modes disclosed.
+
+C. Draft state participant in another process/language:
+    Inventory author in C#, Trade author Python. Both bind
+    to same actual world authority, not two private DBs.
+    host draft evaluator sends:
+      {draftId,snapshotRevision,selectedBindingEpoch,
+       Inventory own namespace projection,allowedArgs}
+    Inventory function computes exact patch and n as 04.01,
+      returns {draftId,namespace,patch,result=n}
+    host validates allowed writes/schema/selected trusted
+      participant, merges into draft.
+    Wallet evaluator gets OWN view, computed credits from
+      Trade, returns own patch. Neither gets other's raw state.
+    actual commit CAS publishes both and receipt in world store.
+No remote lock held across participant computation; draft is
+private speculative material. If remote reply lost, discard
+draft or recompute pure participant on same exact draft
+snapshot/args; no authoritative mutation in remote function.
+If worker performs private DB write/network effect, it violates
+draft profile; cannot safely retry/claim rollback, bind as
+opaque provider or isolate/disable external writes.
+Same authoritative commit semantics native vs remote because
+actual authority remains one. This is feasible distributed
+evaluation, not distributed transaction. Adapter must enforce
+no-effect capability grants and trusted/sandboxed execution;
+if cannot, reject required atomic profile. Large remote
+state projection cost may motivate server-side trusted evaluator
+or finer snapshot, not expose whole world. Provider author
+chooses contract, no language inheritance requirement.
+
+11.02. Bounded ingress, callbacks and scheduler composition
+------------------------------------------------------------
+Do not make every callback a durable processing run. Retain
+S3 08.01 obligation-specific policies, now library/runtime
+profiles. Selected examples:
+    terminal speech/question: reserve expected terminal slot
+        before start if required; copy/queue exact evidence,
+        duplicate coalesce; lost slot -> unknown/query actual
+        provider status if supported.
+    transient ASR: bounded ring, drop with explicit gap or
+        suspend; no silent complete input, no synchronous
+        provider callback waiting for App acceptance.
+    accepted optional facts: retained interval/due quota,
+        slow observer coverage gap/abandon, producer continues.
+    durable required continuation: due intent same local
+        commit; capacity failure rejects new affected command
+        before acceptance. No infinite buffer.
+    stream candidate: bounded append/cursor credit, actual
+        backpressure if supported, overflow close public gate.
+    urgent control: reserved small slots, revoke/fail closed
+        if required signal can't be retained; stop exact live
+        session even if ordinary domain queue overloaded.
+    shared physical resource: finite claims, actual cleanup
+        evidence, no release from semantic timeout.
+
+Library dispatch loop can be ordinary scheduler, no mandatory
+graph or one global queue:
+    poll due intents in selected authority
+    select eligible app class/work order by owner policy
+    submit to appropriate worker/Host resource broker
+    actual provider ingress stores observation/profile evidence
+    deliver fresh typed outcome to exact target
+    target command validates generation/basis, accepts state
+    and new due intent/ack if promised
+This demonstrates composition of callback -> permitted
+mutation -> accepted fact -> new request -> Host claim.
+For example S9 terminal callback is copied into ingress,
+Speech outcome delivered to Assistant.speechOutcome command,
+which accepts a completed movea and publishes ActivityAccepted.
+Curator independently consumes typed accepted fact and
+establishes memory, no authority to alter prior speech.
+An alarm firing creates ReminderDue, Assistant accepts
+undertaking/prepare intent, model request goes through
+App scheduler then Host admission/actual policy gate.
+None needs access to full processing stack. All direct
+owner mutation through actual command/profile, not retained
+context. A callback can be synchronous value-returning
+pure function if public contract requires, but cannot
+call arbitrary state mutation/wait under owner lock.
+No implicit reentrant mutation. If adapter cannot return
+without blocking owner lane, responsive stream profile
+unavailable. The simplest local authority can serialize
+short command acceptance on one lane while workers run
+outside; different independent authorities may commit
+concurrently where actual storage/adapter permits. No
+promise all workloads progress under one blocked resource.
+
+11.03. Activation, removal and replacement
+-------------------------------------------
+Choose explicit safe reconfiguration boundary by default,
+not mandatory hot swap. Assembly resolves dependencies,
+profile compatibility and actual authority placement.
+Features specify required vs optional collaborators:
+    export requires Privacy.evaluate + actual publication gate
+    index requires PageText, no Privacy dependency
+    family streaming requires actual stream/control/classifier
+    game economy atomic requires participating Inventory/Wallet
+    Stats/Quest/Usage optional observer registrations
+Missing required -> covered feature unavailable or App
+activation fails if feature indispensable. No fallback
+bypass. Optional absence doesn't prevent original accepted
+work. Rule optional at configuration but once selected
+as required law, provider failure during turn not empty
+result. Remove law only explicit new rules/binding epoch
+at safe domain boundary.
+
+Concrete replacement: Inventory v2 implementation I1 ->
+I2 by another creator, same public draft commands, revised
+private schema. Operator selects actual compatible
+implementation and state migration contract.
+    1. Fence new commands for affected authority/binding,
+       wait bounded evaluations finish or discard drafts.
+       Already committed command receipts retained.
+    2. Establish quiescent authority boundary. No provider
+       external side effect in draft profile; physical
+       workers outside authority may still need own cleanup.
+    3. I2 declares migrate(OldInventoryState)->NewState,
+       trusted pure migration, preserves all owner IDs,
+       exact quantities/weights/capacity/invariants and
+       command receipt identity/retry horizon. Validate
+       required public behavior and test migration in
+       separate candidate snapshot.
+    4. Atomic authority commit new schema+binding epoch
+       and migration receipt, after actual validation.
+       If migration rejected/storage fails, retain I1
+       authoritative state; no partially promoted schema.
+    5. Rebind selected grants/endpoints, revalidate pending
+       commands against new binding epoch. Same logical
+       accepted receipt query works via authority, not
+       rerun old purchase. Unaccepted old draft discarded.
+If I2 schema compatible but no state continuity/migration
+guarantee, cannot install as same authoritative Inventory;
+new independent inventory domain or explicit migration
+approval needed. Public interface compatibility not proof
+semantic invariants, ordering, receipt retention, authority
+or lifecycle continuity. Reusing exact implementation ID
+not enough if state lost. A provider with own external DB
+cannot join same local authority by migration claim alone.
+Actual store/adapter support and tests needed. No hot
+unload while old code may still mutate private provider.
+
+Optional observer removal:
+    command Feed.revoke(registrationId):
+        markInactive; incrementGeneration
+        abandonOptionalDueWithCoverageGap
+    queued delivery with old gen -> reject actual endpoint
+    remove observer runtime at safe boundary
+Producer accepted facts retained per own policy; Quest/
+Stats progress historical if retained, no veto, no effect
+on next craft/move. Reinstall Stats from-now new registration
+or rebuild exact retained interval with new state/seen IDs.
+Do not merge unknown counts. Usage observer Host-scoped
+revocation may be independent of Apps; actual Host restart
+only if needed, may pause shared admissions. Application
+reconfigure can briefly pause own work; unrelated other
+Apps continue if actual Host resources not affected.
+If provider replacement old handles outstanding (Audio,
+Model, Human), new binding instance/epoch, no automatic
+transfer. Logical durable Question receipt can migrate
+only if provider state contract preserves question/answer
+identity. Otherwise old answer unknown, new question under
+owner policy. Audio old physical playback requires actual
+cleanup, old token revoked. Model physical resource
+incarnation separate from code replacement. Required
+privacy provider replacement invalidates old permits unless
+actual issuer/policy continuity proved; re-evaluate exact
+pending envelopes, already sent external content stays
+historical. Graceful close stops admission, drains/abandons
+per contract, preserves cleanup obligations. Quiescence
+(temporarily no work) not termination of relationship.
+Unexpected unavailability not consent to stop or repeat.
+New Run restore semantic identities under contract,
+new execution incarnation. Ended relationship stays ended;
+new one does not inherit outstanding messages by default.
+
+11.04. Persistence degradation and explicit uncertainty
+---------------------------------------------------------
+Local command profile: before durable commit, all patches/
+facts/due intents private. If disk refuses commit, no
+accepted publication, no external effect permitted in
+draft. If commit outcome unknown, query exact receipt
+before returning success or reapplying; do not infer
+from current balance/board. A commit succeeded but reply
+lost remains authoritative; if actual store lost beyond
+contract, evidence unavailable, no false certainty.
+Storage failure before effect admission:
+    ctx.request(Export.publish,profile=opaqueDurable)
+    admission record fails -> actual entry gate refuses
+    Notification.send not invoked (if fence proven)
+    export pending/unavailable, not "sent"
+If unknown admission and actual worker could already
+enter, unknown until real non-entry/effect evidence,
+not assume storage error means no effect.
+After effect:
+    durable admitted N1, Notification actually delivered,
+    returns provider success, result volatile in worker
+    storage refuses outcome record.
+    hold exact volatile result bounded if possible;
+    expose observed-success/durability-unmet, block
+    dependent promised work, no automatic resend.
+    when storage recovers, persist exact observed result;
+    if volatile lost, only admitted N1 -> unknown.
+Provider success not proof recipient read. No retroactive
+durability; restoration can record current evidence only.
+Effect facility owns generic evidence/degraded state,
+domain decides whether local weaker profile acceptable
+or requires pause. Actual unresolved obligation not
+necessarily durable if same store failed, disclose.
+Local pure/read-only computation with explicitly volatile
+profile may continue, other independent store/App work
+may continue; all affected durable operations pause.
+No guarantee unrelated work if common disk/resource
+failure prevents its contract.
+
+Urgent cleanup exception:
+    gate receives NSFW while durable log unavailable
+    volatile latch/revoke and actual abort known session
+    immediately under control authority, do not wait
+    for successful persistence.
+    record actual cleanup/terminal if available; on restart
+    old response closed, no replay, physical unknown if lost.
+New public output admission may require durability,
+cleanup stop reduces ongoing effect, not new speech.
+Same for revoke request/unsubscribe, not arbitrary business
+compensation (refund is new effect, required admission).
+This contract must be explicit, not broad persistence
+bypass. No actual stop proof from attempted abort alone.
+If Host/adapter unable to enforce fence, disclose stronger
+profile unavailable. Compare S3 08.03 unchanged external
+uncertainty; local command profile prevents partial writes
+only for actual cooperating state.
+
+11.05. Compatibility example: unchanged catalog Memory
+--------------------------------------------------------
+The assignment requires keeping a concrete limited supplied
+interface unchanged in at least one integration. Use original
+catalog Memory (section04), a deliberately simple independent
+service:
+    search.memory(query:string)->list[string]
+    save.memory(text,reason,date,metadata) -> no useful ID
+Immediate provider authority on successful save, no delete,
+dedup key, transaction participation, metadata/ID search,
+rollback or durable receipt query. Different equal texts
+possible. Keep both exactly. No silent wrapper upgrade.
+    Pack LegacyMemoryAdapter:
+        requires old search.memory,save.memory
+        provides MemoryTextSearch@1 with profile observe
+        provides MemorySaveOpaque@1 with profile opaqueDurable
+        def search(ctx,q):
+            z=callOutcome(search.memory(q.text))
+            if !z.ok: return Unavailable(z.error)
+            return SearchObservation(
+                matches=[Occurrence(index=i,text=s,
+                          identity=Unknown,provenance=Unknown)
+                         for i,s in enumerate(z.value)],
+                coverage=Unknown,observationId=newObservation())
+        def save(ctx,p):
+            # actual old call, no extra opId argument
+            return save.memory(p.text,p.reason,p.date,p.metadata)
+
+App BuddyLegacy selects alternate Memory binding, explicit
+weaker capabilities. Consumer requires TextSearch accepted
+instead of stable MemoryRef for this feature, no exclusion
+by source identity; display dedup heuristic only, preserve
+occurrences. Confidential covered external route requiring
+known source identity must exclude optional unidentified
+memory or reject required one, literal fragment policy
+still possible by value. Can't manufacture identity or
+provenance from equality. No same-authority Memory draft.
+Activation of atomic memory+assistant decision feature
+refused; choose independent save-before-speech behavior
+as S1/S3 with opaque profile. This is valid weaker design.
+
+    command AssistantLegacy.selectRemember(tx,w,p):
+        require currentApplicable(w) and allValidators(p)
+        w.selectedProposal=p
+        tx.defer(key=(w.id,w.rev,"save"),
+                 target=LegacyMemory.save,args=p,
+                 profile=opaqueDurable,
+                 onOutcome=legacySaved)
+    command legacySaved(tx,z):
+        require exactAttemptAndProposal(z)
+        if z.knownSuccess:
+            recordSavedObservation(z) # no provider MemoryRef
+            if stillApplicable(z.work):
+                tx.defer(key=(z.logicalId,"say"),
+                         target=Output.deliver,args=...)
+        elif z.provenNoEffect: recordFailure(z)
+        else: recordAttention(z,"save outcome unknown")
+
+Cancel before actual admission -> no save. After save success,
+larger work rejected -> saved record remains; speech not
+authorized if stale. Provider saves then response lost:
+recover durable admitted attempt, no query by op ID, same
+text search not proof; do not retry/undo, report unknown.
+Curator consumes accepted ActivityAccepted, uses same
+opaque profile, independent save unknown cannot change
+activity. Core reduces manual Step records and durable
+continuation boilerplate, but cannot improve provider
+atomicity/exact effect recovery. Same old interface may
+be used directly by casual creator without durable
+profile (explicit weaker interruption guarantee).
+Adapter translates types/calls, adds actual admission
+evidence, not provider semantics. To obtain stable ID/
+provenance, provider must change search; to obtain
+duplicate-safe save/query, provider must atomically own
+operation receipt+record; to join local acceptance, provider
+must opt into draft/state contract. Cannot use metadata
+containing our ID as proof unless provider actually
+retrieves/uniquely enforces it. This is the central
+compatibility lesson. Notification also unchanged for
+external publication (09.05), another example.
+
+Optional second narrow legacy comparison: old Wallet
+deposit/withdraw remains usable for a remote economy
+whose domain accepts unsettled saga. TradeAtomic requires
+draft Wallet, so activation refuses that combination.
+A separate TradeSaga Pack can use S1 02.02/S3 02.02 gap
+logic with ctx.request(opaqueDurable) and exact owner
+work identity; new runtime simplifies evidence code,
+does not make two providers atomic. Third consumer may
+alter stock, compensation can fail, unknown withdrawal
+stops, no quest accepted until established success. Do
+not advertise atomicity based on adapter profile alone.
+Free design avoids saga for selected local world, not
+erase the real independent authority problem.
+
+11.06. Independent extension and limits of participation
+-----------------------------------------------------------
+EntityExtraction 09.03 is a fully independent extension
+using public PageText demand/read contract, no original
+producer modifications. Another example Quest consumes
+accepted craft/purchase/capture facts under grant, can't
+alter original trade calculation. It can introduce own
+authorized follow-up work. Tax can alter quote only
+because Trade author deliberately offers charge rule seam,
+not because platform globally intercepts transactions.
+A new extension author wants arbitrary discount override
+after quote acceptance:
+    requires Trade.ChargeRule@2
+    def amount(term,subtotal): return -5
+Rejected by declared nonnegative charge schema. Can't
+force discount into old consent, cannot mutate Wallet
+privately. If Trade wants discounts, publish explicit
+new pricing seam/precedence and new quote. Same with
+Battle arbitrary new action type absent public action
+contract: Effects can modify effective stats, forbid
+Attack, propose bounded HP deltas; cannot introduce
+teleport action without Battle supporting it. Legitimate
+limit: no need expose every internal statement as hook.
+Independent creators depend on public domain contract
+only where meaningful. Platform checks schemas/grants,
+not invent missing semantic agreement.
+
+Misconfigured Quest tries Wallet.deposit -> denied by
+actual mediator, optional failure/coverage, Skill still
+receives craft. Misconfigured Weather rule returns negative
+cost or asks hidden actor plan -> schema/grant reject;
+required movement law unavailable before world commit,
+no default clear. Other safe App work continues. Pure
+rule can be semantically wrong despite valid shape,
+domain tests/review required. Actual hard isolation for
+untrusted native code requires process/sandbox with
+restricted I/O, not merely context fields. Local command
+participant can only write its own namespace via authorized
+draft and return proposal; owner validates allowed HP/
+rule targets, no arbitrary patch to another Pack. If
+provider code bypasses substrate (direct native state/
+network writes), promised atomicity/security invalid;
+binding reject for strong profile or trust explicitly.
+No ambient global knowledge. This is a more useful
+definition of modularity than "any Pack can hook anything."
+
