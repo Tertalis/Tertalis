@@ -3,7 +3,7 @@ INDEPENDENT FINDINGS: Opus55High
 ================================================
 Date: 2026-12-05
 Role: principal combined-design investigation, extraction only.
-Status: NON-AUTHORITATIVE; PASS 4, PARTIAL SOURCE COVERAGE.
+Status: NON-AUTHORITATIVE; PASS 5, PARTIAL SOURCE COVERAGE.
 Step: 02.02 of ../00-investigation-plan.txt.
 Source snapshot: Tertalis/Tertalis 2422c1e4a8a1196eb534baf2259bfd518a078b42.
 Working branch: integration.
@@ -54,13 +54,13 @@ Coverage checkpoint (1-based inclusive source lines):
  O   1-2395, substantive reading complete.
  S5  1-1622, substantive reading complete.
  SC  complete (359 lines); CP complete (557 lines); common 00-assignment read.
- S1  179-2703 substantive; heading inventory of rest.
- S2  105-442, 445-3124, 3824-3950 substantive; headings of rest.
- S3  103-1717, 2931-3048 substantive; headings of rest.
- S4  146-1743, 2194-2268, 2289-2512 substantive; headings of rest.
- Common 02-core-tasks 57-340; 03-extension-tasks 73-440;
- 04-stress-tasks 75-338; 05-free-design 197-269 substantive (Tasks A-C,
- incidental beginning of D/E; not full D/E crosscheck).
+ S1  179-3276 substantive; heading inventory of rest.
+ S2  105-442, 445-3374, 3824-3950 substantive; headings of rest.
+ S3  103-1988, 2931-3048 substantive; headings of rest.
+ S4  146-1905, 2194-2268, 2289-2537 substantive; headings of rest.
+ Common 02-core-tasks 57-425; 03-extension-tasks 73-475;
+ 04-stress-tasks 75-418; 05-free-design 197-269 substantive (Tasks A-D,
+ incidental beginning of E/F; not full E/F crosscheck).
  Remaining 02..06 contract sections: heading inventories only. Directly examined cases below are
  distinguished from S5-REPORT leads. No later source ref silently substituted.
 
@@ -835,25 +835,26 @@ matrix review; don't infer actual pass from "demonstrated" labels.
 Pass 1 finished complete O+S5 and inspected selected S1-S4 code. Pass 2
 completed principal Task A source sections (sec.11); pass 3 completed
 principal Task B source sections (sec.12); pass 4 completed principal
-Task C source sections (sec.13). Priority next is Task D, then E-F
-and remaining cross-cutting sections. Continue to expand
+Task C source sections (sec.13); pass 5 completed principal Task D
+source sections (sec.14). Priority next is Task E, then F and
+remaining cross-cutting sections. Continue to expand
 this file in place, explicitly marking corroboration and contradiction.
 Use heading inventories already recorded in pass handoff; simplest coverage
 rule is complements of sec.00, not repeat all examined passages.
- - S1: 1-178, 2704-4157. Focus D-E-F code, explicit failures and
+ - S1: 1-178, 3277-4157. Focus E-F code, explicit failures and
    assumptions; introductory mechanisms and final findings.
- - S2: 1-104, 443-444, 3125-3823, 3951-4136. Focus weather and
-   document/Host extension cases; intro and final findings.
- - S3: 1-102, 1718-2930, 3049-3197. Focus world/document/Host and
+ - S2: 1-104, 443-444, 3375-3823, 3951-4136. Focus document/Host
+   extension cases; intro and final findings.
+ - S3: 1-102, 1989-2930, 3049-3197. Focus document/Host and
    lifecycle, storage/reentrancy/language, cross-task matrix and
    final changes. Prospective test cases 2931-3048 read in pass 4.
- - S4: 1-145, 1744-2193, 2269-2288, 2513-2755. Focus sim/doc/Host,
-   cross-language, independent creator/limitations and remaining matrix.
- - Common 02..06 assignment files: Task A-C ranges read (sec.00).
+ - S4: 1-145, 1906-2193, 2269-2288, 2538-2755. Focus doc/Host,
+   cross-language, independent creator/limitations and facility inventory.
+ - Common 02..06 assignment files: Task A-D ranges read (sec.00).
    Read remaining actual contracts as cases are expanded. Especially 03 extension and 04 stress, 05 free-design
    permissions. Confirm coverage and all critical behavior. S5 not
    substitute; source ranges above are deliberate outstanding work.
- - Task A-C source-local discrepancies now expanded in secs.11-13. Check
+ - Task A-D source-local discrepancies now expanded in secs.11-14. Check
    additional EXTRACTOR questions in secs.2.3,4.3,5.3-5.4 against
    full evidence; mark source-local correction or open, not silent patch.
  - Once Opus55High complete, extract remaining three lineages separately
@@ -2940,4 +2941,822 @@ normalized across lineages):
  ranges listed in sec.10. No runtime tests. Continue Task D-F and
  cross-cutting sections before finalizing first lineage.
 
-END OF PASS 4 (TASK C SOURCE COVERAGE; LINEAGE STILL PARTIAL)
+END OF PASS 4 CHECKPOINT (superseded by current coverage ledger)
+
+14. PASS 5: TASK D EVIDENCE EXPANSION
+===================================
+Date: 2026-12-05. Principal Task D sections of S1-S4 directly read,
+common Task D assignments checked, S5 4.04 compared to earlier code.
+This expands preliminary sec.06 and original SC-06 extraction, not
+a rewrite of the lineage's designs. All source references frozen.
+CODE/TRACE are illustrative, not executed tests. Additional concerns
+marked EXTRACTOR, not statements by the analyzer.
+
+14.01. Contract, original scenario and scope
+-------------------------------------------
+Common 02-core-tasks sec.05 (lines338-389 approximately), 03-extension
+sec.06 (within410-475), 04-stress sec.05 (within323-418), 05-free-design
+sec.05.04 (254-266) read; exact fetched ranges in sec.00. Incidental
+Task E beginnings do not constitute a full Task E contract check.
+Core: paused domain time T, NPC/GM intentions first, human separately
+ chooses, resolve and advance T+1. Seven independently authored roles:
+ bandits ordinary code, government related unit group, merchant
+ conditional trade, hidden coordinate-targeting assassin, LLM
+ companion, GM event, human player via UI. One common public agreement
+ permitted; no common internal algorithm required. Hidden plans
+ unavailable to player-facing prompt/request. P0/P1/P2 required:
+ assassin attacks old P0 after player leaves; player and bandits meet
+ P1. Show another interacting government/GM event and an isolated
+ action. If encounter leads to combat, fixed CP Map's Unit.battle
+ queues UnitBattle with two units; no immediate combat or returned
+ combat result. Owner decides whether advancement waits for battle.
+ Weather extension: separate provider weather.at(x,y,T)->clear/rain/
+ storm; independent rule forbids ordinary land entry into storm,
+ costs 2 movement points in rain for limited units, insufficient
+ points means stay. Execution applies authoritative rule/basis,
+ planning hints not authority, privacy of unseen cells/actors.
+ Provider alone must not change movement. Owner combines rules.
+ Stress: missing/late intention, changed interaction across groups
+ with already visible effects, interrupted human decision and
+ publication of completed step with observer/rule/notification.
+ Free: retain outcome, distinguish missing vs deliberate NoAction,
+ support different actors, preserve private/provisional boundaries.
+ Original A SC-06 (O sec.8, already examined) has domain turn state
+ machine, actor-scoped view, write-only intention collection, owner
+ barrier, deterministic resolution/partition options, suspended
+ human decision without open transaction and phase recovery. P1 basis,
+ P3 collection, P4 timer, P5 views, P7 randomness, P8 effect gateway.
+ A's discrete event model (time, actor id, intent id) not forced on B.
+ S5 calls A strongest here and REJ-6/8 confirmed; actual later
+ differences below. No new platform domain-time semantics inferred.
+ CP Map immediate mutable membership collections, no transaction,
+ reservation, compare-and-swap, revision or battle cancel. Multiple
+ occupancy assumed A-03/other assumption as in Task A; stable UnitKey
+ association across restart conditional. Map supplies no visibility,
+ unit-to-character composition or combat. CP Dice no replay/seed;
+ CP UI no persisted request registry/history; fixed LLM response/Job
+ assumptions, not guaranteed provider persistence. Do not equate
+ these fixed interfaces to C's redesigned geo/durable requests.
+
+14.02. B/S1: owner contract and independently authored planners
+(S1 7.01-7.05 lines2704-~3027)
+---------------------------------------------------------------
+Participating Packs:
+ sim.contract (world creator, public versioned schema/capabilities)
+ sim.world (world owner, turns, views, collection, rules, Map application,
+  time/advance; provides world.* / game.* battle dependency from Task A)
+ sim.bandits, sim.government, sim.merchant, sim.assassin,
+ sim.companion, sim.gm, sim.player (last is world creator UI adapter)
+ supplied map,dice,interaction,llm, reused game.party and game.battle.
+ Actors know contract, not other actors' internals. World registry/
+ resolution coordinator legitimate domain responsibility. World
+ and battle (locate) are only granted Map access; any direct Map
+ reader could see hidden assassin. API separation/cooperative integrity
+ not security guarantee (baseline). Another map renderer needs a
+ world view if intended visibility preserved. CP Map no hiding.
+ 
+sim.contract v1:
+ ActorId assigned by world at registration; UnitKey world-issued,
+ no Map handles handed to actors; Coord=(x,y).
+ Intent{id actor-local, turn, kind,args, group?, visibility=private}
+ kinds:
+  move(unit,to) one step, stay, attack-at(unit,at coordinate),
+  trade-offer(unit,when:{party:player,same_cell:true},goods),
+  event(what=storm,at,effect=impassable) GM only,
+  activity(unit,what), advice(to=party,text)
+ group{id,rule="all-or-none"}, visibility private|party|public.
+ View{turn,me,own_units(key,at),seen_units(key,at,kind),
+      public_events,party_intents,offers}.
+ capabilities:
+   registerActor(name,role npc|gm|player,planKind)->ActorId
+   submit(turn,intents)->Receipt{accepted ids,rejected(id,reason)}
+   myView(turn)->caller-specific View
+ Caller identified by DA-16 capability invocation context, not actor
+ in payload. Submit write-only to own inbox slot; replace own intents
+ until phase closes; no read of other actor's private intents.
+ Actor role, unit ownership, adjacency/schema validation by world.
+ No shared private algorithm, no generic platform sim schema.
+ 
+ Turn{T,status PLANNING_NPC|PLANNING_PLAYER|CLOSED|RESOLVING|
+    RESOLVED|RESOLVED_PENDING_ENCOUNTERS|ADVANCED,
+    start S0 positions,inbox by ActorId,
+    collection{phase,required,received,deadline,defaults_applied},
+    resolution,applyAttempts,encounters,draws}
+ begin_turn:
+   tx snapshot positions from Map -> S0; required registered NPC+GM;
+   enqueue a.planKind{turn,actor,view(a,T)} for each;
+   timer at wall-clock now+20s, sim.PhaseDeadline(turn,npc).
+ submit(caller,T,intents):
+   find actor from caller; npc or player phase; reject closed/wrong;
+   validate_all -> ok,bad; tx replace inbox[actor] with ok;
+   received.add(actor); if received covers required close_phase;
+   return receipt accepted/rejected.
+ deadline: if still NPC phase, for missing actor default_intents(stay)
+   record defaults and close_phase.
+ close_phase(npc): PLANNING_PLAYER, new required set {human},
+   no deadline, enqueue player.Plan(view);
+ close_phase(player): CLOSED, enqueue sim.Resolve.
+ Collection owner decides closure/defaults, timer only wakes.
+ Paused counter T is not a blocked runtime or open tx; actor inference/
+ human wait allows other work. No deadline for human by chosen policy.
+ EXTRACTOR: received means a submission arrived, even when every
+ intent rejected, because ok may be empty; source does not establish
+ distinction between deliberate empty plan, malformed plan, missing
+ valid unit decision, incomplete all-or-none group. C explicitly adds
+ NoAction but still needs validation rules. Required actor set frozen at
+ begin; registry changes mid-turn not shown. Submit allows replacement
+ until phase close; multiple arrivals from same actor can replace
+ prior valid plan nondeterministically unless revision/admission
+ policy; required set completion closes before later replacement.
+ Actor id lookup byPack(caller) may not distinguish several actor
+ instances implemented by same Pack, or remote caller with same id.
+ Need actor-scoped stable identity for grant and intent group ids.
+ phase status check in S1 allows PLANNING_NPC or PLANNING_PLAYER but
+ must match caller role/collection phase; no independent arbitrary
+ actor ownership. If no required NPCs, deadline closes eventually;
+ explicit immediate closure not shown. Basis S0 snapshot contains
+ positions, but ownership/types/visibility flags and event bases
+ need coherent capture; don't infer complete world revision.
+ 
+ view(aid,T):
+   own=units_of(aid); GM sees all units(t.start) (not private plans)
+   other actors see nonhidden, non-own units within SIGHT=2
+      of own units; excludes hidden flag unconditionally
+   party intents from party_members(aid) where party/public
+   public intents from inbox where public; player offers from movement_choices
+   return view with own/seen/public/party/offers
+ Only view data enters companion prompt or human choice. Player sees
+ bandits/merchant, public storm, companion's party advice, not hidden
+ assassin at (0,1), attack-at target, bandit/gov private movement.
+ World owns visibility; GM sees hidden unit but not arbitrary plans.
+ EXTRACTOR: own=units_of(aid) not explicitly read from S0; live hidden
+ flags/units/public intents change during planning. begin_turn enqueues
+ all NPC views BEFORE their submissions. Thus companion's queued view
+ cannot contain GM storm intent first submitted in later plan entry,
+ although S1 trace/companion prompt includes it. NPC view basis needs
+ defined frozen vs refresh semantics (and S3 digest recheck).
+ Public plans can reveal unseen cells or sensitive actors if no
+ field-level filtering; S2 explicitly identifies world-wide storm
+ leak in approximate GM extension. Party/public may duplicate entries;
+ no claim perfect visibility or complete own private inbox view
+ (contract only replacement/submit, not explicitly returned own plan).
+ 
+Actor author code (S1 7.05):
+ bandits: choose closest seen player-party by (distance, UnitKey);
+   submit move one step toward it, else loot activity.
+ gov: gv1/gv2 move west with group convoy-7 all-or-none;
+   gv3 isolated drill activity.
+ merchant: public trade-offer when same cell as player, linen price2
+   max6; no Wallet/Inventory mutation until trade accepted later.
+ assassin: private attack-at own contract_target=(0,0), coordinate
+   rather than target follows actor.
+ GM: public event storm at (3,0) impassable.
+ companion: prompt render from view, llm.infer(max_tokens120), endpoint
+   companion.Decided{turn}; parse activity/advice; submit; if provider
+   failure or no accepted intent submit rest; phase-closed rejection
+   means owner default already chosen (late result not forced).
+ human: render q and choices from view, interaction.ask, onAnswer
+   endpoint(player.Answered,{turn}); commit pending[T]={req.ref,offers};
+   onAnswered pop pending, find choice, submit chosen intent; if
+   rejected inform. No answer lookup/replay; S3 question identities.
+ Example Vera sees bandits at (2,0), merchant(1,1), public storm(3,0),
+ advises ford(1,0) and keep-watch. Player at (0,0) chooses east.
+ Source estimates each planner 5-25 lines, world ~250 lines of domain
+ code plus shared machinery. This is a declared contract extension
+ point, not platform resolving intent semantics.
+
+14.03. B/S1: global resolution, Map application, encounters and advance
+(S1 7.06-7.10 lines~3028-3276)
+---------------------------------------------------------------------
+Owner deliberately chooses whole-turn phased resolution, not separately
+ resolved conflict groups. Frozen S0 positions and intention set I.
+ Phase rules:
+  R1 sorted events -> Env (claims commutative)
+  R2 moves independently against S0 and env.passable; if blocked stay;
+     evaluate all-or-none movement group, any blocked -> all stay.
+  R3 attack-at hits occupancy in resulting S1 excluding attacker.
+  R4 derive hostile pairs sharing destination OR swapping cells.
+  R5 conditional trades based on S1
+  R6 activities logged (isolated effects)
+  resolve: commit RESOLVING; I=frozenset(all_intents); compute R,
+    tx Resolution{S1,why,attacks,encounters,trades,activities,env},
+    status RESOLVED; enqueue sim.Apply.
+  canon(i)=(turn,actor,id), for visible list order/tie only; phase
+    set semantics means iteration irrelevant if unique consistent
+    decisions; tie involving chance dice.roll and record draw in
+    t.draws (N8 not seeded replay), example no random needed.
+ Movement before attacks-at is explicit domain semantic, not
+ incidental ordering: attack position after movers finish.
+ EXTRACTOR: code planned[m.unit] overwritten if two move intents
+ target same unit in I; frozenset iteration order then matters unless
+ validate_all enforces unique move/unit and group consistency.
+ No explicit rule for two incompatible GM events or overlapping
+ all-or-none groups, group id collisions across actors, partial
+ schema acceptance removing a group member, or simultaneous actions
+ (movement+activity) conflicting. Commutativity of Env.add stated
+ not shown. Lists R3/R5/R6 not actually sorted in snippet despite
+ canon claim; if recorded ordering/effects consequential need owner
+ rules. No demonstrated general deterministic resolution theorem.
+ R4 swap pair may not occupy same cell after move, Task A battle
+ start guard same-cell rejects unless encounter semantics widened.
+ R3 computes AttackResult occupancy only; nonempty target damage/
+ casualties not actually executed in onApply snippet. R6 activity log
+ and trade offer creation are illustrative. SC-06 empty attack case
+ supported, not all combat/attack effects. Owner resolution may
+ reserve accepted decisions, but CP applied world not same atomic fact.
+
+ onApply:
+   for sorted u,dst in R.S1, if dst != S0[u]:
+     move_unit(ctx,t,UnitHandle,loc(src),loc(dst)) (Task A 4.11,
+       independent CP remove/add, attempt record/reconciliation)
+   tx: if encounters status RESOLVED_PENDING_ENCOUNTERS;
+     create encounter record e for each; append id to turn;
+     unit_handle(a).battle(unit_handle(b)) -> deferred map.UnitBattle
+     apply_trades creates offers, no actual exchange yet;
+     log_activities, notify_authors per visibility;
+     if no encounters advance.
+ encounterEnded(encId,outcome) from game.battle:
+   tx mark e ENDED; if all for turn ended enqueue sim.Advance.
+ advance:
+   guard already ADVANCED; if any encounter not ENDED return;
+   tx mark ADVANCED, world.simTime=T+1; begin_turn(T+1) separate tx.
+ Map creates UnitBattle at queue tail, doesn't fight or return result.
+ World chooses to await every encounter before time advances because
+ deaths/captures change next views. Task A battle reused through
+ capability, not direct dependency on concrete game.world provider.
+ Domain status RESOLVED not same as ADVANCED; may wait hours and
+ unrelated Application work proceeds. Domain state vs provider
+ immediate moves independently authoritative: accepted Resolution
+ records decided plan, Map application observable after effects.
+ Per-actor outcome filtered: assassin empty attack known to assassin,
+ player sees reached ford/bandits, no hidden plan leak.
+ Claim only actors via views see post-advance world; same-lane excludes
+ other units during onApply but not across checkpointed handlers or
+ other Applications. Battle's Map locate grant a deliberate exception.
+ Map mutation crash recovery conditional Task A A-03/unit identity
+ and observed membership, not rollback of CP Map.
+ EXTRACTOR: onApply unconditionally proceeds to encounter/trade/advance
+ after move_unit loop; no explicit check every move outcome confirmed.
+ Task A helper can return attention/ambiguous/failed, so intended S1
+ could differ actual Map (S3 addresses external deviation partially).
+ Need guard against partial failures, recovery idempotency, actual
+ occupancy before encounter. Multiple calls to Unit.battle before
+ local encounter commit may leave externally queued payload without
+ matching record on crash (CP battle queue contract; same-domain
+ transactional enqueue only if adapter fulfills A-01). No new
+ encounter correlation beyond pair in CP. OnApply replay must not
+ create duplicate records or reissue effects blindly. advance() guard
+ does not explicitly require completed apply/resolution, assumes
+ only authorized caller after all conditions; S3 restore stronger
+ guard needed. Multiple same-turn encounter pairs sharing party
+ need owner rule not simultaneous independent combats (Task A).
+ 
+Trace S1 7.09:
+ T12 S0 way/player incl Vera (0,0), ban (2,0), assassin hidden
+ (0,1), merchant(1,1), gv1(4,0), gv2(4,1), gv3(0,2).
+ #701 start NPC required set; #702 bandit->(1,0); #703 gov convoy
+ ->(3,0)/(3,1), gv3 drill; #704 merchant; #705 hidden attack P0;
+ #706 GM storm at(3,0); #707 companion inference off lane;
+ #711 activity/advice submit -> closes NPC; #712 human UI;
+ #720 selects move east -> CLOSED; #721 resolve:
+   storm blocks gv1, group holds gv2; player and ban move P1;
+   assassin hits empty P0; hostile pair -> e12a; merchant no same-cell
+   condition; gv3 drill and Vera keep watch isolated.
+ #722 apply Map way and ban separately, e12a pending, UnitBattle
+ #723 queued; filtered outcome notes; battle handler later starts,
+ after battle ended callback -> sim.Advance -> T13 new post-battle
+ views. Required P0/P1/P2 example preserved as hypothetical.
+ DICE unused here. P7 seeded replay replaced recorded draws N8;
+ P3 collection and P5 views are domain/library, P4 timers/N1/N3
+ support. Dynamic registered actor work kinds need assembler route
+ (not arbitrary spontaneous host-wide handler registration).
+ S1 evaluation calls order independence demonstrated for illustrated
+ phase pattern, conditional for all inputs as above. Cannot hide units
+ from Map grant holder or apply movements atomically through CP.
+
+14.04. B/S2: Weather observation vs authoritative movement rules
+(S2 8.01-8.08 lines3125-3374)
+----------------------------------------------------------------
+Weather author W:
+  weather.at(x,y,simulationTime)->clear|rain|storm
+  return forecast_table.get((x,y,T),"clear")  # provider's own data
+ no parties/players/queues, no mutation authority, calls no consumer.
+ Installing provider alone doesn't affect movement in S1. Stage 1
+ R2 private adjacent+env.passable, no unit type/points extension.
+ Approximate S1-only integration: weather-rule Pack registered as
+ GM actor, enumerate all cells, submit public storm impassable events.
+ Storm all units (wrong exceptions), rain costs/points impossible,
+ overbroad GM role and every storm public including unseen cells.
+ Explicitly inadequate without owner change, not platform failure
+ of all possible designs.
+ 
+S2 owner changes sim.world unit domain data (type,mp) and N10
+ sim.movementRules v1 participation point:
+ MoveQuery{unit,unitType,mp,from,to,T}
+ Allow{cost,basis} | Prohibit{reason,basis}
+ Combination owner policy:
+  adjacency and GM env passability first;
+  evaluate configured participants against S0;
+  apply optional explicit precedence overrides (rule X overrides Y
+     for prohibit); any remaining Prohibit blocks;
+  cost=max(1,all Allow.cost); if limited mp and cost>mp stay;
+  otherwise destination; record per-unit ruleBasis;
+  then all-or-none group check and R3-R6 on actual planned S1.
+ Required once configured, failure abort/stall RESOLVING and notify
+ GM rather than silently drop rule. Optional to install, not optional
+ at execution when selected. Empty participant set -> cost1, S1
+ movement result for sample all mp>=1 or unlimited. Precedence owner
+ domain semantics not platform knowing weather.
+ Rules author R:
+  evaluate(q):
+    w=weather.at(q.to.x,q.to.y,q.T)
+    basis=[("weather",q.to,q.T,w)]
+    storm & unitType=="land" -> Prohibit("storm",basis)
+    rain & mp not None -> Allow(cost=2,basis)
+    else Allow(1,basis)
+ weather error raises, no guessed clear. Weather and rule author
+ independent; rule depends on provider capability, provider knows
+ nothing of rule. No Map or unit mutation by rule. S2 views:
+ seen_cells only in sight (GM all); wx calls weather only seen_cells;
+ optional movementRules.hints returns own unit types/seen cells/T
+ hints; render known weather and movement costs; execution reruns
+ evaluate independently, hints not authority.
+ Rule removal removes weather storm/rain effect and higher cost,
+ leaves GM events. Weather alone may add visible observations if
+ world chooses grant/reads weather, not movement effect. Source
+ estimates weather5 lines plus data, rules15, owner N10 and unit
+ data/view/rule point needed. No independent authority to alter map.
+ 
+Trace T15 rain(1,0), storm(3,0), otherwise clear:
+ way mp2 -> ford cost2 moves; ban mp1 same destination cost2 stays;
+ gv1 land storm prohibited; gv2 clear cost1 but convoy all-or-none
+ both stay; R4 derives no hostile meeting/swap, no UnitBattle.
+ Only Map way moved. Player note reached ford, no explanation of
+ bandits' private reason; each author knows own result. Clear-weather
+ replay of original hidden-assassin example: way and ban both reach
+ P1, attack P0 empty, encounter remains. Different turn demonstrates
+ prohibited movement without changing required clear-weather example.
+ 
+EXTRACTOR: S2 code checks point sufficiency but never deducts cost
+ from authoritative movement points, nor retains chosen cost per move
+ beyond basis; task says "consumes two movement points instead of one".
+ If points are per-turn allowance with one move and reset, need
+ explicitly define consumption/reset, otherwise insufficient demonstration.
+ Group blocked should consume no points for members whose moves held,
+ source no deduction at all. R2 t.ruleBasis update outside final tx
+ in pseudocode, need ensure accepted resolution retains exact basis.
+ Multiple rules with max cost and prohibit-overrides well-defined
+ for nonconflicting override graph, override semantics/cycles/ties
+ not specified. Reasons concatenation depends participant ordering
+ unless canon order known. Removed rule with mp0 still blocked by
+ base cost1, contradicts general "same as S1" outside sample.
+ Weather.at result indexed by T and cell but no fixed snapshot or
+ revision in contract; repeated reads for hints or separate moves
+ can differ if provider mutable/replaced. Basis records actual
+ observations, not proof same turn's consistent weather. Required
+ rule failure while view hint/weather optional should have explicit
+ unavailable policy; view comprehension calls provider without error
+ handling, can block planning. Hints interface declared but rule
+ hint code not supplied; hints.update conflicts unresolved across
+ rules. Guarantee no unseen data depends on hint provider honoring
+ given cells and rendering filtered results. GM events always
+ override because env.passable checked first, optional rule precedence
+ doesn't affect them; explicit domain decision, not universal max.
+ Weather alone and execution rule separate mechanisms remain important.
+
+14.05. B/S3: missing actors, stale basis and changed interactions
+(S3 6.01-6.02 lines1718-1860)
+----------------------------------------------------------------
+Missing/late case:
+ T30 merchant runtime B-PACK activation failed N18, no plan handler.
+ Owner policy default stay ALL its units; actor remains in Map,
+ no guess or exclusion. Record DefaultApplied(actor,reason).
+ Add GM-only sim.closePhase(turn,reason) (S3-CHANGE), applies defaults
+ and records explicit reason, plus all received or 20s timer.
+ #1 start; other actors submit; #6 GM closes merchant unavailable,
+ player phase opens; #7 merchant recovers late plan for T30 -> reject
+ phase closed; after ADVANCED T31 old companion T30 result rejected.
+ Add submit(turn,intents,basis=viewDigest), accept only if basis
+ == digest(view(actor,turn)), else stale planning basis.
+ Domain owns default and closure, platform timer only wake.
+ EXTRACTOR: view recomputation against dynamic public/party plans can
+ reject legitimate actor's earlier delivered view, not only stale
+ world; begin_turn issue above (queued NPC snapshots). Need define
+ acceptable basis set and actual delivered snapshot vs current view
+ (phase-dependent) rather than equate fresh digest with original.
+ S3 AT-S3-08 requires T30 basis rejected for T31, includes turn
+ in digest. A cooperative planner may still resubmit old intent
+ with freshly requested digest; basis equality not proof thought
+ algorithm actually used it (not security goal). Source late "turn
+ over" vs phase closed exact rejection wording not implemented,
+ meaningful semantics sufficient. S3 still uses defaults_applied,
+ not C explicit NoAction schema. GM close after phase change needs
+ role/phase guard, not auto-close human from old timer; code not
+ shown. Required sets and actor versions frozen per turn still concern.
+ 
+Changed interaction case:
+ S3 explicitly does NOT partition global resolution; inside one
+ frozen S0->S1 resolution two independently committed groups cannot
+ occur. Cost global serial resolution (not measured), optional
+ partition library later. To exercise newly connected groups
+ stress relax A-22 (shared Map across Apps) and introduce outside
+ actor trade.caravans. This is a different actual interaction
+ boundary than independently committed resolution groups; disclosed
+ substitution, not evidence partitioned resolver tested.
+ T20 clear x<=2, storm(3,0); way P0, ban P2, hidden assassin at
+ (0,1), gv1/2 convoy, cv caravan(2,1) moved by another Application,
+ not registered sim actor. R: way and ban P1, assassin empty P0,
+ convoy prohibited/stays, intended e20(way,ban).
+ Apply checkpointed step1 moves way P0->P1 visible to caravan App.
+ External cv moves (2,1)->P1 observing way. Step2 ban still plans P1.
+ S3-CHANGE:
+  onApply:
+    for each remaining_move(u,dst):
+      cur=observe_cells(affected_cells)
+      dev=deviations(cur,expected(t)); persist deviations
+      if not still_applicable(rules,current basis):
+        persist inapplicable; continue
+      move_unit(...S0[u],dst)
+    reconcile(t)
+  reconcile:
+    actual=observe_cells(all_cells_of_interest)
+    encs=hostile_colocations(actual)
+    tx reconciliation={basis:digest(actual),encounters:encs,
+                       extra:encs-R.encounters}
+    for e in encs request_encounter(e) (S3 Task A dedup)
+ New encounter ban/cv as well as way/ban; owner discovers because
+ knows plan and hostility, caravan App knows no turn. Player actual
+ view asks Fight/Flee/Parley at ford with bandits/caravan, not
+ assassin or private plans/deviation details. Already moved way
+ cannot be restaged/retracted as if invisible; compensating move
+ would be another visible event changing history. Resolution remains
+ authoritative DECISION, ApplyLog/Reconciliation authoritative
+ WHAT HAPPENED as observed. Map partial state independently visible,
+ no atomic multi-unit update under CP.
+ 
+EXTRACTOR: recheck then independent CP collection mutation not CAS;
+ external App can change again between observation and mutation, or
+ after reconcile before encounter starts. Snapshot across several
+ Map reads not atomic; current "basis" is observed evidence, not
+ proof full actual state at one instant. Source still_applicable
+ reasks movement rules with actual occupancy (MoveQuery lacks
+ occupancy field; change needed if rules use it). It revalidates
+ each remaining move, not whole all-or-none group; if first convoy
+ member already moved then other now prohibited, group atomicity
+ cannot hold, must record partial group outcome, not pretend
+ resolution rollback. It can recheck remaining destination but
+ source location may no longer be S0[u]. CP move helper A-03/receipt
+ and revalidate need exact behavior. Reconciliation only recomputes
+ hostile_colocations; S1 R4 also swaps; previously intended swaps,
+ conditional trades, attack-at occupancy, activity and movement
+ point effects not reevaluated/reconciled in shown code. If movement
+ becomes inapplicable during apply, previously recorded empty
+ assassin attack or trade may now be wrong as actual outcome.
+ Do not equate R3/R5 decided with actually performed; no claim complete
+ stress example for every rule. Recomputed encounters share bandit
+ unit across two battles; must resolve order/validity after first
+ battle, dedup pair alone not enough. Original e20 possibly canceled
+ if no longer actual; code only encs derived, no explicit retirement
+ of older pending record. Need reuse Task A pair/epoch and actual
+ encounter guard, still CP lack cancellation. World owns step and
+ actual accepted map evidence, external writers may continue, cannot
+ guarantee globally stable advance without cooperative authority.
+ Stress S3 states only this case relaxes Map sharing, not universal
+ B multi-App atomicity. C solves by changing authority.
+
+14.06. B/S3: durable decision record and simulation publication
+(S3 6.03-6.04 lines1861-1988)
+----------------------------------------------------------------
+Decision replaces bare pending[T] (D5):
+ record{id,turn,actor player,purpose encounter e20,offers,
+       basis=digest(player view),epoch,requestRef,status
+       PENDING|ANSWERED|CANCELLED|SUPERSEDED,answer}
+ ask:
+   tx epoch++; req=interaction.ask(render,labels)
+   onAnswer endpoint(player.Answered,{decision:id,epoch,basis});
+   tx requestRef
+ onAnswered:
+   if not PENDING or epoch/basis mismatch ignore obsolete
+   tx ANSWERED + answer
+   sim.world.decisionMade(d) validates again
+ Hours waiting: simTime unchanged, turn RESOLVED_PENDING_ENCOUNTERS,
+ companion chat/other App/UI continue, no open txn. GM dissolves
+ e20 example (bandits fled later event), world marks Decision
+ CANCELLED and req.cancel; if provider cancel wins no more, if
+ answer already queued but local CANCELLED -> ignore/report choice
+ no longer applies. Provider race vs local decision admission.
+ Restore: Decision offers/basis/epoch, turn/encounter/world records
+ recoverable; CP handle Invalid, no answer history or replay of outage.
+ If PENDING and rebuilt player view digest same -> re-ask same
+ logical Decision with new question epoch; if changed -> SUPERSEDED
+ and new Decision/offers/basis. Old callback cannot approve new.
+ NPC plans/resolution private to world, player view only, GM sees
+ world not player's unexpressed choice.
+ EXTRACTOR: S3 correctly fixes turn-only question correlation
+ for sim.player, not retroactively other Task A question handlers.
+ Same basis reask is new native registration, not durable provider
+ relationship. Old question may remain visible if provider survived,
+ invalid handle cannot cancel; new epoch fences admission only.
+ Code checks supplied correlation basis vs saved d.basis, not live
+ view at receipt; relies on world.decisionMade revalidate. That
+ validation must be same authority boundary as applying action,
+ handle invalid label not just equality. Committing ANSWERED before
+ decisionMade means crash after checkpoint redelivers entry then
+ ignored (not PENDING) and world never gets decision, analogous B/C
+ task continuation gaps. Need durable decision application successor
+ or resume status. Cancellation after answer accepted by world cannot
+ retroactively undo; source trace only cancel before local admission,
+ not all race orders. GM "later event" while resolution already
+ committed not admitted by original NPC-only sim.submit contract;
+ needs separate explicit owner operation, not silently allow
+ modifying closed plans. How dissolving encounter unblocks advance
+ and affects pending UnitBattle must be shown. No requirement
+ platform invent new GM domain semantics.
+ 
+Advancement:
+ Source S1 advance commit ADVANCED/T+1 counter then begin_turn
+ separate commit -> crash T ADVANCED but no T+1. S3-CHANGE single
+ transaction advance + begin_turn snapshot/new plan entries.
+ Preconditions domain-owned:
+   all encounters ENDED required;
+   quest observer unavailable not blocker (N9 catch-up/GAP);
+   weather-dependent step effect only if required owner-declared
+   sim.stepEffects participation contract (else T+1 obligation);
+   independent notification failed not blocker.
+ Before acceptance crash: committed Resolution, ApplyLog, Map
+ moves visible, encounter ended; activation finds not ADVANCED +
+ all encounters ended and advances again by status. After commit
+ T+1 exists with S0; old outstanding obligations e.g. quest
+ catch-up, notification n77 UNKNOWN, storm damage T+1 pending.
+ Distinguish accepted state, provisional T+1 planning/hints, and
+ obligations owned by respective Pack. No CP rollback, GM undo
+ is new visible move/turn. Explicit closure and publication boundary
+ separate from actual external effects; observer delivery not veto.
+ EXTRACTOR: S3 restore guard "not ADVANCED and all encounters
+ ended" also true for planning/unapplied turn with empty encounter
+ list (vacuous truth). Must require accepted resolution and actual
+ apply-completed/required effects as owner conditions; source
+ prose likely context resolved turn, code not shown. Atomic
+ begin_turn includes reading CP Map S0 snapshot; no cross-provider
+ atomic observation, outside mover can change between read/commit.
+ If stepEffects configured required, its semantics (inline same
+ domain mutation vs cross-domain outstanding effect) and receipt
+ check need explicit contract, not merely participant name.
+ Obligations list quest catch-up may not be owner-known unless
+ feed subscription metadata; recording notice vs actual consumer
+ progress distinct. Notification UNKNOWN cannot be retried blindly.
+ Original S1 resolved with no encounters calls advance inside
+ onApply; actual state/entry consumption must join final commit
+ for in-domain effects, not assume all earlier checkpoints roll back.
+ S3 fixes local T/T+1 creation gap but retains CP Map limitations.
+
+14.07. C/S4: in-domain geography, request-based actors and durable questions
+(S4 9.01-9.05 lines1744-1905, S5 4.04 and X-4)
+-------------------------------------------------------------------------
+World owner now owns geo and unit types/points, turns, inboxes,
+ decisions, simulated time. Explicit CP change: geographic authority
+ is in world domain (S4 earlier geo v2 in Task A, see sec.11).
+ All mutations through owner, no unmanaged external writers.
+ sim.contract v2:
+   register(name,role,deliver kind)->ActorId
+   send View{turn,digest,own,seen,publicEvents,partyIntents,
+             knownWeather,moveCosts,offers} by request
+   submit(turn,viewDigest,plan) -> Receipt Accepted|Rejected(...)
+   plan=Intents[...] | NoAction(reason)
+ Explicit NoAction chosen vs MISSING at closure (record DefaultApplied).
+ Both may stay, but source says rules differ, e.g. merchant chose
+ NoAction still trades if approached vs missing merchant conditional
+ trade absent. EXTRACTOR: NoAction defined "stay and do nothing";
+ conditional trade availability requires explicit persistent merchant
+ offer/rule or separate intention; not infer from bare NoAction.
+ Useful distinction missing data vs deliberate choice independent
+ of that example. Owner may choose default different from explicit
+ actor action; preserve reason/basis.
+ Actors may be same domain, other App/service; view delivery and
+ submission requests in either case. Source "only latency differs"
+ overstates: remote failures, representation, effect/query receipt,
+ identity/retention and atomicity differ (F3/P-B), common logical
+ contract doesn't make them identical. Baseline language independence
+ does not require serialize every same-domain call, reconsider later.
+ 
+ C code:
+ @unit begin_turn(T):
+   t=turns.new(T,S0=geo.snapshot(),status=PLANNING_NPC)
+   for npc: request(a.deliver,"plan",view(a,T),key=("view",T,a.id))
+   timer Close at ctx.clock()+20s, key=("close",T)
+ @unit submit(caller,T,viewDigest,plan):
+   t=turns.get(T); a=actor_of(caller)
+   if missing or phaseOf(a)!=t.phase reject closed
+   if viewDigest!=digest(view(a,T)) reject stale
+   t.inbox[a.id]=plan; if t.collected():close_phase; return Accepted
+ close_phase(timer/all/GM):
+   default missing t.required-t.received
+   NPC -> phase player; ask_player_plan
+   else resolve in THIS unit
+ resolve:
+   R=phases_R1_to_R6 (S1+S2)
+   for moves geo.move (own domain joins unit)
+   t.resolution=R
+   for encounter geo.requestEncounter; enqueue encounter.Start
+   status RESOLVED_PENDING_ENCOUNTERS else RESOLVED
+   if no encounters advance
+ advance:
+   status ADVANCED, world.simTime=T+1; append sim.time Advanced;
+   begin_turn(T+1) same transaction.
+ Atomic owned state + feed + successor + consumed triggering entry
+ F1/F2/F3/F5. This removes S3 half-applied Map window ONLY if
+ all geo writes actually join same domain/transaction and no
+ independent external authority. Other Apps wanting move caravan
+ must become actors and submit at next turn (domain cooperation,
+ not blanket sandbox). In-domain resolution from immutable basis
+ no out-of-band movement under contract. S5 explicitly recognizes
+ concentration of authority X-4, scalability unmeasured, partition
+ library optional requiring independence recheck each group before
+ commit. Not all worlds must adopt one domain or global phase
+ algorithm. C changes world interface and cooperation burden,
+ not magic atomicity of existing Map.
+ 
+EXTRACTOR: S4 prose "whole turn (resolution, Map application,
+ encounters, advance) is one unit" overstates code if pending
+ encounters. Actual resolve+geo move+encounter request commit
+ together; if battle/human pending, later units until ended; T+1
+ advance separately at last condition. No long open unit across
+ waiting; same distinction as earlier phase boundary. S4 does not
+ show encounterEnded->advance guard or required stepEffects
+ implementation from S3; don't assume all included. advance()
+ snippet no guard against double advance or unresolved encounters,
+ comment "same unit as last condition" assumes owner caller.
+ begin_turn does not show required/received snapshot/phase set
+ or mark delivery failures, t.collected abstract. C submit doesn't
+ call validate_all from S1 or show ownership/role/schema check,
+ NoAction vs Intents validation, rejected per-intent handling.
+ PhaseOf vs t.phase only, no explicit CLOSED/RESOLVING/ADVANCED
+ phase transition in resolve/close player; potential late submission
+ if t.phase remains player after resolution. Source intends
+ closed phases, code needs actual guard/state transition. Identity
+ keys ("view",T,actor) and ("close",T) may require world/run
+ scope if provider journals shared or replan same T. If plans
+ replace until closure, keyed submit requires distinct logical
+ plan revisions vs retry of same submission. Request-based
+ actor receiving view must correlate response, cancellation of
+ closed barrier not automatic effect undo. Owner can use ordinary
+ call if same domain as allowed F1, not forced external request.
+ 
+Weather C says retain S2 pure provider and movementRules v1
+ evaluated in resolve; no movement point consumption added.
+ EXTRACTOR: F1/P-B forbid cross-domain synchronous calls in
+ units. weather.at as pure observation may be local same-domain
+ code (then OK) or external provider (S2 allowed any provider).
+ For remote observation, cannot simply call S2 evaluate inside
+ atomic resolve; need precollected coherent weather/rule basis
+ with applicability or another domain protocol. S4 doesn't state
+ necessary locality or refactor. Purity not same as synchronous
+ availability/transaction joining. Required participant failure
+ should leave no partial resolution under F1 if all local,
+ policy/knowledge of missing basis before advance needs shown.
+ 
+Actors C:
+ bandit ordinary code unchanged; government another App rule
+ engine receives view/submits grouped convoy; merchant timetable
+ conditional offer; hidden assassin target coordinate; GM operator
+ events and close; human durable UI.
+ companion:
+   onPlan(v) request llm.infer(companion_prompt(v)),
+     key=("vera",v.turn), reply Thought, Expect(plans.of(turn),
+        epoch=turn,deadline15s)
+   onThought(r) request sim.submit(turn,digest,parsed plan),
+      key=("vera-submit",turn)
+   onExpired(ex) request sim.submit(turn,digest,
+      NoAction("could not decide in time")), same key
+ Actor policy timeout fallback distinct from world default:
+ explicit NoAction if it arrives before world closure20s/GM,
+ else MISSING; don't treat timer expiry as automatic domain
+ outcome. Expect closes late pure LLM result; timeout vs reply
+ exclusive if F3 correctly enforced. EXTRACTOR: shared key for
+ fallback and late normal plan relies on exclusive dispatch of
+ those handlers; same-turn replan with new basis requires new
+ logical identity (cf. Task C). Need stable actor/world scope
+ if provider request keys global. Source uses r.v/ex.v retained
+ view but Expect(plans.of(turn)) record storage not shown.
+ 
+ S4 9.04:
+  clear hidden assassin outcome retained; Weather T15 unchanged
+  (no full rerun). Derive encounter after all rule checks (R4);
+  later player Parley leads to new trade activity, not rewrite
+  prior resolution. Source says merchant conditional trade now
+  possible: new trade is explicit domain action, not silently
+  apply old conditional offer after state change.
+  External caravan no direct geo mutation, submits next turn.
+  Newly connected separate resolution groups not exercised;
+  optional library re-check independence per group, no algorithm
+  or test, no claim at scale.
+ S4 9.05 human:
+  @unit ask_player_plan: new Decision offers, digest(view),
+    request interaction.ask{question,choices},key=("decision",d.id),
+      reply sim.PlayerAnswer,Expect(d,epoch=d.epoch)
+  interaction v2 durable (S4 7/6 provider changes; stable question
+    relation): no re-ask merely for caller/provider restart under
+    promised persistence. If player view changes while waiting,
+    increment epoch, ask new question/offers; old response late.
+  private NPC intents and GM events before resolution not public
+    except intended view fields. Waiting counter not universal lock.
+ EXTRACTOR: same decision id/key with new epoch/offers can dedup
+ or conflict at provider (same pattern as Task C). Need new
+ question identity/key or explicit versioned replace contract,
+ distinguish old accepted answer vs new request; expectation
+ epoch alone not provider idempotency. Source S3 new Decision
+ on changed basis vs S4 "d.epoch +=1 and asks a new question"
+ unspecified new id, not established. No actual onPlayerAnswer
+ handler, cancellation/validation/application shown; F3 fences
+ late reply by record/epoch but not all current view changes
+ unless world explicitly updates epoch before admission. Durable
+ provider question depends on declared relationship contract
+ (no CP guarantee); replay retention, cancel/answer race and
+ expired/withdrawn state must be explicit, not magical history.
+ If GM event changes view while waiting after closure, owner
+ must specify permissible state transition; repeated NPC planning
+ not silently reopened. Simulated time domain counter, no reason
+ to suspend unrelated request dispatch.
+ 
+ S5 4.04 corroborates A strongest, B phases+views+deferred battle,
+ S2 rule participation, S3 recheck+decision epochs+atomic advance,
+ C owned geo/request-based independent actors/NoAction/durable UI.
+ S5 X-4 cost of world authority concentration; partitioned resolver
+ only prospective LIB option. S5 F3 late effect reconciliation
+ applies to keyed submit (mutation of world inbox), UI ask/close,
+ event/cancel operations; pure actor inference may drop, effectful
+ receipt cannot simply disappear if local expectation closes.
+ No free-design stress execution after redesign/corrections.
+
+14.08. Evidence status, tradeoffs and prospective discriminating tests
+--------------------------------------------------------------------
+Distinct concepts illustrated by lineage:
+ - World time counter vs runtime work/timer; domain closure owner
+   and default semantics, no global pause or platform game policy.
+ - Actor observation (scoped view with basis) vs private proposed
+   intention vs accepted submission vs resolved plan vs applied
+   mutation vs published world advance, not one event or universal
+   state type. Required rule evaluation vs post-acceptance observer.
+ - Reuse ordinary actor code and battle capability, optional domain
+   collection/phase library and owner-specific combination; general
+   work/timers/requests/expectations/transactions are separate
+   facilities from world schema. Weather pure data vs movement rule
+   decision vs hint, world precedence.
+ - Fixed CP Map cannot stage/undo visible effects; recovery based
+   on actual observations, uncertain outcomes explicit. S3
+   reconciliation is not atomic global update. C improves by
+   changing authority/provider contract, in-domain geographic
+   state joins owner transaction; not generic distributed tx.
+ - Global resolution avoids partition conflicts but serializes
+   world step, unmeasured scalability; independent actors still
+   compute concurrently outside short commit where appropriate.
+   C "whole turn" only phase commit when no unresolved encounters,
+   never across hours-long human wait.
+ - Creator estimates small actor/rule implementations vs world
+   creator's large domain responsibility; reusable infrastructure
+   can simplify transport/recovery without owning game rules.
+ S4 preferred not retested; no proof of implementation, arbitrary
+ algorithm independence, atomic world across external effects,
+ perfect visibility or complete deterministic semantics.
+ 
+Additional prospective test leads (EXTRACTOR, not executed):
+  - Deliver NPC snapshots before other submissions, then public GM
+    storm/advice changes view; old delivered digest vs recomputed
+    view, chosen allowable basis/replan policy, no unintended leak.
+    Late T30 after T31, duplicate/revised plan and same-turn
+    NoAction vs malformed/missing actor (AT-S3-08).
+  - Two intents for one unit, overlapping/partial all-or-none
+    groups, conflicting GM events; randomize enumeration and
+    check actual deterministic allowed outcomes with recorded draws.
+  - Rain cost consumption/reset, prohibited member prevents whole
+    group cost, multiple rule precedence/cycle, required rule
+    unavailable, weather revision between planning and execution.
+    Remote weather unavailable with local atomic unit (no I/O).
+  - CP external mover interleaves before/after each observation
+    and remove/add, new conflict after earlier visible move,
+    group partially applied, attack/trade basis changes, swaps
+    and shared-party encounters; no false rollback/facts. C actor
+    submission only geo writer, verify boundary without assuming
+    adversarial resistance.
+  - Crash after apply attempt, after deferred UnitBattle admission
+    before local encounter commit, during multiple shared-unit
+    encounters; guard stale pair, duplicate e, no advance until
+    actual owner conditions. Accepted decision vs applied effects.
+  - Human same-basis restart/reask and changed-basis new question,
+    old answer arrives, cancel-before/after accepted, crash after
+    ANSWERED checkpoint before world decisionMade, provider
+    survives old request. C changed basis same logical key test.
+  - Crash before/after ADVANCED+new turn commit, empty encounter
+    list while still planning/unapplied, required step effect pending/
+    failed vs unavailable quest observer/notification, T+1 never
+    built from known partial movement unless owner chooses and
+    records explicit resolution/reconciliation. Other work continues.
+  - Pure LLM late result vs effectful actor submit/ask receipt,
+    closure/timeouts and actor restart, reconcile accepted mutation
+    without applying it to wrong turn. Multi-App actor contract
+    with latency/failure/retention rather than uniform transport.
+ These extend lineage-local questions, not architectural decisions.
+ Task D principal coverage complete; exact remaining complements
+ in sec.10. Continue E/F and cross-cutting material separately.
+
+END OF PASS 5 (TASK D SOURCE COVERAGE; LINEAGE STILL PARTIAL)
