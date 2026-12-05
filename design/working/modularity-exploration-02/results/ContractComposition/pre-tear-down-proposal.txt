@@ -1,0 +1,700 @@
+TERTALIS - CONTRACT-COMPOSED COOPERATION
+PRE-TEAR-DOWN PROPOSAL
+===============================================================================
+Date: 2026-12-05
+Lineage: ContractComposition (comparative synthesis, not an independent analyzer)
+Status: NON-AUTHORITATIVE WORKING PROPOSAL, revision 3
+Repository: Tertalis/Tertalis, integration
+
+This is the consolidated proposal before the free-design exercise. It is
+deliberately subject to replacement. It is not a defense of current Tertalis,
+an implementation assignment, a migration plan, or an accepted design.
+Illustrative APIs below are proposed semantics, not verified runtime APIs.
+
+Basis: the comparative conversation covering the four independent proposals,
+Stage 1 implementations, Stage 2 extensions and Stage 3 stress analyses.
+See 00-assignment.txt through 04-stress-tasks.txt in the exploration directory
+and results/{ChatGPTActualHigh,ChatGPTNewHigh,Opus55High,Opus55NewExtra}/.
+The complete stress assignment was read (blob 7efc5d000d26701473757f14f095533c8c1c4135).
+Stage 3 submission blobs inspected:
+  ChatGPTActualHigh  2e27ce7ee443b5996a53965ee6a253d94e0271b7
+  ChatGPTNewHigh     b6b8717d1dcfce4afa14ccbfb4155770672d6770
+  Opus55High         342691ce8600e8134be629bc15f3c076ca8e8cfd
+  Opus55NewExtra     15c925c1df194d8bfdf5162729048a98c529eb09
+Detailed comparative inspection concentrated on mechanisms, conclusions,
+limitations, stress matrices and selected implementations, not exhaustive
+verification of every pseudocode example. The conversation preserves the
+longer rationale and examples. No Stage 4 analyzer results were used.
+Fixed supplied contracts remain fixed in this proposal.
+
+01. OBJECTIVE AND DESIGN POSITION
+===============================================================================
+
+Tertalis should provide independently authored functionality whose
+cooperation, authority, execution and continuity are explicitly established
+through contracts. Processing is one way of composing these facilities;
+it is not their common semantic owner.
+
+The primary unit of architectural reasoning is a relationship between
+owners: who offers functionality, who selects a collaborator, who may
+observe, who may decide, who may mutate, who can stop an operation, and
+what survives failure. Do not equate independently authored code with
+independently authoritative storage or necessarily separate processes.
+
+Preserve ordinary code as the default. A simple calculation should not
+need a processing definition, durable operation ledger or domain scheduler.
+Introduce stronger guarantees only where requested and actually supported.
+Do not silently downgrade a required guarantee. Domain code owns meaning,
+policy, applicability, progression and reconciliation. The platform owns
+enforceable generic facts and boundaries, not domain semantics.
+
+Reject as defaults:
+  - one universal processing graph or run lifecycle;
+  - one transaction for an entire long-running undertaking;
+  - ambient hooks as unrestricted intervention;
+  - callbacks as a universal representation of cooperation;
+  - one retry, cancellation or delivery policy for all operations;
+  - implicit atomicity across independently authoritative providers;
+  - claims of isolation based only on native cooperative conventions.
+
+02. ARCHITECTURAL RESPONSIBILITIES
+===============================================================================
+
+Six platform responsibility areas, not necessarily six subsystems:
+
+  A. Composition and authority:
+     selected contracts, bindings, participant enumeration, grants,
+     lifecycle compatibility and scoped access.
+  B. State, acceptance and durability:
+     owned values, revisions, explicit acceptance membership,
+     actual durability evidence, recovery and availability.
+  C. Invocation and evidence:
+     mediated calls, operation/attempt identity, observed responses,
+     admission and outcome evidence, optional recorded effect profile.
+  D. Work introduction and progression support:
+     pending work, owner-defined kinds and scopes, recognition,
+     withdrawal, acceptance-dependent obligations.
+  E. Communication and lifecycle:
+     endpoints, mediated handles, provider incarnations, subscriptions,
+     streams, bounded delivery and transport recognition.
+  F. Admission, control and resources:
+     required authorization, eligibility, physical resource claims,
+     urgent control opportunities, cleanup and lifecycle fencing.
+
+Reusable framework Packs should supply processing definitions, material
+assembly, activities, shared result brokers, accepted-domain receipt
+consumption, effect/reconciliation patterns and public output coordination
+where kernel guarantees suffice. Do not promote every useful framework
+pattern into a platform primitive.
+
+Domain Packs own calculations, rules, accepted domain meanings, decisions,
+continuation policy and actual reconciliation. Application assemblers select
+compatible providers, roles, profiles and policies. Host owns shared-resource
+admission and supervision. Adapters realize communication and execution
+contracts, including limits on their enforcement.
+
+Existing Flow, MemoryValueSystem, execution and activation designs are
+candidate foundations. Reuse or revise them based on actual semantics;
+do not build a parallel ledger or engine merely to match this inventory.
+
+03. COMPOSITION AND PUBLIC COOPERATION
+===============================================================================
+
+Use versioned role contracts. A role is a meaningful public agreement,
+not an arbitrary callback attached to an internal function. Applications
+explicitly select participants, grants and required/optional status.
+The owner declares where participation is meaningful, the vocabulary,
+combination, ordering, failure and authority rules.
+
+Distinct cooperation forms:
+  invocation: ask a provider to perform defined functionality;
+  contribution: supply data or a proposal to an owner;
+  transformation: derive revised material under a defined contract;
+  validation: reject a candidate before the relevant effect;
+  collaboration: participate in a required domain acceptance boundary;
+  observation: learn established facts without vetoing their acceptance;
+  work introduction: ask an owner to consider or continue work;
+  live communication: consume incremental data before terminal outcomes;
+  authorization/control: enforce an actual admission or closure boundary.
+
+These may share infrastructure, but their semantics must remain visible.
+
+Example simple provider (no advanced machinery):
+
+    @provides("weather.at@1")
+    def weatherAt(x, y, simulationTime):
+        return calculateWeather(x, y, simulationTime)
+
+Example selected participation:
+
+    contract CharacterStatModifier@1:
+        modifiers(characterView, context) -> list[StatModifier]
+
+    def effective(character, statistic, context):
+        base = character.baseStats[statistic]
+        mods = ctx.participants.collect(
+            "CharacterStatModifier@1", character.view(), context)
+        return clamp(base + sum(m.delta for m in mods
+                               if m.statistic == statistic), 0, 20)
+
+The stat owner defines additive combination and clamps once. The platform
+enumerates/invokes selected participants, supplies restricted views and
+applies declared failure policy. Empty selection is valid when optional.
+Do not let participants write arbitrary owner state. Required collaborator
+failure blocks the affected decision; optional failure has the declared
+fallback. Neither rule implies global failure.
+
+An owner whose Battle reads base statistics directly cannot be extended
+with effects without cooperation or an explicit compatible amendment.
+A closed interface is not necessarily a defective interface. Deliberate
+domain extension points are preferable to hooks at every internal step.
+
+04. EXECUTION, IDENTITY AND APPLICABILITY
+===============================================================================
+
+Distinguish identities:
+  ActivityId / generation: owner-defined undertaking and current lifecycle.
+  WorkId: logical introduction of work.
+  OperationId: logical invocation/effect; caller chooses semantic recognition.
+  AttemptId: particular authorized execution attempt.
+  MessageId: communication attempt; retransmission is not re-execution.
+  ProviderIncarnation: provider lifetime.
+  BasisRef: exact state/material used by a decision or operation.
+  AcceptanceId: particular authoritative acceptance boundary.
+
+The platform generates/propagates infrastructure identities. Domain owners
+define semantic sameness and current applicability. Not every ordinary call
+needs durable identity.
+
+    ctx.work.request("chess.nextMove", scope=game.id,
+                     generation=game.generation, basis=game.boardRevision)
+
+An old inference can complete successfully yet be stale for its original
+game. Retain knowledge where useful; reject its application to current state.
+
+Do not collapse request admission, physical execution, observed response,
+domain applicability, acceptance, durability, delivery and resource release
+into a single status. They may disagree and be owned by different facilities.
+Uncertainty is lack of evidence, not proof of failure or permission to retry.
+
+Ordinary live calls and recoverable owner procedures coexist. A long-running
+operation must not hold an implicit global mutation lane while waiting.
+Separate short acceptance units from off-lane work and fresh continuations.
+Domain owner determines wait, stop, supersede and further progression.
+The Host does not interpret assistant or game intentions.
+
+05. ACCEPTANCE, OUTCOMES AND CONTINUITY
+===============================================================================
+
+Retain the distinction between provisional candidate material, authoritative
+change, durable change and external provider effects. Explicit compatible
+acceptance membership/grants are prerequisites for coherent cross-Pack
+mutation. Fixed Inventory, Wallet, Map and Memory do not automatically join
+an acceptance unit. A caller's rollback cannot undo their committed effects.
+
+Three kinds of facts:
+  platform execution fact (invocation entered, response observed);
+  state system fact (acceptance authoritative/durable);
+  domain receipt (kit crafted, bandit captured, activity concluded).
+
+Domain receipts are declared by their owner and published at the designated
+acceptance boundary, not inferred from generic call success.
+
+    with ctx.accept() as a:
+        recordCraftResult(result)
+        a.publish("CraftCompleted@1", receipt)
+
+Quest and Skill consume this independently. Neither observer controls the
+already accepted craft. A missing publication after opaque provider effects
+creates a coverage gap; it is not proof those effects did not occur.
+
+Outcome contracts declare audience, retention and delivery/coverage profile.
+Late observers may query retained facts if authorized. No retrospective
+reconstruction is implied. Coalesced wakes can point to retained information;
+a wake is not the information itself. Recoverable observers recognize receipt
+identity together with their local accepted progress where compatible.
+
+Keep outcome-dependent registration for specific execution/acceptance
+identities distinct from domain receipts. A reaction is new work, not
+retroactive veto. Specify the registration lifetime and whether it survives
+rejection of the originating scope (e.g. independently authorized cleanup).
+
+Work introduction modes:
+  immediate: independent work can become eligible now;
+  on acceptance: logical obligation exists only with accepted change;
+  after durability: eligibility requires the promised persistence boundary.
+
+    with ctx.accept(durability="required") as a:
+        game.apply(move)
+        a.publish("GameMoveAccepted@1", receipt)
+        a.introduceWork("chess.nextMove", scope=game.id,
+                        basis=game.boardRevision)
+
+If storage supports atomic durable acceptance of local state and obligation,
+the board and next logical continuation survive together. Physical dispatch
+is separate and may redeliver. Receiver recognizes WorkId and accepts its
+local change/recognition together. Opaque external effects still need their
+own admission/evidence semantics. This is not a universal exactly-once outbox.
+
+06. RECORDED EFFECTS AND DEGRADATION
+===============================================================================
+
+Provide an optional recorded invocation profile, with reusable library
+support above actual platform admission and durability evidence.
+
+    result = ctx.invokeRecorded(
+        operationId=purchase.paymentOperation,
+        capability="wallet.withdraw",
+        arguments={"wallet": buyer.wallet, "amount": price},
+        admission="requireDurableIntent",
+        repeatPolicy="noAutomaticRepeat")
+
+The actual invocation boundary enforces the required durable intent.
+Record exact arguments, route and attempt before admission. Associate observed
+provider result with that attempt. Expose unresolved outcome if evidence
+cannot be established. Do not silently repeat an uncertain effect.
+
+The recording profile does NOT add provider idempotency, receipt queries or
+atomic participation. There is an unavoidable interval between an opaque
+effect and durable observed outcome. Aggregate balances, item counts and
+equal memory strings cannot identify a particular missing effect.
+
+Durability failure before admission: refuse effect.
+Failure after effect: preserve volatile evidence if possible; report lost
+durability; reconcile affected obligations. A later crash may leave outcome
+unknown. Do not retroactively label a performed effect unperformed.
+Independent safe work can continue. Urgent safety cleanup (speech abort)
+must not wait for ordinary storage recovery.
+
+Distinguish retransmitting/querying existing evidence, recomputing a pure
+result, authorizing a new attempt, resuming a local continuation, compensating
+as a NEW effect, and escalating uncertainty. Different preconditions apply.
+Domain owner decides appropriate disposition; library reduces boilerplate.
+
+07. CANCELLATION AND LIFECYCLE
+===============================================================================
+
+Cancellation targets an authorized relationship, not an undifferentiated Job:
+  pending work: prevent admission;
+  demand: withdraw interest in shared result;
+  wait: cease waiting without claiming provider stopped;
+  operation: request provider interruption if supported;
+  subscription: revoke delivery;
+  domain activity: close progression and fence stale results;
+  public release: prevent further public delivery;
+  accepted mutation: cannot cancel; a corrective effect may be possible.
+
+Terminal domain states are authoritative and checked at actual admission
+or mutation. Withdrawing queue entries is an optimization, not the sole
+fence. Ending a game does not end the Host. Independent work continues.
+
+Mediated handles carry provider identity/incarnation, handle identity,
+interface and scoped authority. In-process object references and RPC routes
+can realize this contract, but native pointers/callables are not portable
+persistent identities.
+
+    speech = audio.sayLoud(text)
+    speech.onFinish(ctx.endpoint("buddy.onSpeechFinished",
+                                 correlation=responseId))
+
+Default endpoint delivery is non-reentrant. Registration may observe an
+immediate completion; enqueue fresh eligible endpoint work instead of
+re-entering arbitrary Application code on the registration stack. Do not
+hold a global lock while waiting for code that needs it. Explicit synchronous
+callback contracts may declare different restrictions.
+
+Endpoint/registration identities and activation lifetimes fence late
+callbacks. Fresh context on dispatch, not the original ModCallContext.
+Adapter response caches can recognize retransmission within their promised
+lifetime. No opaque provider replay guarantee follows from transport retry.
+
+Activation/reconfiguration: resolve bindings and grants, restore compatible
+owned state, reconcile obligations, establish endpoints/subscriptions, then
+enable ordinary admission. Allow explicitly authorized initialization work;
+reject unsupported dependency cycles. Prefer controlled between-run changes
+to mandatory hot unload. Required absence blocks covered functionality;
+optional absence does not disable unrelated work. Interface compatibility,
+state compatibility, result compatibility, recognition and live continuity
+are separate questions. New provider incarnation does not inherit handles.
+
+08. BOUNDED COMMUNICATION AND ISOLATION
+===============================================================================
+
+Live streams are not accepted-outcome feeds. Ordered chunks, independent
+consumer cursors, end/failure, visibility, retention, overflow and actual
+backpressure guarantees must be explicit. A raw stream may contain rejected
+candidate material. Coalesced wakes are safe only if required material is
+still retrievable.
+
+Select per-obligation policies: optional telemetry aggregate/drop with
+coverage; retained receipts with cursor; result availability wake; ASR live
+gaps; raw generation ordered retention or explicit truncation; required
+continuation preserve or stall; urgent control independent of ordinary
+queue backlog. No unlimited buffering. No generic drop policy for required
+work. No promised replay of unobserved data.
+
+Trusted native execution provides logical mediated grants only insofar as
+code cooperates and does not receive bypass access. It cannot establish hard
+memory isolation, forced termination or prevention of arbitrary Python
+interference. A stronger profile requires actual process/OS isolation,
+mediated references, resource limits and supervision; file/network/subprocess
+access must also be controlled when part of the promised guarantee.
+Do not infer hard isolation from API shape or process boundary alone.
+
+09. EXACT-BASIS AUTHORIZATION
+===============================================================================
+
+Contribution, transformation, validation and admission authority differ.
+Required confidentiality, export privacy and public release policies must
+control the actual relevant invocation boundary, not merely a prior stage.
+
+    prepared = renderFrozenMaterial(activity)
+    route = resolveProvider(activity)
+    permit = confidentialPolicy.authorize(prepared, route)
+    ctx.invoke(route, prepared, approval=permit)
+
+The permit binds exact attempt, operation, destination, all relevant
+model-visible arguments, digest/basis, policy revision and authorized issuer.
+The admission boundary determines required policies, verifies the permit
+against the actual frozen arguments and route, rejects missing/failed/
+expired/mismatched authorization and prevents bypass in the promised scope.
+Changing covered material needs fresh approval. Revocation after effect
+entry cannot undo the effect.
+
+String-only Memory search cannot supply source identity. Exclude, deny or
+explicitly select a weaker policy where provenance is missing. Do not invent
+a sensitive-data oracle. Prompt Evidence records prepared, authorized,
+admitted, entered and observed-return facts separately; driver entry is not
+proof of what remote model received.
+
+10. LIVE SPEECH, MODERATION AND PUBLIC OUTPUT
+===============================================================================
+
+Revision 2's distinct roles survive:
+  LLM provider: raw ordered generation, no assistant protocol semantics.
+  Speech parser: incremental recognition of versioned response protocol.
+  Moderator: classify exact immutable candidate basis.
+  Public Output: exclusive public sink authority, buffering and control.
+  Buddy: private intended response and truthful delivery evidence.
+
+The fixed llm.infer contract does not expose a stream. This solution requires
+an explicitly added stream provider contract; it is conditional, not a
+claim that the supplied provider already supports incremental output.
+Fixed say.loud starts separate operations; successive segments are possible,
+not proof of append-to-running-speech or gapless playback.
+
+Split tags: retain longest unresolved delimiter-prefix suffix across chunks;
+emit only unambiguous speech content. Define EOS behavior for incomplete
+delimiter/open speech section (illustrative: literal incomplete closing
+prefix, close candidate at EOS). Continue private parsing after censoring.
+Version response convention: streaming speech may produce effects before
+complete-response interpretation. Do not dispatch the same speech again
+when interpreting final output.
+
+Required moderation in family mode: choose approved-prefix release. Check
+cumulative candidate prefix after a substantial fragment or illustrative
+250 ms cadence and always check unchecked final tail. Coalesce pending
+checks; retain immutable basis and exact offsets. Use actual independently
+available classifier resources; resource names alone do not ensure parallel
+execution. If prefix exceeds classifier context, hold or explicitly change
+to a weaker window coverage policy. No truncated-prefix global approval.
+
+    def receiveVerdict(verdict):
+        requireAuthenticMatchingBasis(verdict)
+        gate = gates.resolve(verdict.responseId)
+        if gate.closed:
+            recordLateVerdict(verdict)
+            return
+        if verdict.isNSFW():
+            gate.close("censored")
+        elif verdict.isSFW():
+            gate.extendApproval(verdict.endOffset)
+        else:
+            gate.close("moderationUnavailable")
+
+SFW extends only matching approved ranges. A valid older NSFW verdict still
+closes an open response. Sticky closure scoped to responseId and releaseEpoch;
+new responses independent. Actual UI and speech-start admission must recheck
+latch/epoch, not just queue insertion. Close revokes pending release,
+quarantines buffers and requests urgent abort of known active speech.
+Control opportunity must not wait behind main inference. If say.loud starts
+before returning a handle, abort on acquisition; physical playback in that
+race cannot be excluded. Already displayed/heard output cannot be undone.
+Remote sink buffering may require enforcement at the actual sink.
+
+Main inference may continue after censoring. Generation completion does not
+approve final pending text or finalize delivery. On classifier unavailability
+withhold and eventually close according to bounded timeout/overflow policy.
+Finite storage plus unbounded producer without backpressure cannot guarantee
+complete private retention; report truncation/gaps. Restore old responses
+closed if prior release state is uncertain; never automatically replay raw
+retained text. Unknown old physical speech may require resource reconciliation.
+
+Buddy receives intended private speech/raw material (if fully retained),
+approved ranges, submitted/started segments, provider completion, abort
+requests, suppressed ranges, observed display and unknown playback ranges,
+with response/attempt identity and reason. Provider success does not prove
+human hearing; exact played prefix absent from supplied Audio. No mandatory
+permanent deliberate memory.
+
+Optimistic release is an alternative with an explicit exposure window.
+Approved-prefix release prevents release of unapproved ranges under the
+classifier contract but does not guarantee future-context safety or classifier
+accuracy. Full-response review offers wider context at cost of early speech.
+
+11. RESOURCE ADMISSION AND SUPERVISION
+===============================================================================
+
+Application scheduling and Host resource admission are independent.
+A selected Host policy chooses among eligible pending requests using
+authenticated metadata and authorized work class. It cannot confer priority
+by caller declaration alone, access prompt content by default, or invent
+capacity. Prefer interactive work with bounded batch progress conditional
+on finite admitted calls. Usage observers consume scoped execution metadata;
+queued is not completed; absence does not block ordinary inference.
+
+    ResourceClaim:
+        resourceId, providerIncarnation, attemptId, capacity,
+        observedExecutionState, releaseEvidence
+
+Physical occupancy survives requester cancellation or Application closure.
+Host owns cleanup and actual release evidence. Do not release capacity on
+timeout, stale result or closed waiter alone. Unknown occupancy is suspect;
+hold conflicting admission until actual supervisor/driver/operator evidence
+establishes readiness. Old incarnation completion must not release a newer
+claim. New incarnation number alone does not establish physical fencing.
+
+Model changes require Host compatibility and resource supervision, not
+authority granted by one Application requesting another model. The fixed
+Driver promises neither preemption nor token-level resume. Reconnect,
+new generation and resume are distinct.
+
+12. DOMAIN REALIZATIONS AND CONSTRAINED LIMITS
+===============================================================================
+
+A. RPG
+  Trading revalidates stock, balance and capacity at execution. A private
+  Trading lock does not bind arbitrary Inventory consumers. Offers remain
+  conditional, partial fulfillment explicit, logical purchase identity
+  recognized. Record actual debit, removal, addition, credit, tax due,
+  collection/remittance, compensation and unresolved obligations. Do not
+  repeat unknown debit or count unestablished success for Quest.
+
+  Crafting checks recipe/entitlement/materials again; actual input removal
+  and output addition can diverge. Failed output after consumed materials
+  is not a rejected intention. Compensation is new effect. Award skill
+  only from established production; recipe sources extend built-in recipes
+  without shadowing them.
+
+  Character stat modifiers sum then clamp. Fixed initiative based on initial
+  effective speed. Exhaustion checks at offer and admission. End-of-turn
+  consequences after resolved action, before terminal evaluation; successful
+  first aid cures Bleeding; duration only advances on actual personal turns.
+  Drunkenness must be established before relevant battle admission if
+  required; optional consumption observation alone cannot ensure ordering.
+  Poison is a required simulated-time consequence under chosen world policy,
+  not a wall-clock alarm or optional eventual observer.
+
+  Map removal/addition independently visible; record partial movement and
+  reconcile live identity where possible. No atomic Map publication or
+  stable cross-restart unit/encounter identity supplied. Preserve tail
+  queue UnitBattle contract, revalidate live co-location, availability,
+  game lifecycle and active pair before admission. Live-pair recognition
+  is not full historical encounter deduplication.
+
+  Retain turn identity/basis, selected action and actual Dice draws for
+  promised continuity. Lost draw cannot be exactly replayed. Reuse retained
+  draw only with applicable basis. Recognize accepted turn and damage
+  coherently where local state permits; otherwise expose uncertainty.
+  Skip incapacitated queued actor without reordering initiative. Original
+  combat, recovery/capture and player-death rules remain domain requirements.
+  Ending game fences new progression; unrelated extraction continues.
+
+B. Assistant
+  Fresh prompts assembled from selected materials, named slots (clock once
+  for applicable activity), activity-specific interpretation. Separate
+  automatic and explicit recall; retain old search observations without
+  attaching to superseding preparation. Merge recent Experience by actual
+  IDs where search lags; string-only Memory results have no invented IDs.
+  Conversation, thinking, alarm, games and speech progress independently.
+  Actual ASR recognized chunk can cause scoped Speech.abort; completion
+  success may win race. No speech-start event or exact heard-text proof.
+  Reattach ASR after restart as new relationship; missed chunks and
+  permanent speaker identity unavailable.
+
+  Deliberate save recorded before admission; immediately committed Memory
+  cannot be rolled back with assistant activity. Unknown save not blindly
+  repeated. Curator observes meaningful accepted activity, not each
+  inference; its failure does not invalidate source activity. Reminder
+  intent and registration epoch separate from transient alarm callable.
+  Cancel authoritative reminder first; late callback fenced. Reconstruct
+  missed reminder only by explicit policy, not claimed replay.
+
+C. Games
+  Selected activity descriptors with prepare/interpret and command claims,
+  independent scopes/generations, no globally active board. Chess owns
+  board revision and can co-accept local move, receipt and next obligation.
+  Stop fences its old generation, withdraws pending work, does not cancel
+  unrelated Minesweeper or conversation. Fixed Mine has no full revision,
+  arbitrary concurrent-session or atomic continuation contract. Use safe
+  single-flight integration, compare available material, reject stale
+  work; uncertain move may require stall/resume. Do not apply twice.
+  Structured Chess statistics; Mine inferred/limited coverage, no fake
+  exact move counts or terminal-status-as-move.
+
+D. Simulation
+  World owner freezes planning basis and restricted per-actor projections.
+  Independent planners choose any algorithm. GM closes planning, explicitly
+  records fallback for missing actor (e.g. no movement); missing is not an
+  actual do-nothing intention. Late plans cannot reopen closed turn.
+  Prefer whole-turn provisional resolution before opaque effects at this
+  scale. Weather observations frozen for relevant basis; rule owner
+  combines deny and minimum movement costs (deny overrides, max cost).
+  Discover/revalidate newly connected conflicts from resulting positions,
+  preserve hidden assassin target P0 and original clear-weather outcome.
+  Human decision intent carries exact epoch/basis; retain draft without
+  open transaction, re-ask only if authorized and still applicable.
+  Map partial effects cannot be discarded as provisional. Publish world
+  T+1 only once required obligations permit; optional Quest/Notification
+  do not block. No claim external Map readers see only coherent snapshots.
+
+E. Documents
+  Shared broker single-flight extraction per compatible basis, immutable
+  retained text result, distinct available-empty vs unavailable. Independent
+  Index, Translation, Summary, Entity demands. Withdraw consumer demand
+  without cancelling shared producer. Strict aggregation checks coverage.
+  Result content identity is not source revision identity. Old retained
+  pages may serve historical analysis; do not combine with newly extracted
+  pages as verified current snapshot absent source evidence. Provider
+  replacement requires semantic compatibility, not just interface shape.
+  Privacy approval binds exact frozen export payload, recipient, route and
+  policy. Send approved old payload only if policy permits, or reauthorize
+  changed one. Notification outcome can be uncertain; no automatic resend
+  from outbox alone. Internal index and other consumers continue.
+
+F. Shared driver
+  Host mediation on actual path, separate Application lifecycles and
+  requests, physical claim lifecycle as section 11. Optional observer and
+  operator selector restricted to authorized metadata. Pending class
+  policy changes do not preempt running inference. Closing one App only
+  suppresses its applicable results; supervisor retains physical claims.
+
+13. CREATOR EXPERIENCE AND GUARANTEE SELECTION
+===============================================================================
+
+A creator should not have to implement a miniature distributed systems
+framework merely to use Tertalis. Candidate selectable profiles (not
+mandatory Pack categories or necessarily exclusive):
+  ordinary call;
+  typed contribution;
+  best-effort or retained observation;
+  recoverable local acceptance;
+  recorded external effect;
+  continuing operation;
+  live controlled release.
+
+Platform exposes supported guarantees at binding/admission. Reusable
+libraries handle repetitive mechanics; domain creator supplies semantic
+identity, applicability, combination, failure and reconciliation choices.
+No silent upgrade/downgrade. No mandatory durable ledger for a simple
+calculation; no pretend durable acceptance when storage unavailable.
+
+14. PROCESSING PIPELINE POSITION
+===============================================================================
+
+A processing definition is useful when owners deliberately select it.
+For example: Prepare -> Retrieve -> Enrich -> Select -> Render -> Authorize
+-> Generate -> Interpret -> Finalize. Named roles and explicit ordered/
+parallel participation; private views and authority restrictions. Prepare
+and interpret may be separate short acceptance units, generation off-lane.
+Other strategies (Battle procedure, World resolver, result broker) use the
+same underlying guarantees without adopting this representation.
+
+Do not resolve all continuity, cancellation, streaming, transaction and
+resource questions inside ProcessingRun. PP-R04 divides into execution
+outcome knowledge, acceptance/durability knowledge, domain publication,
+recoverable follow-up, live observation and actual admission/control.
+Processing consumes those facilities rather than defining them.
+
+15. VALIDATION PRESSURES (PROSPECTIVE TESTS ONLY)
+===============================================================================
+
+  Required durable intent fails -> no effect entry.
+  Opaque debit executed, response lost -> no automatic second debit.
+  Chess accepted move interrupted -> coherent local move/recognition/
+    continuation if promised; otherwise explicit limitation, no silent replay.
+  Stale game result -> no mutation of resumed generation.
+  NSFW latch races segment/UI entry -> no new admission after cutoff;
+    report unresolved physical start/abort race truthfully.
+  Summary demand withdrawn -> other consumers retain shared result.
+  App closes during inference -> no premature physical capacity release.
+  Old provider completion -> no release of newer resource claim.
+  Required privacy missing -> no covered external publication.
+  Quest fails -> accepted craft remains accepted.
+  Unauthorized private actor view -> deny at actual enforced boundary.
+  Callback fires during registration -> no uncontrolled reentrant mutation
+    or deadlock; bounded delivery and explicit loss semantics.
+
+16. OPEN INVESTIGATIONS FOR TEAR-DOWN
+===============================================================================
+
+Do not treat this proposal as a list of mandatory implementation tasks.
+Reconsider and remove mechanisms if simpler alternatives establish the
+same desired semantics.
+
+  1. Minimal creator-facing cooperation model: can ordinary calls, explicit
+     owner procedures and selected contracts cover more than this inventory
+     suggests? Which abstractions genuinely reduce creator burden?
+  2. Flow/MVS integration: exact acceptance/durability evidence, atomic
+     state-plus-obligation, per-unit durability cost, multi-owner membership,
+     degradation granularity. Are duplicate mechanisms being introduced?
+  3. Outcome publication vs specific outcome recognition: kernel facts,
+     reusable library, retention/cursor semantics, delivery obligations,
+     coverage and access. Avoid both universal event bus and needless
+     custom observer wiring.
+  4. Participation: minimum contract vocabulary and participant selection,
+     enforceable views, required/optional failure, ownership and merge.
+     Avoid anticipating arbitrary future extensions.
+  5. Effect recognition: generic admission/attempt evidence vs library
+     policy; stronger provider cooperation in free design (receipts,
+     idempotency, stable identities, transactional participation). An
+     easier provider interface is not itself a platform improvement.
+  6. Work identity/consumption: durable queue vs reconstructible obligations,
+     owner generation, withdrawal and duplicate local acceptance. What
+     guarantees are needed for ordinary vs recoverable work?
+  7. Runtime architecture: lanes, independent execution, reentrancy,
+     adapters, actual isolation and lifecycle enforcement. Test native vs
+     process boundary; cost of mediated handles and safe callback delivery.
+  8. Live data/control: bounded channels, sink fencing, urgent execution,
+     independent classifier resources, actual playback evidence and
+     response protocol changes. Measure latency and verify cutoff races.
+  9. Resource supervision: readiness, physical occupancy, unknown cleanup,
+     model compatibility, provider replacement and actual stop contracts.
+ 10. Exact-basis authorization: complete model-visible/export payload,
+     trusted route, grant enforcement and revocation without bypass.
+ 11. Domain redesign candidates (not adopted here): cooperative game
+     ledgers, transactional Map/stable encounters, operation-specific
+     provider receipts, durable/reconstructible interactions, native
+     incremental audio and playback positions, document revision identities.
+ 12. Preserve the independence pressure: a new creator can intentionally
+     offer a narrow legacy-compatible contract or choose ordinary execution.
+     Strong guarantees must not be manufactured by adapters or imposed on
+     irrelevant functionality. Compare creator-facing code and actual
+     failure semantics, not count of mechanisms.
+
+17. HANDOFF
+===============================================================================
+
+This single document is the comparative lineage's pre-tear-down checkpoint.
+The preceding conversation contains expanded traces and analysis. Earlier
+four lineages and common assignments remain unchanged. No later-stage
+submission or free-design decision is claimed. No code change, setup or
+runtime test was performed; prospective tests are specifications only.
+Repository orientation and canonical coordination materials were consulted
+for this bounded owner-directed document. No workstream ownership, shared
+STATE, board, mail, adoption or implementation assignment is changed.
+
+The next task may discard this entire design. Its purpose is to retain
+the proposal and its unresolved pressures, not to constrain the answer.
+
+END OF PRE-TEAR-DOWN PROPOSAL
