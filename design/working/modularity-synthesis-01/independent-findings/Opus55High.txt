@@ -3,7 +3,7 @@ INDEPENDENT FINDINGS: Opus55High
 ================================================
 Date: 2026-12-05
 Role: principal combined-design investigation, extraction only.
-Status: NON-AUTHORITATIVE; PASS 5, PARTIAL SOURCE COVERAGE.
+Status: NON-AUTHORITATIVE; PASS 6, PARTIAL SOURCE COVERAGE.
 Step: 02.02 of ../00-investigation-plan.txt.
 Source snapshot: Tertalis/Tertalis 2422c1e4a8a1196eb534baf2259bfd518a078b42.
 Working branch: integration.
@@ -54,13 +54,13 @@ Coverage checkpoint (1-based inclusive source lines):
  O   1-2395, substantive reading complete.
  S5  1-1622, substantive reading complete.
  SC  complete (359 lines); CP complete (557 lines); common 00-assignment read.
- S1  179-3276 substantive; heading inventory of rest.
- S2  105-442, 445-3374, 3824-3950 substantive; headings of rest.
- S3  103-1988, 2931-3048 substantive; headings of rest.
- S4  146-1905, 2194-2268, 2289-2537 substantive; headings of rest.
- Common 02-core-tasks 57-425; 03-extension-tasks 73-475;
- 04-stress-tasks 75-418; 05-free-design 197-269 substantive (Tasks A-D,
- incidental beginning of E/F; not full E/F crosscheck).
+ S1  179-3641 substantive; heading inventory of rest.
+ S2  105-442, 445-3653, 3824-3950 substantive; headings of rest.
+ S3  103-2166, 2931-3048 substantive; headings of rest.
+ S4  146-2034, 2194-2268, 2289-2537 substantive; headings of rest.
+ Common 02-core-tasks 57-451; 03-extension-tasks 73-510;
+ 04-stress-tasks 75-418; 05-free-design 197-293 substantive (Tasks A-E,
+ incidental beginning of F/cross-cutting; not full F crosscheck).
  Remaining 02..06 contract sections: heading inventories only. Directly examined cases below are
  distinguished from S5-REPORT leads. No later source ref silently substituted.
 
@@ -836,25 +836,26 @@ Pass 1 finished complete O+S5 and inspected selected S1-S4 code. Pass 2
 completed principal Task A source sections (sec.11); pass 3 completed
 principal Task B source sections (sec.12); pass 4 completed principal
 Task C source sections (sec.13); pass 5 completed principal Task D
-source sections (sec.14). Priority next is Task E, then F and
-remaining cross-cutting sections. Continue to expand
+source sections (sec.14); pass 6 completed principal Task E source
+sections (sec.15). Priority next is Task F and remaining cross-cutting
+sections. Continue to expand
 this file in place, explicitly marking corroboration and contradiction.
 Use heading inventories already recorded in pass handoff; simplest coverage
 rule is complements of sec.00, not repeat all examined passages.
- - S1: 1-178, 3277-4157. Focus E-F code, explicit failures and
+ - S1: 1-178, 3642-4157. Focus F code, explicit failures and
    assumptions; introductory mechanisms and final findings.
- - S2: 1-104, 443-444, 3375-3823, 3951-4136. Focus document/Host
+ - S2: 1-104, 443-444, 3654-3823, 3951-4136. Focus Host
    extension cases; intro and final findings.
- - S3: 1-102, 1989-2930, 3049-3197. Focus document/Host and
+ - S3: 1-102, 2167-2930, 3049-3197. Focus Host and
    lifecycle, storage/reentrancy/language, cross-task matrix and
    final changes. Prospective test cases 2931-3048 read in pass 4.
- - S4: 1-145, 1906-2193, 2269-2288, 2538-2755. Focus doc/Host,
+ - S4: 1-145, 2035-2193, 2269-2288, 2538-2755. Focus Host,
    cross-language, independent creator/limitations and facility inventory.
- - Common 02..06 assignment files: Task A-D ranges read (sec.00).
+ - Common 02..06 assignment files: Task A-E ranges read (sec.00).
    Read remaining actual contracts as cases are expanded. Especially 03 extension and 04 stress, 05 free-design
    permissions. Confirm coverage and all critical behavior. S5 not
    substitute; source ranges above are deliberate outstanding work.
- - Task A-D source-local discrepancies now expanded in secs.11-14. Check
+ - Task A-E source-local discrepancies now expanded in secs.11-15. Check
    additional EXTRACTOR questions in secs.2.3,4.3,5.3-5.4 against
    full evidence; mark source-local correction or open, not silent patch.
  - Once Opus55High complete, extract remaining three lineages separately
@@ -3759,4 +3760,663 @@ Additional prospective test leads (EXTRACTOR, not executed):
  Task D principal coverage complete; exact remaining complements
  in sec.10. Continue E/F and cross-cutting material separately.
 
-END OF PASS 5 (TASK D SOURCE COVERAGE; LINEAGE STILL PARTIAL)
+END OF PASS 5 CHECKPOINT (superseded by current coverage ledger)
+
+15. PASS 6: TASK E EVIDENCE EXPANSION
+===================================
+Date: 2026-12-05. Principal Task E S1-S4 sections directly examined.
+Common Task E contracts checked; S5 4.05 and applicable corrections
+compared with underlying code. CODE/TRACE below are hypothetical,
+not tested implementations. EXTRACTOR denotes additional evidence
+questions or inconsistencies, not changes to lineage's architecture.
+
+15.01. Contract and original position
+--------------------------------------
+Common 02-core-tasks sec.06 (391-429 approximately), 03-extension
+sec.07 (within458-510, overlaps pass5), 04-stress sec.06 (375-416),
+05-free-design sec.05.05 (267-277) checked. F/08 beginnings incidental
+only, no full F contract check. Exact fetched intervals in sec.00.
+ CP14: document.getPages(docId)->ordered Page records, getMetadata
+ ->object, extractText(Page)->Job successful text or failure.
+ Page{documentId opaque, pageNumber one-based, source opaque}; read-only
+ reference from consumer perspective does not promise immutable source,
+ revision identity, stable bytes, provider equivalence, job replay,
+ cancellation, global dedup, automatic cache/aggregation or overall
+ completion. Each page independently extracted, reusable result.
+ CP13: notification.send(recipient,message string)->Job, success
+ what provider confirmed; failure may already have delivered, no
+ transaction participation, query, recall, recipient dedup/safe retry.
+ Core 100 pages: index all/partial availability, translation selected,
+ whole summary aggregation; per-consumer success/completeness,
+ reusable extraction, source/result basis, failed != empty. Extension
+ Entity independently consumes page text, Privacy analyzes exact
+ release material, Export depends on Privacy only for release; retained
+ values only, no re-extraction merely because consumer added.
+ Stress cancel one consumer while page73 shared; restore after65,
+ replacement and changed source retaining id/count; exact approval
+ after derived result revision, uncertain notification outcome.
+ Free may revise providers but explain acceptance and delivery.
+ A original no document scenario. P1 exact basis, P6 projections/change
+ feed, C4 durable records, G2 external jobs relevant. Demand-driven
+ requirement set not present in A's producer-publishes model.
+
+15.02. B/S1: shared producer with explicit requirements and separate
+consumer policies (S1 8.01-8.10 lines3277-3641)
+-----------------------------------------------------------------
+doc.pages new domain Pack owns extraction store, demand union, retry,
+event/cursor publication. doc.index/translate/summary separate Packs,
+doc.app states desired work. Supplied document knows no consumers.
+ doc.pages reusable without knowing whether consumer wants search,
+ translation, summary or other derived data. No platform universal
+ document completion; owner domain decides retention/pump.
+ 
+ Identity/status:
+ PageKey=(documentId,pageNumber)
+ DocBasis=(documentId,sha(getMetadata(documentId))) [A-09]
+ PageText{key,source opaque,status PENDING|RUNNING|OK|EMPTY|FAILED,
+   textRef{address,contentSha256} or None,attempts,lastError,basis}
+ PageEvent{seq,key,status,textRef,error}
+ Result by reference, pages.read(ref) checks sha, dependency(ref)
+ records input basis. Committed value addresses and content-addressed
+ chunks reported EXISTS (lineage platform inspection, not retested).
+ OK or EMPTY = successful provider return; EMPTY ref to empty value,
+ FAILED no text/ref after retry budget, unavailable not blank.
+ EXTRACTOR: success with empty extracted text does not prove page
+ physically blank or image-only; only observed extraction output.
+ DocBasis metadata hash not source bytes/revision; CP may mutate
+ source behind same opaque Page. Result ref identity vs content sha
+ different: same text can be from distinct pages, extractors or revisions.
+ PageText basis omits extractor identity (S3 D8) and event itself
+ does not carry doc basis explicitly (reference/lookup assumed).
+ 
+ Creator code S1 8.03:
+ pages.require(docId,numbers|"all",wakeKind)->RequirementId;
+ release(req), events(consumer,cursor), read(textRef), retry(PageKey).
+ Requirement{id,consumer from caller DA-16,documentId,pages,wakeKind,cursor}
+ require:
+   tx if doc not cached getPages+metadata, initialize all PageText
+      PENDING; create requirement for set, cursor0;
+      enqueue Pump; if any terminal needed -> wake kind{req:id}
+ onPump:
+   running=texts where RUNNING; needed=sorted(PENDING & required_by_any)
+   start at most MAX_RUNNING6-len(running)
+ start_extraction:
+   tx RUNNING,attempts++;
+   job=document.extractText(page); onDone endpoint(pages.Extracted,
+       {key,attempt}); tx jobRef.
+ onExtracted:
+   require RUNNING and same attempt, else stale;
+   tx success -> store value, EMPTY if result=="" else OK;
+      error if attempts<MAX_ATTEMPTS2 -> PENDING, else FAILED;
+      terminal -> append event, coalesced wake per matching requirement;
+      enqueue Pump.
+ events_for(req,cursor): select retained events after cursor filtered
+    by doc+page set; return events,last_seq.
+ Cursor consumer advances with its own local result writes where
+ possible; at-least-once delivery/read, update by PageKey. Coalesced
+ wake is hint, durable event list authoritative. Producer controls
+ retry2; at most one consumer-requested additional retry per page
+ accepted (policy, no full reset/retry implementation shown).
+ New event for retried FAILED page lets consumers reevaluate.
+ S1 private event list P6, not yet general N9 for all page events.
+ 
+ EXTRACTOR: requirement ownership ambiguity: require() identifies
+ caller as consumer, doc.app.onStart calls for all three and passes
+ ids via activation. Actual caller is doc.app, not index/translate/
+ summary unless authorized delegation. events_for(req,cursor) shows
+ lookup not caller authorization; who may release/retry/wake other
+ Packs? Need coherent owner grant/activation wiring. Distinct from
+ legitimate assembler config of desired work. S2 entities calls own.
+ Page request out-of-range handling not shown. Event read uses
+ events.last_seq rather than fixed snapshot fence; if interleaving
+ append allowed, cursor could skip; same lane may avoid, specify.
+ Coalesced wake must not lose event appended while wake consumed
+ (N17 later consumption semantics). Consumer state vs event cursor
+ atomicity only for local joins, not all LLM calls/checkpoints.
+ start_extraction commits RUNNING before provider call and jobRef
+ after, potential orphan Job and slot leak if error/no callback/
+ handle missing while runtime survives. CP no cancel/query. After
+ restart activation resets RUNNING with Invalid jobRef to PENDING
+ without counting attempt; no explicit reconciliation of missing ref
+ or already durable completion; resetting before processing queued
+ completion can discard legitimate result and rerun. Need distinct
+ monotonically unique attempt id even when budget not incremented;
+ reused attempt value allows old callback match. S3 recovery still
+ prose. Extraction is treated pure, reissue no external mutation
+ but computational cost, possible provider ongoing job, nondeterministic
+ result/source change, not identical replay. S1 no strict max running
+ across orphaned provider jobs. No durable completion query implied.
+ 
+ Consumer index S1 8.04:
+ onWake read events, tx each OK/EMPTY read text and replace_page
+ by key tokens with dependency(ref), remove gap; FAILED remove page
+ + gap; seen.add; cursor=cur; status COMPLETE all seen/no gaps,
+ COMPLETE_WITH_GAPS all seen/some gaps, BUILDING else. Search available
+ during BUILDING, results page identity/snippet.
+ This is a materialized projection owned by index, not producer
+ owning query logic. Replacing per-key local idempotent on redelivery.
+ 
+ Translation S1 8.05: pages 3,17,42 -> German; each terminal policy.
+ Translation{key,lang,status WAITING|RUNNING|OK|EMPTY_SOURCE|
+    SOURCE_UNAVAILABLE|FAILED,sourceBasis,textRef,jobRef}
+ onWake:
+   OK with sourceBasis != dependency(ref) -> start_translation
+   EMPTY -> tx EMPTY_SOURCE/textRef=EMPTY (no LLM)
+   FAILED -> if !retried request pages.retry then mark retried;
+      else SOURCE_UNAVAILABLE.
+   tx cursor
+ start_translation: read exact source; infer TRANSLATE_PROMPT,
+ max_tokens1500; endpoint translate.Done{key}; tx RUNNING+basis.
+ onDone: find by key; tx OK+store out.text or FAILED+error.
+ EXTRACTOR: completion correlated only by page key, not req/lang/
+ source basis/run/version. A later source revision or cancellation
+ while old model runs -> late reply can overwrite new result, with
+ sourceBasis pointing at new input. Same-basis failed inference not
+ retried by shown branch, jobRef field not assigned in code, restart
+ replay rule not substantiated. EMPTY/FAILED does not clearly reset
+ prior sourceBasis/textRef/job or fence in-flight completion.
+ pages.retry Refused ignored; no future event -> WAITING/RUNNING
+ indefinitely, despite consumed failure event and per-page terminal
+ promise. Release of a requirement not cancellation of translation
+ own jobs. External model inference admitted before RUNNING record,
+ checkpoint gap and duplicate work; pure inference can be retried
+ but must protect acceptance. SourceBasis equality must include
+ translation target/model/prompt/config if result reuse semantics
+ depend on them (not necessarily exact deterministic same text).
+ 
+ Summary S1 8.06:
+ all100 pages in ten groups of10, wait until each group all terminal;
+ tolerate <=3 FAILED pages named, >3 SUMMARY_FAILED. Each group
+ prompt labels [page n], text for OK, "(blank page)" for EMPTY,
+ "(page could not be read)" for FAILED. infer max_tokens400;
+ endpoint summary.GroupDone{g}; tx RUNNING,basis dependencies of
+ non-null refs. On wake update page_state+cursor tx; start WAITING
+ groups once all keys present; if failed count>3 mark failed else
+ all groups OK and me.status != DONE -> start_final(failed).
+ Final summary basis group summary refs/shas -> page refs, includes
+ unavailable list per prose. Different completion criterion from
+ index/translation, no universal success. 
+ EXTRACTOR: no GroupDone/start_final/FinalDone implementation shown.
+ Page wakes alone need not occur after last group inference, so
+ final start not guaranteed. onWake can start group computations
+ even when >3 failures already present; final may start more than
+ once while RUNNING because guard !=DONE. Failed group inference
+ policy and restart retention of group/job basis unspecified.
+ New page event after earlier FAILED changes page_state but existing
+ group OK/RUNNING not invalidated by code; summary recomputation
+ asserted S2 trace not implemented. Need invalidation/acceptance
+ basis including missing-page state/failed extraction attempt,
+ expected set/order (basis only non-null successful refs insufficient
+ for explaining omission), group/model/prompt, current requirement
+ and revision. If newer result arrives, prior groups valid for
+ old basis, not automatically current. No status EMPTY inference
+ for blank group necessarily needed; creator policy. S1 re-submit
+ in-flight LLM on restore prose only, no check active source or
+ canceled requirement. Source no context-window size check; ten
+ pages arbitrary text length, max_tokens output doesn't bound input;
+ illustrative grouping not proof all pages fit.
+ 
+ Trace D-881:
+ #801 requirements index all, translation3/17/42, summary all;
+ union100; #802 pump1-6; p3 OK a3 used by three, one extraction
+ result; p17 EMPTY index empty+translate no inference; p57 two
+ failures->gap index/summary; translation not waiting; p42 translated;
+ index COMPLETE_WITH_GAPS[57], translations 2OK+1EMPTY_SOURCE,
+ group5 includes unreadable57, final DONE with one missing.
+ Source estimates storage one copy of content via refs/chunks,
+ consumer-derived values separate. Total 100 initial attempts plus
+ one additional attempt for p57 =101, not exactly100 total jobs.
+ Actual one-result reuse vs per-consumer duplicate processing.
+ No global complete; doc.app may choose aggregate UI status if
+ desired. S1 demand-driven P6 new over A's unconditional feeds;
+ platform queue, coalescing, Job refs/endpoints, committed values,
+ dependency machinery, all requirement/policy domain code.
+ S1 L11 cannot detect source revisions without metadata evidence.
+ 
+15.03. B/S2: independent extension, result publication and privacy
+(S2 9.01-9.08 lines3375-3653)
+-----------------------------------------------------------------
+Entity Extraction WITHOUT-CHANGE to existing producer (S5 calls
+ strongest extension result):
+  doc.entities.onStart own require(D,all,entities.Wake)
+  onWake read events+cursor; tx OK/EMPTY read text, recognize,
+     found[key]=EntityCandidate{kind,text,page,span,basis dependency};
+     FAILED gaps.add; update cursor; append doc.entities
+     EntitiesUpdated(D,sorted(found)).
+  exposes entities.of(doc)->list candidates; no translation dependency.
+ require only schedules PENDING; retained terminal events from cursor0
+ catch-up; p57 gap not auto rerun; can request one retry allowed by
+ pages policy. Source D-881 no extra extraction on install, candidates
+ for99 successful pages (incl empty, may yield none), gap57.
+ Retention implicit lifetime, no deletion in S1; not a published
+ guarantee. Hypothetical later EVICTED status/receipt "re-extraction
+ needed 37 pages" needed if expiry; don't claim evicted data retained.
+ G10 make retention part of contract. Optional consumer absence no
+ effect on other policies.
+ EXTRACTOR: source says 100 plus two attempts for page57 (102),
+ but p57 included in100 initial and only one retry (101 total).
+ Not architectural issue; illustrative count inconsistent.
+ Entity on successful retry does not remove key from gaps; FAILED
+ doesn't clear prior found[key]; result update feed lists sorted
+ keys, not versioned entity material. entities.of returns candidates
+ but no ResultRef/immutable revision/result-read code shown, despite
+ export trace selecting entity list ref e1. Additional contract
+ needed for exact export basis. Recognition on EMPTY correct only
+ yields no candidates if algorithm handles empty; no OCR correctness
+ guarantee. GAP/eviction scenario hypothetical not implemented.
+ 
+ S2 derived result contracts CHANGE existing consumers:
+ translate.result(key,lang)->ResultRef|Status;
+ summary.result(doc)->ResultRef|Status;
+ doc.results v1 ResultReady{kind,ref,basis}
+ ResultRef{owner,kind,address,contentSha256,basis=[input dependencies],
+          revision}; results.read(ref)->content, sha checked, grant.
+ translation onDone publishes ref with tr.sourceBasis/tr.rev;
+ summary equivalent publication described (code not fully shown).
+ S1 private translation/summary inaccessible to Export/Privacy,
+ only page text readable. Do not equate state accessible in
+ runtime with advertised contract. Need owner exposes result.
+ New result revision not necessarily new sha: identical content
+ can be recomputed against new inputs/policy/source; new revision/
+ basis and identity still matter. Source claims "new revision is a
+ new sha", conditional on bytes changed, not universal. Content hash
+ identity sufficient for exact-byte checks, not full derivation provenance.
+ 
+ Privacy author (optional generally, REQUIRED by Export):
+ privacy.analyze(ref,policy)->FindingId;
+ privacy.finding(subjectSha,policy)->Finding|None;
+ feed doc.privacy.findings; configured external-release policy v3.
+ Finding{id,subject owner/kind/address/contentSha,policy id+version,
+          analyzerVersion,verdict RELEASABLE|RESTRICTED(spans,categories)
+          |ERROR,at}
+ analyze: lookup by(ref.contentSha,policy), reuse if current policy
+ version; read checked exact bytes, apply_policy, tx new Finding
+ + FindingMade(id,sha,policy,v.kind). Not proof OCR correct.
+ Coverage explicitly same sha+current policy version; original page
+ approval not automatically translation/summary, s1 not s2.
+ Source wider derivation-based coverage possible only if domain
+ establishes justified relation; not assumed safe.
+ EXTRACTOR: analyzerVersion field declared but not set/checked in
+ shown code. Reuse by sha+policy assumes policy purely content-based
+ and identical applicable context; if recipient, purpose, source
+ category, analyzer version, redaction/rendering changes relevant,
+ must bind that basis too. Address/owner not compared by covered().
+ Not inherently a flaw when policy intentionally exact content only;
+ state assumption. Policy may change during apply_policy and before
+ recording current(policy) again, no frozen policy snapshot shown.
+ Findings feed event IDs and result readiness may require revision/
+ policy version matching in async analysis, S2 sync illustrated.
+ 
+ Export author:
+ requires privacy.analyze/finding, notification grant, policy config.
+ Export{id,items[ResultRef],recipient,status REQUESTED|ANALYZING|
+  APPROVED|DECLINED|PUBLISHING|DELIVERED|FAILED|UNKNOWN,decisions,attempt}
+ request: tx new ANALYZING; analyze all item refs; decide(x)
+ covered(ref): finding(ref.sha,policy), exact sha, current version.
+ decide: fs={address:covered(r) for r in items}; missing->wait feed;
+ bad verdict !=RELEASABLE -> tx DECLINED+reasons; else tx APPROVED
+ + approvedShas, then publish(x).
+ publish: read item refs, render body; tx PUBLISHING and
+ Attempt(notification.send,sha(body)); call CP notification.send
+ + onDone(export id). onSent tx DELIVERED if out.ok else UNKNOWN.
+ User-visible DECLINED no external effect. Privacy absent config
+ fails, runtime analysis failure stays ANALYZING until own deadline
+ declines; deadline/Feed handler not actually supplied here.
+ Trace X1 summary s1 approved, translation t42 restricted personal
+ birth date, entities e1 restricted names -> DECLINED, no notification.
+ X2 [s1] current finding -> approve+send provider success (not read).
+ Later page57 retry -> summary s2 (recompute asserted) -> X3 must
+ analyze s2, not reuse s1 coverage. Search index independent of
+ export; no release approval for local index. No automatic retry
+ on CP error, outcome UNKNOWN. 
+ EXTRACTOR: approvedShas recorded, publish uses mutable x.items
+ rather than immutable approval snapshot unless record enforces
+ immutability; no explicit status/one-attempt guard or version
+ check in publish; duplicate decide/feed wake could send twice.
+ fs keyed by address may collide if two revisions same address;
+ approval must enumerate exact selected refs not collapse basis.
+ Same sha item approval != approval of rendered outgoing body.
+ Renderer can add recipient-specific metadata, headers, unvalidated
+ text or combine separately harmless fragments into restricted
+ content. Need explicit transformation-coverage contract or validate
+ actual rendered bytes; sha(body) recorded AFTER rendering proves
+ identity of attempted content, not approval of it. Applies even
+ cooperative creators, not adversarial sandbox. Policy version and
+ freshness at dispatch not rechecked explicitly; current at decide
+ only. If policy changes before send, exact old content approval
+ under old policy not necessarily current authorization. CP outbox
+ Attempt before call reduces blind retry, cannot establish whether
+ dispatched if crash before call/registration. Late onSent correlated
+ only by export id; later resend/new attempt needs attempt identity
+ and reconcile separate evidence. DELIVERED label overstates
+ provider-confirmed result; S3 changes to DELIVERED_BY_PROVIDER.
+
+15.04. B/S3: cancellation, replacement and uncertainty
+(S3 7.01-7.03 lines1989-2166)
+-----------------------------------------------------------------
+Shared page73 RUNNING J73 for index/entities/summary. User cancels
+ summary activity (owner), set CANCELLED, release req, withdraw queued
+ group jobs or detach admitted model jobs (legacy LLM no interruption).
+ Define previously unspecified pages.release semantics:
+  end req, no more wakes to it; no new extraction if no remaining
+  req needs page; running extraction continues, results stored
+  under retention even if nobody now waiting. CP no cancellation
+  and no historical completed-job result query.
+ J73 success nonempty->index/entities OK, success empty->EMPTY,
+ error retry policy then FAILED/gap; canceled summary receives no
+ further wakes, state CANCELLED not source failure.
+ Lost requester endpoint after B-APP: on restart RUNNING invalid
+ jobRef -> PENDING, re-extract if demand; pure operation cost only
+ in lineage's assumption. Cannot recover provider-only result
+ without query. Distinguish cancellation of consumer, requirement,
+ queued inference, running provider operation and retention of
+ reusable observation. Authority producer owns extraction, not any
+ one consumer. 
+ EXTRACTOR: no wake future does not remove queued old summary wakes
+ or fence already in-flight completion, need consumer status/epoch
+ guards in its own handlers. Consumer release cannot cancel other's
+ demand, but doc.app caller/req grant ambiguity S1 remains. A
+ retry after failure when no demand should not silently schedule;
+ "attempt2 then FAILED" assumes active demand remains. If no demand,
+ failed observation may stay PENDING awaiting new request (policy
+ unresolved). Cancel producer after latest req released only in C
+ changed provider; cancellation race/rejoin addressed below.
+ 
+Restore/replacement after65:
+ S1 result addr+sha, metadata hash basis; S3 D8 extractor identity
+ missing. Add PageText.basis{doc:(D,sha(metadata)),extractor:
+ {pack,version,incarnation}}. Pre-S3 records extractor unknown.
+ Domain declaration extractor_compat={"document@2":["document@1"]}
+ explicitly permits v1 text as interchangeable for v2; equal API
+ version shape/page no not equivalence. Without declaration v1 valid
+ as v1; index mixes labelled versions, translation per-page accepts,
+ summary requires one extractor within group (recompute otherwise).
+ In C per-consumer accept set, not universal equivalence.
+ on_activate: getMetadata(D); if hash differs, tx texts_of(D) STALE
+ (quarantined retained), append SourceRevised(D), update doc basis,
+ reset pages to PENDING/re-extract.
+ Consumers STALE -> quarantine derived results whose basis contains
+ stale page sha, don't serve as current; recompute. Already performed
+ export never rerun; note source revised after export. Its approval
+ remains valid evidence for old sent bytes under then policy, not
+ current source validation.
+ If metadata unchanged, L11 source revision undetectable:
+ (a) default trust labelled "basis unverifiable";
+ (b) sample extraction compare sha ambiguous due OCR nondeterminism;
+ (c) user-requested full re-extract; cost; source still may change.
+ A-09 metadata reflects revision CONDITIONAL. Full rerun does not
+ prove all pages same coherent source if provider not snapshot.
+ 
+ EXTRACTOR: activation snippet appends SourceRevised(D), prose says
+ STALE events delivered; no per-page old reference invalidation/
+ event generation/wake/cursor transition shown. Reset same PageKey
+ record to PENDING can overwrite old textRef unless old revision
+ stored separately; "quarantined, kept" needs actual revision store.
+ Does not refresh getPages/page source refs for revised doc; if
+ opaque ref points to old page, re-extraction stale material. If
+ page count/order changes, update requirement/page identity. Stress
+ id/count unchanged doesn't eliminate page changes. Need old vs new
+ basis in callback correlation; reset attempts may collide. Merely
+ matching stale sha may quarantine unrelated identical text (same
+ bytes distinct source revision), and miss downstream summary if
+ basis transitive refs only or omission/EMPTY source changed.
+ Incarnation needed for handle fencing not necessarily semantic
+ extractor compatibility; declared version/model/config etc basis
+ matters. Unknown pre-S3 cannot be accepted as v1 without evidence.
+ Consumer-level quarantine/refresh code not actually in S1 handlers
+ (would treat STALE as FAILED or ignore), S3 requires change;
+ mixing compatibility declaration/consumer policy needs precedence.
+ On replacement continuity of job/key journal and exact retained
+ result versions not proved by schema compatibility. No effectful
+ send replay because OCR recomputation, correct distinction.
+ 
+Approval/send stress:
+ X2 APPROVED s1, summary s2 computed before send. Read exact refs
+ checked sha; if s1 retained send s1; if missing DECLINED, never
+ substitute s2. S3-CHANGE results.pin(ref,holder) from APPROVED
+ through publication outcome; owners retain pinned versions. Pins
+ preserve exact bytes, not currency, not lock on other result work.
+ CP error -> UNKNOWN; response lost -> PUBLISHING without outcome,
+ restore UNKNOWN; Job ok -> DELIVERED_BY_PROVIDER. Separate:
+ approved content [shas,policy v3], admitted PUBLISHING attempt
+ body sha+recipient+time, observed outcome ok/error/none, actual
+ external delivery unknown except external evidence/user confirms.
+ At most one AUTOMATIC attempt per approval; explicit export.resend
+ with ack duplicate possible creates NEW publication attempt,
+ only if approval same shas/current policy or reapprove; no recall
+ after send, no exactly-once. Other consumers continue.
+ AT-S3-09: change s1 to s2, forbidden send s2 without approval;
+ if s1 missing decline. No test run.
+ EXTRACTOR: pins must be acquired atomically with approval or
+ read/version check after acquisition, released under terminal/
+ unresolved retention policy; owner unavailable/removal and long
+ UNKNOWN can retain indefinitely. Explicit resend after UNKNOWN
+ needs exact retained body not renderer recomputation that might
+ differ under new config. S3 proposal names outbox but CP at-most-
+ once attempt before call + owner durable guard, not universal
+ automatic dispatcher; cannot tell crash before dispatch vs after.
+ "At most one automatic" requires persist attempts and guard
+ redelivery/duplicate wake, not proved by S2 publish body.
+ PUBLISHING record before provider call not proof of actual
+ admission/dispatch. Distinguish intent recorded, external call
+ attempted, provider receipt; S5 outbox correction below.
+ Approval is still about old content if policy allows historical
+ export; S4 adds freshness REQUIRED, actual policy change, not
+ inevitable consequence of exact content validation.
+
+15.05. C/S4: versioned reusable results and per-consumer acceptance
+(S4 10.01-10.05 lines1906-2034; F3/F5/F6/F7; S5 2.03/2.04/2.07)
+-----------------------------------------------------------------
+Explicit changed supplied contracts:
+ document v2 revision(docId)->Rev, pages(docId,rev);
+ extract(page,rev,key)->JobRef with cancel/query by key;
+ extractor identity+version in result.
+ notification v2 send(to,body,key)->Accepted{messageId}|Rejected;
+ status(key)->queued|sent|bounced|unknown; provider dedup by key as
+ message id. No guarantee human receipt/read. These not CP features.
+ doc.pages retained derived-result store, identity=(doc,rev,page,
+ extractor@version)->text sha; demand require(doc,rev,pages,
+ accept={extractor versions})->Requirement; feed scope per req
+ OK|EMPTY|FAILED|STALE. Producer owns job/cancellation, cancels
+ only when no remaining req needs it. Store result if arrives anyway.
+ 
+ Entity C creator code:
+ @unit onStart e: me.req=pages.require(doc,rev,all,
+   accept={ocr@2,ocr@1})  # consumer rule
+ @unit onEvents: for ev in feeds.read(me.req.feed):
+   OK/EMPTY -> found[ev.key]=recognize(pages.read(ev.ref))
+   FAILED gaps.add; STALE found.pop
+ Index accepts mixed versions, summary one extractor per group
+ chooses ocr@2 and obtains new only missing accepted pages.
+ Store both versions while any req accepts them. Per-consumer
+ completeness and aggregation S1 retained; EMPTY != FAILED.
+ Cancel summary -> release req + cancel own llm v2 jobs; page73
+ still demanded by index/entities continues; after last req release
+ doc.pages cancels document v2; if result races cancel, retain.
+ 
+ EXTRACTOR: C high-level doc.pages code not expanded (mostly S1
+ reuse with changed contracts). Need demand assignment to specific
+ accepted result/version vs all acceptable versions: if A accepts
+ {1,2}, B only2, producer can satisfy both with2 or A already1,
+ no universal canonical version; avoid recompute based on policy,
+ choose basis per consumer. If result (doc,rev,page,extractor)
+ can be nondeterministic, same identity tuple can yield multiple
+ shas; explicit result revision/attempt ref still needed. Summary
+ may accept ocr1 or2 but require one/group, plain per-page set
+ cannot express cross-page constraint unless consumer chooses
+ one version before requesting/revising requirements. Source
+ chooses2, may unnecessarily recompute if complete ocr1 group
+ also acceptable; chosen policy not optimizer guarantee.
+ Event scope/ack/GAP/cursor not shown in C Entity; S2 transactional
+ feed cursor intended. C code STALE pops value, prose quarantine
+ retained source/derived versions, need distinction serving current
+ projection vs deleting historical result. No gap clearing on success,
+ no reference provenance in recognize result as shown (S2 had).
+ Cancel vs new demand after final release: old cancel request might
+ target newly started job if correlation by page only. Need generation/
+ JobRef and demand version, no false assumption cancel succeeded.
+ Query/receipt contract plus F3 expectation for completion, late pure
+ result can be reusable only accepted by store under exact basis;
+ provider job creation/cancel and receipts effectful reconciliation
+ if needed (S5 2.04). Key uniqueness scope/retention, request
+ retry identity vs new extraction logical attempt. Remote page/read
+ operations inside @unit permitted only local state/grant (F1/P-B);
+ if provider external prepare result first, do not call cross-domain
+ synchronous I/O inside units. Revision id must denote immutable
+ or otherwise stable read snapshot, not merely label; exact changed
+ source during extraction requires provider result basis match.
+
+15.06. C/S4: export through generic release gate, corrected placement
+--------------------------------------------------------------------
+ S4 doc.export requires F7 gate, notification v2 sink grant only
+ to gate; required verdict sources doc.privacy external-release v3
+ and doc.freshness (source revision current).
+ @unit request(selection,recipient):
+   x=exports.new; g=ctx.release.open(purpose=("export",x.id),
+    content=[pages_or_results.ref(r) for r in selection],
+    sinks={mail:notification_ref},policy="all-required");
+   g.close(); x.gate=g.ref.
+ @unit onGateReleasable:
+   x=exports.by_gate(ev.gate);
+   ev.gate.deliver("mail",ALL,render=x.render,to=x.recipient,
+       key=("export",x.id)).
+ @unit onGateClosed:
+   x.status map Accepted->ACCEPTED_BY_PROVIDER, Rejected->REJECTED,
+      Refused->DECLINED, Unknown->UNKNOWN; x.evidence=outcome
+      (basis shas, verdicts, delivered body sha,messageId).
+ Gate holds immutable refs until closes (replaces S3 explicit pins),
+ releases after required sources cover exact result sha+source rev.
+ Exclusive grant cooperative assembly means no other declared route
+ to sink; no claim adversarial security. Document consumer never
+ needs gate for ordinary local search/recognition.
+ Source revision2 after privacy check -> doc.pages STALE rev1,
+ freshness REFUSE(source revised) for gates still open; delivered
+ export unchanged with note. New C freshness requirement means
+ an otherwise valid approved historical s1 may now be declined.
+ Provider key permits query/status or retry SAME key while retention/
+ idempotency contract holds; provider accepted/sent/bounced distinct,
+ human receipt unknown. CP legacy still UNKNOWN/explicit duplicate
+ risk resend; never imply universal exactly-once.
+ 
+ Critical EXTRACTOR: C references same F7 core as speech (S4 7.06)
+ but code there approves one max upTo, not all required sources
+ (sec.12). Export needs independent per-required verdict+policy+
+ basis set, exact matching and refusal sticky; all-required mode
+ stated not implemented by shown family/standard logic. g.close()
+ called before Releasable/deliver, deliver checks status OPEN; need
+ distinguish content closed vs admission closed vs outcome settled
+ as in Task B. onGateClosed expected accepted/rejected/unknown
+ after actual sink receipt, not merely end of content; status
+ mapping may omit withheld/timeout or pending accepted/queued state.
+ Gate render callback constructs actual body from refs after verdicts;
+ item coverage does NOT automatically cover renderer output,
+ metadata, concatenation inference or context-specific policy.
+ Body digest records attempted bytes, not proof exact approved
+ basis includes those bytes. Need declared transformation semantics
+ and all-required sources approve actual export payload or explicit
+ justified coverage, not assume renderer trustworthy beyond contract.
+ Freshness is dynamic unlike immutable privacy finding: delayed
+ STALE feed/refusal can arrive after prior approval and pending send.
+ To guarantee not releasing obsolete source, define currentness
+ linearization point at admission, whether older authorized dispatch
+ may complete, and fence pending undispatched request if refusal
+ arrives first. Remote revision can change after check, no atomic
+ cross-domain freshness+send; conditional on observation or source
+ contract, not universal. Policy updates similar. Source says
+ "any gate still open" but no ordering of STALE vs onGateReleasable
+ shown; cannot infer immediate refusal across async observer.
+ Exclusive grant helps enforce cooperative release path, not solve
+ time-of-check/time-of-use or bytes coverage. Holding refs until
+ gate close must retain actual body/key through unresolved delivery,
+ not release on content-close.
+ 
+ S5 2.03 corrects gate deliver/refuse sink I/O inside unit to
+ record decision and keyed outbox requests dispatched after commit.
+ Evidence dispatch and sink receipt separately. Refusal commit
+ cutoff: previously dispatched request may still take effect; pending
+ not-dispatched requests need fence before actual send (sec.12).
+ S5 2.04 mandates reconciliation handler for late effectful replies
+ even after expectation closed. Export must reconcile provider
+ Accepted/Unknown/bounced and prior attempts, not drop because gate
+ closed. S5 2.07 moves F7 from platform core to reusable Pack built
+ on grants, participant enumeration and requests. No privileged
+ release mechanism required; exact behavior still shared contract.
+ C notification dedup retention/expiry Unknown concerns previously
+ recorded in sec.05/12; same key retry safe only identical payload
+ and provider journal still valid, not recipient-level delivery.
+ Status(key) queued/sent/bounced may change later; Accepted not
+ terminal actual delivery. Provider may return unknown or unavailable;
+ honest explicit uncertainty, do not automatically generate new key
+ to escape ambiguity. User-authorized resend new effect separate.
+ S4 prose "remaining uncertainty explicit" but no full keyed status
+ handler, receipt retention, reconcile late/no reply shown; S5
+ corrections substantive, preferred not restress tested.
+ 
+15.07. Source-local conclusions, creator burden and test leads
+--------------------------------------------------------------
+ Strongest extension per S5 4.05: Entity new consumer without
+ existing producer code change. Separation from general hook/
+ universal pipeline; demand-driven producer contract with retained
+ results/refs/events is reusable domain Pack. N9 feed for observers
+ not demand itself, required export validator vs optional index/
+ entity consumers not same dependency semantics. Original P1/P6
+ retained. New result contracts needed for derived material, not
+ automatically exposed by memory/address. C stronger provider
+ revisions/cancel/query/dedup change available guarantee, not
+ only framework mechanism. C gate (S5 reusable Pack) generalizes
+ coverage across release purposes with exclusive sink grant,
+ exact content and policy, still owner defines acceptance/coverage.
+ Producer reuse vs consumer acceptance vs release admissibility
+ separate decisions. Authority of source revision belongs provider;
+ provenance exact bytes vs source truth vs compatible interpretation.
+ Historical result can remain valid for earlier basis yet not
+ current; quarantine/retention rather than overwrite; effects not
+ rerun on source changes. CP uncertain notification cannot become
+ exactly-once through orchestration. S1 ~domain code, S2 Entity30
+ lines, Privacy30+engine, Export50+existing result contracts; no
+ measured costs. C does not fully reimplement consumers/pump,
+ reliance on prior code changes and open defects explicit.
+ 
+ Discriminating tests (EXTRACTOR, not executed):
+ - three consumers one page demand, install new after retained
+   OK/EMPTY/FAILED, evict/GAP and retry Refused, invalid req owner/
+   caller; cancellation while wake queued and while provider runs,
+   latest demand releases then another joins; cancel old Job only.
+ - interrupt before extraction dispatch, after dispatch before
+   jobRef, durable completion before recovery, old callback after
+   reissue same budget count; one accepted result under exact
+   source/attempt, not falsely claimed one physical computation.
+ - EMPTY successful output vs failed OCR, page57 retry succeeds
+   after index/summary accepted gap; rederive group/final and
+   preserve old basis, do not falsely attach new basis to old
+   translation response. Model/group completion when no page wake
+   remains; failures/partial and cancellation independent.
+ - source revised same doc/page count, metadata unchanged or
+   nondeterministic output, refreshed Page refs, in-flight
+   old revision, changed extractor compatibility or unknown
+   pre-S3, equal bytes with new basis; per-consumer accept sets,
+   group version constraint, actual quarantine of transitive inputs.
+ - privacy approval for s1, new s2 same address/different sha,
+   same sha different revision, renderer adds unapproved text or
+   combines items, policy changes before approval record/dispatch,
+   all-required source verdict missing/refused; exact outgoing body
+   and policy basis, no fallback to different bytes.
+ - freshness STALE after verdict but before send, after durable
+   intent but before dispatcher, after dispatch; clarify chosen
+   cutoff and non-atomic remote freshness. Retain body+approval
+   through gate close and provider uncertainty.
+ - CP notify error/lost receipt/crash before call and after call;
+   no automatic new attempt; explicit resend with duplicate risk
+   and same approved body/current policy, correlation by attempt.
+   C keyed same payload retry within retention, expired journal/
+   status unknown, late Accepted/bounced reconciliation; never
+   claim recipient read. Optional consumer work unaffected.
+ - replacement while extraction/job/ref retained, rule that
+   compatibility of source schema not same as semantic compatibility;
+   result refs cannot silently rebind. Required provider unavailable
+   blocks only dependent request, no universal whole-doc failure.
+ Task E principal source coverage complete; exact remaining complements
+ in sec.10. Task F and cross-cutting/intro/conclusion still pending.
+ No selection, normalization, or operative design change.
+
+END OF PASS 6 (TASK E SOURCE COVERAGE; LINEAGE STILL PARTIAL)
