@@ -1,0 +1,290 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+FINAL ASSESSMENT - STAGE 5
+===============================================
+Date: 2026-12-02
+Status: NON-AUTHORITATIVE WORKING MATERIAL, draft 2.
+Related: 00-assignment.txt through 05-free-design.txt in this directory.
+
+PURPOSE
+=======
+Consolidate the findings of your independent architectural exploration.
+The purpose is to establish which architectural ideas deserve further
+investigation, based on the experience of writing and extending illustrative
+Packs, and not merely on the attractiveness of an abstract design.
+
+The result must be useful to a later comparative investigation of several
+independent proposals. It must also stand on its own as an account of your
+proposal, its evolution, the evidence supporting it and its limitations.
+It is not a request to select an architecture for Tertalis on behalf of
+its owner, prepare an implementation plan, or reconcile other proposals.
+
+01. HOW TO PERFORM THIS STAGE
+=============================
+01.01. Perform this stage only when explicitly assigned by the owner.
+       Follow 00-assignment.txt and applicable repository workflow rules.
+       Read the original scenario catalog, your lineage's original analysis,
+       the released assignment documents and your own earlier submissions.
+       Do not read another analyzer's proposals, results or conclusions.
+
+01.02. Assess three distinct architectural positions:
+       A. The original proposal from the first exploration.
+       B. The constrained design as evolved through Stages 1, 2 and 3.
+       C. The preferred design from Stage 4.
+       Distinguish the initial core implementation from subsequent additions
+       within B whenever that distinction explains an important finding.
+       Do not attribute a later improvement to an earlier proposal.
+
+01.03. Do not defend A, B or C merely because you produced it. A useful
+       conclusion may favor existing Tertalis facilities, a new mechanism,
+       an ordinary domain-level solution, or a deliberate lack of support.
+       Different kinds of work may deserve different mechanisms.
+
+01.04. Use references to your actual earlier pseudocode, execution traces,
+       extension attempts, stress cases and comparison examples as evidence.
+       Refer to files and named sections or case identifiers. Do not repeat
+       all earlier material. Include enough representative material here
+       to make the principal conclusions understandable without a full reread.
+
+01.05. Distinguish demonstrated illustrative behavior, conditional claims,
+       proposed facilities, current documented contracts, observed existing
+       implementation and actual test evidence. Pseudocode is not a test.
+       Do not label an unsupported design claim as an established guarantee.
+       Record contradictions and incomplete work rather than conceal them.
+
+01.06. You may correct a conclusion from a prior stage in this assessment.
+       Identify the correction and its consequences. Preserve the earlier
+       files unchanged. If a substantial redesign is still needed, describe
+       the remaining investigation instead of silently replacing Stage 4.
+
+02. EXECUTIVE ARCHITECTURAL FINDING
+===================================
+Explain your combined finding in your own vocabulary. A later reader should
+be able to understand the essence of the preferred design, even if it is
+very different from the concepts used by other analyzers.
+
+Include:
+  - The problem or problems the platform should solve for Pack creators.
+  - The proposed division of responsibilities between Packs, domain owners,
+    Application-specific coordination and shared Tertalis facilities.
+  - The mechanisms that matter most and the ways they cooperate.
+  - The most important changes in your view since the first exploration.
+  - The strongest evidence against your own preferred design.
+  - The main limits and unresolved issues of the preferred design.
+
+Provide a compact structural picture of the design and at least one
+representative end-to-end cooperation example. The example must show
+creator-facing code or reference a clearly identified earlier fragment.
+Do not require the reader to infer how the named mechanisms fit together.
+
+If a single combined abstraction is not appropriate, explain the distinct
+mechanisms and their relationship. Do not force them into a common engine
+or model for the sake of making the conclusion look unified.
+
+03. EVOLUTION OF THE PROPOSAL
+==============================
+03.01. Provide a change inventory. For each consequential original idea,
+       identify whether it was retained, revised, replaced, restricted,
+       deferred, or found unnecessary. Include new ideas that arose later.
+       Identify the stage and concrete observation motivating the change.
+
+03.02. Separate difficulties caused by limited third-party contracts from
+       difficulties caused by the processing architecture itself. Also
+       distinguish missing domain rules, Application configuration, and
+       missing platform support. More than one cause may be involved.
+       Explain when a wrapper or revised interface suffices and when it
+       cannot establish the required behavior without other cooperation.
+
+03.03. Distinguish cost reduction from cost relocation. Less Pack-facing
+       code may mean more platform complexity, stricter public contracts,
+       increased coupling, greater persistence costs, or lost freedom.
+       Explain the important tradeoffs and whose burden changes.
+
+03.04. Identify surprising results, including mechanisms that worked better
+       than expected, extensions that exposed hidden coupling, and cases
+       where ordinary code was more suitable than advanced coordination.
+       Record at least one case that challenges your original proposal and
+       one that challenges your preferred design, if such cases exist.
+       If none was found, state the limits of the exploration.
+
+04. COMPARABLE TASK FINDINGS
+=============================
+For every task family A through F, provide a compact comparative finding.
+Refer to earlier results instead of repeating their full implementations.
+Use the same functional requirement when comparing different positions.
+If the design changes an observable requirement, identify that difference.
+
+For each family, include:
+  - The underlying architectural problem, in your own terminology.
+  - What A offered, including where it was silent or incomplete.
+  - What B could demonstrate with the fixed third-party contracts.
+  - What C could demonstrate and why it differs, if it does.
+  - The most revealing extension and stress case, with references.
+  - The knowledge and authority a Pack creator actually needed.
+  - Remaining limits and relevant assumptions.
+
+Task families:
+  A - Characters, trade, crafting and battle.
+  B - Assistant input, memory, thinking and speech, including incremental
+      speech, asynchronous moderation, public suppression and private
+      retention of the censored response. Compare the public release
+      guarantees and latency tradeoffs, not just the inference outcome.
+  C - Independent game continuations.
+  D - Simulation with independent actors.
+  E - Document processing and external release.
+  F - Two Applications sharing a driver.
+
+Also map the original SC-01 through SC-06 scenario catalog to the findings
+of this exercise. Identify any original requirement that has not been
+adequately exercised or that still lacks a convincing solution. The later
+assignments are not a replacement for the first exploration's domain needs.
+
+Use the Stage 3 stress matrix and Stage 4 changes to identify material
+remaining differences. A missing demonstration must not be reported as a
+successful result. A failure prevented by a changed interface should be
+marked as such, with the new obligations identified.
+
+05. CREATOR EXPERIENCE AND MODULARITY COMPARISON
+=================================================
+Compare A, B and C for the dimensions below. You may use a table, compact
+records or another readable format. Use concrete findings rather than
+numerical ratings. Mark a dimension as not addressed when appropriate.
+Where a dimension does not apply to a particular class of work, explain why.
+
+  - Independent authorship and required knowledge of other participants.
+  - Explicit dependencies, discovery, configuration and activation.
+  - Public contracts, encapsulation and compatible replacement.
+  - Extension without modifying the original Pack.
+  - Optional participation and removal of extensions.
+  - Creator-facing complexity for ordinary and sophisticated work.
+  - Independent continuation and coexistence of processing strategies.
+  - Ordering, synchronization and dynamically introduced dependencies.
+  - Ownership, visibility, permission and mutation authority.
+  - Semantic acceptance and outcome-dependent participation.
+  - Cancellation scope, failure containment and unrelated work.
+  - Continuity, recovery, nondeterminism and uncertain effects.
+  - Cross-language and cross-process interoperability.
+  - Application isolation and shared resource arbitration.
+  - Observability, diagnostic evidence and testability.
+  - The cost and complexity of supporting the claimed guarantees.
+
+For significant differences, cite a concrete earlier example. Distinguish
+how many components need to know about a new participant from how much code
+is written. Consider which Pack or contract changes, which coordination or
+configuration changes, and which platform changes are needed.
+
+Use several small creator-facing comparisons already established in the
+exploration. Include an ordinary operation, an independently introduced
+extension, and a difficult coordination or failure case. Account for the
+relevant declarations, contracts and error handling, not just the call site.
+Do not invent a quantitative score or combine incomparable tradeoffs into
+a single ranking. The purpose is to reveal differences, not assign points.
+
+06. INVENTORY OF PROPOSED PLATFORM FACILITIES
+==============================================
+06.01. Identify the reusable facilities that your preferred design actually
+       relies on. Begin with the code and cooperation that need them, not a
+       list of desirable abstract concepts. Group related facilities only
+       when their semantics and responsibilities justify grouping them.
+
+06.02. For each important facility provide a compact record containing:
+       - Name in your own vocabulary and concise semantic definition.
+       - Domain problems served and supporting case references.
+       - Creator-facing contract and representative use.
+       - Provider, consumers, ownership and required authority.
+       - Relevant lifecycle, admission, completion and outcome semantics.
+       - Required state, identity, evidence or recovery guarantees.
+       - Dependencies on other facilities and their cooperation boundary.
+       - Assumptions, failure behavior and deliberately excluded guarantees.
+       - Whether it is necessary, optional, conditional or experimental.
+       - Relationship to existing documented Tertalis mechanisms.
+       - Evidence status and remaining investigation.
+
+06.03. Use your own vocabulary. Provide semantic definitions sufficient for
+       comparison with a different vocabulary. Do not rename a facility
+       merely to match existing Tertalis terminology. Conversely, do not
+       claim novelty where an existing contract already provides the needed
+       semantics. Identify partial overlaps and incompatible meanings.
+
+06.04. Examine whether each proposed facility belongs in platform internals,
+       a reusable Pack, a domain-specific Pack, or Application coordination.
+       Explain the criterion used for this placement. Consider whether an
+       ordinary function, data structure, or explicit public contract is
+       sufficient. Not every reusable operation needs to be a platform
+       primitive. Not every shared dependency is a shared authority.
+
+06.05. Identify the smallest coherent sets of facilities needed by different
+       kinds of creators. Explain which facilities can be omitted and which
+       require others to preserve their guarantees. A facility that can be
+       omitted from one use case may still be necessary for another.
+       Show any optional advanced mechanisms coexisting with ordinary work.
+
+06.06. Identify responsibilities that should deliberately remain outside
+       the platform. For each significant exclusion, explain who supplies
+       the required domain policy, information, coordination or authority.
+       Do not leave a missing responsibility with no accountable owner.
+
+07. REMAINING INVESTIGATIONS AND ARCHITECTURAL TESTS
+====================================================
+07.01. Identify the important open architectural questions. For each:
+       - What exactly is not known or established?
+       - Which observations or use cases make the question important?
+       - What alternative answers remain plausible?
+       - Which facilities or guarantees depend on the answer?
+       - What experiment, example or evidence would distinguish them?
+       - What should remain undecided until that evidence exists?
+
+07.02. Identify competing design choices that should not be collapsed into
+       one solution prematurely. Include alternatives discarded for reasons
+       that depend on assumptions which may later change. Explain which
+       questions are independent and which need to be investigated together.
+
+07.03. Propose a prioritized set of further investigation candidates, using
+       importance, uncertainty, dependencies and the cost of a wrong choice
+       as criteria. Distinguish fundamental design questions from refinements
+       of an interface or implementation. No implementation schedule or
+       migration plan is requested. Do not invent estimates.
+
+07.04. Select prospective Architectural Tests from the prior stages and add
+       any needed to distinguish the preferred design from its alternatives.
+       A test should express a meaningful guarantee or limitation rather
+       than assert a particular internal data structure or mechanism name.
+       Include relevant initial conditions, participating contracts,
+       operations, interruption or interference, observable evidence,
+       required outcomes, forbidden outcomes and permitted uncertainty.
+
+07.05. Cover distinct pressures rather than repeating equivalent tests.
+       Include modular extension or replacement, ordinary work without an
+       advanced facility, an authority boundary, independent progression,
+       and interruption or uncertain effects. Where recovery is impossible,
+       correct reporting and containment can be the expected result.
+       Reference earlier tests and identify changed assumptions when needed.
+       These are prospective test specifications, not executed tests.
+
+08. FINAL RECOMMENDATION AND SUBMISSION
+=======================================
+End with a concise, self-contained statement of your preferred architectural
+position, including the reasons for it, the strongest competing alternative,
+what should not be generalized, and the most important question to resolve
+before making a binding design decision. State the basis and scope of your
+confidence; do not imply confidence beyond the available evidence.
+
+Save the result as:
+  design/working/modularity-exploration-02/results/<ID>/
+  05-final-assessment.txt
+
+Include the submission material defined by 00-assignment.txt section 06.
+Record the exact original analysis and stage submissions used, relevant
+repository refs, known incomplete areas and any consequential assumptions.
+Preserve all earlier submissions unchanged. Do not modify the common tasks,
+other lineages' work, or actual platform and Application implementations.
+
+The result should allow a subsequent comparison to identify shared needs,
+semantic similarities, genuine disagreements and unexplored alternatives
+without assuming that matching names mean matching mechanisms. It should
+also allow a later conversation to trace a finding back to its source.
+
+Do not perform the cross-analyzer synthesis yourself. This stage concludes
+one independent lineage, not the combined architectural exploration.
+
+END OF FINAL ASSESSMENT
+=======================
