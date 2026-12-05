@@ -2819,3 +2819,847 @@ facilities beyond Buddy (document live OCR, sensors,
 incremental UI); <say> framing, SFW policy, candidate merge
 and semantic activity acceptance remain domain code.
 
+===============================================================================
+07. TASK C - INDEPENDENT CONTINUING GAMES
+===============================================================================
+
+07.01. No central interpreter and no shared game base class
+------------------------------------------------------------
+S1 04 allowed typed activity requests but still hardcoded
+Minesweeper/general-question dispatch. S2 06 corrected this
+with an activity registry; S3 04 exposed missing board/
+continuation acceptance identity. I would remove the
+assistant-specific game interpreter registry as a required
+facility altogether. The platform knows message endpoints,
+work class, basis, owner and resource requests. A game Pack
+can itself prepare an inference and receive its result.
+Assistant owns only conversational work and shared App
+input/scheduling policy, not game move interpretation.
+A small domain contract for accepted game facts is useful
+to statistics, not necessary to run any game.
+
+    App BuddyWithGames:
+        inputRoutes:
+          "/minesweeper" -> Mine.command
+          "/chess"       -> Chess.command
+          default        -> Assistant.acceptUserInput
+        permittedScopes:
+          Mine -> own Mine instances, model.request class game,
+                  status.request, publish GameFact@2
+          Chess -> own Chess instances, same named interfaces
+          Assistant -> own conversation/reminder/status, model
+        appScheduler:
+          human=100, reminder=60,status=50,game=10
+          roundRobinWithinGameClassByActivity
+          after bounded high-priority admissions, permit ready
+             lower-class work (operator-selected fairness)
+        # actual model admission Host-owned, section 09.
+
+Command routing contract may use explicit command recognizer
+rather than string prefix; here literal contains per catalog,
+ambiguous both commands ask which, no registration-order
+winner. Router copies recognized input and scopes to owner;
+general user message not passed to arbitrary game. Separate
+human input and game activity work, not one globally active
+board. New game creator declares own command and work
+permissions; assembler adds binding, no central branch code.
+A game is allowed ordinary non-LLM continuation or algorithm
+using its own decisions. No generic "game algorithm" API.
+
+Stable instance identity:
+    GameInstanceId=(appInstance,packBinding,gameId)
+    generation increases on stop/resume or reset; boardRevision
+    increments on accepted move; exact decisionId per move.
+Multiple independent games supported by redesigned provider
+state. Default /minesweeper starts if no unfinished board for
+selected scope, otherwise resumes saved unfinished board.
+Explicit /minesweeper new and select game may be added as
+public new behavior; original default retained. Separate
+instance store namespaces, no shared current board. An
+individual provider may offer only one game and declare that;
+don't assume all games can host arbitrary instances.
+
+07.02. Minesweeper creator
+---------------------------
+    Pack Mine:
+        owns MineState@2 {gameId->hiddenBoard,visibleState,
+                        status,generation,boardRevision}
+        provides mine.command@2(input,selectedScope)
+        provides mine.visibleBoard@2 authorized projection
+        publishes GameMoveAccepted@2,GameTerminal@2
+        requires model.request, StatusRequest, own authority
+        def visibleBoard(g):
+            # only visible projection, unrevealed mine hidden.
+            return render(g.flags,g.explored,g.explodedMine,
+                          symbols=["F","#","M","E","1-8"])
+        command command(tx,input,scope):
+            require authorizedGameScope(scope)
+            g=chooseCurrentUnfinishedOrCreate(scope)
+            if input is stop:
+                return stopInDraft(tx,g)
+            if !g.active:
+                g.generation+=1; g.active=true
+            if !outstandingForCurrentBasis(g):
+                deferNextMove(tx,g,"New or resumed board.")
+            return g.id
+        def deferNextMove(tx,g,message):
+            b=(g.id,g.generation,g.boardRevision)
+            k=(b,"prepare-move")
+            tx.defer(key=k,target=Mine.prepareMove,args=(b,message),
+                     priority="game",scope=(g.id,g.generation))
+        def prepareMove(ctx,b,message):
+            g=readExactCurrentGame(b)
+            if !g.active or !basisMatches(g,b): return stale
+            named={
+              "minesweeper.visibleBoard":visibleBoard(g),
+              "minesweeper.rules":rulesAndCoordinateConvention(g)}
+            prompt=renderExact([
+              message,named["minesweeper.visibleBoard"],
+              named["minesweeper.rules"],
+              "Return exactly one move: <flag>x,y</flag>, "
+              "<reveal>x,y</reveal>, <unflag>x,y</unflag>, "
+              "or <stop>."])
+            # use same protected actual inference boundary
+            # as Assistant; selected route/policy as applicable.
+            envelope=freezeSubmission(prompt,options,named,b)
+            permit=authorizeActualRouteIfRequired(envelope)
+            ctx.command(Mine.requestMove,key=(b,"request"),
+                        b,envelope,permit)
+        command requestMove(tx,b,envelope,permit):
+            require exactCurrentBoardAndActive(b)
+            tx.defer(key=(b,"inference"),target=HostModel.generate,
+                args=(envelope.ref,permit),basis=b,priority="game",
+                onOutcome=Mine.generated)
+        command generated(tx,z):
+            b=z.basis; g=tx.own[b.gameId]
+            if !exactCurrentBoardAndActive(b):
+                retainLatePrivateObservation(z); return NotApplied
+            if !exactOutstandingMoveAttempt(z,b): return stale
+            if !z.success: return pause(g,"inference failed")
+            m=parseOneExactMoveTag(z.raw)
+            if m=="stop": return stopInDraft(tx,g)
+            if !legalMineMove(g,m): return rejectWithoutMove(g)
+            # ordinary private game rules apply; no hidden
+            # state passes to model or generic coordinator.
+            result=applyMineMove(g,m) # reveal may expand region
+            g.boardRevision+=1
+            r=GameMoveAccepted(gameKind="minesweeper",
+                   gameId=g.id,revision=g.boardRevision,
+                   move=m,acceptanceId=commandId)
+            tx.publish(r)
+            if result.win or result.loss:
+                return terminalInDraft(tx,g,
+                       "win" if result.win else "loss")
+            deferNextMove(tx,g,result.message)
+            return r
+        def terminalInDraft(tx,g,outcome):
+            g.active=false;g.status=outcome
+            old=g.generation;g.generation+=1
+            tx.revokePending((g.id,old))
+            tx.publish(GameTerminal("minesweeper",g.id,
+                        terminalId=(g.id,old,outcome),outcome))
+            tx.defer(key=(g.id,old,"status"),target=Status.request,
+                args=StatusRequest(sourceGame=g.id,
+                    message=terminalMessage(outcome),scope=ownStatus),
+                priority="status")
+        def stopInDraft(tx,g):
+            if !g.active: return existingStopOrNotActive
+            # saved unfinished board not lost.
+            terminalInDraft(tx,g,"stop")
+            g.status="unfinished"
+
+Private board stored in own authority; creation, hidden mine
+placement ordinary game logic (logged randomness if exact
+continuity required). Game creator needs model interface,
+own state/command, typed work/route and optional status
+contract, no knowledge of Assistant memory loop or Chess.
+StatusRequest not move response, distinct destination
+Assistant.Status handler. A final status inference is its
+own work with game ID and exact terminal receipt/message;
+uses assistant selected status context, no hidden board.
+If later game resumed, old status treated as historical
+status or canceled by owner policy, not applied as move.
+Invalid response pause/retry policy explicit, no move count.
+A retry after malformed output must create fresh inference
+request ordinal under same board (not accidentally reuse
+completed exact key). Code above chooses pause; new user
+resume/retry creates new decision generation/ordinal.
+No unconditional replay or duplicate inference on queue
+resend. Each board revision/gen has one ordinary outstanding
+move intent; if user wants new attempt same basis, domain
+explicitly supersedes old request ID and authorizes new.
+
+This is actual provider redesign, not an adapter inventing
+state revision. Acceptance of board+move receipt+next
+intent is one local command (03). No crash gap between
+successful move and next introduction. Dispatcher stores
+same WorkId/description, durable receiver acceptance.
+Model generation itself not atomic with board: stale or
+unknown generation can be dropped, explicit new attempt
+if still current; no replay tokens. Model result by value/
+ref and basis, actual applicability checked at local command.
+
+07.03. Chess creator, independent
+-----------------------------------
+    Pack Chess:
+        owns ChessState@2 (board,sideToMove,revision,gen,status)
+        requires model.request, StatusRequest
+        publishes same GameMoveAccepted,GameTerminal schema
+        provides chess.command@2
+        def prepare(ctx,ref,message):
+            c=readExactOwnBoard(ref)
+            named={"chess.visibleBoard":renderBoard(c),
+                   "chess.rules":legalMoveConvention(c.side)}
+            # no Mine dependencies, no Assistant interpreter.
+            envelope=freezeSubmission(render([
+                message,named["chess.visibleBoard"],named["chess.rules"],
+                "Return e2e4 style source and destination, or <stop>."]),
+                options,named,ref)
+            ctx.command(Chess.requestMove,(ref,"request"),
+                        ref,envelope,authorizeIfRequired(envelope))
+        command requestMove(tx,ref,env,permit):
+            require currentChess(ref)
+            tx.defer(key=(ref,"inference"),target=HostModel.generate,
+                args=(env,permit),basis=ref,priority="game",
+                onOutcome=Chess.generated)
+        command generated(tx,z):
+            c=ownExactChess(z.basis)
+            if !c or !currentChess(z.basis): return NotApplied
+            require exactOwnOutstandingAttempt(z)
+            if !z.success: return pause(c)
+            if z.raw=="<stop>": return stopChess(tx,c)
+            m=parseOneSquarePair(z.raw)
+            if !legalChessMove(c.board,c.side,m): return rejectNoMove
+            c.board=applyChessMove(c.board,m)
+            c.side=otherSide(c.side); c.revision+=1
+            tx.publish(GameMoveAccepted("chess",c.id,c.revision,m))
+            if gameOver(c.board):
+                acceptChessTerminalAndDeferStatus(tx,c,result(c))
+            else:
+                tx.defer(key=(c.ref,"prepare"),target=Chess.prepare,
+                         args=(c.ref,"Choose next legal move."),
+                         priority="game")
+        command command(tx,input,scope):
+            c=selectOrCreateOwnChess(scope)
+            if input=="/chess stop": return stopChess(tx,c)
+            if !c.active: c.gen+=1;c.active=true
+            if noOutstanding(c.ref):
+                tx.defer(key=(c.ref,"prepare"),target=Chess.prepare,
+                         args=(c.ref,"Choose one legal move."))
+        def stopChess(tx,c):
+            require c.active
+            old=c.gen;c.gen+=1;c.active=false
+            tx.revokePending((c.id,old))
+            tx.publish(GameTerminal("chess",c.id,(c.id,old),"stop"))
+            tx.defer(key=(c.id,old,"status"),target=Status.request,
+                args=StatusRequest(c.id,"Chess stopped; board saved."))
+
+Private chess engine ordinary functions; no common superclass.
+Shared GameFact schema is intentional small domain agreement:
+    GameMoveAccepted {gameKind,gameId,acceptedMoveId,
+                      boardRevision,move}
+    GameTerminal {gameKind,gameId,terminalId,win|loss|draw|stop}
+Define win/loss perspective per game (designated player/model
+side), draw separate. Terminal status inference not move.
+If arbitrary game doesn't offer normalized fact, adapter
+can map actual public accepted receipt, cannot infer from
+raw model text or state diff with no semantics. Such game
+still runs, stats reports coverage unavailable. Stats Pack
+not required for playing.
+
+    Pack GameStatistics:
+        requires selected GameMoveAccepted/GameTerminal feeds
+        command move(tx,f):
+            if seenExactAcceptedId(f): return ack
+            tx.own.totals[f.gameKind,f.gameId].moves+=1
+            tx.own.seen.add(f.acceptedMoveId);tx.ack(f.deliveryId)
+        command terminal(tx,f):
+            if seenExactTerminalId(f): return ack
+            tx.own.totals[f.gameKind,f.gameId][f.outcome]+=1
+            tx.own.seen.add(f.terminalId);tx.ack(f.deliveryId)
+
+Registration selected in App, from-now/retained coverage.
+Observer cannot modify game board, failures no veto; remove
+between Runs or revoke optional registration, games continue.
+Late old callback scope fenced. Rebuild exact retained range
+or from-now counts, no fake lifetime totals.
+
+07.04. Cooperation trace and recovery
+---------------------------------------
+    /minesweeper -> Mine M1/g1 rev0, prepare visible board,
+      LLM "<reveal>1,1</reveal>" legal -> rev1+move receipt+
+      next work atomic.
+    /chess -> C1/g1 rev0, both game next requests ready.
+      scheduler chooses C1 e2e4 -> rev1 and next.
+    human "What time is it?" -> Assistant conversation,
+      priority human, no board, fresh clock contribution,
+      result routes Assistant.generated not Mine/Chess.
+    Mine next "<flag>3,3</flag>" legal -> rev2, new next work.
+      (fixture unexplored nonflagged coordinate valid.)
+    Chess next e7e5 -> rev2; C3 next inference outstanding.
+    /chess stop -> C1 inactive/gen2, saved rev2, revoke g1,
+      one status intent. C3 late result g1 -> NotApplied.
+    Mine remains ready, assistant status/human/reminder
+      selected independently. Later /chess resumes C1/g3.
+    Mine "<stop>" -> saved unfinished rev2, status outside
+      move loop; /minesweeper later resumes M1/new generation
+      same saved board, no hidden mines in other prompts.
+
+If two games actually both inference outstanding with
+single Host model capacity1, one queued or delayed result,
+not assume two physical concurrent runs. App scheduler
+selects before shared Host admission. Already admitted
+game inference cannot be preempted unless actual driver
+stop contract; human waits for physical slot. Owner can
+discard stale result, not release resource early. Stop
+one game invalidates that game only; no global "stop current
+processing." A board edited by authorized separate command
+increments revision, old response fails applicability.
+Actual stable revision, not visible text equality.
+
+Crash sequence:
+    before commit move: board old, no receipt/next intent;
+       exact result retained, command may safely re-evaluate
+       against same basis with same logical key.
+    after commit before post/ACK: board new, accepted receipt
+       and due next intent retained; dispatcher recovers same
+       WorkId, receiver dedup same exact key. No reapply move.
+    after next generation returns before apply: immutable
+       result retained, exact basis valid -> apply command
+       once; stale basis -> NotApplied.
+    terminal move commit includes terminal receipt and status
+       intent in same local commit; no lost status due to
+       separate queue post. If status model fails, terminal
+       game fact remains. Stats counts move once and terminal
+       once, no extra move for status.
+If actual store/receipt lost beyond durability profile,
+unknown remains; not assume replay. If model result lost,
+new generation explicit or pause, not fake exact result.
+Original fixed Mine lacked these contracts; S3 safe resume
+remains for legacy adapter; new provider author chose state
+participant + durable transition. Platform improvement
+reduces continuation boilerplate for both games; provider
+improvement supplies stable board revision and accepted facts.
+No mandatory global activity binding or central game
+interpreter. Domain-specific game logic remains private.
+
+===============================================================================
+08. TASK D - SIMULATION AND INDEPENDENT ACTORS
+===============================================================================
+
+08.01. Planning contract and world authority
+---------------------------------------------
+Choose local world authority as in A, stable Map snapshot/
+Party/clock and atomic final tick acceptance. WorldTurn is
+legitimate domain coordinator. Actor creators independently
+implement PlanRequest->PlanResponse, may have own private
+state/decision algorithm. They are NOT enlisted in world
+transaction while thinking. Their response is proposed
+intention, not authoritative movement. WorldTurn stores
+exact accepted plans as plans, not changes to world. Actor
+own accepted memory/logs may independently persist, not
+world truth. No other actor receives current private plans.
+
+    WorldSnapshot {worldId,revision,T,positions,unitRevisions,
+                   terrain,actorMembership,domainStats,
+                   movementPoints,weatherObservations,
+                   selectedRuleVersions}
+    PlanRequest {turnId,basisId,actorId,authorizedOwnUnits,
+                 projectedObservation,allowedIntentKinds}
+    PlanResponse {turnId,basisId,actorId,planId,
+                  intentions,status}
+    Intents:
+       Move(unit,from,to,groupId?), Stay(unit)
+       TradeIfApproached(merchant,termsPolicy)
+       AttackCell(actorUnit,targetCell)
+       WorldEvent(kind,cell)
+    GroupPolicy all-or-stay, selected owner rules
+Actor request grant supplies only its view, own unit aliases
+and allowed kinds. No Map mutation in planning. GM gets full
+permitted world observation but not other current private
+intentions unless explicit domain authority. WorldTurn sees
+all submitted plans for resolution. Player sees own location/
+visible terrain/units, not hidden bandit/assassin positions/
+plans or missing private actor details. Debug/error output
+also projected. No ambient shared state access.
+
+    Pack WorldTurn:
+        owns clock,turn records,planning seals,pending encounters
+        requires Map/Party/Game draft participants,
+                 selected ActorPlanner@2 and MovementRule@2
+        command begin(tx):
+            require paused and !openTurn and allPriorEncountersSettled
+            b=exactCommittedWorldSnapshot(tx)
+            t=newTurnId()
+            # weather basis can be prepared outside draft by
+            # required read jobs, freeze only when exact refs
+            # obtained and relevant world revision still current.
+            tx.own.turn={id:t,basis:b,phase:"collect-basis"}
+            tx.defer(key=(t,"weather-basis"),target=observeWeather,
+                     args=b.ref,onOutcome=acceptPlanningBasis)
+        command acceptPlanningBasis(tx,z):
+            require currentTurnExactSnapshot(z)
+            require selectedRequiredObservationsComplete(z)
+            b=freezeExactBasisWithWeather(z)
+            t.phase="npc-planning"; t.basis=b
+            t.expected=selectedActorBindings.excludingPlayer
+            for actor in t.expected:
+                req=PlanRequest(t.id,b.id,actor.id,ownedUnits(actor),
+                      projectActorView(b,actor),allowedKinds(actor))
+                tx.defer(key=(t.id,actor.id,b.id),target=actor.plan,
+                         args=req,onOutcome=planReturned)
+        command planReturned(tx,z):
+            require exactAuthorizedActorInvocation(z)
+            t=ownTurn(z.turnId)
+            if t.phase!="npc-planning" or z.basisId!=t.basis.id:
+                retainLateObservation(z); return NotApplied
+            if slotAlreadySettled(t,z.actor):
+                return duplicateOrLateAfterFallback(z)
+            if !z.ok or !validIntentSchemaOwnershipBasis(z):
+                t.missing[z.actor]=actualFailure(z)
+                return "waiting-or-attention"
+            t.plans[z.actor]=copyExactPlan(z)
+            if allExpectedSettled(t): sealNpcAndAsk(tx,t)
+
+World state can be logically paused for hours without held
+transaction. Domain gate disallows other world-changing
+commands during open turn unless explicitly invalidating/
+replanning; other App work, read-only views, background
+preparation, notifications free. Local authority may still
+allow unrelated namespace changes (coarse revision false
+conflicts re-evaluate if exact relevant basis same). Actual
+Map direct third writer must either honor world gate or
+commit change which invalidates basis; no race after final
+CAS. Distinguish frozen world meaning from actual wall time.
+
+08.02. Actor authors and visibility
+-------------------------------------
+Use original fixture S1 05.02. P0=(0,0) player; P1=(1,0)
+empty; P2=(2,0) bandits. Assassin at (0,1) hidden,
+target P0. Companion at (0,-1), isolated west (-1,-1).
+Merchant at (3,1), government g1=(3,2)->(3,1),
+g2=(4,2)->(4,1), group all-or-stay. GM closes (3,1)
+to incoming movement, resident merchant stays.
+    Pack Bandits:
+        provides ActorPlanner
+        def plan(req):
+            # own visible scouted player cell P0, legal P1
+            p=chooseStepToward(req.ownPos,req.scoutedCell)
+            return PlanResponse(req,[Move(B,P2,p)])
+    Pack Government:
+        provides ActorPlanner
+        def plan(req):
+            return PlanResponse(req,[
+                Move(g1,(3,2),(3,1),group="convoy"),
+                Move(g2,(4,2),(4,1),group="convoy")],
+                groupPolicy="all-or-stay")
+    Pack Merchant:
+        def plan(req):
+            return PlanResponse(req,[TradeIfApproached(M,
+                                         authorizedVisitorPolicy)])
+    Pack Assassin:
+        def plan(req):
+            # target coordinate from private brief, not player ID
+            return PlanResponse(req,[AttackCell(X,req.briefTarget)])
+    Pack Companion:
+        requires model.request
+        def plan(req):
+            env=freezeSubmission(renderOnlyOwnView(req),options,...)
+            z=model.generate(env,authorizeIfRequired(env))
+            return parseAndValidateOwnIntent(req,z)
+        # actual ongoing worker; if model unavailable, return
+        # explicit missing/error, never default Stay silently.
+    Pack GM:
+        def plan(req):
+            return PlanResponse(req,[WorldEvent("close-entry",(3,1))])
+
+Actor author ordinary deterministic, LLM or human decision
+can implement same domain response, not same algorithm.
+Group policy declared in selected contract, resolver
+validates actor owns all referenced units and unique intents,
+no arbitrary control of other actors. Merchant offer is
+opportunity, not completed trade; later consent and atomic
+exchange A. Weather aware planning optional; execution law
+mandatory selected. Asymmetric observation policy:
+    def projectActorView(b,actor):
+        if actor==player:
+            return {ownPos:P0,knownCells:[P0,P1],
+                    visibleUnits:[playerAlias],
+                    visibleWeather:weatherForVisibleCells,
+                    choices:["stay","move P1"]}
+        if actor==B: return ownPos+scoutedPlayerCell+allowedSteps
+        if actor==X: return ownPos+privateBriefTarget
+        if actor==G: return ownUnits+visibleRoutes
+        if actor==M: return ownPos+localVisitorPolicy
+        if actor==C: return ownPos+visibleTerrain
+        if actor==GM: return permittedWorldProjection(b)
+Never give player full snapshot then hide fields in UI.
+Project before invocation/transport/LLM material. A
+participant may ask rule-bound queries under own scope,
+not enumerate hidden actor plans. Error reason may leak
+information, use allowed public reason codes. Private
+visibility persists across recovery; no debug grant by
+default.
+
+08.03. Missing plans, sealed choice and interruption
+------------------------------------------------------
+Required barrier as S1, explicit domain fallback from S3:
+optional C may default Stay if authorized GM request and
+selected rule permits. Missing response is not no action.
+    command gmProceed(tx,t,missing):
+        require authorizedGM and t.phase=="npc-planning"
+        for a in missing:
+            require a not in t.plans and a in fallbackAllowed
+            require fallbackPolicy[a]=="stay"
+            t.plans[a]=OwnerSubstitutePlan(t.id,t.basis.id,a,
+                 [Stay(u) for u in t.basis.ownedUnits[a]],
+                 reason=t.missing[a])
+        if allExpectedSettled(t): sealNpcAndAsk(tx,t)
+    def sealNpcAndAsk(tx,t):
+        require allExpectedSettled(t)
+        t.npcSeal=exactImmutableManifest(t.plans)
+        t.phase="await-player"
+        d=QuestionId(t.id,t.basis.id,newGeneration())
+        t.question=d
+        view=projectActorView(t.basis,player)
+        tx.defer(key=d,target=Human.ask,
+                 args=Question(d,t.basis.id,render(view),view.choices),
+                 profile=durableQuestion,onOutcome=playerAnswer)
+    command playerAnswer(tx,z):
+        t=ownTurn(z.turnId)
+        require t.phase=="await-player" and t.question==z.questionId
+        require exactCurrentWorldBasis(t.basis)
+        require z.choice in offeredPlayerChoices(t.question)
+        p=validatePlayerIntent(z.choice,t.basis)
+        t.allSeal=immutableManifest(t.npcSeal,p)
+        t.phase="sealed"
+        tx.defer(key=(t.id,"resolve"),target=resolveTurn,args=t.id)
+
+NPC seal BEFORE player choice, no late changes. If optional
+fallback accepted first, late actual companion response
+retained as late not conflicting accepted slot; if actual
+valid response first, no substitution. Required actor
+unavailable -> wait/cancel unaccepted turn, GM cannot
+force missing required plan. Timeouts not platform rule.
+Late response after T+1 exact turn/basis mismatched,
+never new plan. Cancellation of open question:
+    command cancelTurn(tx,t):
+        require t still unaccepted and owner authorization
+        t.phase="abandoned"; t.generation+=1
+        tx.revokePending(t.scope,oldGen)
+        tx.defer(key=(t.question,"cancel"),target=Human.cancel,...)
+If actual answer wins Human service race but WorldTurn
+cancel first before applying, domain stale; no consent.
+If answer accepted into allSeal before cancel, domain can
+still abandon unaccepted draft (no Map effect) explicitly.
+After tick accepted, cancel not undo. Durable Human service
+(05.06) retains exact answer/decision receipt by ID; new
+Run can query same question and restore view if actual
+basis still current. No native handle identity required.
+If lost answer/provider store unknown, reoffer new question
+only after validated basis, old generation obsolete. If
+world changed, abandon sealed turn/new basis and reseal,
+no transplant answer. Private sealed plans retained only
+authorized owner/GM as configured; player sees projection.
+Other assistant/document jobs while T paused, no lock.
+This is stronger than S3 fixed Request loss due to
+provider redesign, not platform deriving unobserved answer.
+
+08.04. Weather and rule composition
+------------------------------------
+Weather creator knows coordinates/time only:
+    Pack Weather:
+        provides weather.at(x,y,T)->clear|rain|storm
+        # can offer deterministic world-weather snapshot
+        # revision, but observed exact values sufficient
+    Pack WeatherMovement:
+        requires Weather
+        provides MovementBasisContributor and MovementRule@2
+        def observe(cells,T):
+            return {xy:weather.at(xy.x,xy.y,T) for xy in cells}
+        def evaluate(candidate,observation):
+            if observation=="storm" and candidate.type=="ordinary-land"
+               and !candidate.stormException:
+                return Decision(deny="storm",costDelta=0)
+            if observation=="rain" and candidate.limited:
+                return Decision(costDelta=1)
+            return Decision(costDelta=0)
+
+Select relevant cells frozen exact observations at T before
+planning, failure required -> no basis/seal, not default
+clear. If weather provider nondeterministic same T, exact
+recorded basis governs this turn; no claim complete weather
+snapshot without provider guarantee. No external weather
+side effect needed. Weather provider alone does not change
+movement. Domain selected MovementRule manifest and
+composition defines base cost1, nonnegative additive deltas,
+deny dominates, exceptions authorized domain data, after
+sum check points, group all-or-stay. Weather author not
+know Map/actors. Rule view only necessary candidate type,
+points/destination observation, no private plans.
+Rule failure required blocks turn; optional advisory
+absence does not change selected law. Remove WeatherMovement
+only via explicit new rules revision between turns/Runs;
+do not silently default in covered turn. If multiple rules
+conflict, deterministic owner merge; unsupported override/
+negative cost rejected. No platform knows storm.
+
+08.05. Whole-world pure resolution, dynamic interactions
+----------------------------------------------------------
+I would keep S1 whole-state pure reducer rather than add
+generic conflict-graph runtime. WorldTurn is correct owner
+of cross-actor interactions, has authorized sealed plans.
+Resolve all moves from same basis; group constraints before
+final occupancy; discover interactions from actual proposed
+final occupancy, not initial grouping. Efficient spatial
+partition possible later, verify all edges before commit.
+No physical effects before entire proposal validated.
+
+    def resolvePure(b,seal):
+        events=validatedWorldEvents(seal)
+        blocked={e.cell for e in events if closeEntry(e)}
+        decisions={}
+        for m in seal.moves:
+            deny=[]
+            if !sourceMatchesAdjacentExists(m,b) or m.to in blocked:
+                deny+=["base-or-GM-rule"]
+            cost=1 if limited(m.unit) else 0
+            c=projectMovementCandidate(b,m)
+            for rule in selectedRules:
+                z=rule.evaluate(c,projectRuleObservation(b,rule,m))
+                require validAuthorizedRuleResult(z)
+                deny+=z.denials
+                if c.limited: cost+=z.costDelta
+            if c.limited and cost>c.remainingPoints:
+                deny+=["insufficient-points"]
+            decisions[m.id]=MoveDecision(allowed=!deny,cost=cost)
+        for group in seal.groups:
+            if allOrStay(group) and anyDenied(group,decisions):
+                denyAll(group,decisions,"group-held")
+        final=copy(b.positions); points={}
+        for m in seal.moves:
+            if decisions[m.id].allowed:
+                final[m.unit]=m.to
+                if limited(m.unit): points[m.unit]=-decisions[m.id].cost
+        occupants=groupByXY(final)
+        # cell-target rule after movement, not old entity identity
+        cellAttacks=[]
+        for a in seal.attacks:
+            targets=hostileTargets(occupants[a.targetCell],a.actor)
+            if not targets:
+                cellAttacks.append(EmptyOrNoHostileTarget(a))
+            else:
+                cellAttacks.append(resolveCellAttack(a,targets,b,final))
+        encounters=discoverSupportedConflicts(occupants,cellAttacks)
+        offers=eligibleActualApproaches(final,decisions,seal.merchants)
+        return Proposal(b.id,final,decisions,points,cellAttacks,
+                        encounters,offers,events)
+
+Original clear fixture:
+    NPC/GM seal B move P2->P1, X attack P0, G convoy,
+       M trade-if-approached, C isolated west, GM close.
+    Player independently chooses P1.
+    G1 denied by closure, G2 held by group; no merchant
+       approach. C isolated move west.
+    final P0 empty, P1 P+B; X empty-cell attack. Encounter P1.
+    proposal accepted T+1 with deferred battle pending.
+
+New conflict/weather case:
+    P1 rain, player points1, bandits2, Scout S1 from (1,1)
+       wants P1, S2 from (0,-1) wants P0, same group all-or-stay.
+       Scouts allied to player and hostile to bandits/assassin.
+    Player move cost2 denied stays P0, bandits/S1 cost2
+       allowed, S2 clear cost1 allowed. G1 storm or GM
+       closure -> whole convoy stay.
+    final P1=B+S1, P0=player+S2; two previously separate
+       source/actor groups coupled through Scout group and
+       target-cell interaction. No stale P/B encounter.
+    X targets occupied P0, now multiple eligible defenders.
+No arbitrary pairwise combat. S3 found occupied-cell attack
+from adjacent cell not realized in S1; now explicitly choose
+domain semantics rather than leave all occupied targets
+unresolved. We are free to redesign encounter/battle
+interface. Two alternatives:
+  (a) occupied cell creates deferred multi-party attack
+      activity with original attacker location and defenders,
+      combat rules need ranged/approach semantics; do not
+      imply Map co-location or damage.
+  (b) game defines attack as a conditional post-movement
+      approach to target cell before encounter admission,
+      validate terrain/weather/cost and recompute occupancy.
+Choose (b) for this illustrative melee grid game; original
+empty attack does not move assassin (required). Declare
+separate deterministic phase for occupied targets:
+    def resolveCellAttack(a,targets,b,final):
+        # selected melee approach rule, attacker must be
+        # adjacent after normal movement, eligible, no other
+        # conflicting intent, movement law applied to approach.
+        if !adjacent(final[a.actor],a.targetCell):
+            return AttackDenied("out-of-reach")
+        if !legalApproachUnderSelectedRules(a,b,final):
+            return AttackDenied("approach-denied")
+        return ApproachProposal(a.actor,a.targetCell,targets)
+All approach proposals evaluated from same post-move basis,
+including remaining movement points after normal move, not
+arrival order. If two approaches affect same cell/group,
+combine proposed final occupancy and validate; if conflicting
+group policy unresolved, pause before any authoritative
+change. For fixture X adjacent (0,1)->P0 clear and points
+sufficient, approach allowed; if X ordinary land and P0
+storm, deny. Additional approach phase explicitly updates
+final positions/costs then discover conflicts; no repeated
+unbounded cascade, one approach per attack intention,
+target occupants chosen from pre-approach basis, revalidate
+hostile presence in final occupancy. If targets departed
+due to simultaneous approach, no stale encounter. This
+changes realization of occupied-cell attacks only; clear
+original P0 empty no approach, same result.
+
+Multi-party encounter domain contract:
+    EncounterSpec {id,cell,sideGroups:[PartyIds],basis,episode}
+    discoverSupportedConflicts(finalOccupants,relations):
+        for cell,units:
+            partitionByDeclaredAlliance(units)
+            if exactlyTwoHostileSidesAndNoAmbiguousRelations:
+                return EncounterSpec(cell,sideGroups,...)
+            if >2 mutually hostile or ambiguous:
+                return unresolved("multi-side rule unavailable")
+Battle A original two parties, can generalize to two sides
+each comprising multiple allied parties via explicit
+Party.battleSideView/engageGroups/finishSide contract.
+Independent actor doesn't know combat. For two allied
+defenders vs X, side groups [{player,Scout2Party},{XParty}],
+turn order across all individual characters, active side
+condition, winner capture custody delegated by declared
+captor allocation (choose primary party identified in
+side config), no self capture, ally recovery. Need Scout
+units each distinct Party in same authority; if one actor
+owns multiple units, actor not Party. Side battle may
+couple both P0/P1 through shared Scout decision/party
+membership; validate no character/Party engaged in two
+encounters. In fixture S1 and S2 separate parties, same
+actor group only planning constraint, simultaneous
+encounters valid disjoint parties after planning. If
+shared party/engagement conflict, domain chooses serialize
+with revalidation or pause; no automatic split. A code
+generalization:
+    command Battle.beginGroup(tx,e):
+        require currentEpisodeAndCoLocationAll(e)
+        require validTwoSideManifest(e) and disjointCharacters
+        tx.callParticipant(Party.engageGroups,e.id,e.sideGroups)
+        # existing A turn algorithm on union members,
+        # terminal by side active; capture into designated
+        # winning captor party, actual custody transfer.
+App selects this extension; original pair adapter still
+works for A. We choose two-side only, genuinely multi-way
+hostility remains explicit unsupported policy. Domain
+problem not generic scheduler. Weather/Scout trace now
+P1 B vs Scout1, P0 X vs player+Scout2 if approach allowed.
+No old P/B encounter. Hidden player question only before
+resolution, if new human decision required by encounter,
+project actual accepted encounter visibility; reveal only
+visible hostile presence now, not prior hidden intentions.
+If ask during proposal (before tick), no private plan leak;
+new choice bound exact proposed basis and allowed policy.
+
+08.06. Acceptance of whole tick and pending encounters
+-------------------------------------------------------
+    def resolveTurn(ctx,id):
+        t=readSealedTurn(id)
+        proposal=resolvePure(t.basis,t.allSeal)
+        if proposal.unresolved:
+            return ctx.command(WorldTurn.attention,...)
+        ctx.command(WorldTurn.acceptTick,key=(id,"accept"),
+                     args=(t.basis.id,t.allSeal.id,proposal))
+    command acceptTick(tx,bid,sealId,p):
+        t=ownExactTurn(sealId)
+        require game.live(tx) and t.phase=="sealed"
+        require exactCurrentRelevantWorldBasis(tx,bid)
+        require p derivedFromExactSeal and
+                requiredRuleManifestMatches(t)
+        # verify/recompute pure proposal under trusted
+        # domain resolver; no model/actor effect in draft.
+        tx.callParticipant(Map.moveBatch,
+                  movesFromFinalPositionsAndExpectedRevs(p))
+        tx.callParticipant(MovementPoints.applyCosts,p.points)
+        tick=TickDraft(t.id,oldT=t.basis.T,newT=t.basis.T+1)
+        view=tx.read(Party.clockProjection)
+        changes=[]
+        for rule in selectedClockRules:
+            changes+=tx.callParticipant(rule.afterTick,tick,
+                                         project(view,rule)).hpDelta
+        tx.callParticipant(Party.applyHp,mergeHpProposals(changes),tick)
+        # poison may make parties inactive/player dead; revalidate
+        # actual eligible encounter participants after HP patch.
+        if playerDead(tx):
+            tx.callParticipant(Game.EndOfGame,"poison",t.id)
+            pending=[]
+        else:
+            pending=[]
+            for e in applicableEncounters(p.encounters,tx):
+                pending+=tx.callParticipant(EncounterQueue.introduceGroup,
+                                             e,actualDraftMapBasis)
+        t.clock=tick.newT; t.phase="accepted"
+        t.pendingEncounters=pending
+        tx.publish(TickAccepted(t.id,bid,tick.newT,p,pending))
+        for o in p.offers:
+            tx.defer(key=(t.id,o.id,"offer"),target=Trade.offerOpportunity,
+                     args=o)
+        # all Map/points/HP/clock/encounter intents one commit.
+
+Map.moveBatch validates adjacent moves per earlier A; for
+normal+approach combined multi-step path, proposed moves
+include exact path list and validate each adjacency and
+rules/cost in WorldTurn, Map validates path/expected rev
+and commits final position once. Explicit Map command
+extension for path, not teleport or direct mutation. All
+world writers same authority, expected basis checked at
+commit. Independent third writer that moved Scout before
+commit changes revision; reject draft and replan affected
+world, no partial independently visible state. If writer
+not actually bound to world authority, stronger guarantee
+cannot hold; activation atomic tick refuses external Map.
+External side effect already performed by independent
+actor (e.g. notification sent during planning) remains,
+not part of world draft, record separate obligation. Actor
+plan contract forbids world mutation but private observations/
+effects may exist with their own authority. If domain
+requires no external planning side effect, grant only read/
+pure/model observation. Do not magically stage network calls.
+
+Tick policy advance T+1 with required deferred encounter
+introduction known durable in same commit, battle runs
+later FIFO; next T gated until exact pending encounter
+settled or explicit stale/abandon domain disposition.
+No hold FIFO head waiting combat; Battle.begin short,
+turns later; WorldTurn receives accepted battle receipt
+by exact ID (same authority local command or durable
+due message). If game ends while pending, mark canceled
+semantic scope; actual accepted Map/HP already true.
+Optional Quest unavailable no veto; independent notification
+failure after tick not undo. Required weather observation/
+movement cost/poison patch unavailable blocks tick before
+any state commit. If weather-dependent effect truly
+external, cannot include it; choose explicit pending
+obligation policy or require actual cooperative participant.
+Not all pending facts same. Clock after poison etc in
+one commit, no global simulation lock outside authority.
+
+Crash before accept: no Map/clock/HP authoritative change,
+draft discarded, exact sealed plans/observations reusable
+if current basis valid; recompute pure proposal. Crash
+after accept: query TickAccepted and due encounter IDs,
+no redo Map/poison/clock; dispatcher handles same pending
+IDs, no unknown enqueue under actual durable queue
+profile. Optional feed coverage separate. External
+notification uncertain remains unknown. S3 visible Map
+partial gap removed ONLY because redesigned Map and all
+relevant providers actually participate. Legacy external
+Map cannot use this guarantee. Whole-world computation
+cost at scale unresolved; optional spatial components
+can propose/revalidate and merge on exact snapshot before
+commit; no generic platform conflict detection. Coarse
+revision contention tradeoff accepted for first reference
+design. Strong state coherence more important than
+optimistic parallel physical effects.
+
