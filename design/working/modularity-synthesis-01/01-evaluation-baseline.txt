@@ -1,0 +1,398 @@
+TERTALIS - COMBINED MODULARITY INVESTIGATION #1
+EVALUATION BASELINE
+================================================
+Date: 2026-12-05
+Status: NON-AUTHORITATIVE WORKING MATERIAL.
+Context: owner-defined essential objectives and five architectural notes.
+Related: 00-investigation-plan.txt
+Platform source snapshot: 2422c1e4a8a1196eb534baf2259bfd518a078b42
+
+00. INTERPRETATION
+===================
+The owner has explicitly distinguished what Tertalis must achieve from
+the accumulated doctrine and architectural solutions that may be changed.
+The essential objectives in section 01 take precedence as evaluation
+criteria for this investigation. They do not prescribe implementation
+components or a complete new authoritative specification.
+
+The five notes in section 02 are substantive considerations arising
+from the preceding explorations. They are not additional immutable
+axioms. Existing design principles, even those previously marked LOCKED,
+may be deliberately reconsidered. Such status still governs ordinary
+development until an explicit accepted revision changes it.
+
+Do not preserve a mechanism simply because it already exists, or discard
+it simply because it is old. Establish what it contributes to the actual
+objectives. A proposal may challenge current guarantees, but must make
+the consequences explicit. The investigation is not an implicit change
+to the operative design corpus.
+
+01. ESSENTIAL OBJECTIVES - OWNER'S LATEST REQUIREMENTS
+=======================================================
+
+01.01. Do not bind Tertalis to one programming language.
+
+01.02. Allow creators to code in different programming languages.
+       Language environments and integrations need not be uniform.
+       For example, internals may be Python, Packs may use Python, and
+       UI code may be JavaScript .mjs running in a browser sandbox.
+       The objective is openness to additional languages and natural
+       language-specific usage, not a claim that every possible language
+       already has a working integration. Do not assume every interaction
+       requires serialization or a remote call.
+
+01.03. Provide Tracing sufficient to reconstruct what was happening.
+       Meaningful retrospective reconstruction matters. Neither every
+       machine instruction nor a permanently materialized execution
+       graph is a requirement. Investigate how much evidence, linking,
+       retention and tooling are sufficient and affordable.
+
+01.04. Provide ease of use by having Tertalis manage the flow of work
+       and cooperation for creators where appropriate.
+       The word flow here is ordinary language, not a requirement to
+       use the existing Flow subsystem. The goal is to relieve creators
+       of repeated infrastructure work without unnecessarily restricting
+       how they express their own functionality.
+
+01.05. Be persistence-first and support continuously running Applications.
+       Multiple Applications can coexist and coordinate through Tertalis
+       to share resources. Continuous execution covers ordinary programs,
+       ongoing inference, waiting for events, and long-lived Applications
+       which do not shut down merely because there is no immediate work.
+       Quiescence is expected. Unexpected interruption and restoration
+       should be considered from the beginning of a design, rather than
+       bolted onto an execution-first system.
+
+01.06. Preserve modularity and the possibility of reuse.
+       Functionality built for one Application may be useful to others.
+       Reusable or internal facilities are legitimate when their shared
+       requirements and scope justify them. Do not require all creators
+       to implement common infrastructure independently.
+
+01.07. The creator is an adult; Tertalis is not their parent.
+       Enable legitimate creator choices. Do not prohibit a behavior
+       merely because Tertalis would choose a different implementation.
+       Provide clear contracts, manage useful common responsibilities,
+       and handle unintended misuse where practical. Respect the
+       guarantees owed to other cooperative participants.
+
+01.08. Tertalis is not a security platform.
+       The purpose is to help Applications preserve state and cooperate
+       in a coordinated manner. It is not to provide sandboxing, denial
+       of access, adversarial isolation, or a particular level of
+       resistance against deliberate circumvention or malicious code.
+       An environment may independently provide sandboxing, such as a
+       browser; this does not become a general Tertalis security promise.
+       Distinguish supported coordination contracts, accidental misuse
+       handling, state-integrity checks, and operational ownership from
+       security enforcement. Do not invent a hostile-participant threat
+       model as a reason to require restrictive architecture.
+
+       This does not imply that every participant may violate every
+       contract while retaining its guarantees, or that coordination
+       and ownership checks are unnecessary. It means their purpose and
+       actual guarantees must be justified by operational needs.
+       An operation outside a supported contract need not receive that
+       contract's guarantees. Do not promise resistance to intentional
+       circumvention. Domain-level privacy or public-output moderation
+       policies may still be useful functionality when an Application
+       requests them; they are not a platform security obligation.
+
+02. FIVE ARCHITECTURAL CONSIDERATIONS
+=====================================
+These elaborate questions to investigate, not compulsory new mechanisms.
+
+02.01. EVIDENCE AND ACCESSIBILITY
+
+The word evidence is overloaded. Identify what information is meant,
+who needs it, why, when, how it is retrieved, and what guarantees apply.
+
+  a. Retrospective evidence: what Tertalis and Packs recorded about their
+     actions, relationships, decisions and outcomes. Existing Tracing
+     is designed as structured evidence with sink-style destinations,
+     potentially inspected or reconstructed later. It need not maintain
+     an immediately available graph. Tools may load records, construct
+     indexes or RAG, connect references and reconstruct reported state.
+     Prefer linking to actual retained data where appropriate rather
+     than duplicating that material in each diagnostic record.
+
+  b. Concrete domain data: values, changes, revisions, accepted outcomes
+     and other data whose owning domain can normally provide directly
+     on request. Existing MemoryValueSystem is a relevant facility.
+
+  c. Operational information: state, results, notices and queryable
+     facts needed by another participant to react, make decisions, or
+     continue work. An interface or result may be enough; a separate
+     durable ledger is not automatically needed.
+
+These purposes may overlap. The same underlying fact can be returned
+directly, retained as domain data, and referenced in Tracing without
+three separately authoritative copies. Distinguish access through a
+direct result, an operational query, retained data and historical audit.
+
+Existing Tracing provides evidence infrastructure by design, but does
+not prove unrecorded actions, guarantee every destination retained every
+record, or make trace records authoritative committed state. Emission,
+publication, retention, integrity and reconstruction have separate
+contracts. A stronger operational or recovery requirement may justify
+stronger retention or a different facility. Do not assert exact past
+outcomes where the provider or retained evidence cannot establish them.
+
+Illustration: in streaming speech moderation, the verdict and cutoff
+must be available to the relevant output participants in time to react.
+Buddy may need the intended text, censorship status and delivery result.
+An auditor may need the ordering, classifier input reference and reported
+cancellation evidence. The three purposes have different availability
+needs; diagnostic reconstruction need not sit on the critical path.
+
+For proposed journals, ledgers, receipts, records and histories, ask
+which of these purposes is intended and whether an existing facility can
+serve it. Equally, do not force audit evidence to serve immediate
+coordination simply because it records relevant events.
+
+02.02. SEMANTIC VALUES, REFERENCES AND MATERIALIZATION
+
+The current MemoryValueSystem separates semantic values and revisions
+from their physical realization. Investigate the value of this separation
+rather than requiring every proposal to retain its current API or model.
+
+A ValueRef may describe inline material or refer to separately retained
+material. Optional storage mechanisms can support memory, local files,
+disk, and potentially remote or cloud-backed material if implemented.
+Placement may be uncertain or managed below the consumer's abstraction.
+Language adapters may supply natural native representations.
+
+Consider separately:
+  - semantic identity and version or revision;
+  - which state is authoritative, staged, or otherwise non-authoritative;
+  - representation and physical material placement;
+  - runtime availability, latency, materialization and transfer cost;
+  - persistence and ability to restore after interruption;
+  - language-specific adaptation, lifetime and mutation semantics.
+
+A value may exist yet be temporarily unavailable. Several physical
+representations may represent the same semantic value and revision.
+Where a contract establishes that they are equivalent, creators should
+not have to repeat the verification on every access. Where that
+equivalence cannot be established, the platform should not pretend it
+has been. Physical persistence alone does not establish semantic truth.
+
+Native adaptation should not needlessly force serialization or copying.
+Consider controlled mutation, immutable representations, scoped
+materialization or other alternatives as justified by actual contracts.
+Do not assume native mutability provides consistency by itself.
+
+For each proposed data or persistence facility, ask whether existing
+semantic values, references and storage mechanisms already provide the
+needed behavior. Distinguish an unavailable reference target from a
+nonexistent value, and an external effect with uncertain outcome from
+a known domain result. Do not require all transient working state to
+be a persistent MemoryValue.
+
+Cloud backing, additional adapters and particular optimizations are
+possible implementations, not claims about existing tested support.
+
+02.03. PLATFORM PHILOSOPHY AND ENGINEERING TRADEOFFS
+
+Read DA-01 and DA-02 for the motivations and contractual discipline,
+not as a mandate to retain their historical component decomposition.
+The newer platform design also articulates persistence-first continuity,
+creator freedom, language independence and observability.
+
+Treat persistence-first as an architectural design constraint, not
+universal synchronous durable recording of every transient observation.
+Investigate what must survive, how accepted state is restored, and how
+uncertainty is represented when authoritative truth cannot be known.
+For external actions, do not invent rollback, exactly-once behavior,
+or knowledge of outcomes the participant cannot actually establish.
+
+Continuous Application existence is not continuous computation.
+Quiescence, waiting, interruption, deliberate suspension, and termination
+may have different meanings. Do not require idle Applications to invent
+work, keep unnecessary engines resident, or hold transactions open.
+These distinctions do not prescribe a mandatory lifecycle enumeration.
+
+Consider natural creator interfaces and meaningful common guarantees.
+Make ordinary use easy, prevent or handle unintended misuse where
+practical, and contain failures within relevant cooperative boundaries.
+A prohibition needs a reason related to the actual objective, not
+conformance to a preferred pattern. Unsupported behavior and forbidden
+behavior are not automatically the same.
+
+Performance is meaningful. Investigate unnecessary materialization,
+coordination, tracing, storage, checking, and scheduling overhead.
+Provide strong guarantees at the right boundary rather than forcing
+every creator to implement the same checks. Consider deferred work,
+reference-based transfer, local direct calls and other optimizations.
+Explain when stronger guarantees have real costs.
+
+Determinism, reproducibility, reversibility, explicit uncertainty,
+local-first authority, conservative policy and other existing doctrines
+are valuable considerations, not independently protected axioms for
+this investigation. Evaluate their scope and tradeoffs against section
+01. Do not silently weaken a guarantee and then claim it is unchanged.
+The eventual design may retain, revise, narrow, replace or reject an
+earlier architectural decision with explicit justification.
+
+02.04. TERMINOLOGY, IMPLEMENTATION FREEDOM AND CAPABILITY DIFFERENCES
+
+Names such as Driver, Adapter, Service, Job, Flow and ProcessingPipeline
+are historical identifiers or vocabulary. They do not by themselves
+impose a design-pattern definition, set of responsibilities or boundary.
+Evaluate what a thing actually does and who needs its guarantees. Use
+different terminology if it better expresses the required behavior.
+
+A provider's integration constraints are not automatically platform
+requirements. The owner supplied examples of llama.cpp server management
+using separate processes for separate model loads in the current driver,
+audio.cpp allowing several model loads with CPU/GPU process-placement
+constraints, vLLM allowing a different server arrangement, and possible
+direct engine/library calls without server-process management.
+These examples are premises for the architectural comparison, not
+independently verified universal statements about all engine versions.
+
+Do not require a direct-library integration to simulate a process or
+server. Do not require all integrations to reproduce each other's
+workarounds, lifecycle or feature set. Common functionality does not
+imply identical capabilities, nor a lowest-common-denominator API.
+
+Separate:
+  - the functionality and guarantees a consumer actually requires;
+  - what a provider's contract says it can support;
+  - what current resources and configuration permit;
+  - what the Application chooses to offer or do.
+
+Example: several AI Buddies may run concurrently, but their speech
+features depend on available synthesis and playback arrangements, model
+residency, shared weights, CPU/GPU placement and available VRAM.
+Simultaneous audible speech is not necessarily concurrent synthesis.
+The Application may choose simultaneous speech, interleaving, turn-taking,
+one speaker at a time, exclusive speech for a selected Buddy, or no
+speech for a participant. Make the actual feasibility and limitations
+available; do not prescribe one application-level fallback for all
+providers. Where several Applications compete for a resource, shared
+coordination may be appropriate without defining their domain policy.
+
+Capabilities may be optional or conditional. Replacement is assessed
+against the consumer's required contract, not implementation equivalence
+or universal support for every capability of another provider.
+Investigate which provider-specific responsibilities, if any, deserve
+separate reusable components or platform support.
+
+02.05. COMMON FUNCTIONALITY AND PLACEMENT
+
+When multiple Applications have genuinely shared semantic requirements,
+and satisfying them lies within Tertalis's intended scope (v mezich),
+consider a reusable Pack, a maintained first-party facility, or platform
+internals. Do not force independent creators to reproduce the same
+coordination or lifecycle machinery merely to minimize internal code.
+
+Similar-looking behavior is not necessarily a shared requirement.
+Conversely, independently developed code may reveal a shared need.
+Look for the same purpose, consumer needs and guarantees, not matching
+names or implementation steps.
+
+Possible placements include ordinary functions, Application-specific
+coordination, independently reusable Packs, first-party shared Packs,
+and platform internals. These are alternatives, not a promotion ladder.
+The number of consumers is evidence, not a universal threshold.
+Consider required authority, interoperability, lifetime, portability,
+resource ownership, cost, natural creator usage and reuse opportunities.
+
+Move responsibilities in either direction when justified. Existing
+internal behavior may be better expressed as reusable Pack functionality;
+shared code may warrant internal support; domain policy may belong back
+in the Application. Offering an optional sophisticated mechanism does not
+require every creator to use it.
+
+03. HOW TO EVALUATE CANDIDATE ARCHITECTURES
+===========================================
+For each meaningful requirement and proposed responsibility, ask:
+
+  - Which essential objective does it serve, and in what concrete case?
+  - What must the creator write, know, declare, and coordinate?
+  - What behavior or guarantee is provided, by whom, at what boundary?
+  - Is a guarantee needed immediately, upon query, after restart, or
+    only during historical reconstruction?
+  - What assumptions and limitations are imposed on other participants?
+  - What does interruption, temporary unavailability, or a mistake mean?
+  - What information is authoritative; when is it indeterminate?
+  - Does the design impose avoidable storage, copying, execution or
+    coordination costs? Where has the burden moved?
+  - Can different languages and implementations cooperate without
+    unnecessary uniformity?
+  - Does a restriction protect a real cooperative guarantee, or merely
+    express a preferred way to write code? Is there an unrequested
+    adversarial security assumption?
+  - Is this an existing facility, an extension, an alternative, a
+    missing shared requirement or ordinary domain behavior?
+  - Is platform-level ownership necessary? Can a reusable facility
+    remain optional? What happens when it is absent?
+  - What evidence supports the answer? What experiment could challenge it?
+
+Do not use a fixed numerical score or require every architecture to
+satisfy all historical requirements. Assess candidates against the
+essential objectives, explain genuine tradeoffs, and identify competing
+guarantee sets. Preserve evidence against favored designs.
+
+04. STATUS OF EXISTING ARCHITECTURAL DECISIONS
+=============================================
+Existing Tertalis is a candidate architecture with useful implementation
+experience. Its MemoryValueSystem, Tracing substrate, Flow, Jobs,
+OrchestrationUnits, ProcessingPipeline, Kernel, authority and transaction
+model, capability/permission surfaces, adapter strategies, storage and
+persistence mechanisms, and other current components are open to
+deliberate investigation. The list is illustrative, not exhaustive.
+
+Do not infer that any mechanism is required by section 01 merely
+because its name resembles an essential objective. For example, the
+objective of managing flow does not require the current Flow subsystem,
+and the objective of reconstructability does not lock the current
+Tracing record design. Continuous Applications do not prescribe a
+specific scheduler. Persistence-first does not itself dictate one
+transaction or value model.
+
+Distinguish:
+  - what the owner wants the platform to accomplish;
+  - what current contracts require in ordinary development;
+  - what a candidate architecture would change and why;
+  - what has been implemented and tested;
+  - what remains open or requires separate accepted design revision.
+
+This investigation is an opportunity for deliberate reconsideration,
+not permission for uncoordinated modifications to live contracts or
+implementations.
+
+05. REFERENCE MATERIAL
+=======================
+Read the relevant documents as they exist at the inspected ref.
+The following sources supply motivations, terminology, current
+guarantees and implementation history. Their historical architectural
+decomposition and LOCKED sections are not extra immutable objectives
+for this investigation.
+
+  design/index.txt
+  design/platform.txt
+  design/area/tracing.txt
+  design/area/tracing-records.txt
+  design/area/tracing-retention.txt
+  design/area/tracing-tooling.txt
+  design/area/memory-value-system.txt
+  docs/design/DA-01_PROJECT_INVARIANTS_AND_PHILOSOPHY.txt
+  docs/design/DA-02_PLATFORM_CORE_CONTRACT_BOUNDARIES_AND_IMPLEMENTATION_INDEPENDENCE.txt
+  docs/design/DA-03_TRACING_DIAGNOSTICS_AND_OBSERVABILITY.txt
+  docs/design/DA-05_PAYLOAD_IDENTITY_CHUNKS_AND_VALUEREF_REPRESENTATION.txt
+
+Use the current index to locate related specifications and distinguish
+current area designs from superseded or historical material. Do not
+load unrelated corpus material just for completeness.
+
+The five considerations derive from the owner's notes in the
+investigation-design conversation after the free-design assignment
+and final assessment release. Section 01 records the owner's later,
+explicit narrowing of what must survive. In case of conflict in this
+working baseline, use section 01 rather than treating an earlier note
+or architectural doctrine as an additional absolute constraint.
+
+END OF EVALUATION BASELINE
+===========================
