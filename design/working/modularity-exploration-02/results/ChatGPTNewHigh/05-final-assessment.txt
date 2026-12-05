@@ -747,3 +747,977 @@ Surprises and challenges:
   transaction library remains strongest competitor.
   Section 05 records further concrete counterexamples.
 
+===============================================================================
+03. COMPARABLE TASK FINDINGS
+===============================================================================
+
+03.01. Task A - coherent domain change across independent authors
+------------------------------------------------------------------
+Requirement: independently authored inventory, wallet, characters,
+map, merchant, craft, battle, status, tax, quest, skill cooperate;
+purchase actual goods/payment, craft from actual stock, encounter
+queued after previous work, individual turns and correct terminal/
+capture; extensions observe or participate according to their role.
+
+A: ORIG SC05,10.02,13 contemplated joint local ledger vs separate
+reservation/saga, explicit consent/partial policy and compact
+acceptance. ORIG did not supply actual participant APIs, turn
+algorithm, rule seam or independent FIFO encounter binding.
+
+B: S1 02.01-08 uses supplied object handles, immediate provider
+mutations, independent withdrawal/remove/add/restore/credit/refund
+steps, new Party/Battle local HP acceptance and queue adapter.
+Four players A-D, six bandits K-P; A buys five beer, B four linen,
+B crafts two kits. Price3/4, funds25 each, merchant100 ->131
+ordinary success. Capture actual custody, not inventory item;
+player death ends game, incapacitation alone not. Dice tie
+shuffle once, HP thresholds, attack/evade formulas, first aid
+consumption, queue prior notice then battle. Domain rules as
+ordinary code. S2 02-03 added actual consumption, effective stat,
+action, post-turn and clock seams, charge consent/settlement,
+typed accepted feeds and recipe selection. S3 02 shows contention,
+unknown payment, failed compensation, stale craft, partial Map
+and nondeterminism, game-end scopes. B can demonstrate normal
+outcomes and honest partial/unknown [D/C]; cannot promise joint
+atomicity of fixed provider writes [I]. No global lock owned by
+Trade controls other Inventory callers.
+
+C: S4 04 uses redesigned same-authority draft participants and
+stable command/episode IDs. Actual commit contains goods/payment/
+tax/receipt, consume/produce, aid/HP/bleed/cursor, game death/
+scope revocation and due work. LoggedDice provider retains exact
+observations before return; Map atomic batch and exact deferred
+encounter intent preserve ordering. New contract/authority, not
+magic adapter. Quest/Skill independent own authority; optional
+failure not veto. Stronger invariant requires all state writers
+use same authority and actual atomic durable store. [P/C].
+Old opaque trade/Memory/Notification remain valid weaker design.
+
+Revealing extension: Status Effects (S2 02.03-05). Drunkenness
+after actual beer consumption reduces effective defence2/speed3
+for next two own turns, fixed initial initiative; Adrenaline
+at HP1..5 adds attack3 cap20, Exhaustion denies Attack, Bleeding
+post-action HP-2 three own turns or aid clears, Poison on
+actual simulation tick not alarm/turn. Status owner cannot infer
+consumption from purchase nor patch private base stats. Ordinary
+typed rules and selected post-turn participation are needed;
+no arbitrary hook. S4 can stage both counter and HP in world
+authority, while B could not stage independent aid consumption.
+The battle author must define combination/order/eligibility and
+actual acceptance, not give Status access to all internals.
+
+    # Same published rule contract, separate author.
+    Effects.statMods(c,e):
+        return additiveDeltasAndDeniedActions(c.hp,e)
+    Effects.afterAction(tx,action,postAction):
+        if action.kind=="aid" and action.actualHealing>0:
+            clearOwnBleeding(action.target)
+        decrementOwnDurationCounters(action.actor)
+        return boundedHpLossProposalForBleeding(...)
+    Battle.acceptTurn(tx,action,drawReceipts):
+        require applicableDecisionAndExactDice(...)
+        applyDomainActionInDraft(...)
+        losses=collectSelectedDraftRules(action,postActionView)
+        Party.applyHpInDraft(sumValidated(losses))
+        advanceOriginalInitiativeCursor()
+        if terminalNow: finishAndCaptureInDraft()
+        else: tx.defer(nextExactTurnKey,...)
+        tx.publish(TurnAccepted(...))
+
+This is not generic "before/after" event observer. Required
+selected rule failure aborts entire C draft, optional observer
+after acceptance independent. Effects absent means selected
+empty rule list and base behavior; remove installed active
+effect state only with explicit rules migration or declared
+stop policy, not silently cure poisoning mid-turn. Tax absent
+in city requiring tax -> covered purchase unavailable. Skill
+unlock after fifth accepted kit receipt, asynchronous observer
+lag allowed; if immediate unlock required, make participant in
+same command instead of optional feed. Base recipe retained.
+Quest counts five beers across actual partial purchases, two
+crafted kits, actual capture, item delivery to NPC at T<12;
+owns follow-up quest offer, not Wallet.
+
+Revealing stress: S3 02.02. Two worlds with same observed
+balance (lost response after debit, another equal debit)
+are indistinguishable to caller without exact provider receipt.
+B cannot know refund due; no automatic compensation/repeat.
+C local receipt/state co-commit removes this indistinguishability
+within selected authority. If external provider remains, same
+counterexample applies. S3 02.05 random result lost: C logged
+receipt new Dice obligation, old roll API cannot recreate it.
+A trace with selected draws is not deterministic replay.
+
+Creator burden: Inventory knows weight/capacity and owned state;
+Wallet knows funds/credits, not merchant or Battle; Trade knows
+quote/consent/charge formula and public commands; Party knows
+HP/custody and allowed scopes; Battle knows rules/turn order;
+App config binds shared authority, required rules and grants.
+Quest/Skill know typed accepted facts only. C reduces
+coordination code but couples storage and migration; old
+third-party providers may refuse. Actual semantic invariants
+still need provider review/test, schema-valid patch not proof.
+No complete multi-side combat/economy implementation,
+no tested atomic store. Consent reuse and rule removal gaps
+are discussed in 05.01.
+
+03.02. Task B - independent observations, deliberate decisions and effects
+----------------------------------------------------------------------------
+Requirement: fresh prompt per inference from recent/automatic
+experience and memory retrieval, explicit recall, deliberate
+save, movea choose/act, speech interruption, alarms, extensions
+for Clock/Confidential/PromptEvidence/Curator; incremental
+speech/moderation with private original and actual outcome.
+
+A: ORIG SC01-04,09-12 separated retrieval material from
+acceptance, recall continuation, staged memory and effect
+admission, suggested named contributions and exact manifests.
+Original source observation [O] of AI Buddy prepareCycle/
+processInference/HostLink distinguished prepared material and
+committed host presentation, not complete new processing engine.
+A did not demonstrate actual cross-Pack callback mediation,
+streaming output or independent policy enforcement. A's SC03
+local staged Memory cannot be assumed under old Memory Pack.
+
+B: S1 03 owner undertaking, named material, separate Experience/
+Memory searches, recent input, exact recall result then fresh
+inference, parse generated action, actual save before speech.
+Memory strings only, empty vs failed, experience index lag,
+source/session/who not human identity. Speech live handle
+abort and callback fresh work; Time alarm native callable.
+Movea choice separate actual time/say action. S2 04 adds
+Context Clock by activity, mandatory Confidential exact
+envelope permit, PromptEvidence actual adapter entry
+observation, Curator after completed undertaking. S3 03
+adds actual admission fence, stale preparation guard,
+scope/generation, urgent recognition before Experience
+recording, desired reminder state and unknown save gap.
+B can preserve evidence and independent progression but
+old save irreversible on success, lost result cannot query
+exact record, no old ASR/alarm replay or exact playback.
+Old memory string equal != same saved record [I].
+
+C: S4 05 redesigns Memory/Experience with exact refs and
+source metadata, provider-maintained index watermark where
+real, same-authority draft memory or actual provider-owned
+repeatable save receipt. Owner short command accepts memory
+and due speech, or stages memory with final local acceptance
+if explicitly required. External speech separate, no atomic
+save+sound. Durable logical alarm/Question providers support
+occurrence/answer query and cancellation race, not old
+native callable restoration. Actual provider entry guarded
+by immutable payload/route/policy/basis; stale result can
+remain historical evidence but cannot attach to new work.
+Curator follows actual ActivityAccepted, not inference return.
+S4 11.05 deliberately integrates unchanged Memory under
+weaker opaque profile and refuses unsupported atomic feature.
+[D/P/C], stronger source IDs/durability actual provider change.
+
+    # Provider, contributor, validator, owner and observer
+    Experience.record -> exact accepted Experience ref
+    Experience.search -> matches + actual coverage/status
+    Clock.contribute(req):
+        return namedSlot("assistant.context.clock",wall.now())
+    Assistant.prepare(w):
+        material=collectSelectedNamedSlots(w.kind,w.basis)
+        selected=ownerSelectAndBudget(material)
+        filtered=Confidential.filter(selected,actualRoute)
+        envelope=freeze(render(filtered,protocol),actualOptions)
+        permit=Confidential.approve(envelope,route,policyEpoch)
+        acceptPreparationAndDeferExactModelRequest(envelope,permit)
+    HostModel.actualEntry(req):
+        require exactCurrentPermitForActualRouteAndPayload
+        publishActualEntryEvidence(req.attemptId,req.payloadDigest)
+        provider.generate(req.exactEnvelope)
+    PromptEvidence.onEntry(f): storeAuthorizedProjection(f)
+    Assistant.generated(z):
+        require currentExpectedAttempt(z)
+        action=parseAllowedAction(z.raw)
+        if recall: deferExactRecall(action.query)
+        if remember: stageMemoryAtDeclaredAcceptance(action)
+        if say: deferGatedOutput(action)
+    Curator.onActivityAccepted(f):
+        if meaningfulCompletedInvestigation(f):
+            deferAuthorizedMemoryProposal(f.exactConclusion)
+
+Clock contributor doesn't know retrieval or full loop;
+Confidential required for covered external route, absence/
+failure deny; no skipped policy treated as allow. Actual
+submission evidence distinguishes prepared/queued/admitted/
+entered/remote acknowledged(if offered)/returned. It proves
+trusted dispatch, not model actually read bytes. Private
+labels and known fragments are limited policy, not omniscient
+sensitive information detection; absent provenance exclude
+optional material or reject required. Curator cannot veto
+accepted work, nor save a canceled undertaking. Recall result
+exact attachment can be reused by subsequent fresh prompt;
+not deliberate save or proof shown to model. C improves
+source identity, not search relevance or completeness.
+
+Ordinary trace: ASR source S1/who0 topic tea -> Experience E101,
+recent includes E101 despite index100, automatic search both
+sources; explicit recall M8 jasmine tea; fresh P2 -> accepted
+deliberate M9 and due utterance; new source speaker chunk
+arrives while playing, abort exact output; M9 remains.
+Alarm reminder independently introduced. Movea chooses
+speak-time, observes current wall time, gates speech,
+owner completion only actual required action outcome.
+New input policy supersedes applicable undertaking, not
+every unrelated investigation/game/reminder. S3 03.01
+speech may finish success before abort applied, keep actual
+outcome; no claim user heard, no ASR speech-start guarantee.
+Provider failure/cancel before actual save admission no
+effect if fence proven; after successful save independent
+memory remains; unknown opaque save no blind repeat.
+
+03.03. Task B continued - incremental public release
+------------------------------------------------------
+This is separate from semantic interpretation of a final
+inference. S2 05 and S3 03.06 most challenging new pressure.
+
+A: ORIG separated physical resources and effect evidence but
+did not demonstrate concurrent stream producer, parser, small
+classifier, public sink or actual fence. A generic pipeline
+participation diagram does not establish independent execution.
+
+B initial S1: full response only, say.loud(text) one live
+Speech, no actual incremental stream or append API.
+S2 05.01 explicitly found early speech impossible under
+minimal signature alone; actual stream-capable producer
+required. S2 new ordered stream/candidate parser, independent
+classifier resource, held-prefix PublicOutputGate, successive
+speech segments, private raw and exact intended speech.
+S3 03.06 adds bounded data/urgent control and actual sink
+entry fence, surviving cleanup owner, deadlines. Not every
+callback can be serialized in one App mutation lane.
+Successive Speech ops may gap; no exact played offset.
+B already chose held-prefix, not optimistic delivery.
+
+C: S4 06 preserves parser, held-prefix policy, independent
+classification and scoped latch; actual bounded append session
+with approved range tokens/ingress evidence and optional
+retained status. Host control/cleanup can survive App Run.
+This is new provider/profile, not old audio.cpp append.
+Producer emits ordered decoded chunks, parser joins split
+<say> and </say> losslessly, EOS open speech accepted as
+literal candidate; incomplete closing prefix inside treated
+literal, outside partial opening omitted from speech,
+missing chunks detected -> incomplete/fail closed. Classifier
+periodically evaluates exact cumulative candidate prefix on
+small local LLM while main still generating. Separate actual
+resource needed (cannot run on same capacity1 busy server
+unless actual concurrent execution provided). Model author
+does not know say protocol, classifier author no audio handles,
+Audio/UI only approved slices, Gate owns public control,
+Assistant private exact result/ledger.
+
+    RawSource.append(response,attempt,sequence,decodedText)
+    StreamingSpeech.onChunk:
+        parseIncrementalDelimitersAndEmitExactCandidateRanges()
+    Moderator.check(prefixRef,length,digest,policyEpoch):
+        return classifyOnIndependentSmallModel(exactPrefix)
+    Gate.verdict(v):
+        require exactAuthorizedCheckAndResponse(v)
+        if v.NSFW or v.error:
+            latchClosedAndIncrementEpoch(v.response)
+            revokeUnenteredTokens()
+            abortExactLiveAudioAndDiscardQueuedRanges()
+        elif latchOpen:
+            approvedEnd=max(approvedEnd,v.length)
+    Gate.pull(sink,cursor):
+        require liveResponseAndCurrentEpoch
+        return tokenForExactRange(cursor,approvedEnd,sink)
+    Audio.actualAppend(token,text):
+        require gateValidAtActualSinkAdmission(token,text)
+        acceptExactBoundedRangeOnce()
+    UI.actualRender(token,text):
+        require sameActualDisplayFence(token,text)
+        renderApprovedSlice()
+    Buddy.privateOutcome:
+        read raw/intended speech and scoped delivery evidence
+        # exact intended, approved, entered, suppressed,
+        # provider terminal, unknown played/displayed ranges.
+
+Illustrative execution:
+  chunk0 "<sa", chunk1 "y>Good morning. Here ", check C1
+  starts; chunk2 "is a calm update. " extends candidate.
+  C1 SFW -> exact approved prefix, first TTS begins while
+  main inference still running; C2 checks longer prefix.
+  C2 safe, approved queue contains further text.
+  chunk3 adds candidate classified NSFW; C3 later returns
+  NSFW while audio playing and approved queue pending.
+  Gate closes irrevocably for this response, revokes actual
+  pending sink tokens, aborts current audio, suppresses new
+  candidate/display, constant safe notice. Main may continue
+  through split closing tag and later raw private material.
+  Buddy learns exact intended text, censorship reason/check,
+  actual admitted ranges, terminal abort and unknown
+  audible prefix, not merely "generation success."
+  SFW run: EOS with unchecked tail -> hold until exact
+  final verdict; flush approved tail then finishInput;
+  main EOS not authorization. Late valid NSFW after EOS
+  still closes before further release. Old response verdict
+  cannot affect independent new response. Prefix-held
+  approved chunks already played/displayed not retractable.
+
+Latency/exposure comparison (same functional requirement):
+  Optimistic delivery: minimal initial latency, unclassified
+    text may escape during cadence, queue, classifier latency,
+    transport, stop. Even perfect verdict cannot undo sound.
+  Held-prefix B/C: wait first prefix check+admission+
+    synthesis, still early before EOS given actual resources.
+    Guarantees only released slice covered by an actual
+    earlier SFW verdict under selected prefix policy and
+    actual no-bypass fence. Prefix context may change meaning
+    when extended; classifier accuracy not guaranteed.
+  Full-context hold: strongest whole-response decision
+    basis, loses required early speech. Not selected solution
+    to streaming task, acceptable explicitly degraded mode
+    if classifier/stream capacity unavailable.
+No measured latency. C does not make B moderation policy
+more accurate; actual provider ingress, bounded control and
+lifecycle evidence improved conditional on implementation.
+If classifier starved, errored, timeout, context cap or
+required buffer unavailable: hold then fail closed, main
+continues private within actual retention. No safe verdict
+for shorter prefix approves longer. No reopen from late
+safe verdict. NSFW receipt vs actual gate processing vs
+physical abort different; queued hardware audio frames
+may already be beyond controllable boundary.
+
+Most important unresolved: actual enforcement if sink
+remote or control owner lost. Checking a token in App
+queue then sending remote append is NOT an actual fence.
+A synchronized receiver can accept before/after revocation
+linearization only if the real protocol provides it.
+Otherwise guarantee merely no new dispatch after revoke,
+in-flight may still display/play; refuse stronger family
+profile or state weaker behavior. Host loss without actual
+watchdog/stop evidence -> physical unknown, not instant
+abort. Raw full retention conditional on actual spool/
+generation bounds. Stage 4's cap overflow deliberately
+reports incomplete private result, does not fully meet
+exact original private text requirement under unbounded
+generation. Strong profile needs pre-admission retained
+capacity or enforceable generation cap/backpressure.
+No exact playback/hearing claim from Audio success/abort.
+This is strongest practical evidence against a simple
+single-lane or mandatory universal transaction design,
+and largest unresolved implementation pressure in C.
+See S2 05.04-10, S3 03.06, S4 06, tests AT-05/06 below.
+
+03.04. Task C - independent progression, not one active game
+------------------------------------------------------------
+Requirement: Minesweeper own command, board/rules, move
+interpreter, next move and terminal status; Chess independent
+same App, unrelated conversation between moves, stop one,
+resume saved board; Stats actual accepted moves/outcomes.
+
+A: ORIG owner-centered operation and bounded activity
+composition supports idea of own continuation, no explicit
+game routing/session/accepted outcome contract. Not addressed
+as concrete independent game integration until S1.
+
+B: S1 04 uses typed ActivityRequest and response routing,
+bind supplied behavior to queue, but hardcoded dispatcher
+branches. S2 06 generalized descriptor/registry for Chess
+without Mine change, separate exact Chess board revision and
+generation, optional Stats. Mine's supplied state/move/
+queue cannot yield arbitrary revision/multi-instance API
+or reliable accepted move fact. S3 04 discard stale
+Mine result conservatively, fresh supplied resume, no
+exact crash reconstruction/Stats without new contract.
+Chess own state can be stronger conditional actual local
+receipt+due intent and queue identity. Invalid output
+not accepted move; status inference outside move loop.
+
+C: S4 07 removes necessary central game interpreter.
+Game author owns own prompt construction (visible board/
+rules only), result parsing/validation, state, generation,
+revision, due next/status. App input route and scheduling
+selected declaratively, actual model call through shared
+protected gateway and Host. Game can use non-LLM algorithm.
+GameFact normalized optional public schema for Stats,
+no common superclass. Stable Mine state/revision/facts
+new provider contract, not wrapper. Actual local atomic
+state+receipt+next intent [P/C].
+    Pack Mine:
+        provides inputRoute("/minesweeper"), visibleBoard
+        owns board,hiddenMines,revision,generation
+        requires model.request,StatusRequest
+        publishes GameMoveAccepted,GameTerminal
+        prepare(g):
+            env=freeze(render(visible(g),rules(g)),g.basis)
+            requestExactModel(env,onOutcome=Mine.generated)
+        command generated(tx,z):
+            require exactActiveBoardGenerationAndAttempt
+            move=parseOneTag(z.raw)
+            if stop: acceptStopAndDeferStatus(tx)
+            else:
+                require legal(move,tx.own.board)
+                applyMove(); incrementRevision()
+                tx.publish(GameMoveAccepted(...))
+                if terminal: deferStatusOutsideMoveLoop()
+                else: tx.defer(nextMoveKey,target=ownPrepare,...)
+    Pack Chess:
+        same model/status interfaces, own board/side/revision
+        own square-pair parser and legal move algorithm
+    App:
+        bind both command routes; human/reminder/status/game
+        priorities + fairness; each response exact endpoint
+    Stats observes typed accepted facts, not raw inference
+
+Trace Mine reveal(1,1) rev1, Chess e2e4 rev1, human time
+question outranks ready next moves, Mine flag(3,3) rev2,
+Chess e7e5 rev2, stop Chess increments its generation,
+late result old g1 not applied, Mine continues. Resume
+saved Mine board after stop/new generation. One physical
+shared model slot means two logical outstanding requests
+not necessarily concurrent executing inference. No new
+game author needs Mine/Chess/Assistant private code.
+Only assembler adds route and grants; if policy needs
+new purpose class, explicit App change. Status observer
+not game move. Remove Stats between Runs, coverage
+gap, no effect on board or scheduling. B descriptor
+may remain useful if App intentionally owns prompt
+selection; C direct game owner tradeoff more code per
+game for protected model calls (shared library possible).
+
+Revealing stress S3 04.02: state changed, queue post lost
+or duplicate, terminal status lost. C local state+due
+commit and exact receiver acceptance removes lost
+logical continuation window, not duplicate physical
+inference guarantee. Lost result -> new attempt explicitly
+or pause. Actual store loss beyond retention remains
+unknown. Old Mine exact accepted state not accessible,
+fresh resume preferable; C cannot claim improved legacy
+Stats. Independent continuation does not require full
+workflow stack, does require actual due-store/dispatcher
+contract. Creator code compared in S4 12.01 C/D.
+
+03.05. Task D - domain coordination and interacting intentions
+---------------------------------------------------------------
+Requirement: paused T, independently authored Bandits,
+Government, Merchant, Assassin, Companion LLM, GM decide
+before player; private intentions, emergent interaction,
+weather rules, actual world advance, human wait, deferred
+encounters. Simulated time not Host clock or execution lock.
+
+A: ORIG SC06 and 07,10,13 whole-state reducer reference,
+private planning basis, membership seal, optional dynamic
+conflict graph/merge, whole-turn vs accepted substeps or
+pending encounter policy. Identified semantic interactions
+beyond data dependency. Did not specify actual Pack
+command grants/Map provider contract.
+
+B: S1 05 WorldTurn owner collects actor-specific PlanRequest/
+Response, seals NPC/GM before Human, no full snapshot to
+player, explicit group all-or-stay, pure reducer then
+actual fixed Map removal/addition/queue. W_T owner projection
+can remain old while direct Map readers see partial writes;
+not true whole-world atomicity. Tick T+1 with pending battle
+and gate next tick. S2 07 Weather.at observational, rule
+contract for storm deny and rain double cost. S3 05 missing
+optional actor GM-authorized Stay distinct from no answer,
+late plan/obsolete question rejected, newly connected groups
+computed from final occupancy; independently visible Map
+effects cannot roll back; occupied-cell remote attack and
+multi-party unresolved. No automatic interaction grouping
+after external effect; reconcile known/unknown actual Map.
+
+C: S4 08 retains owner pure reducer and private projection,
+actual same-authority Map/points/HP/clock/encounter intents
+atomic tick. New source state and stable episode identity.
+Durable Human question provider actual answer/query new
+contract, no held transaction or old handle. World author
+knows ownership, visibility, time, group rules, supported
+intention types; actor authors own private decision
+algorithms, not each other. Weather provider only xy/T,
+movement-rule author knows candidate type/points/weather,
+cannot read all intentions or write Map.
+    WorldTurn.begin:
+        freezeExactBasisAndExpectedActorBindings()
+        defer each actor.plan(projectPrivateView(basis,actor))
+    WorldTurn.planReturned:
+        acceptExactAuthorizedSlotOrMarkMissing()
+        if allSettledUnderOwnerPolicy:
+            sealNpcPlans()
+            defer Human.ask(projectPlayerView(basis))
+    WorldTurn.playerAnswer:
+        require exactCurrentQuestionAndBasis
+        sealAll(); defer resolvePure(...)
+    resolvePure(b,seal):
+        evaluate selected laws and GM events
+        validate grouped movement all-or-stay
+        compute simultaneous final positions and point costs
+        resolve cell-target attacks against post-move occupancy
+        discover actual final conflicts and approach proposals
+        return exact draft proposal (or unresolved)
+    WorldTurn.acceptTick(tx,p):
+        require exactBasis/Seal/RuleManifest
+        tx.participant(Map.moveBatch,p.moves)
+        tx.participant(Points.apply,p.costs)
+        tx.participant(Party.applyHp,selectedClockRuleDeltas)
+        if playerDead: tx.participant(Game.EndOfGame,...)
+        else: introduceExactDeferredEncounterIntents(tx,p)
+        tx.own.clock=T+1
+        tx.publish(TickAccepted(...))
+
+Clear original fixture: P0 player, P2 bandits, hidden
+assassin adjacent intends attack P0. Player independently
+chooses P1; P0 empty -> assassin attacks empty, P1 player+
+bandits -> encounter. GM closes (3,1), government convoy
+g1 denied g2 held, merchant no approach, companion isolated
+west. Required outcome preserved. Weather variant P1 rain,
+player points1 stays P0, bandits/scout1 with2 points reach
+P1, scout2 reaches P0; scout group links previously
+independent actors. Occupied P0 attack uses newly selected
+conditional melee approach phase (explicit S4 domain
+choice, not original general law): validate adjacent,
+weather/points, combine simultaneous approaches, discover
+actual final hostile co-location. Two allied sides may
+include multiple parties, no arbitrary 3-way hostility
+resolution. Distinct scout parties avoid engagement overlap;
+if unresolved group, pause before actual mutation.
+This improves supported cases, not generic world semantics.
+
+Stress S3 05.02/04: previously independent groups interact,
+old Map changes partially visible. C avoids by pure all-world
+resolution before actual commit, revalidation under authority
+CAS; if independent writer bypasses authority, atomic
+feature refused. Whole-world reducer may expensive, test
+spatial partition/revalidation before optimizing; not claim
+platform infers spatial/resource/conflict graph. New
+actor unavailable: explicit selected fallback Stay (GM
+authorization) vs required wait/cancel; timeout not
+platform default. Human wait hours persists basis/seal/
+question under actual service, no lock; obsolete answer
+not consent, provider answered vs owner accepted distinct.
+Poison required HP patch before tick acceptance; optional
+Quest/notification independent afterward. T+1 accepted
+with durable pending encounters, actual battle later FIFO;
+next T gated by exact settlement/decline; stale encounter
+must settle or remain explicit attention, not silently
+advance. Original SC06 interacting 3,4+ actors partly
+demonstrated, arbitrary multi-way remains unresolved,
+see 04.06 and 05.04.
+
+Creator burden: Domain coordinator legitimately knows
+global world semantics and private plan manifest; platform
+only typed slots/authority/evidence. Actor no private
+Map write; GM role explicit. New Weather law requires
+WorldTurn published rule contract, installing Weather
+alone doesn't change movement. Local authority binds
+Map/Party/Points/Effects/Clock/Game/EncounterQueue:
+substantial state placement coupling, not necessarily
+appropriate for distributed world authorities. Actual
+world snapshot/large-scale contention and engagement
+migration unanswered. Pure computation vs accepted
+authority separate; no held transaction through model/
+human.
+
+03.06. Task E - share exact material, not consumer purpose
+-----------------------------------------------------------
+Requirement: 100 pages OCR once per required key, index,
+selected translation, full summary, independent Entity,
+Privacy/Export, partial failure, cancel one consumer,
+source/provider revision changes and uncertain release.
+
+A: ORIG SC01-02/09 material manifests, immutable refs,
+source basis/coverage, owner selection and bounded G
+collectors. No concrete shared production demand race,
+source profile or external release in original scenarios.
+
+B: S1 06 PageTextBroker exact key (basisId,pageNumber),
+one pending extraction slot, actual immutable result ID,
+register/check/late demand, bounded window8, each consumer
+own completeness. Empty successful page distinct from
+unavailable. S2 08 Entity joins existing broker without
+producer change; Privacy/Export exact selected derived
+artifact and payload permit, no raw publication bypass.
+S3 06 cancel demand vs provider Job, retain exact historical
+results, fixed Document/Page no content revision -> cannot
+claim same document across reopen from equal ID/pagecount.
+External Notification effect may occur but result lost,
+no recipient dedup/query. B honest unknown, no auto resend.
+
+C: S4 09 retains broker as optional MaterialProducer library,
+actual durable slot/result/due notices and cancellation
+fence; redesign Documents immutable exact source revision/
+PageRef and OCR semantic profile, actual retained result
+compatibility explicit. New source/provider obligations
+remove fake reuse; no all-purpose memoization. New
+consumer knows public demand/read key, not extraction
+implementation or others' completeness. Good B design
+already largely adequate; stronger source identity from
+provider, continuation library from platform [P/C].
+
+    Pack PageText:
+        requires exact DocumentPageRef, OCR.extract
+        provides demand(keys,receiver,requestId), readExact
+        own slot(key)=pending production or retained result
+        demand: join existing exact key or create one intent
+        settle: commit exact observed result + due notices
+    Pack Entity:
+        requires PageText.demand/readExact
+        onResult(r):
+            require currentOwnDemandAndExactBasis
+            if r.ok: deriveNamesDatesWithSourceOffsets(r)
+            else: acceptCoverageGap(r)
+    Pack Index: each successful page covered, query partial
+    Pack Translate: selected [2,7,50], empty page7 successful
+    Pack Summary: all100 exact successful inputs for full
+                  summary; bounded hierarchical reduction
+    App binds same selected snapshot/profile, retention/window.
+
+Race page73: Summary cancels own interest, Index/Entity
+still demand same in-flight job; producer may finish/cache,
+not canceled by unrelated waiter; receiver generation
+rejects stale summary notice. Normal 100 successful pages,
+one extraction per key, index100, translation2 and50 model
+calls, page7 empty success, complete summary. Page50 fail
+index99/partial, translation selected50 unavailable, full
+summary blocked, Entity own coverage. No inference correctness
+proof. A pure fixed DAG for summary grouping could be
+useful optional library, does not need whole App scheduler.
+
+Restore after65: actual same exact B1 source and compatible
+profile -> reuse65, remaining35; actual implementation
+provenance retained. If homogeneous version required, new
+profile recompute. New document B2 same count/id not same
+source, historical results valid history; explicit actual
+page equivalence proof or recompute. Page content digest
+must include render dependencies, not equal OCR output.
+Provider revision equality/semantics unproven until
+contract. Finite cache retention -> explicit gap; no
+retained source -> can't complete old snapshot from current
+page. S1 broker already supported optional extension,
+not evidence for mandatory new graph engine.
+
+Export:
+    exact artifacts -> serialize immutable payload E1
+    Privacy.evaluate(E1,recipient,policyVersion)->Permit
+    actual NotificationGateway checks exact payload,
+        destination/current policy and latest basis if required
+    durable admitted attempt -> Notification.send
+    known response or unknown, no recipient dedup supplied.
+Privacy mandatory only for external release; index
+independent. If latest-derived artifact changed, old
+permit cannot authorize new bytes; fixed historical
+snapshot may still send exact approved old E1 if
+policy allows. Actual latest fence across authority
+unresolved (05.03). If provider sends then error/lost,
+unknown delivery, no auto resend; new explicit
+authorization with duplicate risk, current permit.
+Already delivered can't retract. C deliberately leaves
+Notification opaque. S3 06.03 external uncertainty
+unchanged. Creator owns actual export policy and
+coverage, adapter/Host actual protected entry not
+optional observer.
+
+03.07. Task F - independent Applications sharing actual resource
+-------------------------------------------------------------------
+Requirement: Buddy and document App separate state/lifecycle
+but shared capacity-limited main model server. Interactive
+priority over unadmitted batch, batch progress, independent
+policy and metadata-only usage observer, stop one App,
+provider loss/model change/old result, no invented preemption.
+
+A: ORIG 11/14 M4 resource claim/admission vs semantic work,
+scope cancellation and cleanup, no concrete Host arbitration
+or class policy. Distinction survived.
+
+B: S1 07 Host broker capacity1, logical request App/Run/
+basis, actual lease until physical terminal evidence.
+Queue interactive preferential with bounded burst3 while
+eligible batch, no running preemption. S2 09 independent
+ResourcePolicy candidate selector and sanitized UsageObserver,
+no prompt/result. S3 07 separates wait cancel/request
+cancel/App closure, policy epoch/fairness, provider loss/
+cleanup-unknown and profile compatibility. Old driver
+minimal API doesn't promise actual stop or model switch,
+no token resume. B demonstrates safe conditional arbitration,
+not actual supervisor implementation.
+
+C: S4 10 largely RETAINS, explicit reusable Host physical
+resource and effect profiles, actual driver capability
+declaration. New App cannot acquire old physical claim
+by replacing endpoint. One shared main server still
+capacity1; streaming classifier separate actual resource
+only for separate B probe. No secret extra main server.
+    App Buddy: request(exactEnvelope,basis,class=interactive)
+    App Docs: request(exactEnvelope,basis,class=batch)
+    Host: authorize class, choose eligible via selected policy,
+          atomically claim (resourceEpoch,attemptId),
+          actual provider entry with exact permitted route
+    Driver: perform actual inference, return terminal/evidence
+    Host: release exact claim only on actual stop proof;
+          deliver result to exact authorized owner if applicable
+    Policy: choose allowed candidate metadata, no content
+    Usage: observe requests/admissions/entry/outcomes/cleanup
+           via sanitized feed, not count queued as completed
+
+D1 batch already running when A1 arrives; A1 next after D1
+actual stop; after 3 eligible interactive admissions while
+D2 waits, choose D2. Policy change epoch only future choice,
+preserve fairness debt for same promise, not guarantee
+progress if physical resource never idle. D cancels wait:
+request may remain if desired; cancels unadmitted intent:
+fence actual entry; App closes: stale delivery and unadmitted
+requests revoked, ongoing claim retained and cleanup owned
+Host. No stop proof from semantic timeout. Provider failure
+with possible running server -> unavailable/cleanup unknown;
+supervisor actual stop or separate isolated capacity required
+before new admission. Model M2 request operator negotiation,
+queued M1 compatibility/permit recheck, no silent substitution.
+Old epoch late result historical exact attempt only, cannot
+release new claim or apply to closed App. Third App can do
+non-model work, model feature unavailable. Physical claim
+and app lifecycle deliberately separate.
+
+Creator burden: App declares authorized work class and exact
+request/result route, not global queue/device semantics;
+operator chooses actual resource profile and compatible
+policy, Host owns enforceable capacity/claim, driver actual
+control evidence. Policy pure selector constrained to
+eligible snapshot; no caller priority escalation. Usage
+optional bounded coverage, not required audit; no prompt/
+result/body or raw errors. Stronger required audit would
+reserve actual retention before admission. C improvements
+mostly consolidation, not new driver guarantees. S3 07.02
+physical unknown still unresolved without actual supervisor/
+control; strong test must exercise physical provider, not
+just simulated wrapper state.
+
+===============================================================================
+04. ORIGINAL SCENARIOS AND STRESS CROSSWALK
+===============================================================================
+
+04.01. SC-01 automatic experience search
+-----------------------------------------
+ORIG 02 -> S1 03.02-03 -> S2 04 -> S3 03.03 -> S4 05.02-03.
+Actual independently selected automatic Experience AND
+Memory retrieval for fresh prompt, recent input not yet
+indexed, exact material selection/source distinctions.
+B fixed Memory strings no individual ID; C revised exact
+refs and actual provider watermark. Search result reuse
+distinct from current relevance, optional absence/error
+different. Clock named applicability and confidential
+exact route. Still no evaluated relevance/ranking quality,
+complete immediate coverage guarantee, or proof derived
+sensitive labels complete. Original implementation
+combined retrieval observation not evidence new separate
+automatic search already implemented. [D/C/P], tests
+of exact source/current basis needed.
+
+04.02. SC-02 explicit recall
+------------------------------
+ORIG 03 -> S1 03.04 -> S3 03.03 -> S4 05.04.
+Generated recall description -> owner accepted intention ->
+Memory query result -> attach exact observation to current
+undertaking -> new fresh inference. B bounded continuation
+and no-match/error, C stable refs and durable due intent.
+Explicit exclusion of actually submitted refs when provider
+identity available; prepared or attached != shown, adapter
+entered != model consumed. Original source code observed
+shownMemoryIds update at attachment, weaker meaning.
+Outstanding: actual submission evidence protocol for
+remote provider, stale retained data reauthorization,
+query relevance. Not require full chat history/graph.
+
+04.03. SC-03 adding to memory and later veto
+---------------------------------------------
+ORIG 04,10.03-06 -> S1 03.04 -> S2 04.03 -> S3 03.04 ->
+S4 05.01/04,11.05. Old save immediate authoritative, no
+undo or ID, B prevalidate then save, independent later
+speech. C local draft Memory.establish at EXACT domain
+acceptance; if precommit required validator vetoes, no
+authoritative memory. If caller chose earlier separate
+memory commit, later activity failure not rollback.
+Index/material may survive as non-authoritative evidence;
+only accepted record is memory. Curator independent after
+accepted activity, not precommit required participant.
+
+Original PP-R04 harder requirement: independent observer
+wants to learn whether named ancestor/root acceptance
+actually occurred, including discard, despite its own
+contribution completed earlier. S2 accepted fact feed
+mostly positive facts; S4 watch proposed but no full
+concrete restart/negative notification demonstration
+across nested transactions, registration lifetime and
+abort evidence. Need test distinguishing child merge vs
+root discard, notice surviving discarded target. See
+05.05 and AT-04. This is NOT closed merely by tx.publish
+or final hook. Original SC03 staged mutation can use
+ordinary transaction with no watcher; separate observer
+needs actual chosen receipt/obligation contract. Do not
+generalize unnecessary watcher to all memory operations.
+
+04.04. SC-04 movea
+--------------------
+ORIG 05 -> S1 03.05 -> S3 03.01/04 -> S4 05.04.
+Think, candidate manifest, choose, validate current
+choice, actual time observation and gated output, owner
+accepts complete on required outcome. Rest alternative
+no external effect. No implicit model action execution,
+no held transaction across inference. B chooses
+say/time then Speech success, C due transition profile.
+Selected one simple action family, not arbitrary
+multi-step plan/compensation/parallel candidates;
+general composition still owner code. Original candidate
+contributor/veto possibilities not fully explored for
+arbitrary movea actions; use typed deliberate contracts,
+no proof universal action model. Actual speech success
+not heard, stale/canceled result separate observation.
+
+04.05. SC-05 NPC purchase
+--------------------------
+ORIG 06 -> S1 02.02 -> S2 03.02 -> S3 02.01/02 ->
+S4 04.01-02. Nonbinding offer with actual price/quantity,
+buyer acceptance/decline, partial consent, revalidation,
+payment/goods; tax and independent competing stock.
+B sagas and gaps with old provider, C shared authority
+actual atomic exchange. Reservation/escrow/distributed
+protocol alternative not demonstrated end-to-end.
+Original explicit offer/counteroffer/negotiation questions:
+ordinary quote/consent is demonstrated; arbitrary
+counteroffer sequence, multiple independent negotiating
+agents and long-lived reservations are not fully
+implemented. A new counteroffer is new exact terms
+and buyer consent, not mutation of prior accepted
+terms. Single-use consent gap corrected in 05.01.
+If independent authorities require stable hold, needs
+provider-owned reserve/commit/release with expiration
+and in-doubt semantics; not solved by C co-location.
+Scope of confidence local illustrative economy.
+
+04.06. SC-06 simulation with interacting actors
+------------------------------------------------
+ORIG 07 -> S1 05 -> S2 07 -> S3 05 -> S4 08.
+NPC/GM seal before player, hidden assassin required
+empty-cell outcome, bandit/player encounter, government
+group and isolated action, world paused while background
+work. Weather actual basis and emergent interaction,
+C pure whole-world then actual atomic local tick.
+Original asks potentially three/four/more actors
+interacting, not merely pairwise battle. Group movement/
+weather/occupied-cell example supports several interacting
+actors before commit; two allied sides generalization
+still narrower than arbitrary multi-way hostility/
+negotiation/indirect effect. S4 does not prove complete
+dynamic partition algorithm or arbitrary re-resolution
+after irreversible effects. Unresolved multi-side policy
+explicit attention; don't report as all original cases
+solved. Human question during unaccepted proposal is
+described but original full encounter-wait-before-tick
+alternative not demonstrated as complete execution.
+Chosen T+1 pending combat and next tick gate is valid
+specific policy. Need reference comparison of whole-tick
+vs coherent partial acceptance with actual visibility
+and new conflicts, no generic graph solution assumed.
+
+04.07. Condensed reassessment of all S3 numbered stress cases
+--------------------------------------------------------------
+S3 09.01 classified demand as E/C/A/I/U (existing illustrative,
+change, assumption, incompatible, unresolved). S4 12.03
+revisited all28. The following crosswalk is deliberately
+compact; each row states C gain cause and remaining limit.
+  K = proposed actual kernel/library contract
+  P = actual changed provider contract
+  D = domain/config decision, not a platform feature
+  R = prior conservative handling retained
+All improvements conditional; not test results.
+
+ A 02.01  contention:
+   P+K same-authority stock/funds/capacity CAS; quote still
+   nonbinding; consent one-use needs domain invariant.
+ A 02.02  partial/unknown payment:
+   P+K atomic transfer receipt resolves local lost reply;
+   R opaque debit unknown/compensation may fail.
+ A 02.03  craft:
+   P+K input/output draft, no partial input loss on reject;
+   separate successful kit remains if later kit rejected.
+ A 02.04  movement:
+   P+K atomic stable Map and durable encounter episode;
+   D stale/third side rule; R legacy partial effect.
+ A 02.05  dice/turn:
+   P logged draw receipt, K turn state+receipt+due work;
+   R unrecorded old draw unrecoverable, optional observer.
+ A 02.06  game end:
+   P+K generation terminal with accepted death, due cleanup;
+   R already entered external work irreversible.
+ B 03.01  input/finish:
+   K urgent scope independent of owner mutation; P retained
+   status optional; R actual race and no exact hearing.
+ B 03.02  handle/subscription:
+   P logical status/rebind only if supported, K cleanup owner;
+   R ASR gap/new speaker session/physical unknown.
+ B 03.03  retrieval/permit:
+   P stable IDs/actual coverage, K immutable actual entry
+   fence; R stale material, remote consumption unknown.
+ B 03.04  memory:
+   P+K local draft or provider receipt; R legacy opaque save,
+   separate accepted memory remains after speech failure.
+ B 03.05  alarm:
+   P durable logical occurrence, K due work; R fire/cancel
+   race and transient old alarm no replay.
+ B 03.06  stream:
+   P actual stream/append, K bounded data/control and fence;
+   D held-prefix policy; R no perfect classifier/hearing/
+   instant remote recall, raw retention conditional.
+ C 04.01  late game:
+   P board revision/instance, K exact routing/generation;
+   D own interpreter; R no running model preemption.
+ C 04.02  continuation:
+   K state+move receipt+due intent actual commit, P Mine
+   state/fact contract; R lost model result not replay.
+ D 05.01  missing plans:
+   D explicit fallback/seal retained, K durable due intent;
+   required unavailable wait, late plan not new.
+ D 05.02  new conflict:
+   D pure combined resolver/two allied sides; P+K Map
+   atomic tick; R arbitrary multiway/external effect limit.
+ D 05.03  human:
+   P actual question/answer status, K due; R exact current
+   basis, obsolete answer not consent, lost state unknown.
+ D 05.04  T+1:
+   P+K world state/clock/poison/pending encounter commit;
+   R optional observer/notification independent.
+ E 06.01  shared demand:
+   R broker semantics adequate, K exact durable notice/
+   receiver fence; no automatic producer cancel.
+ E 06.02  source replacement:
+   P real source revision/profile, K retained exact material;
+   R no identity from pagecount, historical vs current.
+ E 06.03  release:
+   K generic actual permit/effect profile; R exact payload,
+   unchanged opaque Notification unknown/retract impossible.
+ F 07.01  priority/cancel:
+   R separation of choice/admission/physical claim, K
+   lease profile; no priority preemption.
+ F 07.02  failure:
+   R cleanup unknown blocks resource, P actual supervisor/
+   control if available; old epoch cannot free new claim.
+ F 07.03  removal:
+   K feature/profile resolution and lifecycle fence, P
+   actual state migration; R between-Runs default.
+ Cross 08.01  reentry/bounds:
+   K fresh bounded ingress/due/control profiles, R no
+   arbitrary reentrant lock or infinite replay.
+ Cross 08.02  language:
+   K typed live token/cache and pure draft evaluator; P
+   actual provider receipt; R no portable native pointer/
+   opaque exactly-once. Real adapter untested.
+ Cross 08.03  degradation:
+   K actual atomic local draft/attempt evidence; R pre-entry
+   refuse, post-effect volatile/unknown, urgent cleanup.
+ Cross 08.04  authority:
+   K restricted projection/draft, D rule/observer role;
+   R native trust not hard sandbox, semantic validity test.
+
+This is why counting "solved stress cases" is misleading.
+B often already handled required honest unknown. C removes
+specific failure boundary only under redesigned actual
+provider and substrate; many limits are unchanged and
+desirable. No stress case has runtime evidence here.
+
