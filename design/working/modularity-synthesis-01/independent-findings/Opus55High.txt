@@ -3,7 +3,7 @@ INDEPENDENT FINDINGS: Opus55High
 ================================================
 Date: 2026-12-05
 Role: principal combined-design investigation, extraction only.
-Status: NON-AUTHORITATIVE; PASS 1, PARTIAL SOURCE COVERAGE.
+Status: NON-AUTHORITATIVE; PASS 2, PARTIAL SOURCE COVERAGE.
 Step: 02.02 of ../00-investigation-plan.txt.
 Source snapshot: Tertalis/Tertalis 2422c1e4a8a1196eb534baf2259bfd518a078b42.
 Working branch: integration.
@@ -54,12 +54,14 @@ Coverage checkpoint (1-based inclusive source lines):
  O   1-2395, substantive reading complete.
  S5  1-1622, substantive reading complete.
  SC  complete (359 lines); CP complete (557 lines); common 00-assignment read.
- S1  179-485, 681-843, 1662-1912 substantive; heading inventory of rest.
- S2  105-442, 445-580, 1617-1780, 3824-3950 substantive; headings of rest.
- S3  103-313, 430-554, 1311-1491 substantive; headings of rest.
- S4  146-429, 780-927, 1407-1547 substantive; headings of rest.
- Common 02-core-tasks through 06-final-assessment: heading inventories, not
- full task-by-task contract crosscheck. Directly examined cases below are
+ S1  179-1557, 1662-1912 substantive; heading inventory of rest.
+ S2  105-442, 445-1780, 3824-3950 substantive; headings of rest.
+ S3  103-924, 1311-1491 substantive; headings of rest.
+ S4  146-1179, 1407-1547, 2194-2268, 2343-2387, 2451-2490 substantive;
+     headings of rest.
+ Common 02-core-tasks 57-235; 03-extension-tasks 73-205;
+ 04-stress-tasks 75-170; 05-free-design 197-215 substantive (Task A).
+ Remaining 02..06 contract sections: heading inventories only. Directly examined cases below are
  distinguished from S5-REPORT leads. No later source ref silently substituted.
 
 The lineage's original and final sources are substantial, but this is not yet
@@ -830,34 +832,592 @@ matrix review; don't infer actual pass from "demonstrated" labels.
 
 10. CONTINUATION LEDGER
 =======================
-Pass 1 finished complete O+S5 and inspected selected S1-S4 code. Priority
-next: read remaining source sections in bounded ranges, expand this file
-in place and explicitly mark what is corroborated or contradicted.
+Pass 1 finished complete O+S5 and inspected selected S1-S4 code. Pass 2
+completed principal Task A source sections (sec.11); priority next is
+Task B, then C-F and remaining cross-cutting sections. Continue to expand
+this file in place, explicitly marking corroboration and contradiction.
 Use heading inventories already recorded in pass handoff; simplest coverage
 rule is complements of sec.00, not repeat all examined passages.
- - S1: 1-178, 486-680, 844-1661, 1913-4157. Focus A battle and Map queue
-   and ordinary examples; B speech and alarm/movea; C-D-E-F code, explicit
-   failures and assumptions; N7 definition and final findings.
- - S2: 1-104, 443-444, 581-1616, 1781-3823, 3951-4136. Focus status
-   implementation, Quest/Tax/Skill, confidential actual submission and
-   Curator/Evidence, full streaming parser/release, game statistics,
-   weather and document/host extension cases.
- - S3: 1-102, 314-429, 555-1310, 1492-3197. Focus all stress failures,
+ - S1: 1-178, 1558-1661, 1913-4157. Focus B speech and alarm/movea;
+   C-D-E-F code, explicit failures and assumptions; N7 and final findings.
+ - S2: 1-104, 443-444, 1781-3823, 3951-4136. Focus confidential actual
+   submission and Curator/Evidence, full streaming parser/release, game
+   statistics, weather and document/host extension cases.
+ - S3: 1-102, 925-1310, 1492-3197. Focus remaining stress failures,
    stale retrieval, lost relationship, alarm recovery, restart/fencing,
    independent game continuation, world/document/Host and lifecycle,
    storage/reentrancy/language, cross-task matrix and candidate tests.
- - S4: 1-145, 430-779, 928-1406, 1548-2755. Focus simple creator tier
-   code, provider declarations (retention etc), local battle/Map,
-   in-domain vs external memory, game-owned loop, sim/doc/Host, replacement,
+ - S4: 1-145, 1180-1406, 1548-2193, 2269-2342, 2388-2450,
+   2491-2755. Focus memory/speech, game-owned loop, sim/doc/Host,
    cross-language, comparisons, explicit limitations and matrix.
- - Common 02..06 assignment files: read actual contracts as cases are
-   expanded. Especially 03 extension and 04 stress, 05 free-design
+ - Common 02..06 assignment files: Task A ranges read (sec.00).
+   Read remaining actual contracts as cases are expanded. Especially 03 extension and 04 stress, 05 free-design
    permissions. Confirm coverage and all critical behavior. S5 not
    substitute; source ranges above are deliberate outstanding work.
- - Check additional EXTRACTOR questions in secs.2.3,4.3,5.3-5.4 against
+ - Task A source-local discrepancies now expanded in sec.11. Check
+   additional EXTRACTOR questions in secs.2.3,4.3,5.3-5.4 against
    full evidence; mark source-local correction or open, not silent patch.
  - Once Opus55High complete, extract remaining three lineages separately
    (no relative scoring or vocabulary normalization). See ../02-extraction-progress.txt.
 No edits to original exploration or ContractComposition; no implementation,
 provider, application adoption, authoritative design or tests changed.
-END OF PASS 1 (PARTIAL)
+END OF PASS 1 CHECKPOINT (superseded by current coverage ledger)
+
+11. PASS 2: TASK A EVIDENCE EXPANSION
+===================================
+Date: 2026-12-05. All principal Task A sections of S1-S4 now examined
+directly against common assignment requirements, not inferred from S5.
+This section supplements sections 02-08. Where earlier sections say
+S5-REPORT or identify unexamined Task A code, the corresponding findings
+below now provide direct source evidence. Do not silently improve any
+of the analyzer's examples. Source-local discrepancies are recorded
+separately from intended guarantees. No runtime execution.
+
+11.01. Contract crosscheck and task framing
+-------------------------------------------
+Common 02-core-tasks sec.02 (lines 57-235), 03-extension-tasks secs.02-03
+(73-205), 04-stress-tasks sec.02 (75-170), 05-free-design sec.05.01
+(197-215) read at frozen source ref. The exercise requires independent
+Map/Inventory/Wallet/Dice/UI authors in constrained stages, no LLM
+needed. Four player characters, six bandits, two purchases (5 beer,
+4 linen), two applications of one recipe (2 linen -> 1 kit), deferred
+battle behind harmless earlier work. Turn rules and status thresholds
+are domain requirements. Evade success/remaining half/tie/rounding/
+duration, healing policy, no-survivor handling intentionally flexible.
+Extensions must not duplicate Battle/Trading to bypass missing hooks.
+Three stress axes are separate: stale observations/partial operations,
+uncertain external outcomes, and recoverable local progression.
+Free stage allows changing supplied interfaces but not silently changing
+observable domain purposes, independence of authorship, or rule semantics.
+Original SC-05's negotiation across authority boundaries is broader than
+these purchases: no implemented counteroffer conversation in Task A.
+
+11.02. B core: identity, ownership, ordinary operations (S1 4.01-4.04,
+4.09-4.13; CODE/TRACE)
+-----------------------------------------------------------------
+Five new Packs authored by same game creator, separated for responsibility
+and replaceability, not independent authorship: party owns character
+identity/base stats/standing; items owns recipes; trade owns merchants/
+prices/offers/purchase records; world owns game lifecycle/encounters;
+battle owns rules/turns. Independent supplied providers retain their
+own authority. A Map Unit is a PARTY, not a Character.
+  Character {id, stats, initialHp, partyId, controller,
+             inventoryOwner="char:"+id, purse="char:"+id, standing}
+  Party {id, members, unitRef:HandleRef, lastSeenAt, hostileTo}
+  party.bindUnit(p, unit): record ref -> party mapping in transaction
+  party.partyForUnit(unit): resolve association by stable ref
+  party.adjustHp(c, delta, cause): nested transaction, no HP clamp
+  party.transfer(c, party, standing): owner-mediated domain mutation
+A-03/A-04/A-07: stable handle equality within incarnation; existing map
+units discovered in setup; arbitrary provider owner IDs accepted.
+Invalid ref on Map restart: try lastSeenAt with exactly one unit, else
+AMBIGUOUS and ask. Even unique location is a heuristic unless unit
+identity/absence of other movement is established (EXTRACTOR).
+S1 setup pseudocode directly writes parties.lastSeenAt from game.world
+despite party-private ownership; later uses party.setLastSeen, which is
+not listed in original public contract. Treat as incomplete interface
+illustration, not proof of permitted access.
+
+Example setup (S1 4.02): way party Ari (player character), Bryn, Cato,
+Dara; ban Rook and b2..b6; merchant Ilsa stock 12 beer at 3 and 10
+linen at 2; beer weight1, linen .5, first aid .4. Bryn purse40 weight6
+limit20; Cato purse12 weight4 limit10. Five cells L0..L4 with party
+units at ends. One character's purse/inventory independent of party.
+Quote reads current stock and price, returns Offer OPEN with requested
+qty limited to observed stock, not reserved. Ask player via handle and
+endpoint carrying offer/buyer. "Buy" not purchase acceptance. Decision
+handler checks OPEN, declines or creates purchase/executes. S1 ordinary
+trace: Bryn withdraw15 -> take/deliver5 -> merchant deposit15; Cato
+withdraw8 -> take/deliver4 -> deposit8. Provider and local attempt
+commits separated; game queue serial among own handlers only.
+S1 4.10 craft(ownerInv,recipeId) ordinary code:
+  have = count(inv.getItems(), each input)
+  if missing: NOT_POSSIBLE
+  rec = new craft
+  taken = attempt(remove each input)
+  if any insufficient: attempt(return taken); FAILED, lost counts
+  made = attempt(add each output)
+  if incomplete: attempt(return inputs); FAILED product-rejected
+  else close(DONE,consumed=taken,produced=made)
+Crafting is not a processing/LLM activity; recipe data reused. Cato
+4 linen -> 2,kit1 -> 0,kit2; third request rejects. S1 says variant
+with 3 linen second craft leaves 1: actual code makes first kit, second
+request NOT_POSSIBLE with 1 left (EXTRACTOR textual arithmetic discrepancy).
+Output-failure compensation elided, not an atomic or general multi-output
+algorithm. Capacity and other consumers can defeat compensation.
+Two root commits per immediate external operation A-06 (record before,
+known/unknown result after) + local domain record. S1 says four Packs
+repeat recovery burden, small effect helper library useful but cannot
+add missing provider guarantees.
+
+11.03. Deferred Map cooperation and battle (S1 4.11-4.20)
+---------------------------------------------------------
+  world.TravelTick:
+    if game.status != TRAVELLING: return
+    observe both parties' locations; compute both targets BEFORE changes
+    for each: attempt(src.units.remove); attempt(dst.units.add)
+    commit travel APPLIED, increment tick, update lastSeen
+    if meet or swap: record Encounter PENDING, game ENCOUNTER,
+                    way_u.battle(ban_u)
+    else enqueue next tick and JournalNote
+Map owns mutable collections; world knows hostility and detects meeting.
+Map's illustrated battle only enqueues map.UnitBattle{a:ref,b:ref};
+Application routing main FIFO -> game.battle.onUnitBattle, independent
+Map author knows only kind and payload, no combat knowledge. Trace:
+ #55 tick: L0->L1, L4->L3; enqueues #56 tick, #57 JournalNote.
+ #56 tick: both L2; encounter e1; U1.battle(U2) enqueues #58.
+ #57 harmless journal note runs first; #58 deferred battle then begins.
+A-02 queue order means previous entry's unit finishes or hands off,
+not every transitive external consequence. Stronger interpretation would
+need causal tracking and could serialize unrelated generation. S1 validates
+handles, binding, game not ended, same location and no active battle
+involving either party; stale work void, not provider error. Admission
+creates Battle record, fixed initiative, next Continue. No durable Map
+encounter identity in CP, initially only pair association.
+
+Battle state {encounterId,sides,order,cursor,round,turnNo,evading,status,
+pending(actor,turnNo,requestRef,choices),draws,attempts,log,outcome}.
+Initiative groups base speed descending; shuffle canonical-sorted ids
+within tie, save input/output. Rook/Ari tie speed9 -> Rook,Ari; other
+ties b2/b3 and b4/b5, order fixed. Skip HP<=0, revival resumes old
+position. One actor per decision, never reorder initiative per round.
+  Continue -> if not ACTIVE or ended return; select next active actor;
+              clear its prior Evade; player ask or NPC choose
+  ask -> commit AWAITING_INPUT and choices; interaction.ask,
+         register callback with battleId,turnNo, record handle
+  Input -> match AWAITING_INPUT + turnNo; validate current legality;
+           reask invalid; otherwise act -> enqueue Continue
+NPC low HP <=3 chooses Evade, otherwise attacks active foe (prefer player).
+Player choices permit ally attacks, not self; active targets; first aid
+nondead own side (including self/incapacitated). Waiting does not hold a
+transaction or stop unrelated queue work. Question provider lost -> reask
+on activation; duplicate display possible. Actor becoming inactive while
+question pending added check in S3, not originally demonstrated.
+
+Attack code: if atk >= def, roll both 1..5, attacker strictly higher
+-> difference + min(10,ceil((atk-def)/2)); else damage 0.
+Evade: only after positive base damage; defender speed*(blocking/3 exact
+fraction)+roll1..5 vs attacker speed+roll1..12; strict > success:
+floor(D/2) reflected, defender 0, remainder dissipated; fail defender
+floor(D/2); until start of evader's next turn, each attack separately,
+reflected damage not attack, no recursive evade. Declared policy E1-E8.
+First aid F1-F4: consume exactly one kit via attempt helper; if remove0,
+redecide (no accepted action). Heal 4, cap initialHP, eligible same-side
+nondead, reactivated at fixed initiative. External kit removal not atomic
+with HP write in B. HP>0 active, -5..0 incapacitated, <=-6 dead.
+Turn trace S1 4.19: Rook 9 vs Ari6, rolls4/2 ->4 damage Ari14->10;
+Ari Evade; Dara10 vs b2 def4 rolls5/1 ->7 b2 HP8->1; Cato consumes kit,
+heals Ari10->14; b3 attacks Ari base5, maneuver20 vs14 success, b3
+HP8->6 (reflected), Ari0 damage. Late trace Dara hits last active b5
+2->-4. finish winner way: Rook,b3,b4,b5 to HP1 CAPTIVE of winner;
+b2,b6 dead unchanged; Bryn -3->1 stays winner; encounter ended and
+world IDLE. No survivor draw -> all incapacitated recover HP1, no capture.
+Death of Ari ends game, incapacitation alone not; S1 also ends on defeated
+player party (domain policy). finish() joins battle/party/world in one
+root promotion, no supplied provider touched, the strongest local
+atomicity example in lineage. S4 retains this rather than making every
+Pack an actor.
+
+EndOfGame(reason) idempotent terminal game record + game.Ended work in
+same unit; later UI cancel, not external cancellation before decision.
+S1 onGameEnded reaches battles_active despite world private boundary;
+S3 lifecycle feed/guards improve separation. Captive sale not Inventory
+item: merchant withdraw -> local party.transfer(SOLD) -> seller deposit;
+deposit rejection -> refund merchant and transfer captive back; refund
+can fail and NEEDS_ATTENTION. Rook priced5*(9+5)=70, Ilsa purse73 after
+purchases, success withdraw70/transfer/deposit70. Same uncertainty as
+B trade, local part controllable; only ordinary trace, no atomic sale
+guarantee. No S4 fresh captive-sale protocol shown beyond retaining
+capture rules and ledger primitives; do not infer full cross-domain sale
+recovery from purchase alone.
+
+11.04. B extensions: owner-declared participation vs accepted observation
+(S2 3.03-3.09 and 4.01-4.17; CODE/TRACE)
+------------------------------------------------------------------------
+Status effects:
+ party.statModifiers(view) -> [Modifier(stat,delta,source)]
+ battle.participation.actionRestriction(view,actor,action) -> Allow|Deny
+ battle.participation.actionResolved(view,outcome) -> [Damage]
+ battle.participation.turnEnded(view,actor,turnNo) -> [Damage]
+ Battle owner filters legal choices, validates answer again, NPC chooses
+ an allowed action before acting. Participants receive read-only view;
+ restrictions deny-overrides; collect effects from same pre-effect
+ state and apply canonically by (char,cause,source); not recursive
+ attacks. party.effective sums deltas then clamps once; HP not derived.
+ Turn duration = an action actually resolved; invalid answer/skip/wait
+ not a turn; initiative snapshots effective speed only at start.
+ Game.consumables independently removes 1 beer or tonic. Only known
+ remove1 -> committed Consumed(consumptionId,char,item,qty1) event;
+ remove0 or unknown no event. Effects Pack subscribes, idempotent event
+ set, updates own effect state and cursor. Unknown is labeled
+ NotConsumed("outcome unknown") in code, not actual proof no consumption;
+ downstream must distinguish (EXTRACTOR).
+ Effects: Drunk -2 defence/-3 speed, 2 holder turns, re-drink resets;
+ Bleeding 2 nonattack damage after holder turn, ends on 3 applications
+ or successful first aid (even capped heal0); Adrenaline +3 attack
+ while HP1..5, evaluated at read, not base mutation, tonic introduces;
+ Exhaustion denies Attack only, two turns; Poison 1 HP per sim.time
+ Advance, ends five advances. Affliction thresholds/config; scoped
+ BattleEnded cleanup; Drunk also sobers on next world tick (P-1).
+ The latter changes explicit two-turn duration in common task unless
+ justified as an additional agreed condition; source trace has consumption
+ before meeting tick yet Drunk active at initiative, inconsistent if
+ Ticked processed before battle (EXTRACTOR). Source asserts world.ticks
+ subscription, but no concrete onWorldTicks handler shown.
+ Poison updates HP via explicitly granted party.adjustHp, own record and
+ cursor in same transaction, dedup effect+advance. No combat turn or
+ assistant alarm counts. Requires compatible sim.time authority and
+ retained feed; exactly-once claim means per processed advance under
+ those assumptions, not guaranteed every elapsed advance beyond GAP.
+ Scope-specific grant not available in B, too coarse; C attenuates.
+ Trace: Bryn speed6->3 joins b6 tie, fixed order; later speed changes
+ affect maneuver only. Rook hit4 afflicts Ari; Ari resolves action then
+ Bleed2; Cato first aid removes Bleeding; b2 Evade then bleed HP1->-1,
+ skipped subsequently; Ari HP4 becomes attack12, hits Rook HP5->-1;
+ Dara's previously offered Attack denied after Exhaustion applied while
+ waiting, reask then Evade and duration decremented. First aid Ari4->8
+ removes Adrenaline bonus. Vera Poison advances 12->13 HP9->8 despite
+ 30 combat turns; separate alarm irrelevant.
+ Optional pack absent: empty participants -> base stats/Allow/empty effects,
+ no feed reader, old rule results. Once required for a configured game,
+ failure must not silently skip. Reusable only against contract versions;
+ author needs no original implementation after owner publishes extension
+ points. New effect vocabulary (Stun, Heal) still owner change.
+ Source-estimated status code ~120 lines + consumables ~30.
+ Important distinction: consumption event and observer wake do not
+ intrinsically establish that effects applied before initiative. S2 trace
+ schedules wake first; reliable requirement needs owner ordering/required
+ processing/freshness basis when queues differ, observer delayed or fails.
+ Required participant existence alone does not ensure its state caught up.
+
+Quest (S2 4.01-4.07): S1 polling counts beer from any source minus used;
+ cannot distinguish craft from other acquisition, or capture followed
+ by sale, or know accepted time. Owner publishes PurchaseSettled actual
+ delivered j, CraftCompleted(actual produced), Captured actual standing
+ transfer; world.now/Ticked. New errands.give uses actual remove/add/
+ return attempts; Delivered qty is actual accepted addition, not plan.
+ Quest owns state and progress, records per-feed acceptance sequence and
+ counted event ids. Matching 5 purchased beers (3+2 across partials),
+ 2 crafted kits, actual capture of incapacitated enemy, letter to warden
+ by accepted tick+4. Time inclusive deadline (<=), no wall clock.
+  onWake: read each of five feeds; for active q after acceptance seq,
+          if unseen match; progress += actual qty; ack with progress
+  progress complete -> enqueue quests.FollowUp
+  followup: offer next quest + ask; request trade.payReward(...,
+             ref="quest:"+q.id); record reward status
+ No direct Wallet grant; owner trade validates payer and idempotent ref
+ in its own records, then attempts withdraw/deposit/refund; adapter
+ cannot make provider crash windows disappear. Late join earliest
+ retained or now, GAP beyond retention, no historical reconstruction
+ promised. Optional observer failure does not invalidate purchase/craft.
+ Source ~110 lines Quest + ~30 errands.
+ EXTRACTOR: per-feed positions and historical event identity/meaning
+ require more than querying current party_of(buyer)/original_party after
+ delay; S2 event schema omits buyerParty/fromParty, depends on accessible
+ historical provenance not shown. Deadline check across independent
+ feeds needs ordering/catchup watermark if Ticked expires quest before
+ delayed Delivered processed; trace shows chosen order, not generic
+ guarantee. FollowUp next-offer creation/UI request + reward are multiple
+ effects; payReward key alone doesn't dedup all. GAP recovery for quest
+ active at time of interruption is not the same as new quest after join.
+
+Tax (S2 4.08-4.11): S1 offer/question/settlement private. Post-hoc charge
+ unacceptable (uninformed agreement), duplicate trade forbidden.
+  trade.charges.terms(OfferDraft(merchant,jurisdiction,buyer,item,qty,
+                                  unitPrice)) -> [ChargeTerm]
+  terms {id,label,payee,rule=PercentOfGoods(rate,up,delivered),source}
+  requiredFor(Vel) source missing -> NoOffer; terms FROZEN in offer
+  quote max = goods + ceil(goods*.10); render informed price and partial rule
+  withdraw quoted total; settle actual delivered goods; tax recompute
+  on actual goods from frozen terms; deposit merchant/tax/refund separately
+  publish due/collected/owed in PurchaseSettled
+ Tax author need only contract/jurisdiction, no buyer Wallet grant.
+ Tax ledger observes, never moves money. Bryn 5 at3 goods15 tax2
+ total17; declined -> no effects/ledger; accepted -> 15+2. Cato offered
+ 4 at2 goods8 tax1 total9, delivered3 -> goods6 tax1 refund2. Deposit
+ false -> owed; no fabricated collected. Removal required tax in Vel ->
+ no offer, other jurisdictions unaffected. S2 estimated ~30 lines tax
+ + owner quote/terms/question/settle changes.
+ EXTRACTOR: required participant may be required conditionally by
+ jurisdiction; terms must be immutable for an accepted offer even if
+ provider later removed. Duplicate charge identity/rounding/payment
+ attribution not generalized; collected flag checks (payee,amount) in
+ owed, which can conflate two distinct same-payee equal charges.
+ S3 3.02 trace withdraw15 for five beers at3 while also settling tax
+ (S2 maxTotal17); refund5 for goods9 tax1 is numerically consistent
+ with15 withdrawn, but not the informed frozen quote rule. Treat as
+ illustrative stress accounting discrepancy, not changed tax semantics.
+
+Skill (S2 4.12-4.15): S1 craft(ownerInv,recipe) anonymous and fixed
+ RECIPES. New craftAs(crafterCharId,recipeId), recipesFor(crafter);
+ preserve anonymous v1 built-ins, event crafter=None cannot earn points.
+  recipesFor: builtins + enabled recipe source results (no shadow
+              built-in id, optional failure skip)
+  craftAs: recheck availability -> craft_with actual Inventory
+  skill.onCrafts: committed CraftCompleted, if known crafter and
+       unseen craftId -> points += actual first_aid qty; >=5 unlock QUICK
+  skill.recipesFor(cv): QUICK if unlocked else []
+ QUICK consumes 1 linen -> 1 kit; original remains. Skill never mutates
+ Inventory. Unlock eventual, queued request ahead of observer gets
+ NOT_AVAILABLE. Quest and Skill both read seq90/91 craft outcomes:
+ Quest two kits completes, skill3->5 unlocks, seq92 quick kit skill6.
+ Independent cursors/own state, no mutual call. Failed observer cursor
+ unchanged, reprocess on wake, craft remains accepted, Quest unaffected.
+ Removing Skill removes only recipe, points retained; failure optional
+ source can't block built-in. Built-in nonshadow policy doesn't define
+ collisions among independent nonbuiltin providers (EXTRACTOR).
+ S2 estimated Skill ~30 lines, owner adds new surfaces and feed.
+Overall pressure: owner must deliberately expose domain decision points
+ and accepted facts; framework cannot invent new semantic cooperation.
+ N9 and N10 reused but not equivalent. Optional installation versus
+ required at a decision configured by Application; effects can be
+ optional feature while configured required for rules.
+
+11.05. B stress: Task A all six probes (S3 3.01-3.06)
+----------------------------------------------------
+03.01/assignment02.01: merchant5 beer, two quotes each5, same-App
+ tavern restock2 runs between, Dara buys3 partial refund6, Bryn now
+ rejected before money moves, duplicate same offer ignored. Shared
+ remote tavern can remove after pre-check, even after withdraw; then
+ zero goods refund may itself fail. Competing balance -> withdraw false,
+ capacity -> partial. Trade lock/escrow convention not binding every
+ provider user. S3 revalidate stock and same buyer/merchant/item earlier
+ unresolved purchase guard; no charge twice for known unresolved case.
+ Outcome classes REJECTED_TERMS (no effects), NO_FULFILLMENT (zero and
+ refunded), PARTIAL, COMPLETE, NEEDS_ATTENTION, PAYMENT_UNKNOWN.
+ EXTRACTOR: S2 Quest match still tests DONE|NEEDS_ATTENTION; S3 rename
+ to PARTIAL/COMPLETE needs consumer/version migration not shown. S1
+ offer marked USED in final execute, not atomically with initial
+ admission, so duplicate/crash inside earlier checkpoint needs explicit
+ resume/dedup beyond happy-path OPEN test.
+
+03.02/assignment02.02: already extracted sec.4.2 (unknown withdraw cannot
+ inferred from balance; stranded goods/owed/reconcile; tax/Quest actual).
+ Distinguish known failed compensation and unknown effect, no blind
+ repeat, no false refund; same item blocked pending decision, unrelated
+ work continues.
+
+03.03/assignment02.03: CraftPlan{id,recipe,times,done,steps,status};
+ runPlan loops craftAs revalidation for each application. Plan four
+ linen->2 kits; competing remove1 leaves3; first consume2 succeeds,
+ product add0 capacity; return2 may fail but trace succeeds, FAILED
+ event, stop plan. Without add failure, one success then missing inputs.
+ Craft skill only full known output and DONE commit event; no award
+ for intention/consume/failed. Crash with consume pending -> observe
+ DONE/NOT_DONE/AMBIGUOUS; consume DONE no produce attempt -> issue
+ produce first time; produce pending -> classify or attention. on_activate
+ resume own records before dispatch. Not possible to classify shared
+ quantity deltas as operation receipts.
+ EXTRACTOR: S3 table declares "produce DONE, record not DONE impossible"
+ because outcome commit is record update, but S1 4.05 records attempt
+ DONE in its own tx and 4.10 calls close() afterward. This is a real
+ crash interval under A-06; would need explicit recovery path with
+ known result. Also plan.done commit follows craftAs's committed outcome,
+ so crash before plan update could repeat conversion without a stable
+ step identity and recovery. No such plan resume pseudocode shown.
+
+03.04/assignment02.04: remove before add interrupted; local world
+ activation repairs before its entries and capability reads (N18 new
+ NotReady while activating), but any other direct Map reader/mover can
+ see/change the gap. S3 recovery scans ALL locations, not src/dst only:
+ at dst DONE, at src redo, nowhere add dst, elsewhere/multiple attention.
+ A-03 identity + A-22 Map not shared required for claimed no other
+ reader sees gap; even same App direct Map grant could bypass world
+ activation, so further routing assumption required (EXTRACTOR).
+ UnitBattle stale if moved/invalid; third unit arrives but pair remains
+ valid -> pair battle, third excluded (domain choice). S1 duplicate after
+ first battle ends could start again. S3 world.pendingEncounter(pair)
+ required, admit sets Battle id, world.requestEncounter dedup PENDING/
+ ACTIVE unordered pair, Map payload unchanged. Cannot distinguish two
+ genuine same-pair queued encounters, or old queued duplicate against a
+ newly opened same-pair encounter. No retraction; void at dispatch.
+ S1 swap-cell meeting policy and battle same-cell validation do not
+ align unless encounter binding explicitly admits crossing (EXTRACTOR).
+
+03.05/assignment02.05: unrecorded Dice result can legitimately reroll if
+ no publication before commit; already committed result reused by stable
+ (turnNo,label) key from draw record; missing retained evidence -> new
+ turn under explicit VOID_RANDOMNESS_LOST or stall for GM, not quiet
+ replacement. Authoritative damage + consumed work + next entry should
+ be one commit; remote response loss would need turn keyed provider.
+ Required Status Effects failure stalls turn, optional Quest catches up
+ or GAP, no invented capture credit. Continue selects active actor;
+ pending player actor can become inactive after question -> cancel,
+ clear pending, enqueue Continue; no accepted turn/duration decrement.
+ EXTRACTOR: S3 claims S1/S2 attack, draws, cursor, effects, feed, successor,
+ entry consumption already ONE root commit. S1 4.14 commits next_actor
+ before act; 4.15 attack() commits damage/draws separately then act()
+ commits enqueue; S2 3.03 adds participant effects in that latter tx.
+ Under S1 A-06 and N17 intermediate checkpoints, loss between those
+ commits is possible: cursor may advance, damage committed with no
+ effects/successor, redelivery may skip/repeat. This is not established
+ by the supplied code. Either S3 intended a new one-root transaction
+ for local attack with no intermediate checkpoints (not shown as
+ explicit correction), or stress verdict overstates continuity. First
+ aid B has an actual external removal and cannot share atomic local
+ turn commit even if all local code joins. Required participant abort
+ cannot undo already-committed damage or external item. Preserve actual
+ pseudocode and S3 intended claim separately. Prospective test needs
+ interrupt at EACH boundary, not just before/after final commit.
+
+03.06/assignment02.06: end game while queued turn, travel, quest followup/
+ UI, unrelated doc extraction, reward already deposited. EndOfGame
+ commit terminal, lifecycle feed and original single-handler game.Ended.
+ Quest/trade observe GameEnded, close quest/offer, cancel UI, new
+ gameId only explicit, payloads gameId/guards reject late work.
+ Outstanding PAYMENT_UNKNOWN/NEEDS_ATTENTION still reconcile shared
+ purses; irreversible reward remains; no future offers/rewards.
+ Document app unaffected. UI provider decides cancel/answer race; late
+ answer ignored by owner. Game state check needed at admission, not
+ assume lifecycle observer runs first. No implicit Host termination.
+
+11.06. C free design: specific improved contracts and creator cost
+(S4 4.01-4.08, 5.01-5.03, 6.01-6.11, 13.02-13.03, 14.04-14.06,
+15 Task A rows; S5 corrections)
+-------------------------------------------------------------------
+All game Packs and ledgers normally one authority domain; household
+ wallet variant remote shared. ledger.items v2 keyed holdStock/Capacity,
+ confirm/release/transfer, admin add/remove, query30d; held units excluded
+ from other consumers, valid hold confirm cannot reject; no silent expiry.
+ holdStock checks journal then free count, writes hold/receipt in same
+ ledger unit. ledger.money v2 holds funds, confirm payout split exact
+ held amount. S4 6.04 uses UpTo, shrinkHold, confirmTransfer and 6.10
+ convert; these additional operations not in original 4.03 declaration.
+ Need actual matching interface versions and effect classes, not assume
+ syntax names equivalent. S5 adds releaseByKey + fence. Retention 30d,
+ holder removal rule but no proof of resolution or old-key detection.
+ Offer still observation not hold during hours of human thinking;
+ key=(offer,id), expectation; decision marks USED before start protocol.
+ Corrected C asynchronous purchase described sec.5.3; local atomic
+ alternative must have different direct synchronous path. Eventual
+ settlement contingent on durable holds, reliable confirms, provider
+ availability/retention, matching outcomes; no distributed atomicity.
+ S4 claimed no recovery code; S5 mandatory late-effect reconciliation
+ and released keys adds recovery obligation. S4 code marks RELEASED
+ before release receipts, so no confirmed release proof without
+ reconciliation. Legacy wallet adapter journals completed key, withdraw
+ actually reserves money by removing, confirm/release can reject,
+ crash midcall unknown, no provider query. Effect class weakened:
+ "same code runs" requires extra Unknown/Rejected branches not in
+ 6.04 (source acknowledges); shape compatibility != guarantee compatibility.
+
+Map changed to world-owned geo units with stable IDs, same unit moves
+ both parties, typed encounter.Start{encId} FIFO behind JournalNote.
+ Independently authored movers now submit request rather than mutate
+ membership. No intermediate absent map state IF same domain and all
+ writers through authority. Not merely an adapter improvement.
+ S4 6.06 tests crossing after geo.move (w.at/b.at may now be new),
+ S4 6.07 admission requires geo.together; preserves same-cell trace,
+ not established swap-edge case. Third-party/new encounter identity
+ semantics need explicit OPEN/ACTIVE lifecycle guards and binding.
+ No code to guarantee provider-independent movement without world
+ control; S5 X-4 notes authority concentration.
+
+Dice v2 opens persisted seed stream, HMAC(seed,canonical(key)) + uniform
+ to roll; keyed shuffle; stable (turnNo,label) required. Private seed
+ hides draws from ordinary API consumers; not adversarial security.
+ On committed stream, same key, same range/algorithm -> same value,
+ recompute lost uncommitted turn without re-roll. Does not ensure entire
+ recomputation identical if other inputs/state changed before redelivery;
+ resolver version and basis still matter. Stream creation seed inside
+ uncommitted initial encounter could be regenerated; claim covers
+ already-established initiative/stream (task stress). S4 tier0 labels
+ local-state opening, pure keyed rolls, no sophisticated workflow needed.
+ Tier1 wordcount simple pure request keyed page.id -> reply count
+ (no custom expectation, default while requester exists); exact once
+ logical reply claimed, physical redelivery/provider execution separate.
+ Tier2 ledger journals provider burden; Tier3 at-most-once mail Unknown;
+ Tier4 coordinated records/expectations/feeds. Unmanaged provider allowed
+ separate domain/no local atomicity or restart guarantee, manual
+ correlation allowed; synchronous cross-domain I/O in managed unit
+ prohibited to preserve lane progress. Baseline later must evaluate
+ necessity; not immutable objective.
+
+Battle C: one @unit Continue chooses actor, NPC act in same tx,
+ player question commits expectation and pending, later Input unit.
+ act uses keyed Dice, local inventory.remove + heal + effects + TurnTaken
+ feed + successor, consumed trigger same tx. Same-domain ledger required
+ for first-aid atomicity; provider contract change. Source code first aid
+ does not check remove receipt/quantity, so atomicity alone does not
+ establish kit existed/was consumed. onInput shown matches choice and
+ allowed but no ch None/still_legal checks as B; reask uses stable
+ (battle,turnNo) key, which would retrieve previous answer if reused
+ without distinct question identity. S1 per-turn callback correlation
+ already had same ambiguity for reask. S3 separately corrects question
+ identity for simulation; Task A still needs explicit reask key/epoch.
+ C states rules retained, but these paths are abbreviated and must not
+ be counted as verified preservation. Finish/capture assumed same as
+ S1, C did not rerun stress. EndGame lifecycle close new requests;
+ ACQUIRE give_up, SETTLE continue owed confirms, finish committed work.
+ Late pure reply drop; effectful reconciliation correction applies.
+
+C extensions: status/party/Battle participation retained; Poison grant
+ restricted to chars with active POISON registered by effect owner
+ (grammar/authority dynamic check unspecified). Consumables local
+ remove keyed by entry_id + publish Consumed receipt in unit, no external
+ attempt gap. Still feed catchup/order matters. CraftAs available_recipe
+ then inventory.convert(inputs,outputs,key=entry_id), atomic ledger
+ all-or-nothing, append CraftCompleted in same unit. No lost consumed
+ input/output gap if in-domain ledger; cross-domain needs owner protocol,
+ not universal local transaction. Skill and Quest retain outcome feeds;
+ reward request key=("quest",q.id) exact ONLY if money provider and trade
+ implement key/receipt/settlement contract (not newly demonstrated full
+ reward handler); tax due one payout leg of guaranteed funds confirm.
+ Optional workflow library craft_plan uses yield call keyed (plan,w.id,done),
+ persisted position, deterministic code apart from yields; no platform
+ replay guarantee beyond F2/F3. S4 13.03 deliberate limitation: Stun
+ cannot invent SkipTurn, deny Attack/FirstAid -> forced Evade not same;
+ Haggling cannot alter merchant-owned price via charges vocabulary, no
+ offer feed, owner must extend. Not a universal intervention API.
+
+Replacement S4 5.02: quiesce old ledger, outstanding dispatch completes
+ or rejects replacing; export stocks/open holds/KEY JOURNAL; import
+ schema2 validate; switch routes/reissue grants; resume. Same interface
+ without journal cannot preserve continuity: repeated lost-reply key
+ could execute twice. Source says old unseen key -> Unknown, requires
+ ability to establish key generation/time/namespace at new provider
+ (not specified). No state contract -> genuinely different empty ledger.
+ S4 5.03 optional Quest removal stops dispatch at boundary, delete
+ cursor, archive state, dispatched reward executes; original drops late
+ reply. S5 2.04 mandatory reconciliation contradicts drop if holder removed,
+ so successor/owner handoff or removal barrier still open. Same for
+ holds lifecycle; S5 prospective AT-F11. No protocol fully demonstrated.
+
+11.07. Assessment of evidence and precise outstanding points
+--------------------------------------------------------------
+Task A's major demonstrations and failure cases now source-checked.
+Strong evidence: actual limitations of CP (quantity/bool immediate
+ effects, no holds, Dice no seed, mutable geo without stable ID),
+ owner knowledge and rule code, distinct extension authority/timing,
+ necessity of admission/reconciliation at uncertain effect boundaries,
+ concrete alternative provider contracts and their costs.
+Not evidence: executable tests, measured performance, provider realism,
+ arbitrary interleaving correctness, historical replay, universal
+ transactional or exactly-once settlement. S4 15 is a changed-contract
+ matrix, not a second stress run. The S3 multi-commit vs one-turn claim,
+ craft outcome/plan gaps, delayed participant state, outcome schema
+ evolution, reask keys and shortened C first-aid code are extractor
+ findings, not fixes or accepted platform decisions.
+Lineage-local prospective test supplements (not a normalized test suite):
+ - interrupt B at cursor commit, attack damage commit, participant
+   mutation and continuation commit separately; require no falsely
+   accepted/repeated/skipped turn, explicitly report current limitation;
+ - interrupt after successful produce receipt but before craft close,
+   and after CraftCompleted before plan.done; recover known output
+   without another conversion, skill/Quest only once per accepted result;
+ - delay consumption or sim-time feed before relevant decision, test
+   required effects at initiative, no fabricated progress across GAP;
+ - reorder Quest deadline wake and earlier delivery, test actual basis
+   and attribution when crafter/buyer changes party after event;
+ - repeat or reask turn question with same turn but distinct question
+   identity, deliver obsolete answer, consume no unavailable kit;
+ - retain pending effect reply while holder/Quest removed or ledger
+   replaced; require known reconciliation owner or explicit outstanding
+   obligation, distinguish old-key identity from new request;
+ - exercise same-pair old duplicate vs new encounter and swap crossing
+   policy separately; C world-ownership and B fixed Map limitations
+   not equivalent.
+These tests identify evidence missing from the present lineage; existing
+S3/S5 proposed tests retain their original definitions. No claim passed.
+
+END OF PASS 2 (TASK A SOURCE COVERAGE; LINEAGE STILL PARTIAL)
