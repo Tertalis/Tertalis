@@ -3,7 +3,7 @@ INDEPENDENT FINDINGS: Opus55High
 ================================================
 Date: 2026-12-05
 Role: principal combined-design investigation, extraction only.
-Status: NON-AUTHORITATIVE; PASS 2, PARTIAL SOURCE COVERAGE.
+Status: NON-AUTHORITATIVE; PASS 3, PARTIAL SOURCE COVERAGE.
 Step: 02.02 of ../00-investigation-plan.txt.
 Source snapshot: Tertalis/Tertalis 2422c1e4a8a1196eb534baf2259bfd518a078b42.
 Working branch: integration.
@@ -54,13 +54,14 @@ Coverage checkpoint (1-based inclusive source lines):
  O   1-2395, substantive reading complete.
  S5  1-1622, substantive reading complete.
  SC  complete (359 lines); CP complete (557 lines); common 00-assignment read.
- S1  179-1557, 1662-1912 substantive; heading inventory of rest.
- S2  105-442, 445-1780, 3824-3950 substantive; headings of rest.
- S3  103-924, 1311-1491 substantive; headings of rest.
- S4  146-1179, 1407-1547, 2194-2268, 2343-2387, 2451-2490 substantive;
+ S1  179-2269 substantive; heading inventory of rest.
+ S2  105-442, 445-2681, 3824-3950 substantive; headings of rest.
+ S3  103-1491 substantive; headings of rest.
+ S4  146-1551, 2194-2268, 2343-2387, 2451-2512 substantive;
      headings of rest.
- Common 02-core-tasks 57-235; 03-extension-tasks 73-205;
- 04-stress-tasks 75-170; 05-free-design 197-215 substantive (Task A).
+ Common 02-core-tasks 57-340; 03-extension-tasks 73-390;
+ 04-stress-tasks 75-320; 05-free-design 197-252 substantive (Tasks A/B,
+ incidental beginning of C; not full C crosscheck).
  Remaining 02..06 contract sections: heading inventories only. Directly examined cases below are
  distinguished from S5-REPORT leads. No later source ref silently substituted.
 
@@ -833,28 +834,27 @@ matrix review; don't infer actual pass from "demonstrated" labels.
 10. CONTINUATION LEDGER
 =======================
 Pass 1 finished complete O+S5 and inspected selected S1-S4 code. Pass 2
-completed principal Task A source sections (sec.11); priority next is
-Task B, then C-F and remaining cross-cutting sections. Continue to expand
+completed principal Task A source sections (sec.11); pass 3 completed
+principal Task B source sections (sec.12). Priority next is Task C,
+then D-F and remaining cross-cutting sections. Continue to expand
 this file in place, explicitly marking corroboration and contradiction.
 Use heading inventories already recorded in pass handoff; simplest coverage
 rule is complements of sec.00, not repeat all examined passages.
- - S1: 1-178, 1558-1661, 1913-4157. Focus B speech and alarm/movea;
-   C-D-E-F code, explicit failures and assumptions; N7 and final findings.
- - S2: 1-104, 443-444, 1781-3823, 3951-4136. Focus confidential actual
-   submission and Curator/Evidence, full streaming parser/release, game
-   statistics, weather and document/host extension cases.
- - S3: 1-102, 925-1310, 1492-3197. Focus remaining stress failures,
-   stale retrieval, lost relationship, alarm recovery, restart/fencing,
-   independent game continuation, world/document/Host and lifecycle,
-   storage/reentrancy/language, cross-task matrix and candidate tests.
- - S4: 1-145, 1180-1406, 1548-2193, 2269-2342, 2388-2450,
-   2491-2755. Focus memory/speech, game-owned loop, sim/doc/Host,
-   cross-language, comparisons, explicit limitations and matrix.
- - Common 02..06 assignment files: Task A ranges read (sec.00).
+ - S1: 1-178, 2270-4157. Focus C-D-E-F code, explicit failures and
+   assumptions; introductory mechanisms and final findings.
+ - S2: 1-104, 443-444, 2682-3823, 3951-4136. Focus Chess/Statistics,
+   weather and document/Host extension cases; intro and final findings.
+ - S3: 1-102, 1492-3197. Focus independent game continuation,
+   world/document/Host and lifecycle, storage/reentrancy/language,
+   cross-task matrix and candidate tests.
+ - S4: 1-145, 1552-2193, 2269-2342, 2388-2450,
+   2513-2755. Focus game-owned loop, sim/doc/Host, cross-language,
+   comparisons, explicit limitations and matrix.
+ - Common 02..06 assignment files: Task A/B ranges read (sec.00).
    Read remaining actual contracts as cases are expanded. Especially 03 extension and 04 stress, 05 free-design
    permissions. Confirm coverage and all critical behavior. S5 not
    substitute; source ranges above are deliberate outstanding work.
- - Task A source-local discrepancies now expanded in sec.11. Check
+ - Task A/B source-local discrepancies now expanded in secs.11-12. Check
    additional EXTRACTOR questions in secs.2.3,4.3,5.3-5.4 against
    full evidence; mark source-local correction or open, not silent patch.
  - Once Opus55High complete, extract remaining three lineages separately
@@ -1420,4 +1420,917 @@ Lineage-local prospective test supplements (not a normalized test suite):
 These tests identify evidence missing from the present lineage; existing
 S3/S5 proposed tests retain their original definitions. No claim passed.
 
-END OF PASS 2 (TASK A SOURCE COVERAGE; LINEAGE STILL PARTIAL)
+END OF PASS 2 CHECKPOINT (superseded by current coverage ledger)
+
+12. PASS 3: TASK B EVIDENCE EXPANSION
+===================================
+Date: 2026-12-05. Principal Task B sections S1-S4 directly read in full
+across passes 1 and 3. This section expands and crosschecks secs.2.4,
+3.3,4.3,5.4 and S5 corrections. Task A/B are source coverage checkpoints,
+not independently verified implementations. Preserve the analyzer's
+stated domain policies and contracts separately from extractor questions.
+No architectural normalization.
+
+12.01. Requirements and original scenario relationships
+--------------------------------------------------------
+Common 02-core-tasks sec.03 (within examined lines236-340),
+03-extension-tasks sec.04 (within206-390),
+04-stress-tasks sec.03 (within171-320),
+05-free-design sec.05.02 (within216-252).
+Incidental beginnings of Task C in those ranges are not a complete C
+crosscheck. SC-01: ordinary retrieval/rendering is owner code, fresh
+prompt not model-owned chat history; basis, provenance and missing data.
+SC-02: explicit recall and subsequent inference; distinguish recalled
+from included/shown facts. Original scenario expects five selected facts
+as explicit observation; Task B trace supplies smaller example, not
+complete SC-02 demonstration. SC-03: original deliberate memory can
+be ordinary Tertalis staged state; fixed CP memory is immediately
+authoritative and lacks undo/identity. Do not equate.
+SC-04: movea includes deliberation, selection, admission/performance
+and observed actual outcome, not just parsing a model instruction.
+Task B requires barge-in on recognized chunk from different speaker,
+NOT ASR speech-start in fixed CP. Time alarm is callback, not inference.
+Stage 2 four independent roles: contextual contribution, pre-submission
+policy, memory after accepted domain activity, evidence of actual
+submission. Separate streamed speech and classifier creators; main
+inference may continue after public refusal, private intended text
+retained, no invented playback position. Family mode required moderation;
+optimistic allowed with stated exposure/limitations. Stage 3 requires
+multiple event orders, lost subscription/handle, stale data/approval,
+uncertain save, alarm race and seven streaming stress cases.
+Free stage may improve interfaces, but not remove incremental speech
+or private outcome distinction. No claim perfect classifier or human
+perception; no new adversarial security requirement inferred.
+
+12.02. B core: ordinary assistant functions, identity and ownership
+(S1 5.01-5.08, 5.11-5.13; CODE/TRACE)
+-----------------------------------------------------------------
+Five supplied providers (Audio, LLM, Memory, Experience, Time) do not
+know assistant semantics. Five assistant Packs all written by one
+creator, not a required five-Packs decomposition:
+ hearing: subscription, speaker association, experience ingestion
+ recall: retrieval, selection and contributions
+ voice: utterance/speech handle, output experiences
+ reminders: reminder records, cancel handle, action offering
+ mind: turn, profiles, convention, chosen actions/continuation
+ Owner mind alone decides another inference or action. Hearing
+ replaceable by text input; recall replaceable policy; voice and
+ reminders only holders of own native handles. A turn is a logical
+ domain record, never one transaction across inference/wait/speech:
+ Turn{id,trigger,speaker,inputs,depth,status,steps,intents,interrupted}.
+ Step records and actions committed as they happen.
+
+  hearing.activate:
+    session=new_id; audio.asr_subscribe(endpoint(Heard,{session}))
+    commit session/subRef
+  onHeard:
+    if session != current: ignore (S3 later changes)
+    if voice.is_echo(chunk): drop probable echo (heuristic)
+    speaker=SpeakerRef(session,chunk.who)
+    person=associations.lookup(speaker) or None
+    exp=effect(experience.record, source=asr/session/voice,
+               content=chunk.text,timestamp=chunk.start,
+               metadata={who,end,session,person})
+    enqueue Utterance(exp.id,text,speaker,start,end)
+ Experience immediate immutable, no operation-specific replay key,
+ attempt-before-call + no retry when uncertain. Not deliberate memory.
+ Speaker number session-local; enrollment asks independently known
+ person via UI choices; on answer stores user-confirmed association
+ (or settings association). No guessed name; s7 voice0 Mia enrolled,
+ voice1 unknown; new session means unknown until enrollment. Chunk time
+ provider-local; not identity or global event order. Enrollment
+ callback carries speaker session; stale answer policy not detailed.
+ EXTRACTOR: attempt helper can return/raise unknown; onHeard assumes
+ exp.id exists. Unknown experience recording must not be confused with
+ missing utterance or an identified record. Code lacks explicit path
+ to continue input processing with raw chunk if experience unavailable.
+ Loss after durable experience receipt but before Utterance enqueue
+ also needs recovery correlation. A-06 checkpoints make this meaningful.
+ Input echo heuristic based on current text/time can suppress genuine
+ human repetition; no reliable self-voice mapping supplied.
+
+  profile conversation:
+    contributors=[persona,time,recent,autoRecall,actions,input]
+    assembler=buddy.assemble; interpreter=responseConvention
+  time -> what_is_the_time("local") -> text with basis or unavailable
+  recent -> getRecent(12), oldest first; experience ids
+  autoRecall -> search experiences/topic (first6); search Memory
+       strings (collapse identical, count, text sha; first6)
+  assemble -> sections in owner order, dedup experiences by id
+       (recent wins), distinguish empty from unavailable
+       basis={contribution.name:(status,provenance)}
+  start_inference -> record RUNNING step with basis; infer(prompt,opts)
+       -> job; register endpoint(InferenceDone,{turn,step}); save jobRef
+  onDone -> match RUNNING step; failure separate; parse response
+       commit DONE/action proposals; mind.after_response
+ No model-owned history, generation off lane only if Job interface
+ available (S1 A-08/G2, not verified). Retrieval synchronous during
+ preparation; provider search latency holds lane (S3 addresses).
+ Recent covers just-recorded not indexed; older unindexed record outside
+ recent missed. Optional transient one-minute experience subscription tail
+ not durable/replayed and unused in trace. Empty means no match observed,
+ not no relevant material exists. SHA of memory TEXT not memory identity.
+ Equal strings displayed once with multiplicity, no made-up stable id.
+ SC-01 provenance/status and P1 basis recorded; S1 basis is not full
+ reproducible prompt bytes/selected-revision record. S2 PreparedPrompt
+ and submission evidence add different evidence boundary.
+
+  tags: say (one), recall (one), remember(reason,meta) (at most2),
+        think(note), choose(action,args) (one)
+  parse -> action requests + problems; private text outside tags
+  after_response:
+    if turn SUPERSEDED: note only
+    if recall/think:
+       if depth>=4: finish depth limit
+       else explicit retrieval both providers / note, commit step and
+            increment depth; new run fresh inputs+extra
+       ignore other say/remember/choose in that response (v1 policy)
+    else save requested memories; if choose: perform movea
+         else say text; finish answered
+ Explicit recall stores query/results in own step; prose specifies
+ assembler "Recall for '<query>'" section next fresh inference, not
+ actual extra-input section in abbreviated S1 assemble() code.
+ No action executed merely by parser; malformed ignored and recorded.
+ EXTRACTOR: DONE inference step recorded before after_response performs
+ actions; under crash/entry redelivery, RUNNING guard can skip
+ unfinished continuation unless separate durable successor or resume
+ protocol added. Likewise recall record/depth/start new run are distinct
+ checkpoints. S1 onDone failure path does not check SUPERSEDED before
+ turn_failed; late error should not rewrite terminal state. S3 asserts
+ ignore late results with policy but not complete handler revision.
+
+  memory.save(text,reason,date,{turn,speaker,...meta}) through effect()
+ Authoritative on successful provider return; failure/unknown not
+ blindly repeated. Superseded, aborted or objected turn does not undo
+ already saved text. Alternative: store Intention(call,args,condition=
+ "turn accepted"), perform later if accepted; no provisional provider
+ write. This shifts moment of authority, not atomic rollback; S1 lacks
+ actual acceptance definition, S2 introduces. S5 restores original
+ simpler in-domain staging as preferred when owned by Buddy.
+
+  voice.speak(turn,text):
+    commit Utterance STARTING(text,turn)
+    s=audio.say_loud(text) immediately starts operation
+    s.onFinish(endpoint(SpeechFinished,{utt}))
+    commit speechRef, PLAYING
+    record experience(assistant/speech, intended text, utt, turn)
+  abort_current:
+    current PLAYING -> resolve handle -> abort if valid
+    commit abortRequested; await actual finish reason success|abort
+  onSpeechFinished:
+    if already FINISHED: return
+    commit FINISHED(reason) + mind.speechFinished(u)
+    record distinct immutable assistant/speech-finished experience
+ Intended/attempted text experience is not evidence that all text played.
+ "Abort" does not erase prior sound, "success" not proof heard.
+ Lost handle on restart -> FINISHED("unknown (restart)") synthetic
+ reason, not provider fact. Cannot abort old provider operation by lost
+ handle. Source calls experience append after finish transaction; may
+ be lost despite local finish committed; distinguish operational state
+ from retrospective history.
+
+  mind.onUtterance:
+    if claims.offer: game handles (Task C)
+    if voice currently playing for different speaker: abort, mark old
+       turn interrupted
+    start_turn(new utterance trigger, speaker, text/topic)
+ Barge-in delayed until whole recognized chunk; own voice heuristic,
+ not reliable detection. In Stage 1 marked interrupted not necessarily
+ superseded, S3 changes policy. Application one-lane handlers, provider
+ generation/audio recognition may run concurrently.
+
+12.03. B core: movea, alarm, representative full interaction
+(S1 5.09-5.13; SC-04)
+------------------------------------------------------------
+  Movea{id,turn,offered,chosen,validation,attempt,outcome,status}
+  actions offered by buddy.reminders -> contribution list to prompt
+  mind.movea_perform:
+    record SELECTED(choice,offered)
+    actions.lookup; if missing -> REJECTED
+    off.validate(args,current state) -> normalized or invalid
+    commit VALIDATED; off.perform(normalized) -> actual outcome
+    commit COMPLETE if ok else FAILED
+    speak generated confirmation if successful, else template based
+       on outcome (not LLM's unfulfilled promise)
+  reminder.validate_set:
+    current local time -> next_occurrence(HH:MM,today or tomorrow)
+    check duplicate armed same due/text; normalize
+  reminder.perform_set:
+    commit Reminder ARMING -> arm
+  arm: Time.set_alarm(endpoint(AlarmFired,{rem}),ISO due)
+       returns canceller handle; commit ARMED + cancelRef; or FAILED
+  AlarmFired: if ARMED -> commit FIRED; mind.start_turn(reminder text)
+  cancel: if ARMED -> resolve canceller; call; commit CANCELLED
+  activate: ARMED + invalid handle -> re-arm future, past MISSED +
+      start turn explicitly labelled missed
+ SC-04 completed movea = action performed and outcome observed/recorded;
+ actual reminder firing separate future obligation of reminder owner.
+ Selection/validation not performance. Validate current domain state
+ before acting. LLM doesn't decide if operation succeeded. A-06 crash
+ before/after provider call remains; no operation-specific alarm receipt.
+ EXTRACTOR: S1 success may be only registration result, not reminder
+ delivery; generated confirmation can still overstate normalized action.
+ Movea COMPLETE and speech confirmation have separate outcomes; S1
+ branch returns movea_perform rather than finish_turn, so final turn
+ acceptance/completion needs explicit owner code. Stage 2 acceptance
+ amends final speech path but does not show all movea paths.
+
+ Illustrative trace S1 5.12 (not executed):
+ s7 Mia voice0 asks which bakery; e5001 recorded, recent contains it,
+ experience search e4410 older croissant/Kolac, memory empty.
+ I1 -> <recall>Kolac</recall>; explicit retrieval returns matching
+ memory string and e4410; new I2 fresh contributions + result.
+ I2 -> deliberate memory reason stable preference/metadata, say answer;
+ save success authoritative, s1 speech playing, T1 ANSWERED.
+ Voice1 unknown interrupts with reminder request; abort s1, T1
+ interrupted, T2 inference. Old memory stays. s1 finish abort belongs
+ T1. I3 chooses reminders.set(18:00,"Call Mom"); M1 SELECTED ->
+ VALIDATED -> R1 ARMED -> COMPLETE -> confirmation s2, finish success.
+ 18:00 alarm -> T3 new inference -> speech reminder. Alternative cancel
+ before due or queued callback handling: CANCELLED suppresses handler,
+ FIRED first means cancel reports already fired.
+ Voice1 label not permanent human identity; at due speak to whoever
+ present. Stage 1 estimates small contributors 10-20 lines, heavier
+ burden is endpoint, correlation, dedup, native handle recovery,
+ uncertain effect bookkeeping, owner-defined continuation.
+ S1 calls alarm registration durable-by-design executor "at" directive
+ alternative existing but not used because task fixed Time provider.
+ S4 actually moves alarms to platform timers; existing overlap not
+ evidence timer implementation already equivalent.
+
+12.04. Stage 2 independent prompt/memory participants (S2 5.01-5.13)
+--------------------------------------------------------------------
+Clock (N11): declarable but ineffective against unchanged S1 profile
+ and known-section assembler; would duplicate buddy.time if both
+ included. Application config replaces it with assistant.context.clock,
+ exclusive topic context.time, generic rendering unknown contributors,
+ applies_to_default warning with explicit override. Fresh time for
+ conversation, not Minesweeper or doc direct code. Owner controls
+ profile, no dependency on registration order. Source about15 lines.
+
+Confidential Context (N12): cannot act in S1 between assembly and
+ infer; contribution cannot see others, response interpreter too late,
+ Host gate no provenance/validator. S2 run.prepare -> immutable
+ PreparedPrompt segments with ids/text/source/status/digest; run.submit
+ controls exclusive external provider grant. Validator configured
+ required for external conversation, local profile not covered.
+  validate(pp, provider):
+    if not external -> Approve
+    for segment: match restricted provenance or configured fragment
+       if input itself restricted -> Reject
+       if source/fragment restricted -> Redact whole segment
+       if no usable identity and risky kind -> Redact (strict config)
+    else Approve
+ Redaction replaces whole segment "(withheld)", not editing source or
+ memory. Combined deny-overrides/redact-union; policy contributes no
+ text, holds no submission authority. Missing/failed/timed-out required
+ validator rejects, mind may explicitly choose local fallback new run.
+ Memory strings only fragment checks or redact all unattributed memory,
+ not reliable sensitive-source match. Text digest not identity. Experience
+ ids support source restrictions. Source no omniscient detector, policy
+ known map only. EXTRACTOR: source policy inspects individual segments,
+ not arbitrary cross-segment concatenation or derived sensitive context;
+ safe within explicitly stated detection contract, not universal secrecy.
+ On fallback preserve original explicit recall inputs if needed; code
+ uses turn.inputs (not all run extras). Cooperative grant scope to be
+ evaluated later against baseline.
+
+Curator: prior experience.subscribe observes speech and finish records,
+ not accepted activity, private Turn ANSWERED too early. Owner publishes
+ buddy.activities with domain-defined semantics:
+ investigation = human-utterance turn with >=1 explicit recall/think
+ CONCLUDED = final answer produced + speech finished (or no speech)
+ ACCEPTED = concluded, speech success, not superseded/interrupted,
+            no movea FAILED; else NOT_ACCEPTED(reason).
+  mind.speechFinished(u):
+    if u.id != turn.answerUtt: return
+    append ActivityConcluded(turnId,kind,request,speaker,
+       intended conclusion,delivery,acceptance,reason,stepKinds,
+       savedMemories count,date) in final state commit
+  curator.onActivities:
+    read events; tx for unseen accepted meaningful investigations
+       with no existing model save -> Curated(PENDING), add todo
+       others SKIPPED; ack feed cursor
+    after commit for each todo: memory.save(request -> conclusion,
+       reason,date,{turn,curator,speaker}); SAVED on success,
+       UNKNOWN on provider error; commit result
+  activation PENDING -> UNKNOWN, no retry; no text-equality receipt.
+ Private feed grant scoped to authorized Pack; optional observer.
+ Curator need not know infer/voice internals. Independent failure never
+ invalidates accepted activity. Intended conclusion not verified fact;
+ reason labels source. Later correction cannot retract CP memory.
+ EXTRACTOR: Curator ACK/PENDING before external call protects against
+ duplicates by declining retry, but crash before first call or before
+ later todo items leaves UNKNOWN even if not attempted. It is
+ at-most-once/conservative omission, not guaranteed save. Claim
+ "if unit fails cursor stays" (S3 4.04) applies before that checkpoint
+ only; after it, cursor advanced. Need distinguish admitted attempt
+ from dispatched effect. Source counts savedMemories; if count includes
+ UNKNOWN attempts, Curator suppression conservative but semantic
+ definition unclear.
+ Owner shown speechFinished only emits if matching answerUtt. No
+ complete code for no-speech, cancelled/failed/superseded before
+ speaking, rejected candidate (REJECTED not FAILED), and final movea
+ conclusion. S2 acceptance prose claims those publish NOT_ACCEPTED;
+ example does not fully establish. A late speech success can accept
+ outcome only according to owner cutoff; C later ActivityAmended
+ changes "cannot revoke" to append correction, not retroactive write.
+ Source no-speech condition vs required speech reason success ambiguous
+ (needs an explicit non-speech delivery state).
+
+Prompt Evidence: S1 cannot observe actual driver submission. S2 changes
+ owner run/Host gate to publish separate facts:
+ PreparedPrompt(run,d1,segments) by run
+ PolicyDecision(run,validator,approve/redact/reject) by run
+ Submitted(gateReq,run,d2,at) by llm.gate, exact prompt passed to driver
+ Completed(gateReq,outcome) by llm.gate, driver returned
+ diag.promptEvidence observes application runs.evidence and scoped
+ Host llm.gate.submissions; own cursor; optional content grant read
+ prepared prompt by reference while retained, never submitted bytes.
+ classify PREPARED ONLY / PREPARED REJECTED / SUBMITTED(no result) /
+ SUBMITTED+COMPLETED. d1 != d2 plus segment ids describes redaction,
+ not reconstruct actual submitted bytes in absence retained derivative.
+ Actual submission != model-server receipt/processing/response use.
+ Evidence gate placement necessary to observe actual call, but digest
+ computed before call not proof call happened unless explicitly linked
+ to admission evidence. Stage 2 source states append Submitted at
+ driver_call, no exact crash-boundary code; do not infer atomic
+ external delivery. Observer failure irrelevant to prompt acceptance.
+ EXTRACTOR: diag keyed only by run in S2 r.apply(ev) sketch, multiple
+ prepared versions within same run (S3 d1,d1') and two independent
+ feeds can arrive in different order. Needs evidence identity and
+ commutative assembly, not merely PREPARED->DECIDED->SUBMITTED state
+ machine. Missing feed/GAP means absent evidence not proof no call.
+ Scoped metadata/content grant and digest retention costs distinct
+ from general Tracing; later comparison evaluate actual need.
+
+Semantically required order: contribute independently -> assemble
+ in profile order -> validate complete basis -> actual submission via
+ gate -> infer/interpret/continue -> conclude accepted domain activity
+ -> curate. Evidence observes each appropriate fact, off critical path.
+ Sample T20 bakery and clinic conversation: experience e3001 known
+ restricted source, one memory string contains configured fragment;
+ remove those two segments, d1 prepared/d2 submitted; new recall run
+ fresh validation; successful speech accepted -> curate request and
+ conclusion, evidence links records. Alternative required policy
+ absent -> reject and local fallback; queued job withdrawn -> prepared
+ only, no Curator if NOT_ACCEPTED. Source estimates policy ~40 lines,
+ Curator ~40, diagnostics ~30; owner code and infrastructure additional.
+ No four roles reduced to universal observer or universal hook.
+
+12.05. Stage 2 streaming: explicit provider addition, incremental parser,
+speech player and public authority (S2 6.01-6.12; N13)
+------------------------------------------------------------------------
+Fixed llm.infer delivers whole response; cannot speak incrementally.
+ Splitting whole response after generation into sentences does not
+ improve time to first sound. Whole-response classification possible
+ but not required streaming behavior. Fixed Audio say.loud starts one
+ operation, no append/gapless guarantee.
+ Add llm.inferStream(prompt,opts)->StreamingJob (new versioned CP
+ capability; old infer unchanged), Host gate relay, run-owned stream
+ with reader grants/cursors/wakes; separate classifier binding
+ llm.small own admission slot (A-15). Provider driver knows no tags.
+ Application coordinator buddy.publicOutput exclusively holds audio
+ say_loud + ui.captions; speech.stream reader/extractor/player has
+ append/speak/releasable operations, no audio grant; moderation
+ verdictSource gets candidate and verdict operations + small model
+ grant. Buddy owns response lifecycle/private raw. S2 claims public
+ sinks reachable only via coordinator for participating Packs; not
+ adversarial access resistance (baseline). Audio contract unchanged.
+ Streaming v2 incompatible convention change: v1 ignores <say> if
+ recall/think requested; v2 can already speak before later recall/think
+ generated. Main completion stores raw/intended privately, MUST NOT
+ speak it again. Nonstream path still through same public authority.
+ Barge-in -> abortResponse rid INTERRUPTED, not CENSORED.
+ EXTRACTOR: v1 movea confirmation is delayed until actual outcome;
+ v2 parser can also speak <say> promise before later <choose> or
+ before validation/execution. No protocol shown preventing false action
+ confirmation. Need distinct speech convention/policy or narrower
+ semantic guarantee, not assume retained SC-04 behavior. Same risk
+ for memory-save success claim. Separate classification cannot establish
+ truth of performed action.
+
+Parser (one <say> block, S2 6.04):
+  state OUTSIDE|INSIDE|DONE; carry initially ""
+  feed(c):
+    s=carry+c; clear carry
+    OUTSIDE: seek full "<say>"; if absent hold longest suffix which
+       is proper prefix of OPEN, ignore other private text
+    INSIDE: seek full "</say>"; emit text before it; DONE
+       if absent emit all but longest possible closing prefix; hold it
+    DONE: ignore rest of raw response
+  end: if INSIDE and carry prefix of CLOSE, discard incomplete delimiter;
+       open section ends at EOF (S3 truncated marker)
+  onStreamWake: read raw stream by cursor, update extractor, append
+     emitted candidate text to publicOutput, close on stream end,
+     commit cursor and candidate together
+ Split opening/closing delimiters correctly illustrated; a literal "<"
+ in speech held pending next chunk, emitted if not delimiter.
+ At EOF incomplete closing prefix intentionally dropped; no speech for
+ incomplete opening; not "no character ever dropped" except under
+ defined parser semantics. Candidate exact say material per parser, not
+ exact raw text; main final parser may interpret malformed/open block
+ differently from incremental parser. Need canonical private intended
+ basis rather than p.get("say") vs candidate disagreement. No nested/
+ multiple say support required, explicitly at most one. State changes
+ before tx in sketch need staging with cursor; replay safety only if
+ extractor state/candidate/cursor share commit.
+
+Player:
+  onReleaseWake(rid): read releasable/status/closed/spokenEnd/playing
+    if not OPEN or playing return
+    next complete sentence inside released interval (>=12 chars),
+      or final approved tail at close; ask publicOutput.speak(start,end)
+  onFinish -> queue next release wake, next say.loud after segment.
+ Player chooses timing/pieces; coordinator chooses permission. Segment
+ boundaries add callback/queue gaps, no gapless claim.
+ EXTRACTOR: next_segment_end uses m from last_sentence_end(text)
+ then condition m-start>=12 and returns start+m. If m relative as
+ implied by slice, length check wrong once start>0; if absolute,
+ addition wrong. Also text_from must be restricted to releasedEnd,
+ not only eventual refusal, to choose valid segment. This is illustrative
+ implementation ambiguity, not facility change.
+
+Classifier:
+ config every_chars40 or sentence boundary, max_outstanding1,
+ window_chars4000, final check mandatory for unchecked tail.
+  onCandidate: if no outstanding and not censored and due:
+    basis = candidate[max(0,end-4000):end]
+    small.infer(CLASSIFY+basis,max_tokens3)
+    onDone endpoint(response,checkId,end,digest=sha(candidate[:end]))
+    record outstanding check
+  onVerdict: parse exact SFW/NSFW else ERROR (including provider error);
+    coordinator.verdict(rid,k,end,digest,v); clear outstanding;
+    checkedEnd=end if nonERROR; call onCandidate again
+ Text basis only extracted public candidate, private reasoning outside
+ say not classified. ERROR no approval. Max one check in flight,
+ coalesce longer unchecked prefix; separate classifier resource
+ necessary for running while main generates. No measured latency.
+ EXTRACTOR: exact important discrepancy: for >4000 chars classified
+ WINDOW, code sends digest of ENTIRE prefix and gate promotes
+ approvedEnd=end as if that prefix were judged. No evidence that newly
+ covered text between prior checked end and window start was evaluated
+ if gap >4000; context/coverage semantics differ even with overlap.
+ 8KB candidate bound S3 does not rule out >4000 chars. Record actual
+ judged range/digest and coverage rule, or restrict response bound;
+ current code does not establish full-prefix approval for long answers.
+ Even full-prefix approval cannot guarantee future context interpretation.
+ ERROR retry can loop immediately with same basis and starved resource;
+ no retry budget/backoff shown. onVerdict does not match checkId to
+ outstanding before clearing/checkEnd; duplicate/out-of-order callbacks
+ can cause parallel checks or regress checkedEnd, despite gate's max
+ monotonic. Rejected basis still counted by classifier as checked;
+ distinguish verdict receipt from accepted verdict. S3 says more
+ classifier slots can yield out-of-order results, but configured
+ per-response max_outstanding1 remains unless retry/other change.
+
+PublicOutput record:
+ Response{rid,inference=(turn,step,run),mode,candidate,closed,
+ approvedEnd,releasedEnd,spokenEnd,status,checks,censorship,segments}
+ Segment{start,end,uttId,speechRef,captioned,reason}
+ statuses OPEN,CENSORED,WITHHELD,INTERRUPTED,DONE.
+  appendCandidate: append private; standard OPEN releaseEnd=len;
+       family wait; wake classifier/player
+  verdict: verify sha(candidate[:end]) == digest; record check
+       if not OPEN return; NSFW -> censor; SFW -> max approvedEnd;
+       family releasedEnd=approvedEnd; wake player
+  speak: OPEN; start=spokenEnd; end<=releasedEnd; no active segment
+       commit segment/advance spokenEnd BEFORE sink calls
+       audio.say_loud(text) -> finish endpoint; captions.show(text)
+       commit speechRef/captioned
+  censor (inside tx): status=CENSORED; record check/end/at;
+       abort unresolved active speech handle; safe captions notice
+       keep private candidate; no further release
+  onSpeechFinished: correlated rid/utt; once set reason; maybe_done;
+       wake player
+  closeCandidate: closed; missing required source -> WITHHELD;
+       timer +5s; wake final moderation/player
+  closeDeadline: if family OPEN and approvedEnd<len -> WITHHELD, notice
+ Actual cutoff serialized coordinator decision/commit for later
+ operations; provider abort applies when reached, already audio cannot
+ reverse; captions queued before cutoff may appear after (A-14 no
+ retract). No main inference cancellation on censorship. Candidate
+ appends continue privately, never reopen. Response identity separate
+ from other response and shared voice resource. Family source missing/
+ error/basis mismatch never advances release. Standard explicit no
+ approval requirement, source optional; reactive cancellation only.
+ EXTRACTOR: required sources multiple? S2 single max approvedEnd and
+ no per-source identity on verdict API; N10 participant presence alone
+ doesn't demonstrate combined coverage. S4 similarly, sec.5.4.
+ S2 speak_whole and abortResponse and maybe_done referenced but
+ not fully implemented; enforcement prose covers both streaming and
+ nonstream, demonstration mainly streaming. Need terminal DONE criteria
+ include final check and queued/inflight operations: optimistic DONE
+ before later NSFW may ignore verdict despite still active UI/audio;
+ family timeout WITHHELD does not explicitly abort already approved
+ playing segment (policy might allow it, clarify). Exact check end
+ range validation absent (sha(slice[:end]) can match oversized end).
+ Pre-call segment record is intent/dispatch-pending, not proof sink
+ accepted. Crash after say before recording handle leaves old live
+ speech, unknown actual amount; no ability to reliably abort by rid
+ alone CP. Captioned bool after show is submission/report, not
+ evidence display if sink asynchronous. S2 DeliveryOutcome labels
+ displayed via captioned and played for successful finish; latter
+ operation completion as CP, no human perception. SpokenEnd is
+ submitted range (advanced before call), not audible position;
+ suppressed tail doesn't include submitted but unplayed part.
+ Abort could occur before any audio, so "partly played unknown"
+ must mean possibly any prefix including zero, not positive proof.
+
+Trace S2 6.09 family R30:
+ split "Sure! <sa" + "y>Here is a bedtime story. Once upon a" ->
+ candidate36; check K1 [0,36); append to60; K1 SFW -> release36,
+ speak [0,24), captions; K2 [0,60) SFW -> release60; candidate110
+ triggers K3. S1 finish success, second segment [24,60) starts while
+ main still generates. Candidate160; K3 NSFW -> censor, abort S2,
+ notice, no further release; finish abort unknown extent. Main keeps
+ emitting to candidate214 then closes; Buddy private raw/intended,
+ status CENSORED/check K3; played (provider success) [0,24), possibly
+ partial [24,60), submitted captions [0,60), never-submitted tail
+ [60,214). Later SFW cannot reopen. R31 independent.
+ Entirely SFW sequence S2 6.10: approval48 then95, both spoken;
+ close at120, unchecked tail waits for mandatory final K3 SFW,
+ speak95..120, finish DONE. Latency first sentence+classifier,
+ then every release awaits coverage; if classifier slower pauses.
+ Trace durations illustrative; 0.3s check typical example, K3
+ delayed relative to that, no bounded timing asserted.
+ Standard exposure fill time (40 chars/sentence)+queueing+classification
+ ~0.5-1.5s example, no bound with starvation, already submitted/
+ played irreversible; no perfect classification or permanent raw
+ retention requirement. Source estimates extractor ~40 lines/player
+ ~25/classifier ~45, additional coordinator/driver/platform/owner
+ required. These are claimed code sizes, not measured implementation.
+ Extension optional absent -> whole response path after generation;
+ moderation required only configured family. Main/classifier resources
+ need real simultaneous capability, not just names of slots.
+
+12.06. Stage 3 stress: assistant races and recovery (S3 4.01-4.06)
+-----------------------------------------------------------------
+03.01 Input completion race: H recognized other speaker, SF old
+ utterance finish, A alarm due, R prior recall result. Concurrent
+ providers, lane serializes admitted entries, not wall-clock or ASR
+ source-local timestamps. Correlation rid/utt and turn/step.
+ S3 supersede T when other speaker interrupts playing response,
+ also any open turn same speaker speaks again; withdraw pending jobs,
+ current input starts new T. Global one public voice across responses
+ (earlier S2 only per-response guard), waitlist wakes on SF.
+ Orders:
+  SF(success)->H->R->A: no playing segment when H handled, different
+    speaker, T1 still OPEN, recall continues; T2 and reminder T3
+    separately; serialize speech (priority not from arrival timestamps).
+  H->R->A->SF(abort): mark T1 SUPERSEDED/abort response, T2/T3 progress;
+    R stored late not actions, SF belongs T1, NOT_ACCEPTED.
+  H->SF(success): record says playing but provider completed earlier;
+    abort ineffective; both speech success and supersession true.
+ Owner decides turn acceptance, provider decides finish. No early barge-in
+ from CP ASR. S3 supersede withdraw is not cancellation of running
+ inference (only queued or ignore late according gate). Old speech
+ from lost runtime could still play while new begins; one-voice promise
+ only for known active segments unless provider coordination/lease
+ prevents overlap across outage. Lane admission order is observed
+ enqueue commit order, not necessarily native callback invocation order
+ across concurrent endpoints. No global causal ordering inferred.
+
+03.02 Listening record logical relationship separate native session:
+  Listening{ACTIVE|PAUSED,sessions[],gaps[]}
+  lost runtime -> old callback endpoint dead; unobserved chunk lost;
+      activation end session, gap from last observed chunk, new
+      subscription/id, close gap at start; record gap experience.
+  old S7 may play, handle invalid; mark reason unknown, cannot abort.
+  speaker0 new session unknown; require separate association.
+  Host-owned audio provider restart N19 incarnation -> close/re-subscribe;
+      remote silent restart indistinguishable from quiet room until
+      call fails. A-20 necessary for prompt detection.
+  durable queued old-session chunk can be recorded as its old
+      experience but no new turn after gap; S1 stale-session discard
+      changed to this rule.
+ EXTRACTOR: gap wording "anything said during gap was not heard" is
+ best-effort description of no observed chunk, not proof provider
+ recorded none or no human heard; interval between source lastChunkEnd
+ and local startedAt requires comparable time basis or explicit unknown.
+
+03.03 Retrieval: B synchronous search blocks lane -> newer input
+ cannot be admitted until contribution ends (provider may still queue
+ callbacks). Asynchronous alternative S3 adds RetrievalObservation
+ {id,query,querySha,kind,observedAt,status,items,requestedBy(runId)}.
+  onSearchDone: retain observation; attach only PREPARING/current run.
+  next contributor may re-choose fresh observation for same query hash
+  max age10s, label observed age and provenance observation id.
+ Old requested-for != current used-by. Recent record vs indexing lag,
+ empty/error and memory-text sha/count retained. Cache policy must
+ consider search/provider parameters and scope, not query hash alone
+ if they differ; do not treat as universal safe reuse.
+ N12 revised exact approval basis:
+  PolicyDecision{run,validator,basis:pp.digest,decision}
+  submit(pp): decisions_for(pp.digest); if incomplete wait;
+       body=redact(pp,union decisions); gate_infer(body,
+              evidence={prepared pp.digest, decisions ids, submitted sha})
+  pp1 d1 approved late after pp2 d1' prepared -> cannot approve pp2;
+  evidence links pp2 derivative only. Immutable prepared object,
+  contribution to new one not mutate old. EXTRACTOR: digest alone not
+  whole approval context if provider/model class, policy version,
+  run scope or required validators change. Source says decisions for
+  digest and includes run/validator in record, but lookup/complete
+  sketch omits scope; intended guarantee requires exact content AND
+  applicable contract/configuration. Redaction union assumes removal
+  safe composition under validator contract, not arbitrary transforms.
+
+03.04 Memory cancellation:
+ admission = attempt-before-call commit, not LLM selection.
+ C1 cancelled before admission -> no save, deferred intention cancelled.
+ C2 successful save then rejection -> memory EXISTS, T NOT_ACCEPTED.
+ C3 save may have happened but reply lost -> PENDING/UNKNOWN, no retry,
+ equal search text no operation identity. New correction memory
+ allowed (not update/delete) e.g. correct Mia/Tom preference, both
+ texts later visible. Accepted work, creation and completion notice
+ distinct: "I'll try to remember" when unknown, don't say saved.
+ Curator after accepted event; cannot change prior acceptance; PENDING
+ no retry. As sec.12.04, after cursor commit cannot claim all failures
+ leave cursor unchanged. Memory save PENDING admission and provider
+ actual dispatch two different crash boundaries.
+
+03.05 Alarm race and reconstruction: source D4 discovers calling
+ canceller then committing CANCELLED loses user's intent on crash
+ and old ARMED re-arms. Change commit CANCEL_REQUESTED first, then
+ call canceller if valid, then CANCELLED. Restore requested -> CANCELLED
+ never re-arm. Future ARMED -> increment armEpoch and new registration,
+ same logical reminder. Past ARMED -> DUE_UNCERTAIN plus FIFO Reconcile
+ behind durable existing AlarmFired entry (A-19).
+  AlarmFired check: if epoch != armEpoch AND status != DUE_UNCERTAIN
+       ignore; if not ARMED/DUE_UNCERTAIN ignore; else FIRED then turn.
+  Reconcile: if still DUE_UNCERTAIN -> MISSED + late-labelled turn.
+ Old callback queued before crash runs ahead of Reconcile; if absent
+ label missed, not on-time. Original provider alarm cannot be cancelled
+ when canceller lost; endpoint gone prevents unwanted new work.
+ Cancel after FIRED may supersede reminder turn if public output not
+ released, otherwise report already said (cannot undo). Already begun
+ with unknown speech -> may have been said. Distinguish cancellation/
+ timer admission/delivery. EXTRACTOR: epoch exception for DUE_UNCERTAIN
+ accepts any queued old epoch while uncertain, not necessarily correct
+ latest registration; FIFO evidence alone doesn't establish valid arm.
+ ARMING and gap FIRED commit before mind.start_turn not fully covered;
+ crash at that boundary can lose reminder turn unless successor
+ durable in same commit or explicitly reconstructed. Reconcile itself
+ similar MISSED->start gap. Already said based only on released public
+ content stronger than provider report; distinguish submitted/played.
+ S3 supports selected race trace, not universal exactly-once reminder.
+
+03.06 Streaming stress directly checked, prior sec.4.3 expanded:
+ C1 split delimiters, close partial closing dropped; open say EOF
+       truncated (new flag) can speak approved incomplete sentence.
+ C2 max SFW prefix monotone; short SFW cannot extend longer; older
+       NSFW after later SFW still censors while OPEN; digest mismatch
+       refuse. Out-of-order moderator's own state gaps sec.12.05.
+ C3 SF(g1)->V->RW -> no g2 submit; SF->RW->V -> g2 submit then
+       abort; cutoff commit and provider-specific delivery. Caption
+       may appear after commit if previously queued. No third handler
+       interleaving under lane; crash inside effect sequence still
+       possible. B censor invokes abort/notice inside tx; if commit
+       fails effects cannot undo. S5 corrects C outbox, not B code.
+ C4 raw stream alleged bound max_tokens400*8B=3.2KB (not specified
+       provider byte guarantee); no backpressure CP. Candidate8KB
+       overflow -> no more release beyond approved, WITHHELD at close;
+       check max1/coalesced wake; missing/slow classifier family no
+       unapproved text, content-free stall notice3s; close+5s
+       WITHHELD. Full raw at final private completion IF retained.
+       EXTRACTOR: overflow policy doesn't state how intended text
+       reconstructed if candidate truncated; final raw parser may
+       supply exact private basis, but gate candidate no longer exact.
+       Need explicit raw byte limit/overflow/GAP and retained-reference
+       strategy, not multiply tokens by assumed bytes. Main may keep
+       generating when consumer crashed, non-durable stream chunks lost.
+ C5 close while final check outstanding -> wait; SFW in time release
+       tail, NSFW censor, deadline first WITHHELD then record late
+       verdict with no reopening. Generation complete not approval.
+ C6 rid-specific sticky censorship, next independent response OPEN,
+       still wait shared voice if old aborting. Late chunk private only.
+ C7 restart: recover committed CENSORED and basis/checks/approved and
+       attempted ranges/candidate to last append; final raw only if
+       saved after generation; unknown abort receipt or unfinished
+       speech, uncommitted chunks lost. Nonterminal response becomes
+       INTERRUPTED, pending segment unknown, no replay of raw.
+       EXTRACTOR: no ability to enforce old provider audio actually
+       stopped if handle invalid, nor recall queued UI update. Sticky
+       local no-new-release is weaker than provider cessation.
+ Source says supported cases C1/C2/C5/C6, cutoff order C3; changes bounds,
+ stall, truncated, global voice and recovery. No proof exact audible
+ prefix, no flow control, no undo; classifier own slot and caption
+ retraction conditional. S2/S3 estimated latency/exposure not measured.
+
+12.07. C preferred: provider contracts, library, gate and corrections
+(S4 7.01-7.06; S5 2.01-2.04,2.07; matrix 15)
+---------------------------------------------------------------------
+Explicit changes (not existing tested provider capabilities):
+ audio.asr v2 logical sessionKey -> resumable SessionRef, seq stream
+    SpeechStarted|Chunk|SessionEnded, replay60s; who still session-local.
+ audio.speech v2 channel(owner) survives caller restart10min;
+    keyed say/append/abort(utt|channel); queued gapless, Finished
+    {utt,reason,playedChars}. Provider-reported played prefix not heard.
+ memory v2 keyed save->MemoryRef/query; search ids/text/score, get,
+    retract(id,reason,key) excluded default search but history retained.
+ experience v2 keyed record->id, search hits/indexedThrough watermark,
+    recent and seq feed. New evidence of lag, not universal completeness.
+ time v2 now/format only; alarm responsibility platform F2 timers.
+ llm v2 infer(model,prompt,opts,key,class,restartable)->JobRef/stream,
+    cancel -> Cancelled(partialSeq)|AlreadyDone, incarnation/model identity.
+ Changes mostly provider responsibilities, persistence windows cost;
+ provider restart/expired windows still limits, no magical handle repair.
+ S5 2.01: Invocation identity/ack/accepted/result/attempt/handoff already
+ documented #11. C extends effect classes, outbox, expectation-gated
+ reply, not all F3/F4 novelty. Distinguish stable relationship logical
+ reference vs native handle, actual replay scope from retention contract.
+ S5 2.02: if Buddy owns memory, local staged MemoryValues sufficient
+ for veto, no keyed external mutation/retract needed. memory v2 only
+ where separate authority. C originally overlooked simpler SC-03.
+ S5 2.04: pure late result may drop; effectful late replies mandatory
+ reconciliation handler (not merely record/drop). Applies to saves,
+ speech, alarm-associated effects and gate deliveries; retained
+ obligations may outlive originating turn.
+
+C conversation:
+ @unit onUtterance supersede affected turns epoch++, close expectations,
+   create Turn; gather fresh run(profile,inputs).
+ gather starts each contributor inline persona/clock or request search
+   with Expect(run,turn.epoch). onContribution attaches and when all
+   answered or deadline expired submit (unavailable, not empty).
+ pp=run.prepare; release.open(purpose=(prompt,runId),content=pp,
+      sinks model provider ref,policy external-prompt); close.
+ Required confidentiality verdicts -> deliver model request (key runId,
+   INTERACTIVE); gate release event records job; inference reply
+   Expect(run,turn.epoch) parse and after_response, recall/think new
+   run and MAX_DEPTH4 retained. Profile machinery now library not
+   universal execution. Existing ordinary code still necessary.
+ Stale searches may be reusable observations with explicit re-choice;
+ C default drops pure late replies, so optional preservation requires
+ alternate path/owner library configuration (not automatic).
+ S4 inline clock uses ctx.clock() recorded basis + format; calls
+ twice in example, may differ if not unit-consistent sample.
+ S4 onContribution uses all responses or deadline and onInferenceDone
+ references run from expectation (abbreviated); no complete all-inline/
+ deadline wake path shown. Submission decision and invocation result
+ correlated by run key, need actual admission and result owner proof.
+ Retained v1 after_response + v2 say semantics; caveat streaming early
+ confirmation and no duplicate speak explicit S2 remain unresolved.
+ No C fresh full ASR reattach/consumption/experience trace in 7.01-7.05;
+ provider contract and sketches, not executed recovery across windows.
+
+ C speech-start: onSpeechStarted before chunk, other speaker -> abort
+ current scope utt, provider reports playedChars41 example. S4 7.05
+ says turn superseded epoch and old recall late. Actual shown handler
+ only aborts utt, not whole response sticky/public gate nor supersede
+ until later input. EXTRACTOR: in interval subsequent chunks might
+ release/restart speech unless abort semantics include gate terminal
+ refusal or appropriate epoch transition. Scope utt vs response vs
+ shared channel distinguish (do not abort unrelated utterance).
+ C timer: setReminder @unit creates record and ctx.timers.at(at,Due,
+ key=("rem",rid)); cancel @unit returns Cancelled|AlreadyFired and
+ marks CANCELLED; Due unit checks ARMED, sets FIRED, start_turn, late
+ if clock-at>1min label late. Durable firing/local cancel race belongs
+ same domain, no re-arm/epoch/DUE_UNCERTAIN for provider timer.
+ Need timer due state/entry consumption/turn successor same commit,
+ source declares one unit, unlike B separated checkpoints. C snippet
+ omits initial ARMED assignment, assumed new default; clarify contract.
+ Timer AlreadyFired may mean entry enqueued not handled; still owner
+ policy whether suppress yet-unreleased reminder, C abbreviated.
+ Genuine reusable durable timer improvement (S4 14.05 / S5), not
+ proof specific existing executor timer API.
+
+ Four independent roles C (S4 7.04):
+ clock contributes via profile LIB, no block; confidential judges
+ exact release basis, source IDs now available only improved memory
+ provider (or local semantic values); observer PromptEvidence reads
+ release.evidence + scoped llm.gate usage keyed request, not content
+ without grant; Curator consumes ACCEPTED activity then requests
+ keyed save. If later ActivityAmended objection, retract id; append
+ history not rollback. Keyed save receipt, no repeat while journal
+ guarantee holds; if provider unavailable stay PENDING until query/
+ late reply (7.05). "No UNKNOWN" in 7.04 limited by retention and
+ journal survival, S4 6.05 and S5 reconciliation already qualify.
+ EXTRACTOR: C Curator requests save with key=(curator,turnId) but no
+ shown cursor ack, saved id mapping, result/reconcile handler, or
+ amendment race when retract requested before save receipt. Need
+ actual key retention, target id and late-effect handling; not proven
+ duplicate-free forever. Accepted activity observer no veto remains.
+ F7 gate reuses prompt validation, streaming, export content basis,
+ verdict, release facts; S5 moves it to optional reusable Pack
+ (exclusive cooperative grants), not privileged internal mechanism.
+ Contribution does not share release authority; evidence observes
+ release facts, Curator observes accepted domain outcomes and creates
+ new work, distinct purpose. No reason require all creators use gate.
+
+ C streaming (S4 7.06, sec.5.4 already extracted):
+  mind onInferenceStarted -> release.open(speech,turn,run,
+      text/append,sinks speech channel+caption ref,policy); grant
+      raw job stream reader to independent speech.stream
+  extractor unchanged parser; @unit append piece to g, close on EOF
+  moderation receives gate basis(upTo,digest,text), request llm.small
+      key=(mod,g,upTo), class CLASSIFIER, Expect(g.record,g.epoch);
+      reply -> verdict(source,upTo,digest,v)
+  player chooses released segment, g.deliver(speech,start,end)
+  gate.verdict verifies digest; records; if OPEN NSFW -> refuse;
+      SFW max approved; family releasable=approved, standard=len
+  gate.deliver: OPEN, within released, start=delivered[sink];
+      advance offset, sink_call (say/append/show), evidence
+  refuse: sticky REFUSED; abort only utterances_of(g), retract
+      not-yet-displayed captions, safe notice.
+ S4 code calls sinks INSIDE unit contrary P-B/F1/F3; S5 2.03
+ corrects by recording decision + enqueue keyed sink requests, dispatch
+ after commit. This changes critical cutoff: any request already
+ dispatched before refusal may still take effect; even an earlier
+ committed outbox item not yet dispatched must be fenced/cancelled if
+ claiming no new delivery after refusal. Corrected gate needs ordered
+ dispatch/cancel, provider scope/keys and reconciliation to account
+ delayed append/abort and UI delivery. S5 states cutoff commit and
+ in-flight exception, not full implementation of pending-dispatch
+ filtering or provider fence. No claim perfect instantaneous stop.
+ EXTRACTOR: S4 gate prose "never knows speech/privacy" vs core refuse
+ hardcodes speech ABORT/captions RETRACT/NOTICE and deliver adapts
+ say/append; generality depends on policy/sink adapter contract not
+ shown. Player shown only g.deliver("speech"), trace captions implicit;
+ actual independent UI delivery/receipt handler not implemented.
+ Per-sink delivered offset not proof physical delivery, need distinguish
+ requested/admitted/observed as S5 correction. Scope abort of multiple
+ appended utterances requires association actual provider IDs even
+ reply late. Caption v2 supports retract, cannot undo displayed
+ perception. Late NSFW after closed generation but pending release
+ still matters; gate close vs release terminal separate, C onDone
+ expectation must remain open until all required checks resolved.
+ S4 moderation key by upTo alone insufficient if basis/model changes
+ for same offset or ERROR retry; append-only stable basis helps but
+ retry identity/attempt distinction necessary. C classifier code gets
+ full basis (not S2 explicitly last4000); S4 says cadence S2 unchanged,
+ not clear whether window limit removed; do not assume entire prefix
+ evaluated for long response without stated basis. F7 all required
+ sources vs example single max coverage remains sec.5.4 discrepancy.
+ Standard optimistic releasable on arrival prose but core update
+ shown in verdict() only; append path must update even absent source.
+ Policy family no required pool -> WITHHELD close+5s, own classifier
+ pool and usage queue. Source calls classifier INTERACTIVE class in
+ resource paragraph vs CLASSIFIER in pseudocode, class/pool mapping
+ unclear; actual simultaneous model capacity essential (F8).
+ Trace R30: first approved36->say24/caption1; SFW60->append24..60
+ to same utt without gap; NSFW110->abort report playedChars47,
+ caption2 not displayed retracted, notice, raw continues private
+ 214; outcome played0..47, delivered-unplayed47..60, suppressed60..214,
+ receipt per sink. Gaplessness if provider append keeps queue fed,
+ not guaranteed with moderation starvation. Provider playedChars
+ semantics for partially voiced characters/token alignment and append
+ concatenation need provider-defined correspondence (not human proof).
+ DeliveryOutcome on gate close must await or mark pending/unknown
+ final sink receipts and later reconcile. A known final intended text
+ is not necessarily a final delivery outcome at generation close.
+ S4 matrix 03.01-03.06 (within examined matrix rows2451-2512)
+ notes changed speech start/replay, keyed saves, timer,
+ append/playedChars/retract; limits now windows/provider truth/resources.
+ No rerun after C/S5 corrections.
+
+12.08. Evidence status and lineage-local discriminating test leads
+----------------------------------------------------------------
+Directly checked Task B evidence establishes ordinary code ownership,
+ different prompt participation roles, local vs externally authoritative
+ memory, logical vs native listening relationship, distinction between
+ actual release/operation evidence and domain acceptance, requirement
+ for streaming provider change, classifier separate resource and scoped
+ public authority. It does NOT prove tested end-to-end behavior,
+ accurate classification, replay outside window, complete actual
+ submission evidence, exact human perception, or corrected C gate
+ under concurrent dispatch/crash. Source-local discrepancies recorded
+ above are not repaired designs; keep S5 corrections attributable.
+ Additional prospective tests (extractor, not normalized suite):
+ - interrupt after Experience.record before Utterance enqueue, after
+   inference DONE before after_response, after reminder FIRED before
+   successor. Establish recovery/known incompletion, no false retry.
+ - cancel turn before memory admission, after provider save but before
+   receipt, after Curator cursor/PENDING but before each actual call;
+   distinguish definitely unattempted from uncertain and accepted
+   activity unaffected. Repeat amendment before save receipt under C.
+ - change provider/policy configuration on same prepared digest,
+   reorder evidence feeds across multiple versions of one run, interrupt
+   at driver submission, verify no fabricated admission and no stale
+   authorization.
+ - stream say confirmation then later choose/remember/recall, test
+   promised semantic action outcome vs what can already have played.
+ - exact parser boundaries and EOF partial tags; match intendedSpeech
+   raw final and candidate, durable parser/cursor recovery.
+ - classifier input >4000 chars and unchecked gap beyond window;
+   establish exact judged range not just full-prefix digest. Two
+   required sources with different coverage and delayed negative
+   verdict; no approval by missing source.
+ - duplicate ERROR/SFW/NSFW results with same and distinct check IDs;
+   stale checkedEnd and retry budget, final timeout while audio active,
+   close vs terminal release status.
+ - crash after pre-call segment record, after sink acceptance before
+   receipt, after refusal decision before abort dispatch; delayed
+   previously queued append/caption; verify scope and honest receipt,
+   never claim known playback or irreversible retract.
+ - C speech-start before chunk with old response still generating,
+   abort scoped response not unrelated speech; restart outside replay/
+   channel window with provider still playing, mark gap/unknown,
+   do not silently restore speaker identity.
+ - alarm stale arm epoch plus DUE_UNCERTAIN, old queued callback vs
+   newly admitted reminder, cancellation after timer fire before
+   turn admission, separate delivery confirmation.
+ All prospective; no executed tests. Preserve exact current coverage
+ and continue Task C, D, E, F and cross-cutting material separately.
+
+END OF PASS 3 (TASK B SOURCE COVERAGE; LINEAGE STILL PARTIAL)
