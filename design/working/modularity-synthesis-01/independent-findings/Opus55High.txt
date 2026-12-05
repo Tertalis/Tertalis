@@ -3,7 +3,7 @@ INDEPENDENT FINDINGS: Opus55High
 ================================================
 Date: 2026-12-05
 Role: principal combined-design investigation, extraction only.
-Status: NON-AUTHORITATIVE; PASS 3, PARTIAL SOURCE COVERAGE.
+Status: NON-AUTHORITATIVE; PASS 4, PARTIAL SOURCE COVERAGE.
 Step: 02.02 of ../00-investigation-plan.txt.
 Source snapshot: Tertalis/Tertalis 2422c1e4a8a1196eb534baf2259bfd518a078b42.
 Working branch: integration.
@@ -54,14 +54,13 @@ Coverage checkpoint (1-based inclusive source lines):
  O   1-2395, substantive reading complete.
  S5  1-1622, substantive reading complete.
  SC  complete (359 lines); CP complete (557 lines); common 00-assignment read.
- S1  179-2269 substantive; heading inventory of rest.
- S2  105-442, 445-2681, 3824-3950 substantive; headings of rest.
- S3  103-1491 substantive; headings of rest.
- S4  146-1551, 2194-2268, 2343-2387, 2451-2512 substantive;
-     headings of rest.
- Common 02-core-tasks 57-340; 03-extension-tasks 73-390;
- 04-stress-tasks 75-320; 05-free-design 197-252 substantive (Tasks A/B,
- incidental beginning of C; not full C crosscheck).
+ S1  179-2703 substantive; heading inventory of rest.
+ S2  105-442, 445-3124, 3824-3950 substantive; headings of rest.
+ S3  103-1717, 2931-3048 substantive; headings of rest.
+ S4  146-1743, 2194-2268, 2289-2512 substantive; headings of rest.
+ Common 02-core-tasks 57-340; 03-extension-tasks 73-440;
+ 04-stress-tasks 75-338; 05-free-design 197-269 substantive (Tasks A-C,
+ incidental beginning of D/E; not full D/E crosscheck).
  Remaining 02..06 contract sections: heading inventories only. Directly examined cases below are
  distinguished from S5-REPORT leads. No later source ref silently substituted.
 
@@ -835,26 +834,26 @@ matrix review; don't infer actual pass from "demonstrated" labels.
 =======================
 Pass 1 finished complete O+S5 and inspected selected S1-S4 code. Pass 2
 completed principal Task A source sections (sec.11); pass 3 completed
-principal Task B source sections (sec.12). Priority next is Task C,
-then D-F and remaining cross-cutting sections. Continue to expand
+principal Task B source sections (sec.12); pass 4 completed principal
+Task C source sections (sec.13). Priority next is Task D, then E-F
+and remaining cross-cutting sections. Continue to expand
 this file in place, explicitly marking corroboration and contradiction.
 Use heading inventories already recorded in pass handoff; simplest coverage
 rule is complements of sec.00, not repeat all examined passages.
- - S1: 1-178, 2270-4157. Focus C-D-E-F code, explicit failures and
+ - S1: 1-178, 2704-4157. Focus D-E-F code, explicit failures and
    assumptions; introductory mechanisms and final findings.
- - S2: 1-104, 443-444, 2682-3823, 3951-4136. Focus Chess/Statistics,
-   weather and document/Host extension cases; intro and final findings.
- - S3: 1-102, 1492-3197. Focus independent game continuation,
-   world/document/Host and lifecycle, storage/reentrancy/language,
-   cross-task matrix and candidate tests.
- - S4: 1-145, 1552-2193, 2269-2342, 2388-2450,
-   2513-2755. Focus game-owned loop, sim/doc/Host, cross-language,
-   comparisons, explicit limitations and matrix.
- - Common 02..06 assignment files: Task A/B ranges read (sec.00).
+ - S2: 1-104, 443-444, 3125-3823, 3951-4136. Focus weather and
+   document/Host extension cases; intro and final findings.
+ - S3: 1-102, 1718-2930, 3049-3197. Focus world/document/Host and
+   lifecycle, storage/reentrancy/language, cross-task matrix and
+   final changes. Prospective test cases 2931-3048 read in pass 4.
+ - S4: 1-145, 1744-2193, 2269-2288, 2513-2755. Focus sim/doc/Host,
+   cross-language, independent creator/limitations and remaining matrix.
+ - Common 02..06 assignment files: Task A-C ranges read (sec.00).
    Read remaining actual contracts as cases are expanded. Especially 03 extension and 04 stress, 05 free-design
    permissions. Confirm coverage and all critical behavior. S5 not
    substitute; source ranges above are deliberate outstanding work.
- - Task A/B source-local discrepancies now expanded in secs.11-12. Check
+ - Task A-C source-local discrepancies now expanded in secs.11-13. Check
    additional EXTRACTOR questions in secs.2.3,4.3,5.3-5.4 against
    full evidence; mark source-local correction or open, not silent patch.
  - Once Opus55High complete, extract remaining three lineages separately
@@ -2333,4 +2332,612 @@ Directly checked Task B evidence establishes ordinary code ownership,
  All prospective; no executed tests. Preserve exact current coverage
  and continue Task C, D, E, F and cross-cutting material separately.
 
-END OF PASS 3 (TASK B SOURCE COVERAGE; LINEAGE STILL PARTIAL)
+END OF PASS 3 CHECKPOINT (superseded by current coverage ledger)
+
+13. PASS 4: TASK C EVIDENCE EXPANSION
+===================================
+Date: 2026-12-05. Principal Task C source sections S1-S4 fully examined,
+including actual common Task C contracts and S4 comparison. This section
+adds source-local findings to previous preliminary extraction; does not
+rewrite the lineage or make an operative decision. S5 4.03 and 3.03
+are checked against underlying code. CODE/TRACE below remains pseudocode
+and hypothetical sequences, not tested implementation.
+
+13.01. Contract and scope
+--------------------------
+CP 06 (01-existing-packs.txt lines218-293 approximately; complete CP
+already read in pass 1) supplies independent Minesweeper creator:
+ recognition containing /minesweeper; one unfinished saved game per
+ selected scope; private hidden state, visibleBoard and rules material;
+ one response action flag/reveal/unflag(x,y) or standalone <stop>;
+ valid nonterminal move requests next work with message; terminal
+ win/loss/stop requests STATUS INFERENCE with message, not move work.
+ Owns game rules/state/validation/continuation, not assistant scheduling.
+ No direct stop, session selection beyond scope, revision API,
+ transactional save/enqueue guarantee, or defined invalid-response
+ policy. Status strings are EXAMPLES, not canonical outcome enum.
+ Common core sec.04 lines306-337, extension sec.05 lines369-409,
+ stress sec.04 lines292-322, free sec.05.03 lines243-253 checked
+ (actual fetched ranges in sec.00, overlapping previous pass).
+ Core demonstrate two legal moves, question between, stop/resume saved
+ board, hidden mines not unrelated prompt. Extension independent Chess
+ and Stats, two pending work streams, targeted stop; no invented
+ inheritance/shared game algorithm. Stress stale replies, session
+ policy, crash after save before/after enqueue and before next apply,
+ repeat terminal case, stats must reflect evidence. Free stage game
+ owns continuation; retain distinguishability and independent progress.
+ Original A didn't anticipate games, SC-02/SC-04 owner choice of
+ continuation is relevant, not a fully worked game design.
+ Important distinction: CP already gives Minesweeper authority to
+ request its own next work. C changes WHO implements prompt/request/
+ response lifecycle and how game state persists, not who decides
+ whether another move is needed. S5 labels this changed supplied
+ interface, not just reusable facility.
+
+13.02. B/S1: explicit profile routing, assistant-side integration
+(S1 6.01-6.10, lines2270-2703)
+----------------------------------------------------------------
+Minesweeper supplied behavior illustrated with lineage registrations
+(A-12), not an existing API implementation:
+  offers_recognizer minesweeper.command -> recognize/onCommand (N5)
+  offers_material profile=minesweeper.move:
+    minesweeper.visibleBoard, minesweeper.rules (N4)
+  offers_interpreter minesweeper.move -> interpretMove (N4)
+  emits_work NextMove, StatusInference (N1)
+  config gameScope from host A-11
+  onCommand: load(scope); if none or finished new_game; else resume;
+       enqueue NextMove{scope,message}
+  material: load(scope); return render_visible(g), RULES_TEXT
+  interpretMove: parse_one; if stop save(g), enqueue StatusInference;
+       else apply/save; if won/lost StatusInference, else NextMove
+ Invalid output policy left unspecified. No arbitrary hidden state access.
+ Buddy.games (assistant creator) holds integration-specific state:
+  GameSession{scope,status PLAYING|STOP_REQUESTED|STOPPED|FINISHED|
+    STALLED,moveNo,activeRun,lastMessage}
+  profile contributors=[persona.brief,minesweeper.material,moveInput],
+    interpreter=minesweeper.interpretMove, assembler=assembleMove
+  moveInput: last result message; if STOP_REQUESTED add stop instruction
+  onNextMove: locate scope session, commit PLAYING/retain STOP_REQUESTED,
+    moveNo++, lastMessage; start profile run, assemble; submit llm.infer
+    max_tokens40,temp.2; endpoint(MoveInferenceDone,{scope,run,moveNo});
+    commit activeRun
+  onMoveDone: locate session/run, failure->stall; run.interpret(text);
+    if not ctx.work.pending_in_unit("minesweeper.*"): stall
+  onStatus: current_session(), classify message "stopped" else FINISHED;
+    clear activeRun; mind.start_turn(game-status, message, topic)
+  stall: mark STALLED; conversation explanation and /minesweeper resume.
+ Pending_in_unit exposes uncommitted enqueues in owner/interpreting
+ unit, not universal queue inspection. The game signals intention to
+ continue; assistant doesn't generate a substitute move if none.
+ This adapter depends on enqueues visible within its invoking unit,
+ not a later asynchronous enqueue by separate provider. A-12/CP
+ preserve behavior only; registration and transaction hooks are
+ proposed integrations, not available facts about supplied code.
+
+Input claim:
+  buddy.mind -> ordered recognizers, first match invokes onClaim
+    in owner's unit; if claimed, no conversation inference.
+  ordinary utterance already recorded by hearing before routing.
+  special-case skip minesweeper.command while any_playing().
+ Prose says duplicate /minesweeper gets "already running"; actual
+ offer() skips recognizer then returns False if no other claims, which
+ falls through to ordinary conversation. EXTRACTOR: not a demonstrated
+ refusal or dedup across two commands before first NextMove handled
+ (session becomes PLAYING only in onNextMove).
+ Material/interpreter selected per run not response pattern or last
+ active board. A conversation reply containing reveal tag cannot become
+ game move merely by contents. Hidden mines only private game state;
+ other contributors don't read it (DA-15); profile selects visible
+ material; trace hooks not automatically contributors; no move
+ experiences by policy, status can be conversation experience.
+ Guarantee conditional on game creator implementing render_visible
+ correctly and cooperating access paths, not adversarial security.
+
+Owner scheduling (S1 6.05):
+  queues interactive FIFO, game FIFO
+  route Heard/Utterance/InferenceDone/SpeechFinished/AlarmFired/
+        StatusInference -> interactive
+  route NextMove/MoveInferenceDone -> game
+  pick_queue: if interactive nonempty return interactive;
+      if game nonempty and mind.idle(no OPEN turn,nothing speaking)
+         return game; else None
+ Game can request work but cannot choose queue or Host priority.
+ Host admission arbiter puts new interactive request ahead of waiting
+ game request; running legacy inference cannot preempt. Source says
+ question waits at most one short move generation (max_tokens40).
+ EXTRACTOR: token budget not wall-time limit; no bounded latency if
+ provider hangs or resources unavailable. Strict interactive priority
+ permits game starvation; this is selected owner policy, not universal
+ liveness. Need independent completion/cleanup paths if mind.idle
+ depends on game progress, otherwise circular wait. Existing example
+ avoids such dependency; no proof for arbitrary integrations.
+ Game completion remains queue entry even if generation done while
+ conversation is OPEN, applied only when game queue chosen.
+
+Trace S1 6.06:
+  #401 command -> new 5x5 -> #402 NextMove -> R1 visible all #,
+    move inference j11; #405 reveal(2,2) accepted, enqueue #406;
+  #407 unrelated question "capital of Peru?" -> T9 conversation j12;
+    game #406 held; #409 say Lima; #410 finish, idle;
+  #406 new visible board -> R2 j13; #412 flag(1,1) accepted -> #413.
+  Alternative question while j13 running: j12 waits provider, j13 result
+    held game queue until conversation spoken. Result routing explicit.
+ EXTRACTOR: displayed updated 5x5 grid has revealed 1 at (1,1) in
+ ordinary zero-based indexing (consistent center2,2), then flag(1,1)
+ claimed legal. CP coordinate convention and flag rules owner-defined;
+ trace says illustrative board, so legal-move evidence not established
+ unless provider permits flagging revealed numbered square or different
+ coordinates. Distinguish routing evidence from verified game legality.
+ No full rules implementation needed, but no claim this is tested.
+
+Stop/resume S1 6.07:
+  #415 conversational stop request -> choose games.requestStop(),
+    validate PLAYING -> STOP_REQUESTED (movea COMPLETE means requested
+    stop, not confirmed actual stop), say "stop after this move".
+  #413 move profile includes stop instruction -> j15 -> <stop>;
+    provider save + StatusInference -> onStatus STOPPED, conversation
+    T11 explains saved board. Later /minesweeper -> unfinished saved
+    board -> NextMove (flag retained).
+ Model may ignore instruction and produce valid move, game applies it;
+ after two ignored stop requests assistant stops dispatching and
+ reports so (policy, no implemented bounded stop counter shown).
+ Pausing queue is not CP game-aware stop; CP direct stop unsupported.
+ Invalid response: no recognized continuation -> STALLED, ask user
+ resume, not silent accepted move. Save/enqueue atomic if both truly
+ join Tertalis transaction; CP doesn't promise it. S1 activation checks
+ pending entries/active run for absent continuation, but N1 offers only
+ pending_in_unit; S3 replaces query with FIFO Reconcile.
+ S1 creator burden: four registrations on game side, ~80 lines
+ integration plus route/recognizer/stop policy. N4 profiles decisive
+ for distinguishing conversation from moves; N1/N5 typed work/claims.
+ S1 still centralizes prompt invocation and callback guards in Buddy.
+
+13.03. B/S2: Chess extension, descriptors and observation adapters
+(S2 7.01-7.09, lines2682-3124)
+-----------------------------------------------------------------
+Independent Chess can declare existing N1/N4/N5 registrations and
+write domain logic with no Minesweeper knowledge, but not hostable
+without existing coordinator change:
+  F-a buddy.games only handles Minesweeper kinds; no handler is graph
+      composition error.
+  F-b only minesweeper.move profile defined.
+  F-c current_session() on status can stop wrong game; Minesweeper
+      status has no scope, kind supplies game distinction.
+  F-d requestStop() no target; hardcoded Minesweeper <stop>.
+  F-e recognizer special case Minesweeper.
+ S2 owner changes to assistant.gameIntegration v1:
+  GameDescriptor{game,recognizer,move_profile,next_kind,status_kind,
+    stop_instruction,scope_of(payload),status_of(payload)}
+ Application supplies descriptor for unchanged Minesweeper; Chess can
+ ship its own. Both use local llm profile and named visible material.
+ Dynamic route registrations per descriptor, session key=(game,scope),
+ onNextMove resolves descriptor from kind; run completion carries
+ game/scope/run/moveNo; onStatus resolves descriptor+scope, not current
+ global session. MoveInput resolves stop instruction from run owner.
+ requestStop(game) validates one playing session of that game; old
+ no-argument call only if exactly one playing, else REJECTED which game.
+ Generic recognizer policy skip game's own playing recognizer.
+ New third game conforming to same pattern needs descriptor and two
+ routes, no coordinator edit; not universal integration for games
+ with simultaneous models/turns or other algorithms. No superclass.
+ S2 explicit profile config (N11) and dynamic registration from N1
+ open question Q5. Need declare timing/failure of descriptor assembly,
+ not assumed existing runtime. Source estimated Chess ~80 lines plus
+ rules and descriptor, Stats ~25, integration changes additional.
+
+Chess own pseudo:
+  recognize /chess -> load scope or new white, enqueue NextMove{scope,
+    gameId,message}; material render FEN/grid + <move>e2e4</move> rules.
+  interpret: parse; stop save + GameEnded(stopped) + StatusInference;
+    invalid -> reject; legal -> apply white, engine_reply black, save;
+    publish MoveAccepted(gameId,moveNo,src,dst); if g.over publish
+    GameEnded(result)+status else NextMove.
+  reject: increment invalid, save; >=3 StatusInference stopped;
+    otherwise NextMove{"That was not accepted ... Try again."}
+ Chess defines invalid-response policy unlike CP. Outcome fact published
+ by owner. Source says invalidInARow? S2 field g.invalid no explicit
+ reset after success; policy "after 3 unreadable moves" may mean total
+ rather than consecutive, not stated clearly. EXTRACTOR: pause after
+ threshold emits status but not chess.outcomes GameEnded(stopped), so
+ Stats may omit those stops. Chess stop branch saves but doesn't show
+ explicit g.status transition; engine_reply unconditionally after white
+ move, needs terminal check if white move already ends game. Private
+ rules abbreviated; do not infer missing checks as proven.
+ S2 onStatus maps UNKNOWN/non-STOPPED to FINISHED despite descriptor
+ UNKNOWN; status adapter should not silently equate unknown to known
+ terminal result. Session key game+scope not instance identity; same
+ scope reused on resume/new game, S3 epochs needed.
+
+S2 scheduling: unchanged interactive-first/game-idle; FIFO game queue
+ across games. Source says at most one outstanding NextMove per game
+ because next request follows interpreted result; thus alternates and
+ no mutual starvation, provided interactive lane allows progress and
+ no duplicate commands/wakes or flooding. Round-robin optional if
+ flooding, not required for illustrated case. Game schedules request,
+ assembler maps kinds. Distinguishes owner priority policy from LLM
+ inference admission class. Trace:
+  #601 Minesweeper -> MS-R1 reveal2,2 -> ms#3;
+  #605 Chess command -> ch#1; #606 ms#3 submits MS-R2.
+  #607 unrelated Moon question -> T40, MS-R2 completion queued,
+    interactive response spoken; #611 interpret MS-R2 flag1,1 -> ms#4;
+  #612 ch#1 -> CH-R1 e2e4, Black e7e5 -> MoveAccepted and ch#2.
+  #615 stop chess movea -> targeted STOP_REQUESTED, confirmation;
+  #616 ms#4 -> MS-R3 reveal0,4 accepted -> ms#5;
+  #618 ch#2 includes Chess stop instruction -> <stop/>;
+    GameEnded(stopped), status #619 marks chess scope STOPPED,
+    status conversation; ms#5 continues.
+ EXTRACTOR: trace processes MS-R2 completion #609/#611 before ch#1
+ which was already in FIFO game queue. If both same game queue
+ (routes explicitly so), ch#1 should be ahead at idle. Trace could
+ use different priority policy/queues, but not stated. Cooperative
+ independence established by identifiers, not exact illustrative FIFO
+ order/fairness. Both games can have in-flight jobs if provider gate
+ queue permits, and game move response can wait until idle.
+ Trace's legal Chess opening is plausible; no rules execution.
+
+Stats: Stage 1 N1 work has one handler, private state inaccessible
+ to independent observer; no accepted-outcome feed. S2 N9:
+  Minesweeper adapter inside onMoveDone after interpret:
+    pend=ctx.work.pending_in_unit(game+".*")
+    NextMove => publish MoveAccepted(game,scope,session.moveNo)
+    StatusInference => message suffix "won."/"lost." -> MoveAccepted
+      + GameEnded win/loss; contains "stopped" -> GameEnded stopped;
+      unknown wording -> GameEnded unclassified
+    none -> no event. onCommand NextMove not counted (outside
+      interpreter path), status inference not move.
+  Chess owner publishes chess.outcomes; buddy.games.onChessOutcomes
+    reads and translates to common games.outcomes v1 (ack same tx),
+    MoveAccepted(game,gameId,moveNo), GameEnded(game,gameId,result).
+  games.stats reads common feed (earliest-retained), seen event ids
+    and counters+cursor same tx, report unobservable for installed
+    games without coverage; no rule knowledge, no scheduling, no veto.
+  Source trace counts Minesweeper moves3, chess moves1/stopped1.
+ This is a deliberately conditional adapter, not game inheritance:
+ Minesweeper accepted move inferred from continuation/status signal;
+ Chess accepted result owner-published. Chess may be observed directly.
+ No compatible output -> not observable, not zero. Optional Stats
+ removal doesn't stop games. Source uses coverage note per game,
+ not exact event/retention completeness.
+ EXTRACTOR: CP only promises successful nonterminal -> NextMove,
+ doesn't promise converse (invalid retry policy unspecified). Thus
+ NextMove after interpret is insufficient proof accepted unless
+ additional contract rules out retries after invalid output; source
+ classifies no pending as unknown but claims invalid never counted.
+ Wording examples also not fixed canonical win/loss status. This
+ adapter cannot reliably prove exact accepted moves under CP. Status
+ shape and observed message cannot prove durable save actually
+ committed without shared tx/receipt. Event-id dedup suppresses
+ redelivery of same feed event, not duplicated publication of same
+ domain move under old duplicate handler. Stats earliest-retained may
+ omit history, GAP handling not shown. Chess gameId translated into
+ field named scope unlike Minesweeper scope; schema identity semantics
+ not equivalent if grouping per instance (aggregate per game trace OK).
+ Need coverage quality distinction inferred/owner/unknown vs simple
+ coverage boolean; no implied requirement all games implement feed.
+
+13.04. B/S3: stale results, direct stop, interruption and recovery
+(S3 5.01-5.02, lines1492-1717; N17-N18, AT-S3-06, AT-S3-12)
+------------------------------------------------------------------
+S3 D2 explicitly discovers S1/S2 duplicate and late completion guard
+ absent. Stage 2 stop via model allows already-prepared old run to
+ apply another move, possibly after resumed session. Chess not supplied
+ CP, therefore adds direct stopNow(scope)->Stopped, saves position,
+ GameEnded(stopped); descriptor declares direct_stop. No status
+ inference needed per S3 change (assistant movea confirmation).
+ Minesweeper CP unchanged; stop still model tag.
+  Session{game,scope,epoch,status,activeRun,activeRunBasis}
+  MoveRun{id,game,scope,epoch,nextMoveEntry,basis,
+          interp NONE|ATTEMPTED|DONE|DISCARDED,reason}
+  requestStop:
+    if descriptor.direct_stop: call stopNow; tx STOPPED,epoch++,clear run
+    else tx STOP_REQUESTED
+  onMoveDone:
+    if run.interp!=NONE: duplicate ignore
+    if not (same session epoch + activeRun id + PLAYING/STOP_REQUESTED):
+       DISCARD session moved on
+    if material_digest(run.profile)!=run.basis:
+       DISCARD board changed
+    commit ATTEMPTED
+    run.interpret(text)
+    commit DONE/activeRun=None/adapt_outcome
+  command resume starts new session epoch; current material digest
+    re-evaluates offered visibleBoard; no invented CP revision API.
+ Correlate game/scope/epoch/run AND observed board basis; discarded
+ raw output kept/logged, no apply to wrong game. Gate withdraw queued
+ request, admitted CP inference finishes and result discarded; stopping
+ one game doesn't stop assistant/other game.
+ Trace CH-R7 epoch1 -> direct stop epoch2; T50 question answered;
+ resume CH-R8; old CH-R7 response ignored. MS-R4 B4 older than
+ resumed MS-R5 applied B5; stale epoch/material discarded, next MS-R6
+ proceeds. Only one Minesweeper per scope in supplied configuration;
+ second concurrent request refused, not fabricate multi-instance API.
+ EXTRACTOR: digest current visible material is not authoritative
+ revision/complete hidden state. ABA (same board rendering after
+ change, different hidden game/rules or recreated game) could match.
+ Need scope/epoch reliable and owner serializes mutation between
+ read and interpret, not assume all mutable provider state visible.
+ S3 trace gives both epoch and basis changed; actual code chooses
+ "session moved on" before digest check, not "board changed" there.
+ Stale-board DISCARD branch with still-current activeRun does not
+ clear activeRun or schedule recovery, so may stall silently.
+ onMoveDone guard omitted explicit resp.outcome check of S1, preserve
+ intended error path, not infer error text legal move. Direct stop call
+ before epoch update, without declared tx join or receipt check, has
+ effect/checkpoint gap; Chess same creator could implement local
+ transaction, but not shown. Epoch on queued NextMove/StatusInference
+ needed too, not only callbacks; old kind+scope can restart stopped
+ session or close newly resumed one. S3 snippet does not fence queued
+ work in onNextMove/onStatus. Repeated command while initial request
+ queued still separate issue (S1).
+ 
+Interruption P1/P2/P3/P3' (S3 5.02):
+  N17 final commit consumes triggering entry, intermediate checkpoint
+   durable but redelivery possible; N18 on_activate before own dispatch.
+  P1 provider saved move in unmanaged own store; enqueue not made.
+     MoveRun ATTEMPTED survives. Cannot know provider effect; STALL.
+  P2 provider saved and made transactional enqueue but final local
+     commit lost. Same as P1 (uncommitted enqueue gone); STALL.
+  P3 next model completion durably queued before outage (A-19),
+     MoveRun interp NONE; process with guard normally.
+  P3' completion never queued, old endpoint lost; NONE, handle Invalid;
+     reissue model ONCE if same material basis; new run identity;
+     not repeat interpreted move. If not safe -> STALL.
+  activation: enqueue games.Reconcile{game,scope,epoch} for PLAYING
+    sessions, relying on FIFO older entries ahead of new recovery entry.
+  onReconcile: stale epoch/status -> ignore; no activeRun -> stall;
+    createdBy current_runtime -> return (live);
+    ATTEMPTED -> stall outcome unknown, never call interpreter again;
+    NONE -> if matching basis and reissued==0 reissue, else stall.
+  stall user-facing /minesweeper continues provider saved state.
+ At-most-once interpreter call per run (conservative: even crash after
+ ATTEMPTED but before call -> no retry). Not exactly-once effect,
+ not guaranteed progress. Requires durable record/checkpoint before call
+ and unique MoveRun; own store mutation can persist while local
+ continuation/facts roll back. Only cooperative in-domain tx join
+ or provider idempotent move key/revision would give stronger semantics.
+ P3' reissue allowed because model has no game mutation; not necessarily
+ same model text/choice. Reissued flag persistence/key needed; old
+ result must remain fenced. Scope lost handle may still generate;
+ cannot assume no provider cost on reissue.
+ EXTRACTOR: N17 FIFO only within same queue, N18 activation before
+ dispatch doesn't order across queues. Reconcile route must be same
+ relevant game queue and respect status entries in interactive queue,
+ plus any old callbacks still arriving. Source says all older work
+ runs first but no Reconcile route given; absence of earlier pending
+ entry proves only no already-durable applicable entry before it.
+ on_activate PLAYING only excludes STOP_REQUESTED, which can remain
+ unresolved. Reconcile checks createdBy before interp; current-runtime
+ ATTEMPTED failure is ignored as live, source handles runtime-loss
+ not arbitrary failed handlers. No onReconcile DONE branch: need
+ explicit handling if DONE activeRun retained. Checkpoint semantics
+ S1 and S3 intended final enqueue+DONE commit, but pending_in_unit
+ visibility across intermediate checkpoints must be specified.
+ If source local save participates one root tx, could retry after
+ rollback, but must establish actual provider contract, not infer
+ from storage format or use A-06 checkpoints inadvertently.
+ 
+Terminal case: winning reveal saved -> StatusInference("...won.")
+ and adapter MoveAccepted + GameEnded(win) only in final commit.
+ P1/P2 can lose status request/stats even though game finished.
+ Reconcile ATTEMPTED -> STALLED; on stall S3 proposes GameEnded
+ unclassified, note interrupted for session epoch. User resume CP
+ sees finished and starts NEW game; previous win announcement lost.
+ Terminal status inference never counted as move (adapter only inside
+ interpreting unit). Totals exact for committed adapter events,
+ not actual provider moves; lower bound under omission assumption.
+ EXTRACTOR: lower bound fails if adapter false positives on invalid
+ retries or duplicate publications (S2 above). Unknown interruption
+ is not necessarily a GameEnded fact (game may be unfinished).
+ AT-S3-06 says emit unclassified ending ONLY if move terminal; P1/P2
+ precisely lack reliable terminal observation. Cannot know terminal
+ from saved state via CP unless new outcome query. S3 prose "on stall
+ publishes ... for session epoch" vs test condition conflict. Preserve
+ interrupted/unclassified as observer knowledge, do not assert actual
+ game ended. Stats original code increments result counters and report
+ coverage; no lower-bound marker on stall/GAP except unclassified
+ bucket. Claim no Stats change required overstates report behavior.
+ Source tests AT-S3-06 never retry old interpreter, no fabricated move,
+ resume saved state; AT-S3-12 removal of optional stats no pause;
+ S5 AT-F05 targeted Chess stop cannot pause Minesweeper or change epoch.
+ These are prospective tests, none run.
+
+13.05. C/S4: game-owned continuation, same-domain atomic progress
+(S4 8.01-8.06 lines1548-1743, 14.02, 14.07, 15; S5 4.03)
+-------------------------------------------------------------------
+Change responsibility: games now own prompt construction, model
+ request, interpretation, own next work and final result. Assistant
+ owns ordered input claiming, Application queue selection, voice and
+ announcement policy. Assembler maps model requests to Host work class,
+ game doesn't choose global priority.
+ Shared assistant-owned contracts:
+  assistant.recognizer v1 recognize(text)->bool, onClaim(input)
+  assistant.announce v1 announce(text,source,key)->Accepted
+     owner decides wording/timing/voice through release policy
+  games.outcomes v1 MoveAccepted{game,instance,moveNo},
+                    GameEnded{game,instance,result}
+ Game creators need only recognizer/announce + llm v2 + outcomes
+ if observable, no mandatory game algorithm/descriptor.
+
+Minesweeper redesigned CP:
+  Game{id,scope,mines,visible,status,moveNo,epoch,invalidInARow}
+  @unit onClaim:
+    g=playing_game(scope) or saved_game(scope) or new_game(scope)
+    g.status=PLAYING; g.epoch++; enqueue ms.Next{game:g.id}
+  @unit onNext:
+    if not PLAYING return
+    prompt=RULES+render_visible(g)+lastResult+"One move only"
+    request(llm.infer,prompt,max_tokens20,key=("ms",g.id,g.moveNo),
+      reply="ms.MoveReply",restartable=True,
+      expect=Expect(g,epoch=g.epoch,deadline=2min))
+  @unit onMoveReply:
+    g=reply.expectation.record; parse_one
+    if invalid/illegal: invalidInARow++;
+       if >2 finish(stopped,explanation) else lastResult invalid,
+          enqueue ms.Next
+    if stop: finish(stopped,saved board)
+    else apply; moveNo++; invalidInARow=0
+       append MoveAccepted(instance=g.id,moveNo)
+       if won/lost finish else lastResult=res.message; enqueue ms.Next
+  finish in same unit:
+    status ENDED(win/loss) else STOPPED; epoch++;
+    append GameEnded; request assistant.announce(text,source,
+      key=("ms-end",g.id,g.epoch))
+  @unit stop(gameId): if PLAYING finish(stopped), cancel_requests(
+     expect_record=g) -> provider cancellation if supported.
+ Local @unit commit consumes reply entry, changes board, publishes
+ accepted fact, enqueues next work OR terminal announcement intent
+ together (F1/F2/F3/F5). If lost before commit none authoritative,
+ redeliver; if committed no repeat. Keyed requests after commit,
+ expectation closed epoch+record; pure stale result may drop (S5
+ correction effectful late replies reconcile). In-domain game state
+ and synchronous local rule code essential; legacy unmanaged provider
+ retains B's limitation. Changed interface adds direct stop, per-game
+ id/scope selection, owned local persistence, owner-published facts,
+ actual prompt requests, not simply platform profile replacement.
+ Terminal announce accepted != spoken/displayed; assistant controls
+ output timing. S4 does not show specific final status INFERENCE,
+ announce may be ordinary template rather than model opportunity
+ originally CP required; explicitly changed contract. Free objective
+ terminal result presentation preserved, not evidence fixed CP behavior
+ unchanged. If status should be context for further Buddy thinking,
+ contract must distinguish request to announce from inference input.
+
+Critical EXTRACTOR: F3 keys/epochs are separate. Request key
+ ("ms",g.id,g.moveNo) unchanged when invalid reply enqueues retry,
+ when stop/resume leaves board unchanged, or repeated onClaim while
+ PLAYING (increments epoch but not moveNo). Idempotent request keyed
+ provider can return old response or reject changed prompt/args;
+ request layer may dedup and not start new inference. S4 8.05 says
+ new ply key on Chess resume, but no ply increment at stop/resume.
+ An expectation epoch only fences delivery, cannot by itself create
+ new logical request identity under key dedup. Need distinct stable
+ inference request/attempt identity vs accepted move identity,
+ revision/epoch for applicability and retry rules (question to resolve,
+ not redesign). InvalidInARow guard can repeat same invalid output
+ or fail to make progress due same key. No explicit expiry handler for
+ Minesweeper 2min expectation; F3 expiry closes waiting but doesn't
+ enqueue new move/stop by itself; game can remain PLAYING with no work.
+ onClaim playing_game(...) increments epoch and enqueues even while
+ already playing; source says one PLAYING per scope, not at most one
+ request. Old queued ms.Next has only game id, can submit duplicate/
+ superseding request on resumed game; need work identity or owner
+ guard in addition to late reply guard. Same epoch can contain multiple
+ requests with different board basis, no explicit revision check in
+ onMoveReply besides legality and expectation epoch; if extra move
+ arrives valid on changed board, legality != applicable to prior basis.
+ Provider cancellation requested after finish increments epoch, needs
+ explicit target old request/expectations; cancel effect late evidence
+ reconciled (S5 2.04), not claim cancellation successful just because
+ closed local waiting. Announce request durable after commit, assistant
+ accepted/actual delivery still separate.
+
+Chess C differs in algorithm:
+  @unit onNext: engine.legal(g.position), prompt(position,legal),
+    key=("chess",g.id,g.ply), expect(g,epoch,deadline30s)
+  @unit onReply: parse; if illegal substitute engine.best, note;
+    play(g,mv)
+  @unit onExpired: engine.best fallback -> play
+  play: apply player, engine reply, ply+=2;
+    append MoveAccepted(game,g.id,ply); if engine.over finish else Next
+ Model proposal vs fallback ordinary domain policy, not platform.
+ Need expire and reply mutually exclusive consumption/application,
+ actual expectation deadline closes old reply (F3) before fallback.
+ EXTRACTOR: C code doesn't show full Chess onClaim/stop/finish
+ implementation, source prose reuses similar idea, no fresh legal
+ Chess move trace after free redesign. Player and engine moves in
+ one local tx, publish one accepted player move with ply as reference;
+ Stats counts events not all halfmoves, schema moveNo meaning must
+ be declared. Terminal check after first player move needed before
+ engine reply, as S2. Fallback may count an actual engine-selected
+ accepted move, valid even though invalid inference output not counted
+ AS a move itself; event should identify decision source if diagnostics
+ needs to distinguish. Engine.best/engine.reply local deterministic
+ or pure compute assumed; if actually external engine, cannot block
+ cross-domain I/O in C unit, different protocol required. No forced
+ common algorithm: Minesweeper model-only bounded retry, Chess
+ deterministic fallback/timeout owner policy.
+ Multiple game-owned ids; one PLAYING per scope chosen by Minesweeper
+ (not platform restriction), other scopes/instances possible with
+ appropriate owner policy. No global current board. Ordinary turns,
+ reminders, game records and announcements separate work/expectations.
+ Queue policy retained; game class GAME(NORMAL), conversation
+ INTERACTIVE, mapping F8 by assembler; v2 cancel/restartable changes
+ provider capabilities, preemption can waste computation, no timing
+ guarantee. Stop Chess -> game epoch++, cancel provider if supported,
+ GameEnded+announcement; old reply recorded late pure, MS untouched.
+ Announce uses assistant authority, no voice grant to games.
+ Stats directly consumes owner outcomes, no parsing status wording;
+ coverage unobservable retained for nonadopters. F5 publisher-owned
+ feeds with cursor/GAP and accepted local facts, no stats veto.
+ EXTRACTOR: multiple independent publishers using same feed/schema
+ requires namespaced source identity or explicit aggregation, no
+ global FIFO assumed. Source says same games.outcomes v1, not full
+ routing/retention semantics. Game instance identity must include
+ producer/App scope if collisions across publishers.
+
+13.06. Evolution, creator burden and evidence quality
+------------------------------------------------------
+S1 N4 profiles and N5 claims solved invocation routing, N1 owner
+ scheduling let game request next work. S2 descriptors generalized
+ coordinator after second-game pressure, but required assistant
+ knowledge of stop syntax, payload scope/outcome and recovery logic.
+ N9 outcome observer introduced not equivalent to N1 one-handler work.
+ S3 D2 epochs/guard/ATTEMPTED and FIFO Reconcile expose actual
+ provider limitations. C removes descriptor-dependent invocation
+ orchestration, pending_in_unit outcome inference, per-game
+ assistant attempt/recovery guards via game ownership and F3
+ expectations; game author still writes rule code, ids, key choice,
+ applicability, deadline/fallback and outcomes. Same-domain unit
+ makes apply+publish+continue atomic. Improved llm v2 cancel, keyed
+ requests/replies, provider classes help any waiting activity.
+ S4 14.02 estimates B ~150 assistant-side lines per game family
+ (shared descriptors mean not necessarily linear per game) vs C ~60
+ game-side lines all game logic; S5 3.03 explicitly notes burden
+ shifted to owner, not wholly platform gain. Do not compare raw line
+ counts without provider/assembler/host/library work. S4 14.07 removes
+ pending_in_unit and Minesweeper adapter/FIFO recovery for redesigned
+ provider only; N6/legacy still possible. C did not rerun stress; new
+ key/retry/deadline/queued-work issues above remain.
+ Source-local conclusion: continuation responsibility is a domain
+ choice, not necessarily common universal run abstraction. Profiles
+ may be useful for ordinary Buddy prompts; C games need not use them.
+ Owner can use ordinary code plus work/requests/expectation facilities.
+ Shared outcome schema optional, separate from execution and scheduling.
+ Old CP preserved only in constrained lineage, C explicitly redesigns
+ it. Original A SC-02/04 owner continuation not anticipation of games.
+ 
+Additional discriminating test leads (EXTRACTOR, not executed or
+normalized across lineages):
+ - repeat /minesweeper before first NextMove dispatch and during
+   outstanding move; ensure one intended session/request or explicit
+   policy, not globally active board. Concurrent independent scopes,
+   duplicate old NextMove and StatusInference after stop/resume.
+ - CP provider invalid-response policy that enqueues NextMove for retry:
+   does adapter falsely count move? Unknown terminal wording and
+   loss of save receipt, GAP history, direct owner outcomes vs inferred.
+ - interrupt P1/P2 plus after ATTEMPTED before external call; no blind
+   repeat, report uncertainty (not invented terminal). Restore with
+   STOP_REQUESTED and Reconcile routed across queues; test whether FIFO
+   inference actually justified; persist activeRun/reissue state.
+ - same visible board digest after hidden state/game revision changes,
+   external mutation between check/apply; establish conditional basis
+   guarantee, do not rely only on legal move.
+ - C invalid reply followed by valid retry at unchanged moveNo,
+   stop/resume unchanged board/ply, duplicate or delayed reply after
+   new request, timeout and reply same interval, old queued ms.Next.
+   Distinguish logical inference id from move ordinal, expect epochs
+   and key retention; one accepted move and successor per commit.
+ - terminal player Chess move before opponent reply, engine fallback
+   source, explicit status/announcement vs actual speech, lost
+   announcement receipt cannot change game accepted outcome.
+ - sustained interactive demand, shared provider unavailable, two
+   active games and one paused: evaluate owner policy without falsely
+   claiming bounded latency/fairness; cleanup independent of game
+   progression when required.
+ - remove stats observer while events retained, late rejoin and GAP;
+   distinguish complete counts, partial/inferred and unobservable.
+ Task C principal evidence coverage now complete; exact remaining
+ ranges listed in sec.10. No runtime tests. Continue Task D-F and
+ cross-cutting sections before finalizing first lineage.
+
+END OF PASS 4 (TASK C SOURCE COVERAGE; LINEAGE STILL PARTIAL)
