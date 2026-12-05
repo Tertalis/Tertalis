@@ -1909,5 +1909,932 @@ authorized independent extractions, not on selecting Opus55NewExtra
 or making its proposal operative. No source code, current contracts,
 workflow ownership or authoritative design changed.
 
+12. CONTINUED PRIMARY-SOURCE REVIEW (2026-12-06)
+================================================
+Role and authority unchanged. The owner's continuation instruction was
+interpreted as continuing the bounded investigation of this SAME
+lineage, not authorizing semantic comparison, architectural redesign,
+or review of another investigator's material. The first-pass extraction
+above remains in place. This section adds primary-source review,
+clarifies several compressed statements and records new independent
+evidence qualifications. It is not a correction of the analyzer's
+source files. In case of conflict between the first-pass extraction
+and the specific qualifications below, use the latter when discussing
+the strength of the source demonstration.
+
+The investigator distinguishes:
+  SOURCE       actual source semantics, code or stated assumption;
+  CORRECTION   a later correction made by the lineage itself;
+  OBSERVATION  independent evaluation of what the code establishes;
+  GAP          claim requires additional code/contract evidence;
+  COUNTERCASE  concrete admissible sequence under the shown interfaces
+               which challenges a claimed guarantee, subject to stated
+               omitted-helper qualifications.
+
+An omitted helper is not proof of an implementation bug. If the
+surrounding text gives the helper a contract sufficient to resolve
+the issue, record that contract. Where the source provides neither
+its implementation nor its semantics, do not credit it as an
+established guarantee merely because it has a suggestive name.
+These are pseudocode review findings, not executed tests.
+
+12.01. Original proposal: separate alternatives and operational facts
+--------------------------------------------------------------------
+Additional review O 12.01-12.06,13.01-13.05,14.01-14.02 (beginning),
+15.05-15.12 and 16. The original options have their own meanings:
+
+  ALT-0 status quo, each Application builds its own continuity and
+    outbox. The author's reading of existing Buddy establishes
+    plausibility for one Application; not tested evidence for all
+    independent-Packs cases. Cost repeated by creator.
+  ALT-1 owner steps + accepted facts. U1 registry knows child/root
+    lineage, root commit identities and changed revisions, known
+    discards, durability generation; produces outcome(id) with
+    scoped NotFound and stated retention. Carried basis, views,
+    off-lane waits and conventions rather than workflow.
+  ALT-2 platform intention runtime. Platform dispatcher admits
+    declared calls according to accepted/discarded/timed/predicate
+    conditions, one admission per intention identity, explicit
+    execution authority and policy. Open-ended predicates would
+    create an additional condition language and drift toward
+    workflow. Parked, not the initial preferred model.
+  ALT-3 work graph runtime, nodes and persisted joins. Useful to
+    visualize evidence; dynamic discovery of work, new dependencies,
+    regrouping and domain policy do not fit a fixed graph naturally.
+    Runtime rejected as general prerequisite, not all graph libraries.
+  ALT-4 log-first domain state. The original explicitly distinguishes
+    authoritative DOMAIN event values from a trace/run log as
+    operational authority. Event-sourced domain state is an option,
+    especially for turn resolution and negotiation, not a proposal
+    to make Tracing the state store. Reducer versions, snapshots
+    and retention are costs.
+  ALT-5 Flow actors, private state and contract messages across
+    authority boundaries. Stronger separation but exchange cannot
+    be one same-root transaction; remote protocol/saga/escrow.
+  ALT-6 layered combination (O 12.07): ALT-1 core, owner routing
+    first; narrow additional execution opportunities for ambient
+    participants only when needed; Flow across boundaries; optional
+    ALT-4 and domain helpers; graph as visualization. No final
+    architecture was adopted in O.
+
+Original U5 was address-level accepted-change feed from MVS with
+positions and watermark, not identical to S2 N11/S4 F07 owner-
+published domain topics. A subscriber to domain fact depends on its
+semantic contract, rather than deriving a purchase from changes to
+unrelated addresses. This is a genuine evolution, not merely
+different labels. Both rely on some notion of accepted change.
+U6 per-unit durability from MVS/SaveBundle/IoManager, journal versus
+incremental snapshots unresolved in O; B implements neither as a
+prototype, N23 only waits for whole-snapshot save.
+U7 identity allocation for outside-referenced values (optional helper,
+display sequence distinct); U8 caller identity and authority for
+executing foreign call descriptions (still open in O); U9 explicit
+domain time base versus platform wall/monotonic wake; U10 provider
+availability signal/wake after deferred work; U11 collection basis
+without enumeration (mutable collections unresolved).
+Original question Q-A whether F12 final/published could ever be a
+platform notion answered provisionally as domain value; Q-B whether
+R1 owner routing acceptable. S2 unknown-observer findings and C
+durable message/fact delivery change the pressure on R1 rather
+than settle all possible participant execution semantics.
+
+Evidence qualification: O 13.02 T4 explicitly calls the gap between
+in-memory authoritativeStateAccepted and promised durability a
+missing explicit contract, NOT already a demonstrated violation of
+a particular existing durability contract. T5 relates top-level
+runProcessing making completion authoritative to owner-chosen
+acceptance unit; attributed to then-existing design reconciliation,
+not newly inspected code. Do not silently transform a documented
+tension into a verified current implementation defect.
+
+12.02. B trade and inference: exact underlying behavior
+---------------------------------------------------------
+Additional S1 review 06.04,07.06. The original direct purchase
+order is remove stock -> withdraw full removed quantity price ->
+put in buyer bag -> return surplus/refund -> merchant deposit on
+delivered amount. The quote is information (wall-clock validity),
+not a reservation. The buyer's decision code chooses all-or-nothing
+only when the quoted available quantity equals wanted; otherwise
+it explicitly chooses best-effort. The source's stated guaranteed
+upper bound is payment for stock REMOVED, not necessarily payment
+for goods DELIVERED. Even all-or-nothing can return a partial
+delivery after bag.add because the supplied bag contract provides
+only actual count. Failed compensation creates an obligation.
+The staged ledger is itself lost if the Job fails.
+
+S1 06.04 return value reports paid = put * price even if a refund
+was rejected; its step evidence and obligation describe the residual
+overpayment. OBSERVATION: distinguish reported settlement amount
+from actual debit. In S2 trade@2 this distinction leads to a more
+consequential error, corrected in S3 S2-C1: using the old quoted
+charges after a refund failure causes merchant and treasury to
+receive payment for undelivered material. This is not a contradiction
+of the narrower S1 stock-removed bound. S3 fixes settlement and
+retains a refund obligation, not a guarantee of net all-or-nothing.
+
+S1 07.06 N6 is explicit: startOffLane runs the provider outside
+ApplicationRun lane in a context with NO ValueSystem transaction;
+provider must not need caller state. At most one start per admitted
+call, no retry, callback endpoint result lost on restart. The
+prepared prompt and execution identity are recorded with deciding
+Job; reply Job checks attempt id and executing state. The assistant
+then parses and routes recall, remember, say, goal, cancel, more;
+max three continuations, each rebuilds a fresh prompt from selected
+contributions. Model's request for more is not itself scheduling
+authority. The actual generated+process same-Job code is the
+specific evidence for S1-C5, not a general rule that every
+generation must be a separate commit. C can make them one Job
+again IF the received reply is durable and processing effects
+properly staged/transactional (S4 08.04 and S5 C3).
+
+12.03. C trade, provider contracts and precise guarantee scope
+-------------------------------------------------------------
+Additional direct review S4 06.02-06.04,07.03-07.06 (selected code).
+The code matters because C changes both API and state placement.
+
+Inventory:
+  inventory.view@2 gives availability minus holds and capacity;
+  take(owner, kind, qty, mode="exact"|"upTo") returns count;
+  put(..., mode) returns count; own namespace in shared root;
+  both publish inventory.changed@1 inside the Job. The Wallet
+  author replaces withdraw+deposit with transfer(src,dst,amount),
+  checks available balance minus holds, changes both accounts and
+  stages wallet.moved@1. A separate granted deposit is mint, not
+  the purchase settlement primitive. Holds are offered by provider
+  contracts, binding ALL callers, including independent tavern.
+  Lazy expiration is provider state policy, not mandatory timer.
+
+Concrete S4 07.04.6 pressure not captured by a happy-path transfer:
+    five beer in Grete's stock; Bram and Hob each want five.
+    no hold: J1 and J2 quote five. J3 tavern takes two.
+    J4 Bram exact take five -> 0; rollback, nothing charged.
+    J5 Hob upTo five -> 3; pay 9 + ceil(0.9)=1 tax, partial.
+    with hold: J1 Bram reserves five; availability zero.
+    J2 Hob quote out-of-stock; J3 tavern exact take two -> 0.
+    J4 confirm h1 -> 5. If no purchase, hold lazily expires.
+The provider's available/held invariant, same-root lane and
+transaction semantics establish the intended result. The merchant
+cannot establish that invariant with a private trade lock over the
+old Inventory interface. No claim of fair selection among buyers
+follows from lane order.
+
+C's actual source settlement pseudocode (S4 07.04.3-4; condensed
+only by omitting lookup/details, not changing order):
+    prior = get(trades/intentId)
+    if prior: return prior.result
+    q = get(quotes/quoteId)
+    if invalidQuote(...): return finish(..., rejection)
+    want = min(p.qty, q.maxQty)
+    mode = "exact" if p.policy == "all-or-nothing" else "upTo"
+    with ctx.atomic() as s:
+        got = confirm(q.hold,want) if q.hold else take(stock,want,mode)
+        if got == 0: s.rollback("insufficient-stock")
+        put = put(bag,got,mode)
+        if put < got:
+            if mode == "exact": s.rollback("no-capacity")
+            put(stock,got-put,"exact")
+            got = put
+        lines = chargesFor(...,got)
+        if lines is None: s.rollback("terms-unavailable")
+        if not transfer(buyer,merchant,got*price): s.rollback(...)
+        for line in lines:
+            if not transfer(buyer,line.payee,line.amount): s.rollback(...)
+    if s.rolledBack: return finish(...,rejection)
+    release unused hold if applicable
+    publish trade.completed@2 with bought and charged lines
+    finish(...,result) # records intent result, marks quote used
+
+This is stronger than B's compensation pipeline. Within the
+specified savepoint, all scoped provider changes and their facts
+are intended to be rolled back together. The enclosing Job may
+still intentionally commit the rejection record and mark quote
+used; 'nothing changed' in the positive guarantee must mean
+no purchase effect, not absence of any accepted decision/result.
+
+Additional investigator qualifications:
+  a. Exact quantity and agreement. The source takes min(p.qty,
+     q.maxQty) even for exact mode and compares got with p.qty
+     when reporting bought vs partial. If invalidQuote rejects an
+     agreement with qty above maxQty, or if contract requires
+     p.qty <= maxQty, the case is excluded. Its body/condition is
+     not given here. Without that precondition the code may buy
+     the capped quantity even though the requested policy was
+     all-or-nothing. Atomic rollback alone does not establish
+     what the agreed quantity is.
+  b. Partial charge bound. S4 07.04.4 states re-evaluated charges
+     may not exceed agreed ones and illustrates monotonic city
+     tax (smaller quantity). But chargesFor simply invokes current
+     participants again on smaller quantity. The code shown does
+     not enforce cap on line amounts or same payees, and point
+     participants are independent. If policy/rate/participants
+     changed, smaller quantity need not imply smaller charge.
+     The source's actual illustrative tax works; general
+     partial-agreement preservation depends on an additional
+     validation/version/consent contract not established by that
+     trace. This is domain obligation, not a claim that F02 failed.
+  c. Quote validity/reuse and intent. prior result returned for
+     repeated intentId without showing bound argument check.
+     This demonstrates retry of the SAME domain decision, not
+     a universal uniqueness guarantee for accidentally reusing
+     intentId with different terms. Sender pending-message key
+     F05 likewise not a permanent domain-operation identity.
+  d. Remote bank S4 07.04.7 uses keyed payment and stock hold,
+     confirms/delivers in reply Job. A known paid result can
+     arrive after lazy expiry of the stock hold, after bag
+     capacity changed, or after game termination. Keyed payment
+     query resolves the bank's particular effect, not the
+     trade's settlement. The shown protocol does not specify
+     the successful-payment-but-no-longer-deliverable branch,
+     residual charge handling or refund obligation. S4 expressly
+     retains domain responsibility for remote protocols; the
+     demonstrated lost-response success trace assumes goods
+     still held and deliverable. No all-or-nothing remote claim.
+
+Important additional platform proposal S4 06.03:
+  A Tertalis-hosted in-root EC-T handler is exposed to another
+  Application as EC-I automatically, via keyed message and a
+  receiving inbox that deduplicates (caller,key) over declared
+  retention, executes in its OWN Job, and stores reply. This is
+  stronger and more specific than simply saying 'remote calls
+  are keyed'. The provider creator need not implement foreign-
+  service dedup if platform provides the cross-root receiving
+  contract. S4 F05's pending-message key expires once delivered;
+  the longer executed-result dedup requires atomicity of
+  receiving effect, consumption and retained response record.
+  Source describes the semantics, not a proven implementation.
+  It cannot make arbitrary network/device effects of that
+  provider EC-T or EC-I; S5 C1/C2 correct the location mistake.
+  Preserve this specific overlap with Flow for later evaluation.
+  Key retention expiry, unknown versus known-not-executed, and
+  caller identity remain important.
+
+S4 06.04 notification per route: chat-api EC-I key retention
+24h in the declaration example, email EC-O; status query chat
+only; email receipt may be merely accepted-by-relay. S4's
+illustrative declaration cannot itself prove the foreign chat
+service's retention/receipt semantics. A contract version alone
+is not verification of the provider's actual behavior.
+
+12.04. C ordinary work, crafting, battle and independent extension
+------------------------------------------------------------------
+Additional review S4 07.05-07.07,07.08,14.03.
+Crafting makes one unit per savepoint in a loop; each kit consumes
+inputs and produces output together, but a request for multiple
+kits may intentionally be partial. Example: initially four linen
+planned; independent consumer took one; kit1 consumes two (3->1),
+kit2 rolls back missing-input. Rejected output capacity rolls back
+that kit's consumption. Whole Job still one root commit, not
+per-kit external effect release. Skill offers recipe through
+read-only stage, points += actual made count from F07 batch
+delivery. Quest and Skill independently observe. This is a good
+instance of domain acceptance unit (one kit) nested within
+platform Job, not need for a platform recipe/workflow DSL.
+
+Battle (S4 07.07.2-4):
+  initiative fixed once by effective speed, canonical tied member
+  order, Dice shuffle; later effective speed changes do not
+  reorder. NPC turns loop in the same Job until a human decision
+  is needed or battle ends. after point consequences, e.g.
+  Bleeding via character owner, participant own-state counters
+  and turn fact share the Job. First aid takes one kit then heals
+  target (+5 capped at initial HP) in same root. If no kit,
+  spent turn as domain response; no external action needed.
+  Human question operation keyed battleId:turnKey:actor, choice
+  list persisted. Reply matches pending key; lost/cancelled/
+  timeout reask; inactive actor skipped; re-evaluate allowed
+  kinds and reject outdated answer. An answer is not an
+  executable turn. Need check target and current domain condition
+  inside actual applyAction/attack implementation; S4 reuses S1
+  rules rather than giving full revised attack implementation.
+  Claim that each turn is accepted is shorthand: several NPC
+  turns may be staged in same Job, accepted/discarded together.
+
+GAP: if reask uses exactly the same request key for changed choice
+list after an exhausted actor's outdated Attack, interaction@2
+dedup by key (one question and persisted answer) may return old
+answer. S4 ask computes key from battle/turn/actor only; onDecision
+clears pending and calls ask for the same turn when choice invalid.
+The hidden reask/turnKey implementation could supply another
+request identity but it is not shown for that path. The source
+demonstrates current eligibility checking, not the entire
+question/revision/idempotency protocol. This is the same semantic
+need as S3 registration/epoch IDs, not grounds to require one
+global retry facility.
+
+F08 read-only/fail-open stages require precise effects on error:
+S4 05.08 says writes of participants in own namespace share owner
+Job and fail-open ignores/records the error. Neither that
+definition nor the selected invocation examples establishes
+whether a failing writable participant's partial own-state or
+outgoing staged mutations are rolled back before owner continues.
+That matters for 'ignore this participant' vs 'commit its partial
+effect'. S2's analogous N12 has similar need. No claim of actual
+bug: code is illustrative and implementation absent. Different
+stage contracts (read-only, mutating, veto/require, observer)
+must be distinguishable rather than infer one from name 'hook'.
+
+Bounty counterexample, S4 14.03 (not an invented extension):
+  Bounty reads battle.ended@2, knows captured list and reward
+  contract. It can subscribe and request reward of 50 for wanted
+  cid with domain key bounty:cid; publisher unchanged.
+  But Bounty also wants to forbid specifically a lethal attack
+  on a wanted bandit. The actions stage only denies whole action
+  KINDS for actor; after stage sees applied action and damage
+  consequences, too late to choose admissibility. It cannot
+  express target-specific prospective restriction without owner
+  declaring a suitable additional point. The source explicitly
+  refuses that new cooperation. Owner's decision-point vocabulary
+  is a contract, not arbitrary insertion of code into all
+  activities. Positive and negative extension evidence preserved.
+
+12.05. Prompt review: a consequential regression from B to C
+-------------------------------------------------------------
+Additional primary-source S2 06.04 vs S4 08.03, exact difference
+previously only described by S5's broad role comparison.
+
+B (S2 06.04):
+    route = ctx.calls.route("llm.infer@1") # fixed per attempt
+    for bounded revision attempt:
+        prompt = render(items)
+        d = digest({prompt, options:{maxTokens:400}})
+        required validator receives items, prompt, digest, route, attempt
+        validator may ask owner to revise; owner re-renders and all
+        required validators see new final prompt
+        validator also checks configured fragments in rendered prompt
+        (including content inserted by renderer)
+        each approval attributed to validator, attempt, d, route
+    startOffLane with SAME argument object and fixed route
+    N14 refuses mismatching actual argument digest
+B expressly knows difference between contributor, owner revision,
+validation of final bytes, and platform release. Identity/text policy
+has known limits (legacy memory provenance, paraphrase); independent
+evidence feed does not assert model consumption. Given guarded
+coverage and canonical digest, the code actually shows the
+binding of submitted argument object.
+
+C (S4 08.03), actual ordering:
+    items = coreItems + responses of contribute point
+    repeat bounded: invoke review({run,class,route,items})
+    if deny/missing required: refuse
+    if redact: remove requested item IDs; rerun review
+    prompt = render(items,run)
+    run.digest = digest(prompt)
+    confidential.approve(run.id,run.digest,route)
+    ops.start("llm.generate@2",
+              {prompt:prompt, options:OPTIONS[run.class]},
+              key=run.attempt, route=route, ...)
+    review stores {items:digests(items),route:route} per run
+    approve checks reviewedDigestMatches(record,dig)
+    ctx.egress.approve(opKey=runAttempt(runId),argsDigest=dig,route=route)
+
+SOURCE: S4 itself explicitly calls this order contribution before
+review before rendering before approval before release. Earlier S2
+requires actual final material reviewed. Do not read S4 as if its
+validator received the final rendered prompt and argument digest,
+because the shown interface does not.
+
+OBSERVATION/GAP:
+  - Item review is not final-byte validation. The renderer can
+    introduce a forbidden fragment or different material (S2
+    explicitly checks that case). S4's reviewedDigestMatches helper
+    might recompute exact output under documented renderer/version/
+    options, or refuse a mismatch; neither its contract nor that
+    rendering input is established here. An F12 digest comparison
+    proves correspondence to approved data, not content validation.
+  - Approval stores digest(prompt) as argsDigest, while F12 binds
+    digest of actual arguments; actual op includes options. Unless
+    route declares precise digest projection/canonical representation
+    and all relevant fields, these digests differ. A strict F12 gate
+    would refuse; a weak comparison might permit changed arguments.
+    This is not a reason to weaken F12 or invent digest semantics.
+  - run id vs attempt key and route are distinct. approve uses
+    runAttempt(runId) and supplied route; lookup and equality to
+    reviewed route not specified beyond helper. S2 shows direct
+    binding more clearly. Likewise 'started' state is written when
+    op is staged, not proof actually submitted; F11 release event
+    remains the appropriate operational evidence.
+  - Experience.search@2 indexedUpTo followed by since(watermark,50):
+    claim of exact gap closure is conditional on at most 50
+    unindexed records (or pagination/truncation evidence not shown).
+    A known watermark permits detectable coverage and fetching
+    missing range; one bounded call is not a proof of complete
+    collection. The prompt budget may intentionally omit items;
+    distinguish 'not selected' from 'not retrieved' and 'unknown'.
+  - clock contributor example lacks the provenance field listed
+    for Item; review indexes provenance. Schema completion/normalizing
+    helper may supply it. Do not claim complete uniform Item schema
+    from that excerpt.
+
+Evidence assessment: C's F12 abstraction retains the useful release
+boundary. The code demonstrating that independent final validator
+really approved the exact actual submission is in B, not fully
+carried over to C as written. C needs additional evidence for this
+particular guarantee. This is a code-level comparison within the
+lineage, not a redesign or conclusion about other lineages.
+
+12.06. Streaming: C retains useful boundaries but not every S3 guarantee
+----------------------------------------------------------------------
+Additional review S2 07.04-07.05, S3 04.06, S4 08.08,13.01.
+S2 parser WANT states outside/think/say and carries a split
+expected-tag suffix across chunks. Original finish emits carried
+partial closing delimiter; S3 drops and records it, closes open
+say at stream end. S3 explicitly implements separate channel
+record, one playing segment, callback clears actual active
+segment and pumpChannel. Its old public output direct calls
+happen at release/censor Job, then sink may have separate delivery
+delay. It does not claim recall of rendered/played text.
+
+S3 04.06 exact bounds (illustrative, not measured):
+  N13 per consumer buffer 64 KB -> overflow gap marker,
+      no model backpressure under fixed driver;
+  public candidate per response 4000 chars -> later private-only;
+  one check in flight per response;
+  check deadline 3 seconds including admission wait, one retry,
+      then unavailable and hold in family mode.
+  End-of-stream does not approve tail. Unfinished response at
+  restart marked interrupted, playing -> unknown, pending ->
+  dropped-interrupted, no replay from raw text. If censor
+  performed before its Job commit but then crash, restored record
+  may lack verdict; interruption prevents more release but reports
+  censorship status unknown. This is weaker than knowing the lost
+  verdict, and exactly the intended truthful behavior.
+
+S4 08.08 changes the arrangement: speech parser and moderation
+each independently consume the raw LLM stream; assistant also has
+private consumer. TTS utterance can be open/append/abort with
+reported position; release gate tracks intended public text,
+approvedUpTo, releasedUpTo, playedUpTo and one channel owner.
+F06 calls to append/abort and UI show/withdraw use actual sink
+contracts; F04 output waits for durability. Main generation may
+continue and full private result is retained; censorship scoped
+to response. S4's illustrative NSFW sequence records released
+120, provider played 97 character precision, censored at prefix
+260 and display withdrawn. S4 assumption ASM-S4-7, not legacy
+provider fact. Exact audible prefix means provider reports
+position, not proof of listener perception. S5 C1/C2/C4 correct
+the provider-side effect/replay assumptions.
+
+Additional independent countercases and gaps:
+  A. Coordinate mismatch (substantive). The parser's gate text
+     excludes think tags, outside text, delimiters. In S4
+     moderation.onText concatenates raw c.data, sets upTo =
+     len(raw st.text), then classifies publicCandidate(raw[:upTo]).
+     onClassified sends upTo=st.checking (raw index).
+     gate.onVerdict assigns approvedUpTo in the gate's *public*
+     text coordinate; pump releases public segments within it.
+     For example, a checked raw prefix contains 60 nonpublic
+     characters and only 5 public characters. If its safe
+     verdict reports raw upTo=65, subsequent unreviewed public
+     text through public offset 65 may satisfy pump's boundary
+     without a covering classification. This challenges hold
+     mode's stated approval guarantee unless publicCandidate,
+     parser/gate events and verdict conversion share a proven
+     mapping not shown in code. The earlier S2/S3 gate submitted
+     its OWN public prefix and kept checkId+upTo, avoiding this
+     particular mismatch. C's independent stream consumers are
+     useful, but they must agree on what was approved.
+  B. Verdict binding. S3 verifies callerPack in moderators, keeps
+     checkId and exact public prefix, stale authorized NSFW still
+     censors, stale safe cannot extend approval beyond its prefix.
+     S4 onVerdict takes rid/upTo/verdict, records currentCheck(r)
+     on censorship and any non-nsfw verdict can advance offset
+     in the shown branch. S4 onClassified reads mutable st.checking
+     and does not show checkId/digest/immutable op-associated
+     prefix. If provider contract guarantees only sfw/nsfw labels
+     and stateByOp restores immutable per-op check information,
+     those parts may be sound; excerpt does not establish it.
+     Late results and retries must not apply wrong prefix or
+     report wrong censorship evidence. S4's high-level monotonic
+     rule is retained, code-level correlation weaker than S3.
+  C. Release decision vs actual release. S4 pump starts EC-O
+     open, calls append on newly staged utterance and stages
+     public display; increments releasedUpTo in same Job.
+     With F04 these operations may be pending, not handed to
+     sink. A subsequent censor Job could arrive while earlier
+     approved work still awaits flush/provider admission. Dropping
+     gate-local queued text does not necessarily withdraw a
+     previously staged append/display. S5 C4 suggests staging
+     append rather than synchronous external call, but no
+     rewritten ordering/withdrawal protocol. Need distinguish
+     approved, staged, handed over and actual sink outcome, and
+     establish open-before-append when open has not yet started.
+     F11 feed is evidence of handover, not proof of played text.
+  D. Stop/control latency. S4 classifies TTS operations as EC-O
+     and F04 holds mediated external outputs under failed flush.
+     It does not explicitly define whether abort/cancel controls
+     over previously released sound are themselves held behind
+     the output rule. If held, a censor verdict accepted during
+     storage degradation cannot stop already queued sound promptly.
+     If controls bypass/obey a different admission rule, that
+     needs a contract. S3 allowed direct abort in censor Job.
+     No-output-after-censor-decision and no-further-sink-playback
+     are different promises; already played sound and asynchronous
+     cancellation latency cannot be reversed. S5 AT5-14's
+     forbidden any speech/display after verdict is too strong
+     if interpreted as physical sink cutoff at verdict arrival,
+     absent stronger provider guarantee. Preserve S3's precise
+     per-sink distinction; do not silently make this a test that
+     requires impossible instantaneous cancellation.
+  E. Channel handoff. S4 censor calls abort then releaseChannel;
+     onTts terminal reply also releases channel and pumps. If
+     abort is asynchronously acknowledged, releaseChannel before
+     it actually stops old utterance could allow simultaneous
+     playback; late old terminal reply could clear the new owner
+     unless releaseChannel checks identity. S3 had actual playing
+     segment and finish callback; S4's helper may enforce scope,
+     but its contract/implementation is not shown. Channel policy
+     one speaker is domain choice, not a requirement on every
+     application or every synthesis engine.
+  F. Display reporting. privateRecord returns displayWithdrawn =
+     censored && releasedUpTo>0, computed from decision rather
+     than UI withdrawal completion. A failed or delayed withdrawal
+     may not have happened. Intended/asked-to-withdraw/confirmed
+     are distinct. S4's own narrative calls withdrawal best effort;
+     boolean does not establish actual sink state. Likewise
+     onTts indexes m.result fields without visible Unknown/lost/
+     timeout guard although F06 supports them. Need truthful
+     reported precision or absence, not invented position.
+  G. End/final interpretation. S4 08.04 loops req.say and calls
+     release.say even when streaming has already proposed speech
+     for same response. The gate contract/helper could dedup
+     and retain only intention, but code does not show it.
+     08.08 parser calls closeOpen, not the full gate closing/
+     utterance-terminal sequencing. A complete stream does not
+     constitute approval; no proof of duplicate-free speech from
+     this excerpt alone.
+  H. Legacy adapter. S4 13.01 native append per seq uses in-memory
+     lastSeq and reports unknown/lost on adapter restart; repeated
+     append can be deduplicated while table survives, but not
+     by durable foreign effect semantics merely because same
+     sequence sent. Source says status(lastSeq) makes append EC-I
+     per seq; scope must be same incarnation/retention. Native v1
+     sequential say_loud may have gaps and segment precision.
+     S5 C1/C2 explicitly invalidates the in-root device.enqueue
+     then lastSeq write. Neither adapter location nor language
+     supplies idempotence. The corrected C staged-only path still
+     requires honest provider effect/position/terminal contracts.
+
+Investigator: the evidence is quite strong for the need to
+distinguish private material, scoped public release, coverage
+of classifier verdict and actual sink delivery. It is weaker
+for C's implementation of hold safety and single-channel
+arbitration as written. These additional issues are not S5's
+own corrections; they are independent qualifications after
+reviewing underlying S4 code. They do not prove the facilities
+cannot support the desired semantics. They establish that
+a pseudocode trace with matching illustrative offsets and a
+successful abort cannot certify those semantics for independent
+streams and arbitrary interleavings. No external effect or
+classification was run in this investigation.
+
+12.07. C game continuations and simulation: actual contract vs code
+-----------------------------------------------------------------
+Additional S4 09.01-09.04,10.01-10.06.
+C assistant.activity@2 contract is independently published by
+assistant author, NOT platform queue:
+  request(spec {kind,session,basis,class,supersedes?}) EC-T
+    in-root; host maps class to policy, not participant-provided rank.
+  withdraw(requestId | session) -> withdrawn/running/done.
+  commands stage first claim by (order,pack); typed/heard input
+    before ordinary conversation. Requester's prompt contribution
+    only for owned request. Handler interpret(requestId,session,
+    basis,text) synchronous in host reply Job; disposition,
+    summary, next spec or final status.
+  host guarantees correct interpreter, no interpretation of
+    withdrawn reply, max one in flight per (participant,session),
+    new request supersedes waiting one.
+Minesweeper state private, checks revision and playing state;
+invalid response count, stop after three, updates board/rev and
+publishes move fact; final status becomes separate ordinary
+activity. Chess allocates new session on resume, stop withdraws
+session, publishes chess.ended; verifies state/session/revision
+even if host misroutes. S4 09.04 rank conversation=0, reminder=1,
+game=2; age>60 moves one rank up, tie least-recent requester then
+creation/id. Note: this is preference and some progress policy,
+not mathematical proof of no starvation with unbounded arrivals.
+
+GAP: host implementation in S4 08.04 generic onGenerated calls
+interpret of assistant's own convention. S4 09.01 specifies the
+different game interpretation routing/atomic next request, but
+09.04 request body ends with ellipsis. It is contract and
+illustrative trace evidence, not fully implemented host dispatch.
+Likewise S4 prompt point declared input {run,class,topic,requester}
+and prepare passes those; Minesweeper.material indexes session,
+not in shown input. Either projection includes session by a
+documented extension or the snippet lacks a field. Do not
+silently add missing data to the host interface. Under the
+stated contract, same-root game move + next request are plausible;
+arbitrary external legacy game retains B's limitation.
+
+C world contract S4 10.01-10.04:
+  sim.actor@2 planning request turn, actorId, observation by value,
+  planKey, closesAt, basis; sim.intend@2 replaces submission before
+  phase lock, EC-T local, EC-I remote. Explicit idle intention
+  different from missing submission. World owns projection,
+  current time, member snapshot, policy, group resolution. A
+  Companion Pack uses its own LLM operation, does not go through
+  Buddy; ordinary bandit logic, GM, conditional merchant,
+  government all-or-none group and human question use same
+  intention vocabulary but different algorithms. Actor authors
+  know no others' implementation. Missing policy wait/substitute
+  labelled idle/exclude; GM explicitly authorizes proceeding.
+  Stage movementCost combines max, admissible any deny, world
+  owns phase precedence. Iterative regrouping pure before applying.
+  S4 clear-weather example retains player/bandit P1 meeting,
+  positional assassin attack empty P0, GM rockfall prevents G1
+  and therefore G2; post-move interaction, no arbitrary global
+  resolver order based on who finished first.
+  F02 same root permits one coherent publication; external
+  shared Map still needs remote protocol and deviation report.
+
+Additional gaps/countercases:
+  - NPC/GM-before-player planning is an original explicit owner
+    requirement, not merely hidden-information projection. O
+    names distinct phase barriers. S4 openTurn queues sim.plan
+    for every member, intend accepts while phase="planning",
+    and maybeClose/closeBarrier are unspecified. The worked
+    example lists player intention, and prose retains earlier
+    phase order, but code does not independently show that the
+    player only begins planning after NPC/GM choices settle.
+    Do not infer this ordering from projection alone. S1's more
+    explicit barrier and phase analysis remains evidence; C
+    excerpt needs the phase/admission details.
+  - S4 10.05 resolve makes plan, if needs human decision stores
+    private plan and key T:decisionId:digest(plan), awaits reply.
+    onDecision matches key; on lost/cancelled calls resolve(T)
+    and comment says re-ask with NEW key. Same T, decision and
+    unchanged plan produce same key as written; a separate
+    request generation/epoch is not shown. With persisted EC-I
+    question records, same key might yield old state/result.
+    Missing/timeout/unknown handling not all visible in reply
+    handler. The key binds plan basis but not necessarily
+    attempt identity. S3 had explicit registration/re-ask
+    pressure. Claimed new key needs evidence.
+  - World may process unrelated Jobs while waiting. S4 10.06
+    apply calls map.move@2(...expected from...) for each move,
+    but ignores return status. Provider can return conflict or
+    blocked, per S4 07.06. If a separate authorized mover changed
+    Map between plan and answer, same-root transaction alone
+    does not force returned rejection to rollback. apply could
+    publish publicSummary(plan) and advance time despite actual
+    movement refusal. This is excluded if world owns exclusive
+    movement authority and plan basis remains invariant through
+    wait, or omitted code checks outcomes/recomputes; neither
+    is established by this apply excerpt. Atomic visibility
+    (one commit) is not same as domain semantic correctness.
+    Need validation of provisional basis, owner policy when
+    map.move fails, and required consequence-point results.
+  - S4 07.07.1 co-location check compares where(a) and where(b).
+    Both may be None under where contract; equality alone
+    doesn't establish present and co-located. S1/S3 explicitly
+    revalidate active members/presence. sidesOf/claim could
+    reject missing units, but omission means duplicate/
+    stale encounter safety conditional on those domain checks.
+    F05 pending sender key does not prevent same request after
+    prior delivery; encounter authority unordered pair per
+    tick is the separate domain solution.
+
+These are primarily gaps in creator-side pseudocode rather than
+counterexamples to F02 itself. Strong logical evidence remains
+for same-root atomic publication as capability; a complete world
+example must also validate actual domain outcomes, lock/revalidate
+the appropriate planning basis and keep player/NPC phase ordering.
+
+12.08. C result store, source identity and authorized release
+------------------------------------------------------------
+Additional direct review S4 11.01-11.02,11.06.
+Document@2 explicit page revision (content hash), extractor
+identity/equivalence class and result state text or failed;
+cooperative cancel and incarnation reported. Store knows only
+producer, key, state and interests; it is a first-party LIBRARY,
+not platform-level document processor. Example key
+pagetext:docId:page:revision:ocr.basic>=3.0. Semantic equivalence
+must be declared by provider, not guessed from same page count.
+Old material may remain meaningful with old revision; consumer
+decides invalidation/recomputation.
+
+Actual store code:
+    want(key,producer,consumer,retain):
+        if ready/failed: send result to consumer; return state
+        if absent: stage producer op, state=producing
+        add consumer interest; save
+    unwant(key,consumer):
+        remove interest
+        if none and producing and retain=="while-wanted":
+            ops.cancel(op)
+        save
+    onProduced(reply):
+        lookup entry by m.key
+        done -> ready/failed, value and provenance
+        cancelled -> delete entry and return
+        otherwise failed/lost/timeout -> failed
+        notify current interests; save
+Simple, reusable. Ordinary consumers don't need one extraction
+per use, and can define completeness independently. Distinguish
+single-flight work from physical storage/materialization. S4
+does not specify all bytes copied vs reference realization at
+this library level beyond F05's message convention.
+
+COUNTERCASE (under shown legal timing, no malicious participant):
+  t1 last interested consumer A unwants while extraction runs;
+     store calls cooperative cancel, interest empty.
+  t2 before provider terminal reply, B wants same key;
+     e still producing, interest now [B]; store returns producing.
+  t3 reply cancelled arrives; onProduced deletes e and returns.
+     B receives no result/terminal notification or new work,
+     despite current interest. The displayed code lacks a
+     cancel-pending/restart-on-new-interest branch. A provider
+     may report completed-before-cancel, which is handled by
+     ready path, but actual cancellation is allowed. This is a
+     concrete independent-consumer progress case left by sample.
+  Related gaps: ready/failed fast path sends result and returns
+  before recording new interest; a message already staged for A
+  might arrive after unwant unless receiver checks interest or
+  queued message is withdrawn. onProduced matches key, not shown
+  opId/generation when extraction restarts for same key. S4
+  11.05 promises lost EC-R extraction can restart if wanted;
+  code shown records lost as failed (no recovery branch). A
+  library recovery method may supply it; no direct proof. F05/
+  F06 do not decide semantics of interest automatically.
+  Retention/eviction and failed-result retry are domain/library
+  policies, not implied by key.
+
+Export:
+  S4 11.06 export assembles pkg+provenance, digest(pkg), persists
+  selection and recipient, starts privacy analyze({package:pkg})
+  with key priv:exportId:digest. onAnalyzed matches result digest
+  and findings, then starts notification.send({recipient,
+  message:render(x)}) key export:exportId and routeOf(recipient).
+  Source prose says privacy issued approval of rendered message
+  digest+route+opKey. Analyze request shown has only package
+  and its own privacy-operation key, not notification args,
+  recipient/route or export opKey explicitly. It may derive
+  them via additional contract not shown. Digest(pkg) not
+  automatically digest(renderedMessage) nor digest(actual args).
+  The release gate must bind what was actually authorized, not
+  rely on same-named digest fields. This is analogous to
+  S4 08.03 prompt binding; S2 approval on exact argument
+  object supplies stronger example evidence.
+  Changed source revision after approval: S4 11.05 says approval
+  invalidated; 11.06 callback uses persisted x.package, no
+  current-source basis check. Exporting an approved frozen
+  snapshot can be legitimate, exporting latest requires
+  revalidation, domain policy decides. Digest verifies the
+  snapshot that is sent, not freshness. Do not claim automatic
+  invalidation on later source change by F12 alone.
+  onSent done -> delivered or accepted-by-relay; unknown ->
+  delivery-unknown; all other states -> send-failed with comment
+  provider says not delivered. But F06 includes timeout/lost
+  after attempt. Unless result contract proves those states
+  mean not delivered, they cannot establish known non-delivery,
+  especially for EC-O. S3 properly retained distinction.
+  No blind resend; a person authorizes duplicate-risk new key.
+  Even EC-I key-retention expired cannot safely reissue.
+These are qualifications of code completeness, not replacement
+export protocol. The independent consumer/result store and
+separate approval/release responsibilities remain useful examples.
+
+12.09. Resource, lifecycle and provider-boundary additional evidence
+---------------------------------------------------------------------
+Additional S4 12.01-12.02,13.01-13.04,14.02-14.03,17.01-17.03.
+C example actual admission/cancellation timeline:
+    K=1 doc D1 batch preemptible starts; interactive A1 waits.
+    Host policy preempts after wait threshold; driver stops at
+    token boundary (ASM-S4-6). Only after cancellation completes
+    capacity releases. D1 owner receives preempted; may start
+    D1' with new key, NOT resume old generation. A1 then D1'.
+Closing App withdraws waiting tickets; admitted call must return
+or cancel; old reply retained and may be stale. Swapping model
+profiles is Host policy (drain/preempt/health), not arbitrary
+App owning server; no claim every real engine allows those
+profiles or cancellation. Adapter maps genuine capabilities.
+
+S4 13.01 explicit comparison native objects and operation IDs:
+    Python local provider stores utterance in root, device
+    thread reports events via messages. append(seq) checks
+    lastSeq, then device.enqueue, updates own state.
+    C++ external adapter holds native Speech* in its process,
+    maps opId and seq, v2 native append or v1 queue of
+    separate say_loud calls, finish/position reply with msgId,
+    restart changes incarnation. Distinguish transport receipt,
+    native execution, inbox response, consumer acceptance.
+S5 C1/C2 identify the local code's nontransactional device effect
+and the invalid claim that location establishes safe replay.
+F14 semantics intended to keep consumer code stable while
+exposing precision, supported operation features and loss.
+The actual root state protocol/latency (ASM-S4-4) is not
+implemented or demonstrated for cross-language transactions.
+The same promise of exact terminal reply is conditional on
+operation/outcome machinery, native lifecycle and bounded
+retention, not achieved simply by msgId dedup.
+
+S4 13.03 concrete replacement: wallet.basic 2.0 -> wallet.ledger
+2.1, compatible wallet@2. Keep behavior (whole transfer, False
+insufficient, lazy holds), public balance/hold/fact schema,
+contract-attached grants, EC-T. New namespace requires one-time
+assembler migration grant/view at reconfiguration boundary;
+without grant starts empty and activation report must state so.
+Open holds preserved by id or explicitly released before switch.
+No runtime replacement demonstrated. Optional stats/feed subscriber
+detach live; own namespace dormant until assembler cleanup.
+Optional point participant live only if owner declared; without
+effects uses base stats. Required privacy missing disables only
+export feature if declared degraded composition; unrelated
+document operations/Buddy continue. External-route confidential
+review missing refuses only required route; local still available.
+This is meaningful cooperative lifecycle semantics, not universal
+sandbox requirement.
+
+S4 14.02 legacy Wallet wrapper gives EC-A withdraw/deposit
+and EC-R balance. It originally credits F03 for no repeated
+withdraw on replay, F04 durability before effect, journal
+summary. Post S5 C4 journal is optional: preserve legacy
+compatibility as proposed path, but no full revised staged-only
+wrapper/attempt-record example exists. At-most-once attempt
+requires durable release/admission evidence independent of
+optional synchronous journal. S4 also retains legacy
+Minesweeper storage/next-request uncertainty (ASM-C2).
+The source does not prove that promoting all F facilities
+makes these legacy providers transactional.
+
+Explicit S4 assumptions (17.01):
+  ASM-S4-1 domain state providers CAN keep state in same root.
+  ASM-S4-2 commit log/group flush order milliseconds (measurement
+           required).
+  ASM-S4-3 handlers deterministic enough for replay (only relevant
+           if F03 adopted; S5 correction).
+  ASM-S4-4 out-of-process root state transaction protocol at
+           acceptable latency.
+  ASM-S4-5 User Interaction persists questions and answers.
+  ASM-S4-6 cooperative model cancellation at token boundary.
+  ASM-S4-7 TTS incremental append and position with precision.
+These are substantial compatibility/implementation premises,
+not observed capabilities of the supplied catalog. S4 findings
+F1-F7 and limits L1-L9 reflect them. S4-F3 'removed every
+start-up reconciliation routine' should be read in scope of
+demonstrated internal follow-up/cursor obligations. External
+unknown payment, lost/restarted provider work, result reuse,
+migration and domain revalidation still need owner decisions
+and, in some cases, recovery code. S5 itself narrows claims.
+
+12.10. Additional review disposition and coverage
+-------------------------------------------------
+These observations must not be presented as the analyzer's own
+later corrections (unless explicitly identified S1/S2/S3/S5).
+In particular, the following are NEW independent qualifications
+to retain in any subsequent investigation:
+  - review-before-render and inconsistent actual-arguments digest
+    in C versus concrete B validator contract;
+  - raw/public stream offsets and verdict correlation, actual
+    release vs staged release, cancellation under durability
+    degradation, display-withdrawn status and channel handoff;
+  - cross-root automatic EC-I proposal stronger than pending
+    message dedup and dependent on receiving effect atomicity;
+  - exact quantity/partial charges, remote payment after hold
+    expiry, reused request keys on re-ask;
+  - world apply ignores rejected move result in shown code,
+    NPC/GM phase order not concretely shown in C;
+  - last-waiter cancel/new-interest race in results.store;
+    lost-result restart and export approval/freshness/outcome
+    scope gaps.
+The code omissions do not justify selecting another design.
+Several are ordinary creator/domain obligations; others require
+precise proposed platform contract. Evidence of their need
+is useful even where the architecture can accommodate a fix.
+S5's self-corrections remain distinct and authoritative only
+as statements of that lineage's evolved proposal.
+
+Additional primary-source ranges directly reviewed in this
+continuation, at the same frozen source snapshot and blob
+identities of section 00 (ranges supplement section 11):
+  O: 3016-3172; 3244-3370; 3500-3643.
+  S1: 738-929; 1974-2065.
+  S2: 2262-2423; 2799-3026.
+  S3: 1613-1850.
+  S4: 1318-1432; 1680-1961; 1962-2037; 2038-2152;
+      2153-2324; 2668-2905; 2937-2967; 3005-3210;
+      3253-3435; 3517-3696; 3697-3775; 3793-3880;
+      3975-4044; 4045-4120; 4143-4328; 4394-4476;
+      5187-5261.
+No new S5 or other-lineage source content was needed to make
+these additional findings. The earlier exact source refs are
+unchanged. Direct-review coverage is materially expanded but
+still not an exhaustive independent audit of every pseudocode
+body, helper, assumptions appendix or common contract line.
+Review of further bounded sections is possible if required;
+do not silently certify their correctness. No execution,
+prototype, benchmark, implementation/test run or change to
+authoritative design occurred.
+
+Continuation handoff: only the existing independent extraction
+is updated. Previous extraction text and all original lineage
+material retained; source ref is still the investigation's
+frozen snapshot. No semantic normalization, cross-analyzer
+comparison or architecture selection. The purpose of this
+additional review is to improve evidence quality for the later
+comparison, especially where a later source claim was stronger
+than the creator-facing code. The combined investigation's
+other authorized lineages remain outside this task.
+
 END OF INDEPENDENT LINEAGE EXTRACTION
 ====================================
