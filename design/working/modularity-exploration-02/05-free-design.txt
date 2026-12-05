@@ -1,0 +1,372 @@
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2
+FREE DESIGN - STAGE 4
+===============================================
+Date: 2026-12-02
+Status: NON-AUTHORITATIVE WORKING MATERIAL, draft 2.
+Related: 00-assignment.txt through 04-stress-tasks.txt in this directory.
+
+PURPOSE
+=======
+The preceding stages made you implement and extend independently authored
+Packs using your original architectural proposal, then examined the design
+under interruption, competing work, and imperfect contracts.
+
+Now consider what you would actually want a modular platform to offer its
+creators if you were free to choose the architecture. Use the accumulated
+implementation pressure as evidence, not as an obligation to defend your
+previous decisions.
+
+The central question remains: what code would an independent Pack creator
+write, and what facilities and contracts make that code work?
+
+01. HOW TO PERFORM THIS STAGE
+=============================
+01.01. Perform this stage only when explicitly assigned by the owner.
+       Follow 00-assignment.txt, including independence, coordination,
+       preservation of earlier results, and creator-facing pseudocode.
+       Read your own prior submissions and all released task documents.
+       Do not read another analyzer's proposals or submissions.
+
+01.02. This stage releases the constraints on preserving the supplied
+       Pack interfaces and your original architectural proposal. You may
+       redesign them, add or remove mechanisms, and reconsider the
+       existing Tertalis architecture. This does not authorize changes
+       to actual platform or Application implementations.
+
+01.03. Do not select a design merely because it resembles current Tertalis,
+       because it preserves your previous work, or because it is novel.
+       You may retain all, some, or none of the earlier mechanisms. Explain
+       why a retained mechanism is useful and why a replaced one is not.
+       There is no requirement to produce a single universal mechanism.
+
+01.04. Before choosing your preferred design, reconsider the substantial
+       difficulties and successes from the constrained stages. Explore
+       materially different alternatives, including simpler combinations
+       of ordinary domain code and existing platform facilities where
+       suitable. Do not invent alternatives merely to dismiss them.
+
+01.05. Develop a coherent preferred design and demonstrate it with actual
+       illustrative Pack-facing pseudocode. Where different classes of
+       work benefit from distinct mechanisms, show their coexistence and
+       interaction. A collection of unrelated sketches is not sufficient
+       evidence of a modular platform design.
+
+02. WHAT REMAINS REQUIRED
+==========================
+02.01. Preserve the domain purposes and required observable behaviors of
+       the core tasks and extensions. The freedom to choose interfaces is
+       not permission to remove the problems those tasks were intended to
+       expose. Account for all six task families and their extensions.
+
+02.02. Distinguish domain requirements from deliberately awkward details
+       of the supplied Pack contracts. For example, a particular mutable
+       collection interface or absence of a reservation operation may be
+       changed. Independently authored movement, deferred encounters,
+       stock competition and coherent exchange still need a solution.
+       If changing an observable behavior rather than its realization,
+       identify the change and explain why it is necessary or preferable.
+       Do not silently substitute a different domain problem.
+
+02.03. Preserve independence of authorship. The new design must still
+       allow Packs written by different people, at different times, for
+       different purposes, without shared knowledge of private internals.
+       Not every creator will adopt your preferred coding style, use an
+       LLM, or choose the same approach to processing.
+
+02.04. Establish explicit boundaries for authority, ownership, access,
+       dependencies, resource sharing and lifecycle. Do not rely on global
+       knowledge, ambient access, or a common programming language to
+       make independent components cooperate.
+
+02.05. Preserve the distinctions between intention and execution, response
+       and accepted outcome, cancellation and reversal of effects, source
+       evidence and interpretation, and simulated time and wall-clock time
+       where they matter to the tasks. You may realize these distinctions
+       differently from existing Tertalis contracts.
+
+02.06. The stress cases still represent real pressures. A stronger ideal
+       interface may prevent a specific earlier failure or make it easier
+       to handle, but explain the mechanism that establishes that property.
+       For each removed failure mode, identify the new assumptions or
+       obligations. Do not promise recovery from arbitrary external effects
+       without adequate evidence and participant cooperation.
+
+02.07. Continue to treat limitations and uncertainty as valid outcomes.
+       An ideal platform does not have to support every possible extension,
+       effect, or guarantee. Identify where a deliberate limitation is
+       preferable and how a creator discovers it.
+
+03. DESIGN FROM THE CREATOR'S SIDE
+===================================
+03.01. Imagine a new creator arriving with only the documentation for
+       Tertalis and the public contracts of the Packs they intend to use.
+       Identify the minimum knowledge required to write a useful Pack.
+       What must this creator declare, configure, register, implement,
+       retain, handle on failure, or explicitly leave to another owner?
+
+03.02. Show simple cases before composite cases. A Pack that exposes a
+       deterministic calculation or invokes a single service should not
+       automatically require the same concepts and boilerplate as a Pack
+       coordinating a long-lived multi-participant domain activity.
+       If your design has tiers or optional mechanisms, show how a creator
+       crosses between them and which guarantees change.
+
+03.03. Include a provider, its consumer, an independent extension author,
+       and an Application assembler or coordinating component where
+       relevant. Show how each knows what to do without assuming access
+       to the other authors' implementation or complete processing plan.
+
+03.04. Show a Pack replacement and removal of an optional extension.
+       State what compatibility means: data, behavior, ordering, authority,
+       lifecycle, or other contractual guarantees. Identify what happens
+       to existing state and outstanding work if replacement affects them.
+
+03.05. An Application-specific coordinator may have deliberate knowledge
+       of its domain. Do not confuse this legitimate role with requiring
+       Tertalis to understand application purposes. Explain which knowledge
+       belongs to the provider, consumer, coordinator, assembler, adapter,
+       or platform and why.
+
+03.06. The platform may enforce constraints and offer defaults, but show
+       how a creator can deliberately choose domain policy or a different
+       processing strategy. Identify which constraints cannot be overridden
+       without violating the promised platform contract.
+
+04. RECONSIDER THE ARCHITECTURAL BOUNDARIES
+===========================================
+The following are questions to investigate, not required abstractions or
+an instruction to implement each concern as a separate subsystem.
+
+04.01. Execution and progression:
+       How do ordinary calls, independent Jobs, subscriptions, scheduled
+       work, multi-step domain activities and newly discovered work relate?
+       Who owns the decision to continue, wait, interrupt or stop? What is
+       the smallest useful execution scope? Can different strategies use
+       the same infrastructure without sharing a domain scheduler?
+
+04.02. Participation and extension:
+       How can independent creators contribute data, interpret results,
+       transform calculations, veto proposed actions, participate in an
+       exchange, observe accepted facts, or introduce further work? Which
+       require deliberate domain extension points? Which can use general
+       facilities? What happens when multiple extensions conflict, are
+       absent, or become available at different times?
+
+04.03. State and outcomes:
+       Who owns values and their mutation? How does the design establish
+       coherent acceptance across relevant participants? How are reusable
+       intermediate results distinguished from provisional domain changes?
+       When are ordinary local transactions enough, and what cooperation
+       is required for stronger cross-boundary guarantees?
+
+04.04. Communication and lifecycle:
+       How are requests, responses, callbacks, references and ongoing
+       relationships represented across adapters and runtime lifetimes?
+       What guarantees apply to late, duplicate or missing information?
+       How does a provider know whether it may continue independently of
+       a caller? Show how identity and authority survive the boundaries
+       where continuity is promised.
+
+04.05. Recovery and evidence:
+       What needs to be recorded before and after an effect? What can be
+       repeated, reconciled, compensated, abandoned or reported uncertain?
+       Explain how a creator requests a guarantee and learns when it is
+       unavailable. Distinguish the obligations of the platform from those
+       only the effect-owning domain can establish.
+
+04.06. Resources and isolation:
+       Which decisions belong to an Application, which to the Host, and
+       which to a shared driver or provider? Can a long-running consumer
+       be interrupted without cancelling independent work? What does
+       quiescence, termination or loss of availability actually affect?
+
+04.07. Composition of mechanisms:
+       Where mechanisms meet, demonstrate actual interaction. For example,
+       how does a callback lead to a permitted mutation, an accepted
+       outcome lead to a new request, or an Application decision lead to
+       shared resource admission? Do not assume that mechanisms compose
+       simply because they have separately plausible interfaces.
+
+05. DEMONSTRATE THE PREFERRED DESIGN
+=====================================
+Provide a coherent design spanning Tasks A-F and their Stage 2 extensions.
+Use targeted pseudocode and representative traces, not full Applications.
+Earlier code that remains valid may be referenced by exact section; show
+new code or clear changes wherever the mechanism or contract differs.
+
+05.01. TASK A - CHARACTERS, TRADE, CRAFTING AND BATTLE
+       Demonstrate the ideal contracts for independent inventories, money,
+       trade, crafting, characters, map movement and encounter execution.
+       Show the purchase and first-aid dependency, queued battle, turn
+       selection, representative attack/evasion and the acceptance of a
+       turn. Show how the game ends and how unrelated work is handled.
+       Preserve the required domain rules, including capture and recovery.
+
+       Show how Status Effects, consumable items, Quest, Tax and Crafting
+       Skill participate. Include their creator-facing code and the relevant
+       hooks, contracts or alternatives established by the original authors.
+       They must not be magical observers of all private game state.
+
+       Revisit competing purchases and uncertain payment. If redesigned
+       contracts permit a coherent exchange, show who cooperates and what
+       they guarantee. Revisit interruption of a nondeterministic turn.
+       A new transaction API alone is not evidence that every participant
+       or external effect can join it.
+
+05.02. TASK B - ASSISTANT INPUT, MEMORY, THINKING AND SPEECH
+       Show the preferred Audio, Memory, Experience, Time and LLM interfaces
+       and the relevant independently authored participants. Demonstrate
+       fresh prompt construction, automatic and explicit recall, memory
+       creation, interpretation of inference results, thinking, speech
+       interruption and alarms.
+
+       Show contribution, mandatory validation, actual-submission evidence
+       and outcome-dependent memory creation as exercised by the Context
+       Clock, Confidential Context, Prompt Evidence and Memory Curator.
+       Explain whether these interactions share a mechanism and why their
+       different meanings are preserved.
+
+       Revisit interrupted speech, stale results and an uncertain memory
+       mutation. Show what knowledge remains available for subsequent work
+       and what does not become an accepted memory or spoken output.
+
+       Revisit the streaming speech and moderation extension (Stage 2,
+       section 04.05) and its stress cases (Stage 3, section 03.06).
+       Show independently authored producer, speech, classifier and UI
+       cooperation during inference. Demonstrate the public output gate,
+       scoped abort, classifier resource requirements and private result
+       with censorship evidence. Explain the latency/exposure tradeoff
+       and which mechanisms can be reused outside assistant processing.
+       You may redesign the supplied streaming and audio interfaces; do
+       not remove incremental speech or simply wait for full generation.
+
+05.03. TASK C - INDEPENDENT GAME CONTINUATIONS
+       Show the Minesweeper and Chess creators' implementations of their
+       own continuation behavior, including prompt content, interpretation,
+       next-move requests and final results. Ordinary conversation, alarms
+       and other work must remain distinguishable from either game.
+
+       Show how independent instances are identified, how scheduling is
+       chosen, and how Game Statistics observes accepted game outcomes.
+       Revisit an old inference result arriving after the game changes or
+       stops. Show that stopping one activity does not implicitly stop an
+       unrelated one. Do not require all future games to use one algorithm.
+
+05.04. TASK D - SIMULATION AND INDEPENDENT ACTORS
+       Demonstrate the actor-facing contracts for observations, private
+       intentions, closure of planning, interaction resolution and paused
+       world advancement. Actors must be able to use different approaches
+       to deciding their intentions. Retain the hidden-assassin example.
+
+       Show Weather and Movement Rules extending the simulation and show
+       how newly discovered interactions are handled. Distinguish a missing
+       actor's decision from a decision to do nothing. Show interruption
+       for human input while preserving private and provisional information.
+       Simulated time must not become a universal execution lock.
+
+05.05. TASK E - DOCUMENT PROCESSING AND EXTERNAL RELEASE
+       Show reusable extraction results, independent consumers, partial
+       failure, aggregation and additional analysis. Demonstrate Entity
+       Extraction, Privacy Analysis and Export with their separate needs.
+       A consumer should not need to own the extraction implementation.
+
+       Revisit cancelling one of several consumers and changing the source
+       after privacy validation. Show what authorizes release of the actual
+       exported content and how an uncertain external delivery is reported.
+       If provider revisions change the meaning of cached results, show how
+       reuse is decided rather than assuming all results remain equivalent.
+
+05.06. TASK F - TWO APPLICATIONS SHARING A DRIVER
+       Demonstrate separate Application lifecycles, requests and state
+       against a shared resource. Show Resource Policy and Usage Observer
+       without giving either unrestricted access to private domain content.
+       Distinguish choosing a request from admitting or interrupting actual
+       model execution. Explain the behavior when one Application closes,
+       another changes model requirements, or the shared resource fails.
+
+05.07. CROSS-CUTTING DEMONSTRATION
+       Show one significant interaction in-process and across a process
+       or language boundary, using the same promised semantics where they
+       apply. Include an object-like interface or a callback where relevant.
+       If an adapter cannot support a guarantee, show what is exposed to
+       the creator. Revisit lifecycle changes, reentrancy, persistence
+       degradation and unwanted interference from independent Packs.
+
+06. RETAIN THE INDEPENDENT CREATOR PRESSURE
+==========================================
+06.01. Do not turn the free design into a world in which one author controls
+       every component. Distinguish common platform contracts, intentionally
+       shared domain contracts and optional conventions. A creator may
+       conform to the platform while offering a narrow or inconvenient API.
+
+06.02. As an additional exercise, choose a concrete limited interface from
+       01-existing-packs.txt and keep it unchanged in one integration with
+       your preferred design. Explain which guarantees remain available,
+       what an adapter can translate, and which guarantees would need a
+       change by the original provider. This is a compatibility example,
+       not a requirement to preserve all old interfaces in the ideal design.
+
+06.03. Show an extension whose author uses only documented contracts and
+       cannot modify the original Pack. Identify what extension is possible
+       and what intentionally is not. If an extension requires a domain
+       contract that the original creator did not provide, do not claim
+       the platform can manufacture that domain-specific cooperation.
+
+06.04. Show what happens if a creator chooses not to use your more advanced
+       coordination facility, where that choice is legitimate. Explain
+       whether ordinary work can coexist with advanced work and how the
+       platform distinguishes their guarantees. Do not require every Pack
+       to implement a protocol that has no relevance to its functionality.
+
+07. COMPARE WITH THE CONSTRAINED IMPLEMENTATION
+===============================================
+For each major design choice, identify the earlier evidence that motivates
+it. Distinguish a genuinely improved platform facility from an easier
+problem caused by changing a supplied Pack interface.
+
+Include several side-by-side creator-facing pseudocode comparisons. Select
+examples from distinct kinds of cooperation, such as a simple invocation,
+independent follow-up work, extension, coordinated mutation, or recovery.
+Show the code needed on both sides, including hidden costs such as setup,
+registration, required contracts and error handling. Where the old code
+was already suitable, say so. Do not manufacture improvements.
+
+Identify:
+  - Which original proposal mechanisms were retained, revised or removed.
+  - Which later additions were necessary only for constrained integration.
+  - Which new mechanisms appear useful beyond the motivating task.
+  - Which constraints moved into a public contract or a domain owner.
+  - Which guarantees improved, weakened, or remain unavailable.
+  - Which costs moved from the creator into the platform, or vice versa.
+  - Which useful possibilities the preferred design deliberately excludes.
+
+Revisit the Stage 3 stress matrix. Reference unchanged findings and explain
+materially changed ones. For each changed finding, identify the contract or
+mechanism responsible and any new failure boundary. A shorter happy-path
+example does not demonstrate improved failure semantics.
+
+08. REQUIRED STAGE RESULT
+==========================
+Save the result as:
+  design/working/modularity-exploration-02/results/<ID>/
+  04-preferred-design.txt
+
+Include the submission material defined by 00-assignment.txt section 06.
+Provide the preferred design, alternatives considered, creator-facing code,
+contract and authority boundaries, representative cooperation traces,
+compatibility example, stress-case changes and reasons for major choices.
+Preserve the earlier submissions unchanged.
+
+Conclude with a provisional inventory of reusable facilities actually
+needed by your preferred design. For each identify its purpose, consumers,
+provider, promised semantics and important limitations. Identify domain
+responsibilities that should not become platform features. Distinguish
+proposed mechanisms from current Tertalis contracts and tested behavior.
+
+Identify remaining uncertainties and investigations needed to establish
+whether the design is viable. This is a preferred architectural direction,
+not an accepted architecture, implementation plan, or proof of correctness.
+The final comparative assessment is a later stage; do not read ahead.
+
+END OF FREE DESIGN
+==================
