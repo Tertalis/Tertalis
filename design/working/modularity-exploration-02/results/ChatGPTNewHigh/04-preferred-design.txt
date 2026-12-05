@@ -3663,3 +3663,679 @@ revision contention tradeoff accepted for first reference
 design. Strong state coherence more important than
 optimistic parallel physical effects.
 
+===============================================================================
+09. TASK E - MATERIAL PRODUCTION AND INDEPENDENT CONSUMERS
+===============================================================================
+
+09.01. Keep the good part of the constrained design
+---------------------------------------------------
+The PageTextBroker in S1 06.02 was one of the most successful
+pieces of the experiment. S2 Entity could be added without
+changing the producer or existing consumers. I would not replace
+it with a universal processing graph. Improve source revision,
+processing profile and durable demand/result identity; package
+the general mechanics as an optional reusable MaterialProducer
+library. The creator still decides what a result means and
+what key identifies equivalent work.
+
+Redesigned document provider:
+    DocumentRef {documentId,sourceRevision,sourceManifestRef}
+    PageRef {documentId,sourceRevision,pageNumber,pageContentId}
+    DocumentSnapshot {ref,metadata,orderedPageRefs}
+    Pack Documents:
+        owns source revisions and authorized immutable snapshots
+        provides documents.openCurrent(documentId)->DocumentSnapshot
+        provides documents.openExact(DocumentRef)
+        provides documents.readPage(PageRef)->immutable material
+    Pack OCR:
+        requires exact PageRef/material
+        provides extraction.extract(PageRef,ExtractionProfile)
+                     -> ExtractionObservation
+        declares providerSemanticProfile,implementationIdentity
+        # actual provider may return ongoing Job.
+    ExtractionObservation {pageRef,profile,attemptId,
+             disposition:ok|unavailable,exactText?,error?}
+    PageTextKey=(PageRef,canonicalExtractionProfile)
+    PageTextResult {resultId,key,observedAttempt,
+                  implementationIdentity,status,text?,error?}
+
+Document source revision is a real guarantee by source owner:
+source ingestion stores exact immutable bytes or page material
+manifest and immutable references before making current revision
+available. Editing document with same documentId and page count
+creates new revision. PageContentId is digest/identity of actual
+canonical source page material INCLUDING needed rendering/
+dependencies; not OCR text digest or guessed page number. Some
+formats depend on global fonts/resources/layout, so a page's
+independent content equivalence may not be cheaply provable.
+Choose simplest key exact document revision + page number +
+profile, optionally reuse across revisions only with actual
+provider-certified equivalence (not just equal bytes of page
+dictionary). This deliberately increases recompute cost for
+correctness. If provider cannot retain source snapshot, advertise
+weaker current-read observation and do not claim stable basis
+or exact cross-Run reuse. Hash proves exact bytes supplied to
+OCR, not OCR correctness or document authenticity.
+
+Extraction profile includes algorithm/model identity or
+declared equivalent semantic profile, language/settings,
+normalization, renderer dependencies. Compatibility to invoke
+API != comparability of derived text. A new OCR version may
+declare results compatible under same profile after actual
+validation; assembler/consumer chooses. Exact result retains
+actual implementation identity even if profile compatible.
+If output nondeterministic, same key means selected reusable
+observation for this extraction contract, not all possible
+outputs equal; explicit new revision for re-extraction.
+Cache key is domain-owned, not generic argument hashing of
+arbitrary effectful calls.
+
+09.02. Demand/result contract and actual mechanics
+---------------------------------------------------
+    Pack PageText:
+        requires Documents.readPage, OCR.extract
+        provides material PageText@2
+        owns exact slots,immutable results,demand registrations
+        uses MaterialProducer library (optional)
+        def key(page,profile):
+            return PageTextKey(page.exactRef,profile)
+        def produce(ctx,key):
+            material=documents.readPage(key.pageRef)
+            z=ocr.extract(material,key.profile)
+            if z.success:
+                return PageTextResult(...,"ok",text=z.text)
+            return PageTextResult(...,"unavailable",error=z.error)
+        # no knowledge of summary/index/entity/translation.
+    App Documents:
+        select exact document snapshot B1
+        bind PageText -> OCR provider profile P1
+        allow scoped consumers Index,Translate,Summary,Entities
+        select result retention/quota and extraction window8
+
+Library mechanics, not magical memoization:
+    command demand(tx,requestId,consumerScope,keys,endpoint):
+        require authorizedKeysAndReceiver(...)
+        d=exactDemandDescriptor(requestId,...)
+        require sameDescriptorIfExisting(d)
+        registerActiveDemand(d)
+        for key in unique(keys):
+            slot=tx.own.slots.get(key)
+            if !slot:
+                slot=createSlot(key,state="requested",
+                               productionId=newStableId())
+                tx.own.slots[key]=slot
+                tx.defer(key=slot.productionId,target=PageText.produce,
+                         args=key,priority="extraction",
+                         onOutcome=settled)
+            elif slot.terminal and resultRetained(slot.resultId):
+                tx.defer(key=(d.id,key,slot.resultId,"deliver"),
+                         target=endpoint,args=exactResultNotice)
+            elif slot.terminal:
+                tx.defer(...,args=RetentionGap(key,slot.resultId))
+            # pending -> same shared production, demand recorded.
+        return DemandReceipt(d.id,keys)
+    command settled(tx,z):
+        slot=exactExpectedProduction(z.key,z.productionId,z.attemptId)
+        if slot.terminal: return duplicateOrContradiction
+        r=makeImmutableObservedResult(z)
+        tx.own.results[r.id]=r
+        slot.state="terminal";slot.resultId=r.id
+        for d in currentAuthorizedDemands(z.key):
+            tx.defer(key=(d.id,z.key,r.id,"deliver"),
+                     target=d.endpoint,args=ResultNotice(d.id,r.ref))
+        # result and due deliveries same actual local accept.
+    command cancelDemand(tx,id):
+        require ownsDemand(id)
+        markInactiveAndRevokeDeliveryScope(id)
+        if noLiveDemands(key) and productionNotAdmitted(key):
+            ownerMayCancelOrKeepCacheWarm(key)
+        # admitted producer may finish; independent claim unchanged.
+
+Race between new demand and settle serialized in producer
+authority, exactly one selected pending slot per key.
+Provider execution may be repeated as new read attempt
+under explicit policy if result lost, not exactly-once OCR
+across crash; no duplicate extraction merely because
+several active consumers request same key. Admission window8
+tracks actual extraction resource/worker capacity, not just
+semantic request count. Slow consumers do not hold producer
+lock. Retained result by exact immutable reference (access
+grant, pin while promised due delivery), or copy by value.
+On consumer cancel before delivery, producer fence; if
+delivery already queued, consumer handler checks current
+generation, no canceled summary acceptance. Retention quota:
+retain exact result while live required demands and selected
+cache horizon, no unlimited pin. If cannot meet promised
+capacity, reject/hold new demand before acceptance or report
+actual storage degradation, no fake result. Optional demand
+may explicitly accept retention gap and request new result
+identity if source still exact. Failed extraction is terminal
+unavailable observation for that attempt, not empty.
+Retry producer explicit owner decision and new result revision;
+old accepted results never overwritten with different text.
+
+    Trace page73:
+      Summary S, Index I, Entity E demand same B1/P1 key.
+      one physical OCR attempt A73. S cancel accepts gen2,
+      cancels demand S; I/E still live.
+      A73 success "Alice, 12 May" -> R73 immutable, I/E notices.
+      If settle races cancel, S old delivery rejected by receiver.
+      If A73 fails -> Unavailable R73, I/E uncovered, no ""
+      substitute. If no demands and job admitted, may complete
+      and retain/discard by policy; no unsupported Job stop.
+Consumer cancellation not logical producer termination.
+Producer may outlive requester if its own retention policy
+and authority/resource grants allow, not because caller
+forgot to cancel. Independent consumer outcome and producer
+result separate.
+
+09.03. Consumers own their own completeness rules
+--------------------------------------------------
+    Pack Index:
+        requires PageText.demand/readExact
+        owns indexRevision, postings, coverage per source result
+        command start(tx,basis):
+            i=newIndex(basis,expected=basis.pages)
+            tx.defer(key=i.demandId,target=PageText.demand,
+                args=(allPageKeys(basis),Index.page,i.scope))
+        command page(tx,n):
+            require exactLiveDemandAndBasis(n)
+            r=readAuthorizedExactResult(n.ref)
+            if r.status=="ok":
+                tx.own.postings[r.key]=tokenize(r.text)
+                tx.own.covered[r.key]=r.id
+            else: tx.own.unavailable[r.key]=r.error
+            tx.ack(n.deliveryId)
+        def query(terms):
+            return hits+coverage+unavailable+pending
+    Pack Translation:
+        requires PageText,model.request
+        command start(tx,basis,pages,language):
+            t=ownTranslationRequest(basis,pages,language)
+            tx.defer(key=t.demandId,target=PageText.demand,
+                     args=(selectedPageKeys(t),Translation.page))
+        command page(tx,n):
+            require exactLiveDemandAndBasis(n)
+            r=readExact(n.ref)
+            if r.status!="ok": return settleUnavailable(r.key)
+            if r.text=="": return acceptTranslation(r.id,"")
+            # prompt rendering may be pure local, or deferred
+            env=freezeSubmission("Translate to "+language+":\n"+
+                                 quote(r.text),options,r.id)
+            tx.defer(key=(t.id,r.id,"prepare-model"),
+                     target=Translate.authorizeAndRequest,
+                     args=env)
+        def authorizeAndRequest(ctx,env):
+            permit=authorizeActualRouteIfRequired(env)
+            ctx.request(key=(t.id,env.sourceId,"translate"),
+                        cap=HostModel.generate,args=(env,permit),
+                        basis=(t.id,t.generation,env.sourceId),
+                        onOutcome=Translation.generated)
+        command generated(tx,z):
+            require currentTranslationAndExactAttempt(z)
+            if z.success:
+                acceptTranslation(z.sourceId,z.raw,
+                       modelProfile=z.actualProfile)
+            else: settleTranslationFailure(z)
+            if allSelectedSettled: publishTranslationReceipt(
+                             complete=allSelectedSuccessful)
+
+Commands reading immutable material within draft use preauthorized
+exact material resolved before evaluation or same local store,
+not remote blocking read in commit. If material unavailable,
+explicit pending/unavailable; no fake readExact. Large
+tokenization/renderer/model preparation runs outside draft,
+commit exact output with basis; bounded small page tokenization
+illustrative. Translation authorization external policy runs
+outside draft, final actual model entry protected. Use tx.defer
+for durable request admission, not merely post after state
+commit; authorizeAndRequest is worker with stable key, its
+request retained by effect facility. Same key same descriptor,
+no duplicate admitted model call unless explicit new attempt
+policy. If lost worker before request, pending WorkId resume
+pure preparation; exact envelope retained to avoid re-render
+with different basis under same key. S1 code for summary
+hierarchical groups remains good, adapt receipt/continuation:
+
+    Pack Summary:
+        requires PageText,model.request
+        command start(tx,basis):
+            s=ownSummary(basis,expected=all100)
+            tx.defer(key=s.demandId,target=PageText.demand,
+                      args=(allPageKeys(basis),Summary.page))
+        command page(tx,n):
+            require exactLiveDemandAndBasis(n)
+            tx.own.slots[n.page]=n.resultRef
+            if allExpectedSettled:
+                if anyUnavailable:
+                    acceptIncomplete(missingPages)
+                else:
+                    manifest=orderedExactResultRefs()
+                    tx.defer(key=(s.id,"reduce",manifest.id),
+                             target=Summary.reduce,args=manifest)
+            tx.ack(n.deliveryId)
+        def reduce(ctx,manifest):
+            # S1 06.05 group by bounded exact text ranges,
+            # preserve (page,resultId,offsets) provenance.
+            groups=splitExactMaterialByBudget(manifest,8000)
+            ctx.command(Summary.acceptGroups,exactLevelKey,
+                        manifest,groups)
+        command acceptGroups(tx,manifest,groups):
+            require currentManifestAndLevel(manifest)
+            for g in groups:
+                tx.defer(key=(s.id,level,g.id),target=SummarizeGroup,
+                         args=g,onOutcome=groupDone)
+        command groupDone(tx,z):
+            require exactGroupAttemptAndManifest(z)
+            recordGroupOutcome(z)
+            if allGroupsSettled:
+                if anyFailed: acceptSummaryFailed()
+                elif oneFinal: publishSummary(exactSources,output)
+                else: tx.defer(key=nextLevelKey,target=combine,
+                               args=orderedGroupResults)
+
+Group worker invokes model through same protected Host
+boundary. Bounded max levels, reduction progress required,
+if no shrink/context exceeds -> failure, not whole-document
+summary. Empty successful page counted covered with zero
+text; 100 page manifest exact coverage required for full
+summary. Partial summary only explicit separately requested
+label/policy. Translation selected pages independent of
+summary completeness; index searchable partial. No LLM
+faithfulness proof. Source provenance does not guarantee
+OCR or generated summary factual accuracy.
+
+    Pack EntityExtraction:
+        requires PageText.demand/readExact
+        provides EntityArtifact@2
+        command start(tx,basis,selected):
+            tx.defer(key=req.id,target=PageText.demand,
+                     args=(selectedPageKeys,Entity.page))
+        command page(tx,n):
+            require exactLiveDemandAndBasis(n)
+            r=readExact(n.ref)
+            if r.status!="ok": return uncovered(r)
+            candidates=recognizeNamesAndDates(r.text)
+            # actual text offsets and source ref, not facts
+            tx.own.artifacts[r.id]=EntityArtifact(
+                      source=r.id,profile=algorithmVersion,
+                      candidates=[kind,text,start,end,...])
+            tx.publish(EntityResultAccepted(...))
+
+Entity author never modifies original extractor or other
+consumer. This is the assignment's additional independent
+extension using only documented contracts (06.03).
+It cannot force OCR to use another language/model profile
+or mutate its private result; request supported profile
+explicitly, else unsupported. It cannot infer true names/
+dates from OCR errors. Existing retained B1 result reused
+late, if actual retention evicted -> RetentionGap, no
+pretend cache. Optional removal no effect on others.
+Normal fixture all100 pages successful, page7 empty:
+100 actual extractions, index100 covered, translation
+[2,7,50] -> two model calls + accepted empty7, summary
+full manifest, entity same retained results. If page50
+unavailable: index99 covered, translation2/7 accepted
+and50 unavailable, summary incomplete, entity gap if
+selected50. Independent completeness, no failed -> empty.
+
+09.04. Source and provider replacement
+----------------------------------------
+S3 06.02 needed new basis because fixed Page API didn't
+prove revision. Preferred source contract actually supplies
+immutable exact revision and stable PageRef. On restart
+after65 accepted results, if source B1 retained, same exact
+profile or explicitly compatible V2, reuse exact65, start
+remaining35 as new observations under selected profile.
+Record actual V1/V2 implementation provenance. Already
+admitted old OCR unknown may continue; actual resource
+claims and producer slot policy, don't blindly duplicate.
+If consumer requires homogeneous exact implementation,
+choose new profile and recompute all relevant pages;
+old artifacts retained historical. If source documentId
+unchanged but B2 revision changed, current consumers
+new manifest, old B1 results remain history, not current
+coverage. If actual page-equivalence contract establishes
+same source material across revisions, explicit new
+manifest references old result with proof; otherwise
+re-extract. No digest equality of OCR output proves
+source equality. If source retention lost, historical
+text result may remain exact evidence, cannot complete
+old source by using current PageRef. New basis or
+unavailable. Same applies derived artifacts/profile
+changes: reuse only selected exact source IDs and
+compatible derivation policy. No automatic external
+export re-send because material changed.
+
+09.05. Privacy Analysis and actual publication
+------------------------------------------------
+Providers of accepted derived results deliberately offer
+read-only Artifact projection:
+    Artifact {id,kind,acceptanceId,exactContent,encoding,
+              sourceManifest,derivationProfile,coverage}
+Index may offer exact accepted index snapshot; not arbitrary
+private state. Export selects exact artifact refs and
+recipient; if producer exposes no artifact read, cannot
+export it. Entity/Translation/Summary own their outputs.
+Privacy Analysis author can independently analyze authorized
+page/derived material, but actual export requires analysis
+of exact serialized payload and destination/policy. Reuse
+of general Permit envelope semantics from 05.03, different
+domain rule; no universal classifier or omniscient detector.
+
+    Pack Privacy:
+        provides ExportPolicy@2.evaluate(ExactExportEnvelope)
+        owns versioned local privacy policy
+        def evaluate(e):
+            require authorizedMaterialScope(e)
+            findings=recognizeRestrictedFragmentsAndLabels(
+                            e.payload,e.manifest,e.destination)
+            if incompleteOrPolicyUnavailable: return Unavailable
+            if prohibited(findings,e.destination): return Deny
+            return Permit(issuer=thisBinding,policyEpoch=version,
+                   payloadDigest=digest(e.payload),
+                   manifestDigest=digest(e.manifest),
+                   destination=e.destination,scope=e.id,
+                   expires=e.deadline)
+    Pack Export:
+        requires selected ArtifactRead, Privacy.evaluate,
+                 Notification.send (opaque external)
+        owns exact export intents/status
+        def prepare(ctx,selection,destination,purpose):
+            artifacts=[readExactAcceptedArtifact(a)
+                       for a in selection]
+            require allAuthorizedAndRetained(artifacts)
+            payload=serializeExactExport(artifacts)
+            e=freezeEnvelope(payload,exactManifest(artifacts),
+                             destination,purpose)
+            permit=Privacy.evaluate(e)
+            ctx.command(Export.acceptDecision,key=e.id,e,permit)
+        command acceptDecision(tx,e,p):
+            if !p.allowed:
+                tx.own.status[e.id]="declined-or-unavailable"
+                return declineReceipt
+            tx.own[e.id]={envelope:e,permit:p,phase:"approved"}
+            tx.defer(key=(e.id,"publish"),target=NotificationGateway,
+                     args=(e,p),profile=opaqueDurable,
+                     onOutcome=Export.outcome)
+        command outcome(tx,z):
+            require exactPublicationAttempt(z)
+            tx.own[z.exportId].evidence=z
+            if z.knownSuccess: status="provider-confirmed"
+            elif z.provenNotEntered: status="not-sent"
+            else: status="delivery-unknown-or-known-failure"
+
+Actual NotificationGateway checks immutable payload/manifest
+digest, exact recipient, current policy epoch/issuer,
+grant/expiry and scope at entry. Purpose latest-required
+checks actual selected artifact revision fence at authorization
+boundary; fixed historical snapshot can send exact approved
+old version if still authorized. New result after latest
+approval invalidates old selection, reprepare/reapprove;
+never serialize latest at send under old permit. If changes
+after actual entry, previously approved exact snapshot
+already sent, no retroactive retraction. No automatic
+latest-at-delivery guarantee for external network.
+S2 exact freeze/permit already good; platform general
+actual-entry permit enforcement useful for both prompt and
+export. Missing required Privacy binding -> export disabled
+or feature activation refused, index/translation still
+available. No raw send bypass for covered release. Privacy
+internal optional analysis does not gate internal index.
+A producer's allow for OCR text doesn't cover translated/
+summarized payload unless explicit proof, choose exact new
+evaluation. Denied export zero send; redacted payload new
+envelope/approval. Policy quality limited to known rule/
+analysis; no claim complete private-data detection.
+
+Notification remains deliberately opaque legacy-like
+external effect; provider may offer durable receipt
+identifying accepted send, recipient delivery still unknown
+unless actual recipient protocol. Chosen supplied
+notification.send(recipient,payload)->Job retained as-is
+for external release (catalog 13); not magically exactly
+once. Durable intent/attempt before send, exact actual
+observed outcome. If provider sends then returns error/
+lost result, attempt unknown, no automatic resend/refund/
+recall. Outbox only ensures logical intent, cannot prove
+recipient delivery. User sees "may have been delivered",
+can explicitly authorize new publication with duplicate
+risk and current policy; not replay same unknown effect.
+If actual proven non-entry, reauthorize under current
+permit. Provider success means reported delivery per
+contract, not read. Other consumers continue independently.
+S3 stress unchanged for opaque external effect, appropriate
+weak guarantee despite free design.
+
+===============================================================================
+10. TASK F - HOST RESOURCE OWNERSHIP AND LIFECYCLES
+===============================================================================
+
+10.01. Resource contracts, not driver-specific domain code
+----------------------------------------------------------
+Use one shared main server for Task F, capacity1 as S1.
+Classifier resource in streaming probe is a separate
+explicit requirement, not invisible second main server.
+Model driver author offers exact execution profile:
+    ModelProfile {modelIdentity,implementationIdentity,
+                 contextLimits,optionsSchema,streamSupport,
+                 controlSupport,cleanupEvidenceContract}
+    ResourceProvider:
+        resourceId,incarnation,capacity,selectedProfile
+        start(exactAttempt,immutableEnvelope)->ExecutionHandle
+        observe(handle)->actual progress/terminal
+        stop(handle) optional -> actual control observation
+        physicalStopped(handle) optional evidence
+No promise running inference preemption or token resume
+in minimal compatible profile. Preferred driver may offer
+native cancel/stop evidence if actual server supports,
+binding declares. Model loading is managed resource
+operator action, not arbitrary infer option. Apps submit
+required compatible profile, not exclusive ownership.
+Driver never sees business class semantics or all other
+App prompts; Host broker owns admission. Actual server
+entry only through selected broker route grants for
+managed resource; bypass clients invalidate capacity
+guarantee, cannot claim global arbitration over them.
+
+    App Buddy:
+        request model with class="interactive" or "game",
+        exact owner work/basis and response endpoint.
+    App Documents:
+        request model with class="batch",
+        exact selected page/summary material and own endpoint.
+    Host:
+        resources main Lmain(capacity=1,selected M1)
+        grants Buddy maxClass interactive,
+               Documents maxClass batch
+        select ResourcePolicy optional, built-in FIFO/fair default
+        select UsageObserver optional sanitized feed
+
+App scheduling chooses among own due work (human/reminder/
+game); Host arbitration chooses among eligible requests
+for resource; actual provider admission claims physical
+slot. These are three distinct decisions. A game class
+can map to authorized lower Host class, not automatically
+interactive merely same App. Resource policy sees only
+approved candidate metadata, no prompt/response.
+    Pack InteractivePolicy:
+        provides ResourceSelector@2
+        def choose(v):
+            batch=oldest(v.ready where class=="batch")
+            inter=oldest(v.ready where class=="interactive")
+            if batch and v.interactiveBurst>=3: return batch.id
+            if inter: return inter.id
+            return oldest(v.ready).id
+    ReadyView {resourceId,epoch,queueEpoch,
+                candidates:{opaqueRequestId,authorizedClass,
+                            arrivalSeq,eligibleProfile},
+                fairnessState}
+Host enforces fairness bound even if selected pure
+selector misconfigured (or explicit different policy
+operator selects), validates candidate/epoch/grant,
+bounded execution outside lock, deterministic safe
+fallback. No priority from untrusted caller field.
+Queue admission and lease claims:
+    Host.enqueue(auth,request):
+        require actualSelectedBinding(auth,request.profile)
+        require authorizedClass(auth,request.class)
+        key=(auth.appInstance,request.logicalId)
+        if existing: return exactSameRequestOrConflict(key)
+        persistLogicalIntentIfProfileRequires(request)
+        ready.add(key,seq=nextSeq())
+    Host.pump(resource):
+        snapshot=eligibleReadyView(resource)
+        chosen=boundedSelector(snapshot) or safeDefault
+        with shortResourceAuthority:
+            require resource.state=="idle"
+            require snapshot.epoch==currentPolicyEpoch
+            require snapshot.queueEpoch==currentQueueEpoch
+            r=eligibleAuthorizedExactRequest(chosen)
+            enforceSelectedFairness(r)
+            a=newAttemptId()
+            commitClaimAndAdmission(resource.epoch,a,r)
+        # actual entry fence checks owner/basis if still
+        # revocable and exact permit/route as required.
+        startProviderWorker(a,r.envelope)
+    Host.onOutcome(epoch,a,z):
+        recordObservedExactOutcome(epoch,a,z)
+        if currentClaimExactly(epoch,a) and actualStopProof(z):
+            releaseClaim(epoch,a)
+        else if currentClaimExactly(epoch,a):
+            markCleanupUnknown(epoch,a)
+        deliverExactScopedOutcomeIfAuthorized(a,z)
+        pumpIfIdle()
+
+Atomic claim/admission actual Host authority, durable
+if promised; no App store transaction across provider.
+If commit claim unknown, don't start until exact evidence;
+if crash between claim and provider entry, unknown unless
+actual non-entry evidence. S1 conservative claim policy
+retained. Provider worker outside owner mutation lane;
+no global lock across model inference. Actual successful
+terminal may establish physical stop under declared
+profile; error/transport loss not necessarily. Claim
+release never from receiver timeout/cancel alone.
+Actual entry fence validates exact permit on covered route,
+not just model id. Model profile change revalidate
+options/context and permit; no secret substitution.
+
+    Trace:
+      Document D1 batch admitted, D2/D3 queued.
+      Buddy A1 interactive arrives, waits D1.
+      D1 actual terminal -> release -> A1 next.
+      A2/A3 ready can follow; after3 interactive while
+      D2 eligible, D2 before A4. Batch progress conditional
+      on actual resource eventual idle, not wall latency.
+      operator changes policy config epoch, affects future
+      admissions, not current claim. Preserve accumulated
+      fairness debt if same policy guarantee; no reset
+      starvation by repeated config change.
+      D3 cancels own wait only -> logical request may remain
+      if owner wants reusable result; cancel logical queued
+      request separately -> not admitted. If D closes,
+      revoke D queued work/endpoints, running D2 semantic
+      obsolete, Host retains actual claim/cleanup.
+      Buddy unaffected except shared slot busy/unknown.
+No preemption invented. If native control advertised
+and owner/Host authorizes stop, actual stop observation
+needed before release; new token generation not resume
+old generation. A low-priority admitted request cannot
+be preempted by priority alone. Different resource
+availability may allow independent work, not assumed
+main capacity increase.
+
+10.02. Provider loss, replacement and model compatibility
+-----------------------------------------------------------
+Host manages actual resource incarnation, model binding and
+recovery authority. User/App may request different model,
+not take ownership. One physical claim per capacity slot.
+    ResourceState {resourceId,epoch,providerBinding,
+                   modelProfile,claim,state}
+    states available | claimed | unavailable |
+           cleanup-unknown | reconfiguring | retired
+    Host.providerLoss(epoch,attempt,evidence):
+        recordActualLoss(evidence)
+        stopNewAdmissions(epoch)
+        if not provesPhysicalStop(evidence):
+            retainClaimAsCleanupUnknown(epoch,attempt)
+        # logical requests may receive unknown outcome;
+        # no claim release from communication timeout.
+    Host.recover(operator,targetProfile,evidence):
+        require actualOperatorAuthority
+        require provesOldStoppedOrSeparatePhysicalIsolation(evidence)
+        retireOldEpochWithEvidence()
+        # actual managed supervisor starts/loads compatible model;
+        # no generic driver API assumed if not supported.
+        require actualReadyTargetResource(targetProfile)
+        installNewEpoch(...)
+        for r in queued:
+            if ownerClosed(r): declineNotAdmitted
+            elif !compatible(r.requiredProfile,targetProfile):
+                holdOrRejectForOwnerReprepare
+        pumpIfIdle()
+A local managed server process can be supervised, actual
+process exit and worker ownership may establish stop;
+remote ping/new endpoint not proof old generation stopped.
+If provider disappeared with old process still running,
+keep same physical resource unavailable until actual stop
+or separate capacity verified. If no supervisor control,
+operator must reconcile; no fabricated restart guarantee.
+If actual physical stop known, semantic generation result
+can still be unknown, no token resume from stop.
+Old epoch result arrives after new P2: record exact old
+attempt observation if authorized; cannot release P2 claim,
+apply to stale App, or retroactively make new request same
+result. A late old terminal may resolve old cleanup only.
+New App C starts during recovery, ordinary non-model work
+available if composition allows, model work explicitly
+blocked/unavailable. App D requesting M2 may require
+negotiation/operator policy with other queued M1 requests;
+new M2 cannot silently execute M1 prompt/options. Host
+can choose hold/reject/new generation on selected resource
+with actual model compatibility; no forced global switch
+by caller. Retrying communication for actual retained
+response differs from new inference (new attempt and
+potentially new output), no token-level resume unless
+actual provider exposes it. Profile declaration not proof
+all implementations obey; tests and supervised evidence.
+
+10.03. Usage observation
+-------------------------
+    Pack UsageObserver:
+        requires HostInferenceEvidence@2 sanitized feed
+        observes scoped App identities
+        command onEvidence(tx,f):
+            if seenExactEvidenceId(f): return ack
+            r=tx.own.byApp[f.appId]
+            if f.kind=="LogicalRequestAccepted": r.requests+=1
+            if f.kind=="NotAdmitted": r.notAdmitted+=1
+            if f.kind=="AttemptAdmitted": r.attempts+=1
+            if f.kind=="ProviderEntered": r.entered+=1
+            if f.kind=="ObservedOutcome":
+                r.outcomesByAttempt[f.attemptId]=f.outcomeCode
+            if f.kind=="CleanupUnknown":
+                r.cleanupUnknown.add(f.attemptId)
+            if f.kind=="CleanupResolved":
+                r.cleanupUnknown.discard(f.attemptId)
+            tx.own.seen.add(f.id);tx.ack(f.deliveryId)
+
+Host publishes actual transitions, exact logical/attempt IDs,
+class and sanitized reason codes; no prompt/options/raw
+errors or result/digest by default. Observer doesn't
+choose request, cancel, read private domain state or hold
+admission lock. Counts queued logical requests, not
+completed inference; actual terminal observed distinct
+unknown/semantic cancel. Coverage start/gap explicit,
+no lifetime total for late join. Optional absent/slow
+doesn't stop core, bounded quota. Operator selecting
+required audit is different promise and must reserve
+actual durable capacity before admission. ResourcePolicy
+and UsageObserver share metadata projection/binding but
+one chooses candidates, one observes facts, neither
+physical resource authority. Host-scoped Pack only with
+explicit Host grant, ordinary App Pack no ambient cross-App
+access. Same principles as S2 09/S3 07; redesign mostly
+formalizes reusable lease/evidence contracts, not new
+driver abilities.
+
