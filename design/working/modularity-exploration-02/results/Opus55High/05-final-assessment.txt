@@ -1,0 +1,1621 @@
+TERTALIS - MODULARITY EXPLORATION #2 - STAGE 5 - FINAL ASSESSMENT
+=================================================================
+Analyzer ID: Opus55High
+Stage: 5 (final assessment of one independent lineage)
+
+Location:
+    design/working/modularity-exploration-02/results/Opus55High/
+    05-final-assessment.txt
+
+Status:
+    NON-AUTHORITATIVE EXPLORATORY WORKING MATERIAL. No statement here is
+    implementation or test evidence. It is not a selection of a Tertalis
+    architecture, an implementation plan, or a cross-analyzer synthesis.
+
+Evidence used (Tertalis/Tertalis integration ed09216):
+    design/working/processing-orchestration-scenarios-01.txt
+        scenario catalog SC-01..SC-06                      (5aef2c2)
+    design/working/processing-orchestration-scenarios-01-Opus55High.txt
+        original analysis, cited as ORIG                    (4e738db)
+    results/Opus55High/01-core-implementation.txt   S1    (c3eab5b)
+    results/Opus55High/02-extension-implementation.txt S2  (a2a26c9)
+    results/Opus55High/03-stress-analysis.txt        S3    (ac4d051)
+    results/Opus55High/04-preferred-design.txt       S4    (0d77a92)
+    00-assignment.txt .. 06-final-assessment.txt (this directory)
+    design/working/memory-value-system-flow-checkpoint-11.txt, sections
+        41-44 and 66, read only to check novelty claims (5.03 below)
+    docs/design DA-15, DA-16, DA-19, DA-24, DA-28/29, DA-31 as cited in
+        S1-S4
+    All four earlier submissions were verified byte-equal to integration
+    and are unchanged.
+
+Not read: other lineages' analyses, submissions and conclusions
+(including the Stage 5 commits of another lineage now on integration);
+the owner's provider/audio execution architecture review and the audio
+coordination files (kept out since Stage 4 to preserve independence).
+
+Workflow: this lineage cannot push. The file is delivered to the design
+owner. No STATE, board, mail or implementation file is changed.
+
+
+===============================================================================
+0. READING GUIDE
+===============================================================================
+
+0.01. The three positions
+
+    A   the original proposal (ORIG sections 9-12, 14-17): primitives
+        P1-P8, gaps G1-G7, combination 12.07
+    B   the constrained design: S1 (core), with S2 (extensions) and S3
+        (stress) as additions. "B1" means S1 only, where the distinction
+        matters
+    C   the preferred design (S4): facilities F-1..F-10 and redesigned
+        provider contracts
+
+0.02. Evidence labels
+
+    [CUR]    observed in the current implementation (S1 3.01 facts)
+    [DESIGN] a current documented Tertalis design, not implemented
+    [ILL]    demonstrated only as illustrative pseudocode or traces in
+             S1-S4
+    [COND]   holds only under a stated assumption
+    [PROP]   a proposed facility or contract
+    [TEST]   actual test evidence. There is NONE in this lineage. Every
+             "demonstrated" below means [ILL]
+
+0.03. Structure
+    1   Executive architectural finding
+    2   Corrections to earlier stages
+    3   Evolution of the proposal
+    4   Comparable task findings (A-F) and the scenario catalog
+    5   Creator experience and modularity comparison
+    6   Inventory of proposed platform facilities
+    7   Remaining investigations and Architectural Tests
+    8   Final recommendation and submission record
+
+
+===============================================================================
+1. EXECUTIVE ARCHITECTURAL FINDING
+===============================================================================
+
+1.01. The problems the platform should solve for Pack creators
+
+    Across 24 task families, extensions and stress cases, creators kept
+    hitting the same five problems:
+
+      Q-1 changing my values together, without waiting on anyone
+          (local atomicity) [S1 4.16 finish(), S4 6.07];
+      Q-2 causing an effect that I do not own, and knowing afterwards
+          what happened (effects across an authority boundary)
+          [S1 4.06-4.08, S3 3.02];
+      Q-3 receiving an answer later, and recognizing whether it still
+          matters (correlation, late and duplicate replies) [S3 12.01 M2];
+      Q-4 letting others react to, or take part in, my outcomes without
+          exposing my internals (observation and participation)
+          [S2 2.01-2.02, S2 11];
+      Q-5 letting content leave a trust boundary only when it is allowed
+          (release) [S2 5.06, 6.07, 9.06].
+    Two further problems belong to the Host and the assembler, not to
+    creators: sharing scarce execution (Q-6, S1 9, S2 10) and assembling,
+    replacing and removing components (Q-7, S3 8.03, S4 5).
+
+1.02. Division of responsibilities (position C, as corrected in 2)
+
+    Pack creators         own their values and the rules that change them;
+                          declare what they provide, require, publish and
+                          take part in; declare effect classes honestly
+    domain owners         publish deliberate contracts: ledgers with holds,
+    (providers)           participation points, accepted-outcome feeds,
+                          acceptance definitions
+    Application           coordinators with legitimate domain knowledge
+    coordination          (turn, encounter, conversation); queue routing and
+                          scheduling policy; which participants are required
+    Host                  shared execution admission (models, classifier
+                          pool); provider incarnations and fencing
+    reusable Packs        the release gate (holding sinks' exclusive
+                          grants, 2.07); prompt assembly; workflow helpers
+    Tertalis platform     authority domains with units; durable work and
+                          timers; keyed requests with replies; references
+                          and grants; feeds; participant enumeration;
+                          component lifecycle. NO domain meaning
+
+1.03. The mechanisms that matter most, and how they cooperate
+
+      +----------------------- authority domain (one store, one lane) -----+
+      |  unit = 1 transaction: my values + same-domain calls + outgoing   |
+      |         requests + feed appends + consumption of the trigger      |
+      |                                                                    |
+      |   entry --> [handler] --commit--> requests --> other domains      |
+      |      ^                     |                       |               |
+      |      |                     +--> feed events --> subscribers'      |
+      |      |                                           entries           |
+      |      +--- reply entry (only if the expectation is open) <---------+
+      |                                                                    |
+      |   participation: an owner's unit calls the enabled participants   |
+      |   of ITS contract synchronously and combines their answers        |
+      +--------------------------------------------------------------------+
+      content leaving the domain to a public or external sink:
+          append -> verdict sources (requests) -> gate releases only
+          covered content -> sink (exclusive grant) -> evidence
+      shared execution: requests carry a Host-granted class -> Host
+          arbiter admits, may preempt only restartable work
+
+    The distinct mechanisms are kept distinct on purpose (S2 11.02).
+    Units give atomicity. Requests give effects and their evidence.
+    Feeds give facts without veto. Participation gives owner-combined
+    decisions. The gate gives release under required verdicts. The
+    arbiter gives admission. No single engine underlies them. The gate
+    is a reusable Pack on top of platform grants, not a platform engine
+    (2.07).
+
+1.04. Representative end-to-end cooperation (creator code; C)
+
+    A player buys linen; tax applies; a quest and a skill observe; the
+    kit is later used in battle. Fragments, with their sources:
+
+      # game.trade - decision admitted, holds requested    (S4 6.04)
+      @unit
+      def onAnswer(ctx, reply):                 # expectation: offer OPEN
+          o = reply.expectation.record
+          if reply.result != "Buy": o.status = DECLINED; return
+          o.status = USED
+          p = purchases.new(o, phase=ACQUIRE)
+          req(ctx, p, "inventory", "holdStockUpTo",
+              (m.inv, o.item, o.qty), "stock")    # keyed request
+
+      # tax.vel - participation in the offer             (S2 4.10)
+      def terms(ctx, draft):
+          return [] if draft.jurisdiction != "Vel" else \
+                 [ChargeTerm("vel-sales", payee="city:vel",
+                             rule=PercentOfGoods(10, "up", "delivered"))]
+
+      # game.trade - settled: one feed fact              (S4 6.04)
+      ctx.feeds.append("trade.purchases",
+                       PurchaseSettled(p.id, ..., delivered=p.j,
+                                       charges=charges_report(p)))
+
+      # game.quests - observer, no authority over trade   (S2 4.04)
+      for ev in ctx.feeds.read("trade.purchases"): match(ctx, q, ev)
+
+      # game.items - craft in one unit; skill observes    (S4 6.10)
+      res = inventory.convert(inv, r.inputs, r.outputs,
+                              key=("craft", ctx.entry_id))
+      if res.ok: ctx.feeds.append("items.crafts", CraftCompleted(...))
+
+      # game.battle - first aid consumes the kit in the turn's unit
+      inventory.remove(inv, FIRST_AID, 1,
+                       key=("battle", bt.id, bt.turnNo, "kit"))
+      heal(bt, target, 4)                                  (S4 6.07)
+
+    What cooperates, and what each owner guarantees:
+      - inventory and wallet guarantee that holds can be confirmed and
+        that keys execute once [PROP, provider obligation];
+      - trade guarantees it drives every purchase to COMPLETE, PARTIAL
+        or REJECTED_TERMS, and never confirms without all holds
+        [ILL];
+      - tax only supplies terms. Trade moves the money;
+      - quest and skill only read facts. They cannot change a purchase or
+        a craft;
+      - the platform guarantees that requests are durable before
+        dispatch, that replies reach only open expectations, and that
+        feed events exist only for committed outcomes [PROP].
+    Section 2.05 corrects one claim of S4 6.04 about this example
+    (single-unit atomicity in one domain).
+
+1.05. Most important changes since the first exploration
+
+    1 Queues of typed work with explicit handlers, and callbacks re-entering
+      as work, were missing from A (S1 F1, F4). They are now fundamental.
+    2 "Effect gateway with attempt records" (A's P8) was the right idea
+      but the wrong level. Its value depends on what the PROVIDER offers
+      (keys, receipts, holds). Without that, it is bookkeeping around
+      uncertainty (S1 4.20, S3 3.02).
+    3 Observation (feeds) is a default for accepted outcomes, not an
+      add-on (S2 1.03 O4, S2 12.03).
+    4 Release across trust boundaries is one recurring problem with three
+      faces (S4 F-7). It is not three features.
+    5 The single writer lane survived. It failed only because of I/O
+      inside units, not because of concurrency (S3 4.03, S4 2.05).
+
+1.06. The strongest evidence against the preferred design (C)
+
+    X-1 Most of C's improvements come from CHANGED PROVIDER CONTRACTS
+        (holds, keys, receipts, durable questions, playback position,
+        revision ids, cancellation), not from platform facilities. With
+        a legacy provider, the purchase falls back to B's semantics
+        (S4 13.02). As a platform proposal, C is weaker than its happy
+        paths suggest.
+    X-2 C was not stress-tested the way B was. Its stress matrix
+        (S4 15) is a re-reading, not a new pass. Four defects found now
+        (2.03-2.06) show that untested claims slipped in.
+    X-3 C is large: ten facilities, several new and with persistence
+        costs (durable queues, request logs, key journals, gate
+        evidence). Much of B's creator burden moved INTO the platform
+        and INTO providers. It did not disappear (3.03).
+    X-4 Authority concentration: geo owned by the world, and every
+        mover reduced to a requester (S4 6.06, 9.02). That removes
+        intermediate Map states, at the price of a central coordinator
+        for independently authored movement.
+    X-5 Holds without expiry (S4 4.03) rely on every holder reaching a
+        terminal state. A's timed-expiry reservations (ORIG 12.07)
+        remain a credible competitor (7.02).
+
+1.07. Main limits and unresolved issues
+
+    - Proof of human perception (heard, read) is outside every contract.
+    - Recovery is exact only for providers offering keys and receipts.
+    - Lane granularity per domain is unmeasured.
+    - The release gate's generality is plausible, but it was demonstrated
+      for three cases only (risk of becoming a universal engine).
+    - Hold lifetime, key retention, relationship survival windows and
+      provider-reported playback are untested provider assumptions.
+
+
+===============================================================================
+2. CORRECTIONS TO EARLIER STAGES
+===============================================================================
+
+The earlier files are unchanged. These corrections apply to the reading
+of them.
+
+2.01. S4 overstated the novelty of requests and references (F-3, F-4)
+
+    S4 labels F-3 "[NEW]". checkpoint #11 [DESIGN] already defines
+    stable Invocation identity (41), Ack vs Accepted vs Result as
+    distinct facts (43), attempt identity (44), and long-running
+    invocations whose continuation is handed to an independently
+    identified work object (66).
+    Corrected statement: F-3 is the checkpoint #11 invocation model, plus
+    three narrower additions: provider-declared EFFECT CLASSES; DISPATCH
+    AFTER COMMIT of the requesting unit (the outbox); and delivery of
+    replies GATED BY AN OPEN EXPECTATION. F-4 "relationships surviving a
+    caller restart" is checkpoint #11 section 66's handoff to a stable
+    work anchor, applied to speech, ASR and alarms.
+    Consequence: a later comparison should treat F-3/F-4 as a refinement
+    of a documented design, not as an independent invention.
+
+2.02. SC-03 memory: ordinary transactional staging was the better answer
+
+    S4 7.01 modelled Memory only as a separate provider (memory v2:
+    keyed save, retract). The original scenario's baseline [CUR, ORIG
+    5.01] keeps deliberate memories as Tertalis values in the assistant's
+    own transaction. There a veto simply discards them (SC-03 "must not
+    become authoritative"), with no callback, key or retraction.
+    Corrected position C: if the assistant OWNS its memory, keep it
+    in-domain and use ordinary staging. memory v2 with keys and retract
+    is needed only when memory is a separate authority (shared across
+    Applications or external). S1 had no choice (the supplied Memory
+    was external). S4 did not consider the simpler case.
+    Consequence: one fewer reason for F-3 in the assistant. SC-03 is
+    fully met in-domain.
+
+2.03. S4 7.06 and F-7: sink calls written inside units
+
+    S4's gate pseudocode calls sink_call(...) inside deliver() and
+    refuse(), which run inside units. That contradicts P-B (no I/O
+    inside units, S4 3.01). Corrected semantics: deliver() and refuse()
+    record their decision in the unit and ENQUEUE keyed sink requests
+    (say/append/abort/show/retract) dispatched after commit. Evidence
+    records the dispatch and the sink's receipt.
+    Consequence: the cutoff point is the commit of the refusal, exactly
+    as in S3 4.06 C3. A sink request already dispatched before that
+    commit may still take effect, and the receipts then show it. The
+    exposure analysis of S4 7.06 is unchanged. Only the code was wrong.
+
+2.04. S4 F-3: "drop late replies by default" is unsafe for effects
+
+    S4 3.02 F-3 sends replies for closed expectations to a "late" path:
+    record, then drop. For an EFFECTFUL request, a late reply can be the
+    only evidence that the effect happened. Example: a hold granted
+    after the purchase gave up (2.06).
+    Corrected rule: late replies of pure requests may be dropped (after
+    recording). Late replies of effectful requests (idempotent-by-key or
+    at-most-once) are delivered to the owner's RECONCILIATION handler.
+    That handler is mandatory for every Pack that issues effectful
+    requests with expectations. The platform enforces its declaration at
+    assembly.
+    Consequence: one more obligation on creators of effectful work. It
+    is the honest price of expectations.
+
+2.05. S4 6.04: "one domain -> the whole purchase completes in one unit,
+      atomically" is wrong as written
+
+    The request-based purchase code delivers each reply as a NEW entry
+    (F-3). Executing same-domain requests "inline" would either break
+    that (replies inside the requesting unit, re-entering onStep) or
+    still need several units. Corrected statement:
+      - the request-based code is CORRECT in both deployments. Atomicity
+        of the outcome comes from holds in both cases, and it runs in
+        several units;
+      - a creator who wants single-unit atomicity in one domain writes
+        a different, simpler code path with synchronous same-domain
+        capability calls (as for crafting, S4 6.10). The two paths are
+        different code. The claim "same code, only latency differs" is
+        withdrawn;
+      - the "inline-capable" request optimization (S4 6.04, U2) is
+        withdrawn from C.
+    Consequence: creators targeting both deployments either accept the
+    multi-unit hold protocol everywhere, or maintain two paths. This
+    counts against C's creator-experience claim (5).
+
+2.06. S4 6.04: holds can leak when a purchase gives up
+
+    give_up() releases only holds whose replies arrived. A hold requested
+    but not yet answered (lost reply, then expectation expiry) may exist
+    in the ledger. With no hold expiry (S4 4.03), it would leak forever.
+    Corrected: ledgers offer releaseByKey(key), idempotent and valid for
+    an unknown or not-yet-executed key (it then forbids that key's later
+    execution). give_up releases every REQUESTED key, not every received
+    hold. With 2.04, a late "granted" reply reaches reconciliation, which
+    releases it.
+    Consequence: hold correctness depends on two cooperating rules (key
+    fencing in the ledger, reconciliation in the holder). This is
+    evidence for A's timed expiry as a safety net (7.02 CQ-2).
+
+
+2.07. S4 F-7: the release gate placed in the platform
+
+    S4 lists the release gate as a platform facility. Its enforcement
+    comes entirely from exclusive sink grants (F-4), which the assembler
+    can give to an ordinary Pack (as S2's buddy.publicOutput was). Its
+    logic needs no privileged runtime knowledge.
+    Corrected placement: a REUSABLE PACK built on grants, participant
+    enumeration and requests (6.04).
+    Consequence: the platform core shrinks by one facility, and several
+    gate implementations may coexist (CQ-4).
+
+===============================================================================
+3. EVOLUTION OF THE PROPOSAL
+===============================================================================
+
+3.01. Change inventory
+
+    idea (origin)            fate            stage, observation
+    ------------------------ --------------- --------------------------------
+    P1 recordable basis      RETAINED,       S3 G11: verdict bases, view
+       (A)                   central         digests, extractor basis, prompt
+                                             evidence all key on exact
+                                             identity; S4 F-7 builds on it
+    P2 intention record and  REVISED         B: owner-pulled only (S1 F10);
+       admission (A)                         C: checkpoint #11 invocations
+                                             plus expectations (2.01).
+                                             Push evaluation of conditions:
+                                             FOUND UNNECESSARY (never used)
+    P3 collection / barrier  RESTRICTED to   S1 F11: needed only in sim.world
+       (A)                   a library       (S1 7.03)
+    P4 wake-ups and timed    RETAINED;       S3 4.05: a non-durable alarm
+       obligations (A)       timers durable  provider caused the hardest
+                             in the platform Task B races; S4 7.03
+    P5 scoped views (A)      DOMAIN code     S1 7.04, S2 8.05; enforcement
+                                             came from permissions (who may
+                                             call Map), S1 F11
+    P6 change feed (A)       RETAINED and    S2 2.01 / O4: every extension
+                             promoted to a   needed it; S1 had used it only
+                             default         inside doc.pages (S1 F9)
+    P7 deterministic inputs  REPLACED in B   S1 3.10: Dice had no seed ->
+       (A)                   (recorded       recorded draws; S4 4.01: keyed
+                             draws), then    seeded dice when the interface
+                             RETAINED in C   may change
+    P8 effect gateway (A)    REVISED twice   B: attempt records with
+                                             observation (S1 3.09, S3 3.02);
+                                             C: outbox with effect classes
+                                             (S4 F-3)
+    ALT-A pipeline as a      RETAINED as a   S1 6.06, S2 5.02: profiles;
+       library (A)           library; owner  S1 F6: participation must be
+                             selects         per run
+                             participants
+    ALT-D authority actors   ADOPTED ACROSS  S4 2.03: requests between
+       (A, deferred)         domains only    domains; rejected inside
+    G1 concurrent units (A)  FOUND           no case needed it; the lane
+                             UNNECESSARY     only failed on I/O (S4 2.05)
+                             (so far)
+    G2 generation off the    GENERALIZED     S1 F8: needed in B-F; S4 P-B:
+       lane (A)                              no I/O inside units
+    G4 cross-authority       PARTLY          S4 6.04 holds across domains;
+       settlement (A)        DEMONSTRATED    not tested; negotiation not
+                             [ILL]           exercised (4.07)
+    G7 ActiveWindow (A)      FOUND           never needed in any stage
+                             UNNECESSARY
+    "no outcome-callback     CONFIRMED       S2 11.02: feeds and
+       registry" (A REJ-9)                   participation replaced it
+    escrow + idempotent      REPLACED by     S1 4.08: impossible with the
+       settlement (A, SC-05) holds with      supplied contracts; S4 6.04
+                             guaranteed
+                             confirm
+    timed reservation expiry REPLACED, then  S4 4.03 (no expiry); 2.06
+       (A, SC-05)            REOPENED        shows the leak risk
+
+    Ideas that arose later:
+      queue kinds with one handler and routing      S1 N1 -> C F-2
+      callbacks as work, references not pointers    S1 N2/N3 -> C F-4
+      activity profiles (participants per run)      S1 N4 -> C library
+      input claiming                                S1 N5 -> C library
+      participation contracts by owners             S2 N10 -> C F-6
+      release authority via exclusive grants        S2 6.07 -> C F-7
+      consumption at commit, activation barrier,    S3 N17-N21 -> C F-2
+        bounded queues, degraded storage
+      expectations (late-reply gate)                S3 M2 -> C F-3
+      provider effect classes                       S4 P-C
+      attenuated grants                             S3 3.01, S2 3.09 ->
+                                                    C F-4
+      state contracts for replacement               S4 5.02
+
+3.02. Causes of difficulty, separated
+
+    cause                       examples                     remedy class
+    --------------------------- ---------------------------- ---------------
+    limited third-party         no keys, holds or receipts   provider change;
+    contracts                   (Wallet, Inventory, Memory,  an adapter
+                                Notification); Map's mutable cannot create
+                                collection; Dice without     them (13.02)
+                                seed; non-durable UI, alarms;
+                                ASR without speech-start
+    processing architecture     callbacks dying with the     platform: F-2,
+                                runtime (S3 4.02, 4.05);     F-3, F-4
+                                per-Pack correlation guards
+                                (S3 M2); redelivery semantics
+                                unstated (S3 D1); I/O in
+                                units (S3 4.03)
+    missing domain rules        acceptance of a turn         domain owner
+                                (S2 5.08); turn boundary
+                                (S2 3.03); MISSING vs
+                                NoAction (S4 9.01); captures
+    Application configuration   which participants are       assembler
+                                required (tax in Vel,
+                                moderation in family mode);
+                                queue policy (S1 6.05)
+    missing platform support    feeds (S2 O4); participant   platform
+                                enumeration (S2 O2); durable
+                                timers; activation barrier
+
+    When a wrapper suffices: translating shapes, keeping a journal of
+    completed keys, serializing its OWN callers, attaching identity to
+    native objects (S4 13.02, S3 9.02).
+    When it cannot suffice: anything that needs the provider's own
+    state to change atomically or to be queried: a reservation that
+    binds other users, an idempotent effect across the adapter's own
+    crash, playback position, revision ids. A wrapper over the supplied
+    Wallet cannot make deposit infallible or withdraw keyed (S4 13.02).
+
+3.03. Cost reduction vs cost relocation
+
+    - Purchase: about 120 lines plus recovery in B (S1 4.06, S3 3.02)
+      vs about 70 lines in C (S4 6.04). The reduction is real for the
+      CREATOR. It is relocated to the ledgers (holds, journals,
+      releaseByKey, key retention) and the platform (outbox, durable
+      requests). Persistence grows: request logs and journals for every
+      keyed effect.
+    - Late-result guards: B wrote them per Pack (epochs, digests, run
+      ids; S3 5.01, 6.03). In C the platform gates delivery, but
+      creators must still declare epochs and must now write
+      reconciliation handlers for effectful replies (2.04). It is less
+      code, but not zero, and the obligation is stricter.
+    - Release decisions: three hand-built mechanisms in B (S2 5.05-5.06,
+      6.07, 9.06) vs one platform gate in C. Platform complexity rises:
+      bases, coverage, sticky refusal, sink grants, evidence. Creators
+      lose freedom: a sink behind a gate is reachable only through it.
+    - Alarms: B's re-arm, epochs and FIFO reconciliation (S3 4.05) vs
+      C's platform timers. That is a genuine reduction: the problem was
+      putting durable scheduling into a non-durable provider.
+    - Game continuation: B's 150 assistant-side lines per game family
+      vs C's game-owned continuation (S4 14.02). Part of the reduction
+      is a changed responsibility (the game owns its loop). It is not a
+      platform gain.
+    - Coupling: C's provider contracts are stricter (effect classes,
+      retention windows, survival windows). Fewer providers can comply,
+      and a non-complying provider is visible but degrades guarantees.
+
+3.04. Surprising results
+
+    Worked better than expected:
+      - feeds: about 1-5 lines per publisher, and they unlocked Quest,
+        Skill, Statistics, Curator and Evidence without the publisher
+        knowing them (S2 12.01);
+      - the single lane: it made races decidable by record state (S1
+        5.10 cancel vs fire; S3 4.01);
+      - doc.pages' requirement contract: Entity Extraction needed no
+        change at all (S2 9.02).
+    Hidden coupling exposed by extensions:
+      - Stage 1's assembler silently dropped unknown contributions (S2
+        O3);
+      - buddy.games assumed one global session (S3 D2/F-c);
+      - streaming changed the meaning of the response convention (S2
+        6.03);
+      - Stage 1 battle read base statistics in four places (S2 3.01).
+    Ordinary code more suitable than advanced coordination:
+      - SC-03 memory in-domain (2.02);
+      - the Host policy by configuration (S2 10.01);
+      - Chess's engine fallback on a plain timer (S4 8.03);
+      - the simulation as one global resolution instead of partitioned
+        groups (S3 6.02, S4 9.04).
+    Challenges to A: A had no notion of typed work entries, handlers or
+      callbacks (S1 F1, F4). Its effect gateway assumed evidence that
+      supplied providers could not give (S1 F2). Its SC-05 settlement
+      could not be built (S1 4.08).
+    Challenges to C: the defects of 2.03-2.06; X-1 (its gains depend on
+      providers); X-4 (authority concentration in the world).
+
+
+===============================================================================
+4. COMPARABLE TASK FINDINGS AND THE SCENARIO CATALOG
+===============================================================================
+
+Each family uses the same functional requirement for A, B and C.
+"Changed requirement" marks an observable difference.
+
+4.01. Task A - characters, trade, crafting, battle
+
+    Problem (my terms): a coherent EXCHANGE across separately owned
+    ledgers; DEFERRED, identity-bearing encounters after independent
+    movement; NONDETERMINISTIC turns in which other authors' rules take
+    part.
+    A   SC-05 analysis (ORIG 7): one authority -> one exchange unit; several
+        -> negotiation, reservation with timed expiry, idempotent
+        settlement; offers are information (ORIG 7.03). Silent on work
+        queues, deferred battle binding, callbacks and rule
+        participation. Movement and battle did not exist in A's
+        scenarios.
+    B   S1: a purchase with attempt records, provably NOT all-or-nothing
+        (S1 4.08, INCOMPATIBLE with the supplied Wallet/Inventory);
+        crafting non-atomic; queued UnitBattle bound by work kind (S1
+        4.12-4.13); one battle action per unit; recorded draws; EndOfGame
+        idempotent. S2: Status Effects impossible without owner contracts
+        (S2 3.01), then possible with party.statModifiers and
+        battle.participation (S2 3.02-3.05); Tax via frozen terms (S2
+        4.09); Quest via feeds (S2 4.04); Skill via recipe sources (S2
+        4.13). S3: PAYMENT_UNKNOWN (S3 3.02), Map half-moves and duplicate
+        encounters (S3 3.04), keyed draws for split turns (S3 3.05),
+        lifecycle feed (S3 3.06).
+    C   ledgers with holds and keys: the outcome is all-or-nothing
+        eventually [ILL, PROP] (S4 6.04, with corrections 2.05-2.06);
+        crafting atomic in one unit; the world owns geo (moves atomic,
+        encounters with identity); keyed seeded dice; durable questions.
+        Changed requirement: independent authors no longer mutate
+        positions. They request movement from the world (S4 6.06; X-4).
+    Most revealing: extension = Status Effects (S2 3.01: nothing works
+      until the owners publish contracts); stress = uncertain payment
+      (S3 3.02 E2: a balance is not a receipt).
+    Knowledge and authority actually needed: trade - the ledger
+      contracts, its own rules; tax - only an OfferDraft; quest - feed
+      schemas; effects - party and battle contracts and an attenuated
+      HP grant. No participant needed another's private records.
+    Remaining limits: C's exchange guarantee is a provider obligation
+      (holds, keys, retention). With the supplied Wallet it reverts to B
+      (S4 13.02). Hold lifetime is unresolved (2.06).
+
+4.02. Task B - assistant input, memory, thinking, speech
+
+    Problem: assemble FRESH context from independent sources; let the
+    OWNER decide continuation; treat speech as an interruptible PUBLIC
+    EFFECT; release incremental speech only under ASYNCHRONOUS
+    MODERATION while keeping the censored response PRIVATELY.
+    A   SC-01..SC-04 (ORIG 3-6): contributors with provenance, recall as
+        owner-decided continuation, memory staging in the transaction,
+        movea as intention plus admission plus outcome. Silent on ASR,
+        speech, alarms, streaming and moderation.
+    B   S1 5: synchronous contributors (empty vs unavailable),
+        convention parser, owner continuation (MAX_DEPTH), save.memory
+        immediately authoritative (provisional save INCOMPATIBLE), abort
+        on another speaker's completed chunk only, alarms re-armed after
+        restart. S2 5-6: Clock (profiles from configuration), Confidential
+        (run.submit, fail-closed validators), Evidence (gate digests),
+        Curator (acceptance feed); streaming via an explicit driver
+        change (inferStream) plus publicOutput as the release authority.
+        S3 4: races, lost subscriptions, alarm reconstruction, cutoff
+        order, bounded buffers.
+    C   ASR with speech-start and replay; speech channels with append,
+        scoped abort and played position; memory in-domain (2.02) or
+        keyed; platform timers; the release gate for prompts and speech;
+        a Host classifier pool (S4 7).
+
+    Public release guarantees and latency (same requirement, family mode):
+
+      aspect            A        B (S2 6, S3 4.06)          C (S4 7.06)
+      ----------------- -------- -------------------------- -------------------
+      what may become   not      nothing beyond the latest  same guarantee,
+      public            addressed SFW prefix (exclusive      through F-7
+                                 grants) [ILL]
+      on NSFW           -        abort the segment playing; abort the
+                                 no new submissions;        utterance; retract
+                                 captions already submitted undisplayed
+                                 may still appear           captions; notice
+      what Buddy        -        intended text; ranges;     the same plus the
+      learns                     "partly played, extent     exact played prefix
+                                 unknown"                   and display receipt
+                                                            [COND: sinks report
+                                                            honestly]
+      first sound       -        first sentence + one       same
+                                 classification (about
+                                 0.3-0.5 s)
+      continuity        -        gaps between segments      gapless with append
+                                 (no append, S2 L9)         [COND: Audio chg]
+      classifier        -        separate slot assumed      Host pool, explicit
+      starvation                 (A-15); stall notice;      (F-8); same
+                                 WITHHELD at close + 5 s    behavior
+      optimistic mode   -        exposure about 0.5-1.5 s   same window; less
+                                                            visible after the
+                                                            verdict
+
+    The release GUARANTEE is the same in B and C. C improves evidence and
+    continuity only through changed Audio/UI contracts. The gate
+    generalizes the mechanism. It does not strengthen the guarantee.
+    Most revealing: extension = streaming plus moderation (S2 6); stress
+    = the cutoff order (S3 4.06 C3) and a lost runtime with speech still
+    playing (S3 4.02 V1).
+    Knowledge: the speech author knows convention v2 and the
+    gate/player operations; the moderation author knows the verdict
+    contract and its classifier; the UI author knows captions. None
+    knows the others. buddy.mind alone chooses family vs standard.
+    Limits: perception is never proven; classifier quality; a prefix
+    approved in isolation can read differently with later context.
+
+4.03. Task C - independent game continuations
+
+    Problem: activities that continue on their own while SHARING the
+    assistant's model and voice, without one owning the other's progress.
+    A   SC-02/SC-04 continuation by owner decision (ORIG 4.04, 6.06). Games
+        were not anticipated.
+    B   the assistant ran each game's move inference: profiles bound
+        material and interpreter per run (S1 6.02-6.05, the decisive
+        mechanism for "a question is not a move"); Minesweeper's
+        save/continue non-atomic (S1 6.09, L7); outcomes inferred from
+        message wording (S2 7.06); epochs and completion guards (S3 5.01);
+        STALL plus user resume (S3 5.02).
+    C   each game owns its loop (prompt, keyed request, apply, publish,
+        continue in one unit); the assistant owns routing, scheduling and
+        voice (announce) (S4 8). Changed requirement: Minesweeper's
+        supplied behavior (continuation through the assistant's queue)
+        was replaced by game-owned continuation. Stated as a changed
+        supplied interface (S4 14.02).
+    Most revealing: extension = Chess exposing B's single-session defect
+      (S2 7.01 F-c / S3 D2); stress = interruption between move and
+      continuation (S3 5.02, UNRESOLVED in B).
+    Knowledge: in C, game authors know llm, announce and recognizer
+      contracts; the assistant knows no game. In B, the assistant knew a
+      descriptor per game.
+    Limits: atomic continuation requires in-domain game state. An
+      unmanaged game keeps B's STALL semantics.
+
+4.04. Task D - simulation with independent actors
+
+    Problem: collect PRIVATE intentions under VISIBILITY; close planning by
+    DOMAIN POLICY; resolve interactions DETERMINISTICALLY; advance DOMAIN
+    TIME without freezing execution.
+    A   strongest here (ORIG 8): turn state machine, views, barriers,
+        resolution models, deterministic randomness, suspension for a
+        player decision without an open transaction, acceptance, restart
+        per phase. REJ-6 and REJ-8 were confirmed by every later stage.
+    B   S1 7: write-only inbox, collection with deadline and defaults,
+        views, resolution phases R1-R6, Map application with move
+        records, deferred battle, advance only after encounters. S2 8:
+        movement rules via owner participation. S3 6: GM close, basis
+        digests, reconciliation after out-of-band Map changes, decision
+        epochs, single-transaction advance.
+    C   owned geo makes a whole turn one unit; actors in any domain
+        through requests; NoAction vs MISSING explicit; durable questions
+        (S4 9).
+    Most revealing: extension = movement rules (S2 8.02: impossible until
+      sim.world publishes rules participation); stress = a newly connected
+      group through visible intermediate Map states (S3 6.02).
+    Knowledge: actors know the contract and their view only; the world
+      knows rules and registry; the rules author knows MoveQuery.
+    Limits: authority concentration in the world (X-4); global resolution
+      is unmeasured at scale; partitioned resolution is a library idea
+      only.
+
+4.05. Task E - document processing and external release
+
+    Problem: SHARED, DEMAND-DRIVEN derivation; PER-CONSUMER acceptance of
+    results; RELEASE only of exactly validated content.
+    A   P1 bases (ORIG 3.04) and index projections (ORIG 5.03). No
+        document case.
+    B   S1 8: doc.pages requirements and events, FAILED vs EMPTY, results
+        by reference with bases. S2 9: Entity Extraction without any
+        change (the best extension result of the exploration); Privacy
+        and Export needed result contracts; coverage by exact sha.
+        S3 7: release semantics, revision detection CONDITIONAL, pins,
+        UNKNOWN delivery.
+    C   revision ids; per-consumer accept sets for extractor versions;
+        export through the release gate with privacy and freshness as
+        required verdict sources; keyed notification (S4 10).
+    Most revealing: Entity Extraction (S2 9.02) and the coverage rule
+      (S2 9.06); stress = source revision after validation (S3 7.02).
+    Limits: providers must report revisions honestly; recipients'
+      receipt is never established.
+
+4.06. Task F - two Applications sharing a driver
+
+    Problem: Host-level ADMISSION of shared execution across Applications,
+    without domain knowledge, distinguishing choice, admission and
+    interruption.
+    A   G2 and slots (ORIG 11). Little more.
+    B   gate with Host-configured classes, withdraw before admission,
+        detach after, no interruption (S1 9); policy plug, usage feed,
+        declared classes (S2 10; interactive-first already achievable
+        by configuration, S2 10.01); incarnations and hangs (S3 8).
+    C   driver cancellation enables preemption of RESTARTABLE requests;
+        model identity; a classifier pool (S4 11). Changed: a driver
+        contract.
+    Limits: fencing of a remote server; wasted computation on
+      preemption; honest declarations of restartability.
+
+4.07. The original scenario catalog SC-01..SC-06
+
+    scenario  exercised in            status                 still missing
+    --------- ----------------------- ---------------------- ----------------
+    SC-01     S1 5.03, S2 5.03, S4    adequate: empty vs     whether a run
+              7.02                    unavailable, lag via   rebuilds when new
+                                      recent window,         experiences arrive
+                                      provenance             mid-run (treated
+                                                             as "next run")
+    SC-02     S1 5.06, S2 5.10-5.11   adequate for recall    NOT exercised:
+                                      as continuation;       in-generation tool
+                                      "shown" facts partly   calls (ORIG Q2);
+                                      covered by prompt      open: which
+                                      evidence (prepared vs  "shown" fact is
+                                      submitted)             recorded by
+                                                             default (ORIG Q3)
+    SC-03     S1 5.07 (supplied:      supplied Memory: veto  retrieval-index
+              impossible), 2.02       impossible; in-domain  projection after a
+              here                    staging adequate       crash (AT-03b)
+                                      [ILL]                  not exercised
+    SC-04     S1 5.09, S2 5.08        select / validate /    revised choice and
+                                      perform / complete     "succeeded but
+                                      distinguished          response
+                                                             unavailable" only
+                                                             via keyed requests
+                                                             [PROP]
+    SC-05     Task A purchases        within one             NOT exercised:
+                                      Application:           negotiation and
+                                      thorough; across       counteroffers;
+                                      Applications: [ILL]    cross-Application
+                                      only (S4 6.04)         settlement not
+                                                             stress-tested
+    SC-06     Task D                  thorough               ten parallel LLM
+                                                             planners (ORIG
+                                                             AT-X2), resolver
+                                                             upgrade mid-turn
+                                                             (ORIG Q10), and
+                                                             3-4 party
+                                                             interactions
+                                                             beyond pairwise
+                                                             encounters NOT
+                                                             exercised
+
+4.08. Stress matrix: material remaining differences (S3 11 vs S4 15)
+
+    prevented by CHANGED INTERFACES (new provider obligations):
+      02.01-02.03 (ledger holds, keys, convert), 02.05 (keyed dice),
+      03.02 (ASR replay, surviving channels), 03.04 (memory ids),
+      03.06 parts (append, playedChars, retract), 04.02 (in-domain game
+      state), 06.02 (revision ids), 06.03 (keyed notification), 07.01
+      (driver cancel). Each depends on a provider that does not exist in
+      the catalog.
+    changed by PLATFORM FACILITIES (no provider change):
+      03.05 (durable timers), 04.01 (expectations), 05.04 (single-unit
+      advance), 08.03 (durable requests before dispatch).
+    changed by AUTHORITY RELOCATION:
+      02.04, 05.02 (geo owned by the world; X-4).
+    UNCHANGED limits: perception; delivered content not recallable;
+      at-most-once legacy providers; fencing; in-process isolation.
+    NEW defects in C found in this assessment: 2.03-2.06.
+    None of the C changes was tested. "Prevented" means "prevented by
+    the design, if the stated contracts hold".
+
+
+===============================================================================
+5. CREATOR EXPERIENCE AND MODULARITY COMPARISON
+===============================================================================
+
+5.01. Dimension records (A = original, B = constrained, C = preferred)
+
+    D1 Independent authorship; required knowledge of others
+       A  stated as a goal; mechanisms per scenario (ORIG 9.04)
+       B  achieved for extension authors after owners published contracts
+          (S2 12.02). The assistant had to know each game's descriptor
+          (S2 7.02)
+       C  games, actors and verdict sources know contracts only. The
+          assistant no longer knows games (S4 8.01). Ledger providers
+          must know far more contract detail (holds, keys, retention)
+
+    D2 Dependencies, discovery, configuration, activation
+       A  not addressed
+       B  manifests (emits/handles/offers), routing by the assembler, one
+          handler per kind checked at graph preparation (S1 3.03); dynamic
+          kinds open (S1 Q5); required/optional components (S3 8.03)
+       C  the same, plus effect classes in manifests, so an incompatible
+          provider is detected at assembly (S4 13.01)
+
+    D3 Public contracts, encapsulation, compatible replacement
+       A  not addressed beyond "no private observation"
+       B  DA-15 privacy kept; replacement = re-analysis, no continuity
+          (S3 8.03)
+       C  state contracts (export/import incl. key journals) for
+          continuity. Without one, a replacement is a different provider
+          (S4 5.02) [PROP, untested]
+
+    D4 Extension without modifying the original Pack
+       A  projections (P6) instead of callbacks (ORIG 14)
+       B  impossible against Stage 1. Possible after one-time owner
+          changes (S2 12.01). Entity Extraction was the only extension that
+          needed no change (S2 9.02)
+       C  feeds by default + owner participation; still bounded by what
+          owners publish (S4 13.03: "Stun", "Haggling")
+
+    D5 Optional participation, removal
+       A  not addressed
+       B  required vs optional participants with defined failure (S2
+          2.02); reconfiguration boundary (S3 8.03)
+       C  unchanged from B, plus closed expectations for removed holders
+          (S4 5.03)
+
+    D6 Creator complexity, ordinary and sophisticated work
+       A  not addressed (no code)
+       B  ordinary: small (a contributor, 10-20 lines; S2 5.03).
+          Sophisticated: heavy (attempt records, two commits per call,
+          guards, reconciliation; S1 4.20, S3 5.02)
+       C  tiers 0-4 (S4 4). Sophisticated work is shorter, but creators of
+          effectful requests now owe reconciliation handlers (2.04) and
+          honest effect classes. Dual paths for in-domain atomicity (2.05)
+
+    D7 Independent continuation; coexisting strategies
+       A  owner steps, undertaking records
+       B  coexist on one queue model. Games continued only through the
+          assistant (S1 6)
+       C  each activity continues on its own (games, actors, workflows as a
+          library, S4 6.11). Strategy-neutral platform
+
+    D8 Ordering, synchronization, dynamic dependencies
+       A  barriers (P3), single resolution per turn (ORIG 8.07)
+       B  FIFO per queue + Application policy; FIFO reconcile trick after
+          restart (S3 4.05, 5.02); dynamic plan kinds (S1 7.03)
+       C  expectations replace the FIFO trick. Holds order exchanges. No
+          cross-queue ordering promised
+
+    D9 Ownership, visibility, permission, authority
+       A  authority-owned records (C4); views (P5)
+       B  DA-15 privacy; exclusive grants as authority (S3 M5);
+          per-capability grants too coarse (S2 3.09)
+       C  attenuated grants; world-owned geo; the release gate owns sinks.
+          Authority more concentrated (X-4)
+
+    D10 Semantic acceptance; outcome-dependent participation
+       A  acceptance = the owner's commit; projections after (ORIG 9)
+       B  owners publish acceptance definitions (turn, activity, capture;
+          S2 3.03, 5.08); the Curator acts after acceptance (S2 5.09)
+       C  unchanged in principle; the Curator's save is keyed (S4 7.04);
+          memory in-domain (2.02)
+
+    D11 Cancellation scope, failure containment, unrelated work
+       A  discussed (REJ-8: no executor pause)
+       B  stop-waiting vs stop-effect distinguished; no inference
+          interruption (S1 9.06); game end does not stop documents
+          (S3 3.06)
+       C  scoped abort of speech; inference cancel and preemption of
+          restartable work; "finish committed work" at game end
+          (S4 6.09)
+
+    D12 Continuity, recovery, nondeterminism, uncertain effects
+       A  P7 replay; P8 attempts; indeterminate outcomes (checkpoint #11)
+       B  observation classification, AMBIGUOUS/UNKNOWN reported (S1 3.09,
+          S3 3.02); recorded draws
+       C  exact recovery for keyed providers; deterministic keyed dice;
+          Unknown only for at-most-once providers [COND on providers]
+
+    D13 Cross-language, cross-process interoperability
+       A  not addressed
+       B  adapter tables, route tokens, effect-free resend only (S3 9.02)
+       C  the same semantics in-process and remote (S4 12.01). Untested
+
+    D14 Application isolation, shared arbitration
+       A  slots (G2)
+       B  Host gate with classes, withdraw/detach (S1 9, S2 10)
+       C  plus preemption of restartable work and resource pools (S4 11)
+
+    D15 Observability, diagnostic evidence, testability
+       A  traces must not become authority (ORIG 11 G3)
+       B  attempt records; feeds; usage feed; prompt evidence (S2 5.10)
+       C  request logs, gate evidence, usage feed; ATs specified (7.04).
+          Nothing executed in any position
+
+    D16 Cost of supporting the guarantees
+       A  small kernel claimed (ORIG 12.07)
+       B  costs carried by creators
+       C  costs carried by the platform (ten facilities) and providers
+          (journals, holds, survival windows); persistence growth (3.03)
+
+5.02. Small creator-facing comparisons (declarations and errors included)
+
+    (a) Ordinary operation: the Context Clock
+        B (S2 5.03): an offered contribution + a profile entry in
+          configuration + an "unavailable" branch for the Time call.
+        C (S4 7.04): the same, with the time from the unit's recorded
+          clock. No error branch.
+        Finding: B was already suitable. No meaningful difference. Who
+        must know the new participant: the assembler (profile
+        configuration) in both.
+
+    (b) Independently introduced extension: Quest
+        B (S2 4.04): subscriptions to five feeds; matching code; a reward
+          REQUEST to trade (payReward, idempotent by ref inside trade);
+          grants for interaction and trade.payReward. The publishers
+          needed one-time feed additions (S2 4.02).
+        C (S4 6.10): identical structure; the reward is a keyed request,
+          and a lost reply is resolved by key.
+        Finding: the mechanism (feeds plus a request to the owner) was
+        found in B and only refined in C. Who must change for a new
+        observer: nobody, once publishers publish (both positions).
+
+    (c) Difficult coordination with failure: the uncertain payment
+        B (S1 4.05-4.06, S3 3.02): effect() with two commits per call;
+          observation classification; PAYMENT_UNKNOWN; resolvePayment;
+          a closed-world declaration for exactness. Hidden cost:
+          creator-written recovery and wording.
+        C (S4 6.04 with 2.05-2.06): keyed holds and confirms;
+          redelivery by key; give_up releasing by REQUESTED key; a
+          reconciliation handler for late effect replies (2.04).
+          Hidden cost: the ledgers implement holds, journals and key
+          fencing; key retention; for legacy wallets C reverts to B
+          (S4 13.02).
+        Finding: C's creator code is shorter and its failure semantics
+        are exact, IF the providers cooperate. The difference is mostly
+        a provider difference.
+
+    (d) Failure with lifecycle: reminder cancellation across a crash
+        B (S1 5.10, S3 4.05): CANCEL_REQUESTED, armEpoch, re-arm,
+          DUE_UNCERTAIN + FIFO Reconcile; an old provider alarm cannot be
+          cancelled.
+        C (S4 7.03): timers.at / timers.cancel -> Cancelled |
+          AlreadyFired.
+        Finding: a genuine platform improvement (durable scheduling
+        belongs to the platform, P4 in A). The constrained difficulty was
+        architectural, not domain.
+
+5.03. Counting what must change for a new participant (not lines)
+
+    new participant        components that must change, B    C
+    ---------------------- --------------------------------- --------------
+    observer (Quest)       publishers once (feeds); config   config only
+                                                             (feeds default)
+    rule participant       the owner once (contract); config same
+    (Status Effects)
+    game (Chess)           buddy.games (descriptor          game Pack +
+                           machinery once; then data);       recognizer order
+                           config                            + routes
+    verdict source         publicOutput / run machinery     config (gate)
+    (moderation, privacy)  per purpose
+    shared-resource policy gate code (S1), then config       config
+                           (S2 N14)
+
+
+===============================================================================
+6. INVENTORY OF PROPOSED PLATFORM FACILITIES
+===============================================================================
+
+6.01. Starting from the code that needs them
+
+    code / cooperation (source)                   facility needed
+    --------------------------------------------- ---------------------------
+    battle finish() across battle, party, world   R1 domain unit
+    (S1 4.16); craft convert (S4 6.10)
+    a battle turn per entry; reminders; deadlines R2 typed work and durable
+    (S1 4.14, S4 7.03, S4 9.02)                   timers
+    purchase holds, game moves, export mail,      R3 keyed requests with
+    memory save (S4 6.04, 8.02, 10.04, 7.04)      expectations
+    speech channel, ASR session, dice stream,     R4 references and grants
+    hold refs; Poison's limited grant (S4 7.01,
+    6.10)
+    Quest, Skill, Statistics, Curator, Evidence   R5 accepted-fact feeds
+    (S2 4.04, 4.14, 7.08, 5.09, 5.11)
+    Status Effects, Tax, recipe sources, movement R6 participant enumeration
+    rules (S2 3.03, 4.09, 4.13, 8.03)
+    moderated speech, confidential prompt,        R7 release gate (REUSABLE
+    export (S4 7.06, 7.04, 10.04)                 PACK, see 6.04)
+    shared model across Applications (S4 11)      R8 Host admission arbiter
+    replacing a ledger; removing Quest (S4 5)     R9 components and lifecycle
+    streaming output, ASR events (S4 7.06)        R10 streams
+
+    Each record below names the facility in this lineage's vocabulary.
+
+6.02. Facility records
+
+    R1 DOMAIN UNIT  (necessary)
+      definition    one store and one writer lane form an authority
+                    domain. A unit is one handler invocation and one
+                    transaction. It includes same-domain capability calls,
+                    outgoing requests, feed appends and the consumption of
+                    its triggering entry.
+      serves        local atomicity, serial reasoning (Q-1); S1 4.16,
+                    S3 3.05 (turn = one commit), S4 9.02 (turn applied
+                    atomically)
+      contract      @unit def handler(ctx, entry): ... ; ctx.clock()
+      provider      platform; consumers: every stateful Pack; authority:
+                    owners mutate only their own values (DA-15)
+      semantics     all-or-nothing commit; no synchronous I/O to other
+                    domains
+      state/recov.  committed values survive B-ACT..B-HOST; an
+                    uncommitted unit leaves no trace and its entry is
+                    redelivered
+      depends on    R2 (entries)
+      excluded      atomicity across domains; long transactions
+      relation      [CUR] committed values with nested promotion, one
+                    executor worker per ApplicationRun; [DESIGN] DA-24
+                    OrchestrationUnit and single lane. NEW: the explicit
+                    domain notion and the no-I/O rule
+      evidence      [ILL] in S1-S4; no tests. Lane contention unmeasured
+                    (7.01 OQ-1)
+
+    R2 TYPED WORK AND DURABLE TIMERS  (necessary)
+      definition    entries have kinds routed by the Application to
+                    queues with one handler per kind; durable FIFO per
+                    queue, bounded per kind with a declared overflow
+                    policy; consumption at the unit's commit; durable
+                    timers with cancel -> Cancelled | AlreadyFired; an
+                    activation barrier per Pack
+      serves        deferred encounters in queue order (S1 4.12),
+                    continuation, races decided by record state (S1 5.10),
+                    alarms (S4 7.03)
+      contract      ctx.work.enqueue(kind, payload); ctx.timers.at(when,
+                    kind, payload, key); ctx.timers.cancel(ref);
+                    on_activate
+      provider      platform; consumers: all coordinators; the assembler
+                    owns routing and policy
+      semantics     no loss once durably enqueued; redelivery only for
+                    unconsumed entries; no processing deadlines
+      depends on    R1, R9 (routing)
+      excluded      ordering across queues except by Application
+                    policy; domain time
+      relation      [CUR] executor step directives now/at/idle and wake
+                    reasons; [DESIGN] DA-24. NEW: kinds, routing,
+                    durability, bounds, timer cancel (S1 N1, S3 N17-N20)
+      evidence      [ILL]; the durable-queue cost is an open question (7.01
+                    OQ-5)
+
+    R3 KEYED REQUESTS WITH EXPECTATIONS  (necessary for cross-domain
+       effects)
+      definition    a request is recorded in the unit and dispatched after
+                    commit, with a key. It is redelivered as the provider's
+                    declared effect class allows (pure / idempotent-by-key
+                    with query / at-most-once). Replies Ok | Rejected |
+                    Unknown arrive as entries. They reach the handler only
+                    while the named expectation (record, epoch) is open.
+                    Late PURE replies are recorded and dropped. Late
+                    EFFECTFUL replies go to the owner's mandatory
+                    reconciliation handler (2.04)
+      serves        Q-2, Q-3; S4 6.04, 7.02, 8.02, 9.03, 10.04
+      contract      ctx.request(cap, op, args, key, reply, expect);
+                    ctx.cancel(r); @reconcile handler
+      provider      platform + adapters; providers declare classes and
+                    keep journals
+      semantics     intent before effect; per-class redelivery; correlation
+                    without creator code
+      state/recov.  request log; provider journals within retention;
+                    Unknown is a valid final form
+      depends on    R1 (outbox in the commit), R2 (reply entries), R4
+                    (targets)
+      excluded      exactly-once for at-most-once providers; "not
+                    performed" after Unknown
+      relation      [DESIGN] checkpoint #11 sections 41-44 and 66
+                    (invocation identity; Ack/Accepted/Result; attempt
+                    identity; persistent continuation); [DESIGN] DA-19
+                    Jobs. NEW only: effect classes, dispatch after commit,
+                    expectation-gated delivery (2.01)
+      evidence      [ILL]; the expectation defaults were wrong in S4
+                    (2.04). Needs its own stress pass (7.03 I-2)
+
+    R4 REFERENCES, RELATIONSHIPS, ATTENUATED GRANTS
+       (references: necessary; survival windows: conditional on
+       providers; attenuation: experimental)
+      definition    a reference is a value {provider, kind, id,
+                    incarnation, grant}. It is never rebound. A provider
+                    may declare that a relationship (speech channel, ASR
+                    session, job) survives caller restarts for a window.
+                    Grants can be narrowed (owner sets, operation subsets)
+                    and delegated explicitly
+      serves        S3 4.02 (abort after restart), S3 3.01 (reservation
+                    binding needs grants), S2 3.09 (Poison's coarse grant)
+      provider      platform (references, grant checks); providers
+                    (survival)
+      excluded      survival beyond declared windows; implicit delegation
+      relation      [DESIGN] DA-16 capabilities; checkpoint #11 section 66
+                    (stable work anchor). NEW: attenuation grammar
+      evidence      [ILL]; grammar unknown (7.01 OQ-6)
+
+    R5 ACCEPTED-FACT FEEDS  (necessary for extension)
+      definition    publisher-declared streams of committed facts,
+                    appended inside the publishing unit; per-subscriber
+                    cursors; declared retention with GAP; no veto
+      serves        Q-4; every observer extension in S2 and S4
+      contract      ctx.feeds.append(name, event); read/ack
+      semantics     at-least-once; ordered per domain commit order
+      depends on    R1, R2 (wakes)
+      excluded      history beyond retention; private-state observation
+      relation      ORIG P6; nearest current: tracing, which must NOT
+                    become authority (ORIG G3)
+      evidence      [ILL]; the strongest support in the exploration (S2
+                    12.01)
+
+    R6 PARTICIPANT ENUMERATION  (necessary, minimal)
+      definition    the platform lists the ENABLED participants of an
+                    owner-published contract in a stable order and enforces
+                    their required/optional status. Everything else (points,
+                    effect vocabulary, combination, failure policy) belongs
+                    to the owner
+      serves        S2 3.03, 4.09, 4.13, 8.03, and verdict sources
+      depends on    R1 (synchronous, same domain), R9 (configuration)
+      excluded      cross-domain synchronous participation; generic hooks
+      relation      [DESIGN] DA-31 hooks are the nearest; DA-31 Isolated
+                    participation (owner-selected participants) matches in
+                    spirit
+      evidence      [ILL]
+
+    R7 RELEASE GATE  (conditional: wherever content must cross a trust
+       boundary under required verdicts)
+      definition    content of one purpose (segments or an append-only
+                    prefix) reaches sinks only when every required verdict
+                    covers the exact basis. A refusal is sticky. Sink
+                    requests are dispatched after commit. Evidence states
+                    the released basis, the verdicts and the sink receipts
+      serves        Q-5; S4 7.04 (external prompt), 7.06 (speech), 10.04
+                    (export)
+      provider      a REUSABLE PACK holding the sinks' exclusive grants
+                    (corrected placement, 6.04); verdict sources via R6
+                    (in-domain) or R3 (remote classifiers)
+      excluded      recall of delivered content; judging content itself
+      relation      generalizes S2 publicOutput, S2 N12 run submission and
+                    S2 9.06 export approval. No current equivalent
+      evidence      [ILL] for three purposes only; risk of growing into a
+                    universal engine (7.02 CQ-4)
+
+    R8 HOST ADMISSION ARBITER  (necessary for shared execution)
+      definition    per-resource admission queues; Host-granted work
+                    classes; a metadata-only policy plug-in; preemption
+                    only of requests declared restartable, through the
+                    provider's cancel; incarnations; a metadata usage feed
+      serves        Task F; the classifier pool for moderation
+      provider      Host (a Host-scoped component with Host grants)
+      excluded      priority inside the provider; fencing where the Host
+                    cannot reach the server
+      relation      S1 N7 lineage; no current equivalent
+      evidence      [ILL]
+
+    R9 COMPONENTS AND LIFECYCLE  (necessary)
+      definition    manifests (provides, requires, implements, subscribes,
+                    handles, emits, effect classes); required/optional
+                    assembly; activation barrier; reconfiguration
+                    boundary; optional state contracts for continuity on
+                    replacement
+      relation      [DESIGN] DA-28/DA-29 manifests and graph preparation
+                    overlap. NEW: effect classes, state contracts
+      evidence      [ILL]; continuity via state contracts is speculative
+                    (7.01 OQ-7)
+
+    R10 STREAMS  (conditional: incremental output)
+      definition    sequence-numbered output with a producer-declared bound
+                    and a replay window, read by granted readers with
+                    cursors
+      relation      no current equivalent; could become the reply form
+                    of R3 for long requests (7.02 CQ-6)
+      evidence      [ILL]
+
+6.03. Overlaps and incompatible meanings to watch in a comparison
+
+    - R3 vs checkpoint #11 Invocation: same identity and
+      Ack/Accepted/Result ideas; R3 adds classes and gating.
+    - R2 vs DA-24 OrchestrationUnit: an R1 unit is an OrchestrationUnit
+      with a stricter rule (no I/O inside). R2's entry is closer to an
+      executor event than to a Job.
+    - R6 vs DA-31 hooks: DA-31 Cooperative hooks are global by stage.
+      R6 participants are per owner contract, and their combination is
+      owner-defined. Treating them as the same would reintroduce S1 F6.
+    - "Activity", "undertaking", "turn", "session": domain records,
+      deliberately NOT a facility (ORIG Q12 answered: differences larger
+      than similarities; S2 11.03).
+
+6.04. Placement criterion and results
+
+    A function belongs in platform internals only if at least one holds:
+      (a) it enforces authority or isolation that no Pack may grant
+          itself;
+      (b) a guarantee exists only if EVERY Pack observes it uniformly
+          (unit atomicity, durability before dispatch);
+      (c) it needs knowledge of runtime or process lifecycle.
+    Otherwise it is a reusable Pack, a domain Pack or Application
+    coordination.
+
+      R1 R2 R3 R4 R5 R9   platform (a/b/c)
+      R6                  platform for enumeration only (b); semantics in
+                          domain Packs
+      R7                  REUSABLE PACK. Correction of S4, which placed it
+                          in the platform: enforcement comes from
+                          exclusive grants (R4), which the assembler can
+                          give a Pack. Its logic needs no privileged
+                          knowledge
+      R8                  Host component (a, c)
+      R10                 platform (c) or part of R3
+      prompt assembly, collection/barrier, views, workflows, legacy
+      classification, game helpers: libraries or reusable Packs
+      acceptance, closure, resolution, game rules, policies: domain
+
+6.05. Smallest coherent sets by creator kind
+
+    creator kind                         needs                  may omit
+    ------------------------------------ ---------------------- -----------
+    pure calculation provider            R9                     all others
+    stateful provider (ledger)           R1, R9 (+R5)           R6, R7
+    consumer of one slow service         R2, R3, R9             R5, R6, R7
+    observer extension                   R5, R2, R9             R3 (unless
+                                                                it acts)
+    rule participant (same domain)       R6, R1, R9             R3, R5
+    long-activity coordinator            R1, R2, R3, R5 (+R6)   R7
+    Application with public output       R7 (Pack), R4, R3      -
+    Host operator                        R8, R9                 -
+    Dependencies that cannot be broken: R3 needs R1 (outbox in the
+    commit) and R2 (reply entries); R5 needs R1 (committed appends);
+    R7 needs R4 (exclusive sinks) and R3 (sink requests); R8 needs R4
+    (class grants).
+    Coexistence: a "Daily Joke" Pack (R2, R3, R9 only; S4 13.04) runs in
+    the same domain and queues as the purchase coordinator. Its replies
+    have the same forms. It owes no reconciliation handler unless it
+    issues effectful requests.
+
+6.06. Responsibilities that must stay outside the platform, and their
+      owners
+
+    responsibility                          accountable owner
+    --------------------------------------- --------------------------------
+    acceptance (turn, purchase, activity)   the domain owner (battle, trade,
+                                            buddy.mind, sim.world)
+    what counts as "the same result"        each consumer (accept sets,
+                                            S4 10.02)
+    closure and defaults (MISSING vs        sim.world
+    NoAction)
+    resolution and rule precedence          sim.world (rules as
+                                            participants)
+    moderation, privacy, confidentiality    verdict-source authors;
+    policy                                  required by the assembler
+    supersession of conversation turns      buddy.mind
+    effect classes and restartability       each provider / requester
+    hold lifetime policy beyond the         the ledger owner (7.02 CQ-2)
+    contract
+    reconciliation of Unknown effects       the effect-owning domain
+    priority classes                        the Host operator
+    human-facing wording of uncertainty     the Pack speaking to the user
+
+
+===============================================================================
+7. REMAINING INVESTIGATIONS AND ARCHITECTURAL TESTS
+===============================================================================
+
+7.01. Open architectural questions
+
+    OQ-1 Lane granularity
+      not known   whether one writer lane per Application domain bounds the
+                  latency of interactive work under realistic load
+      why         E2 (S1 4.14, S3 4.01): the lane made reasoning easy;
+                  S3 4.03: it was held by I/O; C removes I/O from units but
+                  never measured anything
+      alternatives one lane per Application; several domains per
+                  Application (assistant vs games); optimistic units per
+                  domain (S4 ALT-5)
+      depends     R1, R6 (synchronous participation needs one domain), R3
+                  (more domains = more requests)
+      evidence    AT-F12; a prototype with realistic unit durations
+      undecided   domain boundaries inside one Application
+
+    OQ-2 Hold lifetime and leak safety
+      not known   whether "no expiry" (S4 4.03) plus key fencing and
+                  reconciliation (2.06) is safer than timed expiry (ORIG
+                  12.07) or holder leases
+      why         a leaked hold silently blocks stock or funds; an expired
+                  hold during settlement breaks the exchange
+      alternatives no expiry + fencing; timed expiry with a guaranteed
+                  confirm window; leases renewed by the holder's domain
+      depends     ledger contracts; R9 (removal of holders)
+      evidence    AT-F06, AT-F11 under each alternative
+      undecided   the ledger contract's lifetime clause
+
+    OQ-3 Provider realism
+      not known   whether real providers can offer what C assumes: keys
+                  and journals (ledgers, notification), playback position
+                  (Audio.cpp), retract and display receipts (UI), cancel
+                  and incarnations (model server), revision ids (documents)
+      why         X-1: most of C's improvements rest on these; without them
+                  C reverts to B (S4 13.02)
+      alternatives providers change; adapters approximate (journals,
+                  serialization); B's observation classification remains
+      depends     nearly every "changed" row in 4.08
+      evidence    characterization per provider; the owner's audio
+                  characterization exists on integration but was not
+                  read by this lineage
+      undecided   which C guarantees are platform promises vs provider
+                  options
+
+    OQ-4 Late effectful replies
+      not known   whether mandatory reconciliation handlers (2.04) are a
+                  reasonable creator burden, or whether the platform should
+                  offer defaults per effect class
+      why         S4's default (drop) was unsafe; the correction adds
+                  obligations to every effectful coordinator
+      depends     R3
+      evidence    a stress pass over R3 (I-2), using S3 3.02, 4.04, 5.01
+                  shapes
+      undecided   the default behavior
+
+    OQ-5 Cost of durability
+      not known   storage and latency of durable queues, request logs,
+                  key journals and gate evidence
+      why         3.03: costs moved into persistence
+      evidence    measurement on a prototype; retention policies
+      undecided   retention defaults
+
+    OQ-6 Attenuated grant grammar
+      not known   how expressive grants can be before they become policy
+                  code
+      why         S3 3.01 (reservations bind only through the ledger),
+                  S2 3.09 (Poison)
+      undecided   the grammar
+
+    OQ-7 Continuity on replacement
+      not known   whether state contracts (export/import with journals and
+                  holds) can be validated, and who validates them
+      why         S4 5.02: without the journal a replacement may
+                  re-execute keys
+      undecided   whether continuity is a platform promise or an operator
+                  procedure
+
+    OQ-8 Authority over shared world state
+      not known   whether independent movement is better served by one
+                  owning coordinator (C) or by a shared spatial store with
+                  transactions, versions or ownership per unit
+      why         X-4; S3 3.04, 6.02
+      evidence    AT-F14; a scenario with many independently authored movers
+      undecided   geo's owner
+
+    OQ-9 Release gate generality
+      not known   whether one gate Pack serves prefix streaming, segment
+                  redaction and whole-set approval without growing into a
+                  universal engine
+      evidence    a fourth, different purpose (e.g. game narration or
+                  notifications with redaction)
+
+    OQ-10 Unexercised catalog needs
+      not known   negotiation and counteroffers (SC-05); 3-4 party
+                  interactions and many parallel planners (SC-06);
+                  in-generation tools (SC-02)
+      evidence    AT-F13, AT-F14 and ORIG AT-X2
+
+7.02. Competing choices that should not be collapsed yet
+
+    CQ-1 single lane vs optimistic units (with OQ-1)
+    CQ-2 hold lifetime: none / timed / lease (with OQ-2)
+    CQ-3 continuation owned by the game (C) vs run by the assistant with
+         per-run participation (B). B remains right for games that do not
+         call the model themselves, or that offer only material and an
+         interpreter
+    CQ-4 one release gate Pack vs purpose-specific gates. Independent of
+         CQ-1..3
+    CQ-5 in-domain memory with staging (2.02) vs an external keyed memory
+         provider. It depends on deployment (shared memory across
+         Applications)
+    CQ-6 streams as a facility (R10) vs reply streams inside R3
+    CQ-7 workflows as a library (ALT-4) vs explicit records. Discarded as
+         a platform foundation only because of determinism burdens, which
+         may change with tooling
+    CQ-8 attempt records with observation classification (B) vs keyed
+         providers (C). Both are needed while legacy providers exist
+    Investigated together: OQ-2 with OQ-3 (providers decide what holds
+    can promise); OQ-1 with CQ-1 and OQ-8 (domain boundaries). OQ-4 is
+    tied to R3 alone. OQ-9 and CQ-4 are independent of the rest.
+
+7.03. Prioritized investigation candidates
+
+    fundamental
+      I-1 provider realism (OQ-3). Highest: the value of C depends on it.
+          A wrong choice makes platform promises that providers cannot
+          keep
+      I-2 a stress pass of R3 expectations and reconciliation (OQ-4),
+          repeating S3's method on C (X-2)
+      I-3 hold lifetime (OQ-2), together with I-1
+      I-4 domain and lane granularity (OQ-1, CQ-1, OQ-8)
+      I-5 the unexercised catalog needs (OQ-10): negotiation;
+          multi-party resolution
+    refinements
+      I-6 durability costs and retention defaults (OQ-5)
+      I-7 grant grammar (OQ-6)
+      I-8 state contracts for replacement (OQ-7)
+      I-9 gate generality (OQ-9); streams placement (CQ-6)
+
+7.04. Prospective Architectural Tests (specifications; none executed)
+
+    Carried from earlier stages (unchanged meaning): ORIG AT-06b
+    (assassin/bandits), AT-06d (waiting without an open transaction),
+    AT-X1 (projection completeness after a crash); S3 AT-S3-01 (lost
+    withdraw, forbidden automatic recovery), AT-S3-02 (unrelated work
+    continues), AT-S3-05 (cutoff order), AT-S3-07 (obsolete answer),
+    AT-S3-09 (changed result between approval and send), AT-S3-13
+    (required validator missing, fail closed).
+    S3 tests whose assumptions changed in C: AT-S3-03 (redelivered turn:
+    the turn is now identical, not re-rolled -> AT-F09); AT-S3-04
+    (reminder cancel: now a platform timer); AT-S3-06 (Minesweeper:
+    game-owned, atomic -> AT-F05).
+
+    New or sharpened tests:
+
+    AT-F01 Observer added without changing the publisher (extension)
+      initial    trade publishes trade.purchases; no Quest installed
+      operation  install game.quests by configuration only
+      required   Quest progresses from new purchases; trade's code and
+                 manifest unchanged
+      forbidden  Quest affecting any purchase outcome; Quest reading trade
+                 records
+      uncertainty events beyond retention are not available (GAP)
+
+    AT-F02 Replacement without continuity (replacement)
+      initial    ledger L1 with journal; a purchase's holdFunds reply was
+                 lost
+      operation  replace L1 by L2 WITHOUT importing the journal; the
+                 requester re-sends the key
+      required   L2 answers Unknown ("key from before replacement")
+      forbidden  L2 executing the hold again
+      permitted  the purchase becomes PAYMENT_UNKNOWN and is escalated
+
+    AT-F03 Ordinary work without advanced facilities (ordinary)
+      initial    a "Daily Joke" Pack using a timer and one pure request
+      operation  run beside a busy purchase coordinator
+      required   the joke is delivered with the same reply forms; the Pack
+                 declares no reconciliation handler and is accepted at
+                 assembly
+      forbidden  assembly demanding participation contracts, feeds or a
+                 gate from it
+
+    AT-F04 Authority boundaries (authority)
+      initial    tax.vel enabled as a trade.charges participant; Quest
+                 subscribed
+      operation  each attempts to call the wallet directly
+      required   PermissionDenied for both; tax sees only OfferDraft
+      forbidden  any money movement not performed by trade
+
+    AT-F05 Independent progression (progression)
+      initial    Minesweeper and Chess playing; a Chess model request in
+                 flight
+      operation  stop Chess
+      required   the Chess reply never reaches Chess's move handler (late,
+                 recorded); Minesweeper's next move proceeds
+      forbidden  Minesweeper paused or its epoch changed
+
+    AT-F06 Uncertain hold (interruption / uncertain effect)
+      initial    purchase in ACQUIRE; the holdFunds reply is lost; its
+                 expectation expires
+      operation  give_up; later the ledger's "granted" reply arrives
+      required   give_up releases by every REQUESTED key; the late reply
+                 reaches reconciliation; no hold remains
+      forbidden  a leaked hold; a second hold for the same key
+
+    AT-F07 Legacy provider containment (uncertain effect)
+      initial    the supplied Wallet behind wallet.legacy (S4 13.02)
+      operation  withdraw raises during holdFunds
+      required   reply Unknown; purchase PAYMENT_UNKNOWN; no goods moved
+      forbidden  "not performed" reported; automatic retry
+
+    AT-F08 Release cutoff (release)
+      initial    family gate OPEN with a sink request for segment g2
+                 dispatched
+      operation  an NSFW verdict commits
+      required   no sink request created after that commit; g2's receipt
+                 recorded, whatever it says; abort requested
+      forbidden  release of content beyond the last SFW basis
+
+    AT-F09 Interrupted turn with keyed dice (nondeterminism)
+      operation  lose the runtime after dice returned, before commit
+      required   the redelivered turn yields identical draws and damage
+      contrast   under B the turn may legitimately differ (S3 3.05 a)
+
+    AT-F10 Two purchase code paths in one domain (distinguishes 2.05)
+      operation  run the synchronous same-domain purchase and the
+                 request-based purchase on identical states
+      required   identical outcome classes and ledger states
+      observed   unit counts differ; the claim "same code, one unit" is
+                 not tested because it was withdrawn
+
+    AT-F11 Holder removal with outstanding holds (lifecycle; OQ-2)
+      operation  remove game.trade while holds exist
+      required   removal blocked until holds are confirmed or released,
+                 or holds released by the lifecycle step, with evidence
+      forbidden  holds left with no owner
+
+    AT-F12 Lane latency under load (OQ-1)
+      initial    100 game units/s plus interactive turns in one domain
+      required   interactive reply-entry dispatch latency within a stated
+                 bound; no unit performs I/O
+      evidence   measured, not asserted
+
+    AT-F13 Cross-Application negotiation (SC-05, unexercised)
+      initial    a buyer and an NPC in different Applications; offer,
+                 counteroffer, acceptance; the NPC Application restarts
+                 mid-negotiation
+      required   either an agreed exchange settled once, or an explicit
+                 abandonment; no goods without payment
+      forbidden  settlement from a superseded offer
+
+    AT-F14 Three-party interaction (SC-06, unexercised)
+      initial    bandits, caravan and player converge on one cell
+      required   a resolution independent of submission order; one
+                 encounter structure determined by domain rules
+      forbidden  outcomes depending on arrival order of intents
+
+    AT-F15 In-domain memory veto (SC-03)
+      operation  stage a memory in a unit that is then discarded
+      required   no memory exists; no callback, key or retraction used
+
+
+===============================================================================
+8. FINAL RECOMMENDATION AND SUBMISSION RECORD
+===============================================================================
+
+8.01. Preferred architectural position (self-contained)
+
+    Keep Tertalis' transactional core and make its boundary explicit:
+    one authority domain = one store + one writer lane, and units contain
+    no I/O. Everything outside a domain is a keyed request, recorded with
+    the commit and answered as new work that is delivered only while its
+    expectation is open. Late effectful replies always reach the owner's
+    reconciliation. Providers declare their effect classes, and nothing
+    promises more than they do. Owners publish accepted facts as feeds
+    by default, and publish participation points only at natural
+    decision points. Content leaving a trust boundary goes through a
+    release-gate Pack that holds the sinks' exclusive grants. The Host
+    admits shared execution. Domain meaning (acceptance, turns, games,
+    policies) stays with domain owners.
+
+    Reasons: these mechanisms were forced repeatedly by implementation,
+    extension and stress pressure (sections 3-5). Removing any of them
+    re-created a failure seen in B.
+
+    Strongest competing alternative: ALT-1 of S4 (current Tertalis plus
+    better providers, with creators handling correlation and effects).
+    X-1 shows that most measurable gains come from provider contracts,
+    which ALT-1 also gets. C's added value is narrower: removing
+    per-Pack boilerplate (correlation, outbox, durable timers), feeds as
+    a default, and a reusable release gate.
+
+    What should not be generalized: activity, turn and session records;
+    acceptance; resolution and closure policies; a universal hook or
+    callback mechanism; one call abstraction with one guarantee profile
+    (ORIG REJ-10); distributed transactions; deterministic replay of
+    creator code as a platform feature.
+
+    Most important question before a binding decision: OQ-3 (provider
+    realism) together with OQ-2 (hold lifetime). Which guarantees can
+    real providers keep? The answer decides whether C's improvements are
+    platform promises or provider options.
+
+    Confidence: moderate in the direction (domains, keyed requests,
+    feeds, owner participation, release gating, Host admission), because
+    they recurred across six task families and three stages of pressure.
+    Low in the specifics (defaults, lifetimes, granularity, gate
+    generality), because they are illustrative only, partly corrected in
+    this very assessment (2.01-2.07), and not tested. No test evidence
+    exists for any position.
+
+8.02. Submission record
+
+    - Files read: listed in the front matter, with commits.
+    - Repository ref: Tertalis/Tertalis integration ed09216.
+    - Earlier submissions: unchanged, byte-equal to integration.
+    - Changed files: one new file,
+      design/working/modularity-exploration-02/results/Opus55High/
+      05-final-assessment.txt.
+    - Tests: none run.
+    - Known incomplete areas: C has had no stress pass of its own (X-2);
+      negotiation, multi-party resolution, in-generation tools and many
+      parallel planners were never exercised (4.07); provider realism is
+      unverified (OQ-3).
+    - Consequential assumptions: A-19 (durable queue) and A-06 (several
+      commits per unit; needed by B only); the provider redesigns of S4
+      16.02; Host fencing for F-8.
+    - No STATE, board, mail or implementation file changed. No other
+      lineage's material read. No cross-analyzer synthesis attempted.
+      This lineage cannot push. The design owner commits the file.
+
+END OF STAGE 5 SUBMISSION (Opus55High)
