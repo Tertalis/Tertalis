@@ -769,3 +769,914 @@ rewrite private algorithm; can compose own consumer or
 request new public contract. This is desirable modularity,
 not platform defect. See all task demonstrations.
 
+===============================================================================
+04. TASK A - A LOCAL COHERENT GAME ECONOMY AND BATTLE
+===============================================================================
+
+04.01. Provider authors and assembly
+--------------------------------------
+Independent Inventory and Wallet authors choose to offer local
+state-participant contracts. This is a material redesign of catalog
+09/10, not a feature achieved by wrapping old immediate writes.
+Both can still offer ordinary single commands (same invariants)
+to other consumers, not only Trade. App selects world authority.
+All authoritative writers use same actual commit substrate.
+
+    Pack Inventory:
+        owns InventoryState@2:
+          ownerId -> {capacityGrams, stacks:ItemKind->quantity}
+        provides inventory.view@2 (committed read)
+        provides draft inventory.move@2(src,dst,item,desired,partial)
+        provides draft inventory.consume@2(owner,item,count)
+        provides draft inventory.produce@2(owner,item,count)
+        # item catalogue immutable id, grams, label; not price.
+        # All quantities nonnegative integers. Exact integer grams.
+        def free(inv):
+            return inv.capacityGrams - sum(
+                 count*itemWeight(k) for k,count in inv.stacks)
+        def canReceive(inv,item):
+            return free(inv)//itemWeight(item)
+        def move(tx,src,dst,item,desired,partial):
+            require src!=dst and desired>0
+            require allowedEndpoints(src,dst)
+            a,b=tx.own[src],tx.own[dst]
+            n=min(desired,a.count(item),canReceive(b,item))
+            if not partial: require n==desired
+            if n==0: return 0
+            a.decrease(item,n); b.increase(item,n)
+            return n
+        def consume(tx,owner,item,n):
+            require n>0 and tx.own[owner].count(item)>=n
+            tx.own[owner].decrease(item,n)
+            return n
+        def produce(tx,owner,item,n):
+            require n>0 and canReceive(tx.own[owner],item)>=n
+            tx.own[owner].increase(item,n)
+            return n
+        # direct inventory.add/remove variants may keep partial
+        # semantics, but every authoritative mutation is a command.
+
+    Pack Wallet:
+        owns WalletState@2 {ownerId->integerBalance}
+        provides wallet.balance@2
+        provides draft wallet.transfer@2(src,credits)
+        def transfer(tx,src,credits):
+            require allPositiveIntegerAmounts(credits)
+            require grantedAccounts(src,credits.keys)
+            total=sum(credits.values)
+            require tx.own[src]>=total
+            tx.own[src]-=total
+            for dst,n in credits: tx.own[dst]+=n
+            return PaymentDraft(src,credits,total)
+
+Each participant command sees its own state (draft), not other
+private namespaces. Caller receives result (actual candidate qty/
+payment), not raw records. Wallet transfers credits atomically
+under same draft; conservation for transfer, deposit/mint only
+explicit separate authority. Inventory consume/produce allows
+authorized material transformation; no price knowledge.
+Weight catalogue immutable version, positive weight (zero-weight
+kind would require separate capacity rule, not used). Carrying
+capacity changes also authoritative Inventory commands and must
+respect invariant. All direct third-consumer writes mediated
+and serialized by authority revision, not Trade lock. Different
+author can supply compatible implementation with same behavior
+and migration; not need Battle/Trade code. If they use external
+DB, no shared atomic profile unless actual participation
+protocol supports it; reject atomic feature at binding.
+Old API compatibility adapter later section 10.
+
+    Pack Party:
+        owns Character(id,hp,baseStats,partyId,captiveBy)
+             Party(id,memberIds,captiveIds,unitId)
+        provides scoped character/party projections
+        draft party.applyHp(changes,authorizedTurnOrTick)
+        draft party.engage(encounterId,partyIds)
+        draft party.finishBattle(encounterId,winner,reason)
+        draft party.transferCustody(characterId,captor,merchant)
+        requires stable MapUnitId contract
+    Pack Game:
+        owns {gameId,generation,ended,playerCharacter}
+        provides Game.EndOfGame (draft or standalone command)
+        provides game.liveProjection
+    Pack Map:
+        owns UnitId -> LocationId + map coordinates
+        provides map.snapshot, draft map.moveBatch
+        # encounter introduction separate domain boundary
+    App selects one local world authority:
+        Inventory,Wallet,Party,Game,Map,Trade,Craft,Battle,
+        Effects(if selected),WorldTurn(if used),EncounterQueue
+        grant only relevant actor/account/unit scopes and commands
+        select same authority and durable receipt profile
+        # Quest/Skill may have separate own authorities
+        # no raw game store grant to any extension.
+
+Fixture reuse S1 02.01 stats and weights:
+    Players A B C D (A player); Bandits K L M N O P.
+    HP, attack, defence, blocking, speed:
+    A=(12,12,10,9,10), B=(9,9,10,8,10)
+    C=(10,11,9,12,8), D=(10,10,8,6,6)
+    K=(8,12,10,6,9), L=(7,10,10,8,8)
+    M=(6,10,8,5,7), N=(8,11,9,4,7)
+    O=(5,8,8,4,5), P=(5,8,8,3,4)
+    validate every initial stat integer0..20; HP may go negative.
+    Units Uplayer/Ubandit stable provider-created logical IDs;
+    Party binds each to party id in setup command, not character.
+    beer=1000g, linen=200g, aid=300g; stock20 of beer/linen.
+    A/B wallets25, merchant100, treasury0.
+    capacities enough for ordinary success, price beer3 linen4.
+
+04.02. Trade and Tax: consent, actual quantity, single exchange
+---------------------------------------------------------------
+Trade author publishes public quote and consent schema, charge
+rule seam. Independent merchant prices own, no tax in Inventory.
+Tax author knows only city, selected taxable charge definition.
+Tax 10% rounded up on delivered goods subtotal; buyer informed
+before accepting exact rule/version/treasury and maximum charge.
+Permit partial within maximum; strict all-or-nothing now possible
+under common authority. Quote nonbinding stock; optional explicit
+reservation could be added, not required. No stable offer claim.
+
+    ChargeRule@2:
+        quote(TradeTerms)->ChargeTerm
+        amount(ChargeTerm,actualSubtotal)->Int
+    Pack CityTax:
+        provides tax.city@2 as ChargeRule
+        def quote(t):
+            require t.city==configuredCity
+            return ChargeTerm("city-tax",version=2,
+                   rateNumerator=1,rateDenominator=10,
+                   rounding="ceil",recipient=cityTreasury,
+                   appliesTo="actual goods subtotal")
+        def amount(term,subtotal):
+            require term matches selected rule version
+            return (subtotal+9)//10
+
+    Pack Trade:
+        owns prices,quotes,consentedIntent references
+        requires Inventory.move@2, Wallet.transfer@2
+        selects list ChargeRule@2, required if city law
+        def quote(ctx,merchant,buyer,item,wanted):
+            # exact price and selected charge terms, stock advisory
+            p=readMerchantPrice(merchant,item)
+            observed=inventory.view(merchant).count(item)
+            terms=TradeTerms(...,unitPrice=p,priceRev=...,city=...)
+            charges=[r.quote(terms) for r in selectedRequiredCharges]
+            maxQty=min(wanted,observed)
+            maxSubtotal=maxQty*p
+            maxTotal=maxSubtotal+sum(r.amount(c,maxSubtotal)
+                                    for r,c in bound(charges))
+            return persistedQuote(terms,maxQty,charges,maxTotal,
+                                  selectedChargeManifest)
+        def decide(quote,allowPartial):
+            # human or deterministic buyer; may decline
+            show exact unitPrice,charge formula,maxQty,maxTotal
+            if wallet.balance(buyer)<quote.maxTotal: return Decline
+            return Consent(quote.id,quote.exactTermsDigest,
+                           quote.maxQty,quote.maxTotal,allowPartial)
+
+Quote persisted command or immutable owner-issued signed material,
+no transfer. Buyer decision exact grant and quote terms.
+If buyer accepts partial, any delivered n within max at agreed
+per-unit price/tax formula allowed; not arbitrary fee or changed
+treasury. All-or-nothing rejects if insufficient stock/capacity.
+Chosen policy wallet insufficient for requested actual subtotal
+reject whole exchange rather than silently choose smaller qty
+based on funds; could compute maximum affordable from scoped
+Wallet projection if consent permits, but not necessary.
+
+    command Trade.buy@2(consent):
+        q=tx.own.quotes[consent.quoteId]
+        require authenticatedBuyer(consent,q.buyer)
+        require q.digest==consent.exactTermsDigest
+        require q.priceRev==currentPriceRev(q.merchant,q.item)
+        require currentChargeManifest()==q.selectedChargeManifest
+        require game.liveProjection(tx)
+        require 0<consent.maxQty<=q.maxQty
+        n=tx.callParticipant(Inventory.move,
+               q.merchant,q.buyer,q.item,consent.maxQty,
+               consent.allowPartial)
+        if n==0: reject("stock/capacity")
+        subtotal=n*q.unitPrice
+        credits={q.merchant:subtotal}
+        collected=[]
+        for term in q.charges:
+            rule=selectedExactRule(term)
+            amount=rule.amount(term,subtotal)
+            require amount>=0 and amount<=maxChargeForConsent(term)
+            if amount: credits[term.recipient]+=amount
+            collected += [(term.id,amount,term.recipient)]
+        require sum(credits.values)<=consent.maxTotal
+        payment=tx.callParticipant(Wallet.transfer,q.buyer,credits)
+        # All draft-only, if funds reject Inventory move discarded.
+        r=PurchaseAccepted(commandId,buyer=q.buyer,seller=q.merchant,
+              item=q.item,delivered=n,subtotal=subtotal,
+              paidCharges=collected,total=payment.total,
+              terms=q.digest,kind="full" if n==consent.maxQty
+                                             else "partial")
+        tx.publish(r)
+        return r
+
+Publish means stage accepted fact, only externally visible after
+one actual commit. No direct tax debit callback after sale. Tax
+contract declared required for city, unavailable blocks quote/
+purchase; no-tax city explicitly selects none. If tax rule version
+changes, new quote and consent. Rule amount deterministic and
+scoped, validate output against quote formula; not trust arbitrary
+extra amount. Tax creator supplies formula and treasury, Trade
+defines how charges compose. For multiple independent charges,
+sum independently on same goods subtotal unless explicit domain
+policy defines compounding; reject conflicting charge IDs/
+treasury grants. Buyer decline -> no buy command. Same commandId
+same exact consent -> same receipt, not second transfer.
+Treasury paid iff Wallet transfer accepted in same commit,
+not computed charge or observation of cash. Quest sees actual n.
+Atomicity requires both providers in same authority and all
+mutations there; this is new cooperation, not previous saga magic.
+
+    Trace ordinary untaxed:
+      A quote 5 beer at3, consent15 -> Inventory5, transfer15.
+      B quote4 linen at4, consent16 -> Inventory4, transfer16.
+      committed A funds10,B9,merchant131,stock15/16.
+    Trace with city tax:
+      A max5 subtotal15 tax2 total17 -> A8, merchant115,treasury2.
+      B max4 subtotal16 tax2 total18 -> B7, merchant131,treasury4.
+      Both buys accepted, actual receipts exact.
+    Contention: stock5, both A/B quote5; X direct remove1 commits.
+      A drafts move4, tax ceil12/10=2,total14.
+      B concurrently drafts from same snapshot -> conflict if A
+      commits first. B re-evaluates only if same partial consent
+      valid, sees stock0 -> rejected. A net14 and four beers,
+      quest progress4. No charge for B. If A funds or capacity
+      changed before commit, revision conflict/recompute permitted
+      under consent. Funds insufficient -> reject all.
+      If A exact5 consent -> reject because actual4, no effects.
+    Failure after draft Inventory move4 before Wallet transfer:
+      nothing authoritative changed; crash/reject discards draft.
+    Failure after actual commit before caller response:
+      receipt A1 and state atomic; query A1, return exact4/14,
+      no second withdrawal. Concurrent valid same-amount transfer
+      distinguishable by exact command receipts. If storage lost,
+      cannot query; unknown not infer balance. No separate partial
+      compensation needed for this local transaction.
+
+Compare S1: withdraw full, remove, add partial, return, credit,
+refund, uncertain effect gaps. New code replaces those with
+two stage participants, but costs moved into provider ownership
+and actual atomic store, not merely better orchestrator.
+For a true independent wallet service, choose a reservation/
+commit contract or saga; atomic bind refused. Later legacy
+example retains old uncertain payment.
+
+04.03. Crafting, skill, quest and consumables
+---------------------------------------------
+    Recipe@2={id,version,inputs,outputs,eligibilityContract}
+    Pack Craft:
+        owns basic recipe and selected recipe bindings
+        requires Inventory.consume,Inventory.produce
+        provides command craft.make(actor,recipeId,expectedOffer)
+        provides feed CraftAccepted
+        def available(ctx,actor):
+            return [basicTwoLinenKit]+
+                [r for source in selectedRecipeSources
+                   for r in source.recipes(actor) if r.eligible]
+        command make(tx,actor,recipeId,entitlement):
+            require game.live(tx)
+            r=resolveSelectedRecipe(recipeId)
+            require exactRecipeVersion(r,entitlement)
+            require authorizedRecipeEligibility(actor,r,entitlement)
+            for item,n in r.inputs:
+                tx.callParticipant(Inventory.consume,actor,item,n)
+            for item,n in r.outputs:
+                tx.callParticipant(Inventory.produce,actor,item,n)
+            # If output capacity fails, inputs still only draft.
+            result=CraftAccepted(commandId,actor,r.id,r.outputs)
+            tx.publish(result); return result
+
+Basic recipe consumes2 linen produces1 aid. B makes twice
+separately, linen4->2->0, aid0->1->2. No LLM. If third consumer
+takes1 before execute, at most one kit now; if first output
+capacity rejected (other goods took space), abort entire draft,
+linen remains3. If first succeeds, second consumes2 from
+remaining1 fails, first remains authoritative. Batch atomic
+both kits possible if selected command includes both and
+strict consent, but original tasks two separate uses, keep.
+No lost consumption before production because same authority
+and no external effect. Rejection no skill point. Unknown
+commit query exact craft command ID; no repeat kit.
+
+    Pack CraftingSkill:
+        requires CraftAccepted@2 feed
+        provides RecipeSource@2
+        owns progress(actor)->points,unlocks
+        command onCraft(tx,f):
+            require authorizedCraftFact(f)
+            n=f.outputs.get(aid,0)
+            tx.own.points[f.actor]+=n
+            if tx.own.points[f.actor]>=5:
+                tx.own.unlocked.add(f.actor,"efficient-aid")
+            tx.ack(f.deliveryId)
+        def recipes(actor):
+            if ownCommittedUnlock(actor,"efficient-aid"):
+                return [Recipe("efficient-aid",1,
+                       {linen:1},{aid:1},
+                       entitlement=immutableUnlockReceipt(actor))]
+            return []
+
+Craft author knows selected RecipeSource contract, not Skill
+implementation. Eligibility monotonic in this example: unlock
+receipt authoritative from Skill, cannot be forged, pinned
+exact identity, accepted even if points later grow; if
+revocable eligibility desired, same authority or actual
+admission fence required. If Skill removed between Runs,
+selected efficient recipe unavailable for new crafts; basic
+always available, historical unlock retained if state kept.
+Already admitted local draft uses exact binding epoch at commit,
+reconfiguration invalidates uncommitted draft. No current
+entitlement if provider missing or receipt inaccessible;
+do not quietly switch recipe. Skill absence doesn't veto basic.
+CraftingSkill own authority separate from Craft, can lag;
+unlock only after its accepted progress, not immediate
+guarantee on fifth kit if observer unavailable. If game needs
+immediate unlock, select as required draft participant in
+same command instead of optional feed, different contract.
+Chosen optional asynchronous progress from accepted facts.
+At five accepted kit output units, after fifth observer
+acceptance, efficient recipe selectable (basic preserved).
+
+    Pack Quest:
+        requires PurchaseAccepted,CraftAccepted,CaptureAccepted,
+                 DeliveryAccepted feeds (game-domain schemas)
+        owns quests,progress,seen receipt IDs
+        def activate():
+            register selected actor/objective filters,
+                     from-now or retained accepted interval
+        command onFact(tx,f):
+            q=tx.own.questFor(f.actorOrParty)
+            if f.acceptanceId in q.seen: return ackExisting
+            q.seen.add(f.acceptanceId)
+            if f.kind=="PurchaseAccepted" and f.item==beer:
+                q.beers+=f.delivered
+            if f.kind=="CraftAccepted":
+                q.kits+=f.outputs.get(aid,0)
+            if f.kind=="CaptureAccepted" and
+               f.wasIncapacitated and f.origin=="bandits":
+                q.capturedBandit=true
+            if f.kind=="DeliveryAccepted" and f.to==specifiedNPC
+               and f.item==wanted and f.simT<12:
+                q.deliveredInTime=true
+            if meetsObjectives(q) and not q.completed:
+                q.completed=true
+                tx.defer(key=(q.id,"offer-next"),
+                         target=Quest.offerNext,args=q.id)
+            tx.ack(f.deliveryId)
+
+Quest selects domain time T, not wall time. Delivery creator
+can implement command Delivery.give in world authority:
+        require actor at valid NPC location, consent
+        n=tx.callParticipant(Inventory.move,actor,npc,item,1,false)
+        t=tx.read(WorldTurn.clockProjection)
+        tx.publish(DeliveryAccepted(actor,npc,item,n,simT=t))
+No fabricated delivered fact from proposed move; actual
+accepted transfer + T same authority. If quest not simulation
+game, choose explicit game clock provider; here combined A/D
+compatible. Quest follow-up local offer only, no wallet
+write grant. Reward if selected separate command authority.
+S2 03.01 retained observer semantics good; new kernel removes
+manual accept/seen/outbox boilerplate, but Quest still defines
+objective predicates/aggregation. Two partial purchases 4+1
+count5, not max quote. Capture actual relation, not HP <=0.
+Single CraftAccepted to both Quest and Skill, neither knows
+other, optional slow/missing observer coverage not producer
+veto. From-now join not full history; retained replay exact
+IDs if grant. Gap report not reconstruct all events from state.
+Misconfigured Quest trying Wallet denied; own progress failure
+independent.
+
+Consumables author:
+    Pack Consumables:
+        requires Inventory.consume, ConsumptionRules@2
+        command drinkBeer(tx,actor):
+            require game.live(tx) and authorizedActor(actor)
+            tx.callParticipant(Inventory.consume,actor,beer,1)
+            r=ConsumptionDraft(actor,beer,1,commandId)
+            for rule in selectedConsumptionRules:
+                tx.callParticipant(rule.onConsume,r)
+            tx.publish(Consumed(actor,beer,1))
+            return r
+If no beer, reject before effects; no effect on status from
+purchase. Actual consume and required selected effect
+introduction same draft. If Effects optional absent at assembly
+no rules, consume normally. If selected effect law fails,
+reject draft including consumption. New author deliberately
+published consumption seam; not magical subscriber. If status
+should happen only eventually, accepted consumption feed could
+suffice, but here initial initiative requires immediate effect,
+choose required draft participant when installed.
+
+04.04. Status Effects reusable rules, not global hooks
+-------------------------------------------------------
+    Pack Effects:
+        owns per character typed effect instances
+        provides draft Effects.onConsume(ConsumptionDraft)
+        provides pure Effects.statMods(CharacterView,EffectView)
+        provides draft Effects.afterAction(ActionDraft,View)
+        provides draft Effects.afterTick(TickDraft,View)
+        provides command introduce(actor,kind,sourceGrant)
+        def onConsume(tx,r):
+            if r.item==beer and r.quantity==1:
+                tx.own[r.actor].drunk=2  # refresh, not stack
+        def statMods(c,e):
+            mods=[]; banned=set()
+            if e.drunk>0: mods += [("defence",-2),("speed",-3)]
+            if e.adrenaline and 1<=c.hp<=5: mods += [("attack",3)]
+            if e.exhausted>0: banned.add("attack")
+            return Modifiers(mods,banned)
+        def afterAction(tx,r,postActionView):
+            # own namespace updates + bounded HP delta proposal
+            if r.kind=="aid" and r.consumed==1 and r.healing>0:
+                tx.own[r.target].remove("bleeding")
+            e=tx.own[r.actor]; loss={}
+            if postActionView[r.actor].hp<=-6:
+                e.remove("bleeding")
+            elif e.bleeding>0:
+                loss[r.actor]=-2; e.bleeding-=1
+                if e.bleeding==0: e.remove("bleeding")
+            for kind in ["drunk","exhausted"]:
+                if e[kind]>0: e[kind]-=1
+            return HpDeltaProposal(loss)
+        def afterTick(tx,r,view):
+            require r.newT==r.oldT+1
+            return HpDeltaProposal({c.id:-1 for c in view
+                 if c.hp>-6 and tx.own[c.id].poison})
+        def introduce(tx,id,kind,source):
+            require authorizedSource(kind,id,source)
+            # nonstacking refresh, selected domain policy
+            if kind=="bleeding": tx.own[id].bleeding=3
+            if kind=="adrenaline": tx.own[id].adrenaline=true
+            if kind=="poison": tx.own[id].poison=true
+            if kind=="exhausted": tx.own[id].exhausted=2
+
+Effects owns counters/conditions, not base stats, not battle
+initiative or arbitrary Party write. Battle/WorldTurn author
+uses typed rule seams, explicit selection and own bounded
+merge:
+    def effective(view,c):
+        rows=[r.statMods(c,view.effectProjection(r,c.id))
+              for r in selectedStatRules]
+        # each required selected result validates schema/range.
+        return statsWith(
+          stat=clamp(base+sum(validDeltasFor(stat)),0,20),
+          forbidden=union(rows.banned))
+    def mergeHpProposals(view,rows):
+        require validAuthorizedTargetsAndBoundedIntegerDeltas
+        return sumByTarget(rows.hpDelta)
+Deltas additive, clamp once0..20 for attack/defence/speed/
+blocking, base immutable, HP not clamped below zero. Rules
+all evaluate same post-action view for HP deltas; own
+namespace changes merged separately, no arbitrary last
+writer. Exhaustion deny dominates for Attack; invalid
+choice not turn. If future rule needs multiplier/override,
+new explicit merge contract, not automatic. Adrenaline
+conditional effective stat at current HP, not permanent.
+Effects.afterAction invoked only on legal admitted action
+draft within actual turn commit; if turn fails, counters
+not tick. Bleeding damage2 after action, at most3 own
+turns, no extra attack or evade response. First aid clears
+recipient bleeding; dead not resurrected. Poison on
+accepted simulation T->T+1 even outside battle; no wall
+alarm or battle turn tick. Status rule can be independently
+written for published view/patch contract; creator cannot
+retrofit it into arbitrary old Battle with no seam.
+Battle remains responsible for effective read/legality/
+turn acceptance; no duplicate implementation.
+
+04.05. Map movement and encounter introduction
+-----------------------------------------------
+Redesign Map mutable collections as stable IDs, immutable
+committed snapshot and draft atomic moveBatch. Unit remains
+map entity not Character. Coordinates immutable map fixture.
+Map author knows membership/geometry, not combat or actor
+semantics. All movement commands enforce invariant each
+Unit occupies exactly one valid location; can permit
+co-location. WorldTurn/Movement selects domain legality
+weather/points separately, Map validates source/destination.
+
+    Pack Map:
+        owns locations,positions:UnitId->LocationId,
+             membershipRevision:UnitId->Int
+        provides MapSnapshot@2 (scoped immutable projection)
+        draft moveBatch(tx,moves):
+            require distinct(moves.unit)
+            for m in moves:
+                require tx.own.positions[m.unit]==m.from
+                require tx.own.membershipRev[m.unit]==m.expectedRev
+                require validLocation(m.to) and adjacent(m.from,m.to)
+            for m in moves:
+                tx.own.positions[m.unit]=m.to
+                tx.own.membershipRev[m.unit]+=1
+            return MovedDraft(exactMoves,membershipRevs)
+
+No remove/append independently visible. Direct third mover
+uses same actual authoritative command/commit; conflict
+with stale expected revision and serialized snapshot.
+Crash during draft no absent unit; after commit query
+receipt. Cross-Run stable UnitId rebind via provider
+logical state, not pointer. If actual Map external legacy
+cannot participate, revert S3 partial membership limits.
+
+Keep observable deferred encounter behavior (Map request
+not immediate battle). Move introduction separate domain
+Pack rather than Map deciding hostility. Publish typed
+EncounterRequest@2 port with stable encounter key and
+basis, queue atomic with local acceptance. Ordinary Unit
+proxy .battle(other) can call this public encounter
+introduction contract if selected; no direct combat logic.
+Better for creator to call encounter.request explicitly.
+This changes interface, preserves FIFO tail semantics.
+    Pack EncounterQueue:
+        owns episode records, stable EncounterId, FIFO seq
+        draft introduce(tx,pair,coLocationBasis):
+            require canonicalDistinctPair(pair)
+            require actualCoLocationProjection(tx,pair,basis)
+            episode=(pair,unitMembershipRevs(pair),gameGeneration)
+            if episode in tx.own.introduced:
+                return tx.own.introduced[episode]
+            e=EncounterId.new()
+            tx.own.introduced[episode]=e
+            tx.defer(key=e,target=selectedUnitBattleHandler,
+                     args={e,pair,episode},queue="world-fifo",
+                     order=tail)
+            return EncounterIntroduced(e,pair,basis)
+
+Episode policy: once per co-location episode (membership
+revision and game generation); after settled battle while
+same pair remains same episode, no duplicate; explicit
+new hostile encounter can be introduced with authorized
+new episode nonce/domain decision, not inferred from
+same pair. Independent two observers request same episode,
+authority commit dedup; stale episode rejected, new one
+distinct. Stable receipt and durable FIFO WorkId same
+commit. Map may expose generic encounter introduction
+without knowing Party; App selects EncounterQueue -> Battle
+handler and grants Movement. Map author need not implement
+Battle. No arbitrary queued item deletion necessary;
+stale fence returns declined when dispatched.
+
+    command Movement.approach(tx,playerUnit,banditUnit):
+        require game.live(tx)
+        # A separate ordinary local movement example, D simultaneous
+        # resolver below. Validate movement policy first.
+        moved=tx.callParticipant(Map.moveBatch,
+                [P0->P1 player,P2->P1 bandits])
+        tx.defer(key=(commandId,"notice"),target=Game.cityNotice,
+                 args="City departure",queue="world-fifo")
+        e=tx.callParticipant(EncounterQueue.introduce,
+                             pair,moved.newBasis)
+        tx.publish(MovementAccepted(moved,e))
+        return e
+
+Queue stores sequence ordered by actual commit and within-command
+defer ordering. Example preexisting Q=[ordinary maintenance],
+new due Notice then UnitBattle(e); ordinary maintenance executes
+before Notice then begin battle. FIFO means dispatch eligible
+head one at time, ordinary work returns/settles before next;
+a battle begins by short command then schedules separate
+turn/decision work (not wait in FIFO head for whole battle).
+No later battle overtakes earlier ordinary item. If earlier
+work blocked, FIFO can stall; App chooses queue for domain
+contract, not global Host queue. Human decisions/other App
+work not held by world FIFO. For S1 movement player then
+bandit separate observable moves could be two move commands,
+not necessary to make both simultaneous in A; choose above
+atomic encounter introduction after both moves, preserves
+required outcome. D simultaneous tick separate.
+
+    command Battle.begin(tx,encounter):
+        require game.live(tx)
+        require exactCurrentEpisode(encounter)
+        require actualMapCoLocation(encounter.pair)
+        parties=tx.read(Party.forUnits,encounter.pair)
+        require bothHaveActiveAndAvailable(parties)
+        require noConflictingHostileThirdWithoutRule(...)
+        tx.callParticipant(Party.engage,encounter.id,parties.ids)
+        # record start basis and initiate fixed order computation
+        tx.own.battles[e]={phase:"initiative",members:...}
+        tx.defer(key=(e,"initiative"),target=Battle.order,args=e)
+        return BattleAdmitted(e)
+
+If movement before FIFO battle begins, episode obsolete,
+no combat. Two independent requests same exact episode
+dedup; if actual third hostile unit, domain either selects
+declared supported group rule (D) or explicit attention,
+not silently pairwise combat. Engagement authority prevents
+two overlapping battles; movement of engaged units rejected
+by actual selected domain command unless authorized end/
+retreat. Stable ID doesn't make arbitrary conflict disappear.
+
+04.06. Logged Dice, accepted initiative and turns
+-------------------------------------------------
+Dice redesigned for recoverable observations, not replay
+generator internals. Independent provider may be ordinary
+random service for casual use, or logged profile for game
+continuity. Proposed LoggedDice own durable authority:
+    roll(drawId,lo,hi) -> DrawReceipt(id,bounds,value)
+    shuffle(drawId,orderedIds) -> DrawReceipt(permutation)
+    query(drawId) -> exact retained receipt/disposition
+Implementation: derive candidate using RNG, commit exact
+receipt and ID/args in Dice store before returning. If RNG
+value generated but crash before commit, never advertised as
+returned durable result, can draw again only for unaccepted
+id under declared provider policy; not reconstruct original
+unobserved value. Better deterministic secret PRF seed
+per drawId/bounds can avoid even that ambiguity (trusted
+provider, don't expose seed/allow chosen IDs after seeing
+roll). Either design promises exact result once receipt
+accepted; retain until game commits/abandons per contract.
+Dice author no battle rules. Game must choose draw IDs
+before observation, not retry random until desirable.
+If response lost after receipt committed, query same id.
+If receipt unavailable despite promised retention, report
+broken guarantee/attention, no redraw accepted action.
+Local pure random calculation not automatically replayable.
+
+    def order(ctx,e):
+        b=readBattle(e); require b.phase=="initiative"
+        view=freezeEffectiveStats(b.members)
+        buckets=groupBySpeedDescending(view)
+        # exact ordered bucket member IDs, canonical base order
+        draws=[dice.shuffle((e,"tie",speed,view.basis),sorted(ids))
+               for speed,ids in buckets if len(ids)>1]
+        ctx.command(Battle.acceptOrder,(e,"order",view.basis),
+                     e,view.basis,buckets,draws)
+    command acceptOrder(tx,e,basis,buckets,draws):
+        require exactCurrentInitiativeBasis(e,basis)
+        require trustedDrawReceiptsMatchBuckets(draws)
+        order=concatenateDescendingBucketsWithPermutations(...)
+        tx.own[e].originalOrder=order; cursor=0; phase="ready"
+        tx.publish(InitiativeAccepted(e,order,draws))
+        tx.defer(key=(e,"turn",0),target=Battle.offerTurn,args=e)
+
+If stats/effects change before order accepted, owner chooses
+fresh basis and new draw IDs; old unaccepted observations
+retained but no random reroll after accepted order. Order
+fixed for whole battle, inactive skipped by original slots.
+For turn preparation read actual current Party/Inventory/
+Effect views and validate domain. Human question long-lived
+service (07) or NPC deterministic code, not hold draft.
+
+    def offerTurn(ctx,e):
+        b=readBattle(e); require b.phase=="ready" and game.live
+        actor=scanOriginalOrderFromCursor(b, hp>0)
+        if terminalNow: return ctx.command(Battle.finish,...)
+        opts=choices(currentScopedView,actor)
+        # choices Attack other active any side, no self, aid any
+        # living hp<20 if has kit, Evade always; effective banned.
+        d=ctx.command(Battle.openDecision,key=(e,turnNo,"offer"),
+              actor,opts,exactRelevantBasis)
+        if actor==player:
+            ctx.request(key=d.id,cap=Human.ask,args=projectDecision(d),
+                       profile=durableQuestion,onOutcome=Battle.answer)
+        else:
+            ctx.post(Battle.answer,d.id,npcDecision(actor,opts))
+
+openDecision commits phase awaiting exact decision id/basis,
+work request intent can be tx.defer same commit (prefer
+for durable question/decision, no gap between d and ask).
+Pseudocode above expands intent admission; actual durable
+profile:
+    command openDecision(tx,...):
+        ... store exact pending decision
+        tx.defer(key=d.id,target=Human.ask or NPC.decide,
+                 args=authorizedView,onOutcome=Battle.answer)
+No external callback in transaction. Human answer/stop
+compete exact generation; stale/invalid reoffer same turn,
+no action accepted. Battle.answer short command validates
+d/options/current relevant revision, stores chosen action,
+draw manifest and future compute request. NPC choose aid
+if low HP and kit, C evade, else weakest eligible opponent
+or evade, as S1. Chosen action not performed.
+
+    command answer(tx,d,choice):
+        require exactCurrentDecision(d) and game.live(tx)
+        require choice in offeredOptions(d)
+        require choice in currentChoices(tx,d.actor)
+        # freeze exact relevant basis and action identity
+        a=ActionId(d.id,choice,basis=exactTurnBasis(tx))
+        tx.own.pendingAction=a
+        tx.defer(key=(a,"observe-dice"),target=Battle.resolve,args=a)
+        return a
+    def resolve(ctx,a):
+        # pure/observational work outside authority draft.
+        v=readExactActionBasis(a)
+        draws={}
+        if a.kind=="attack" and v.attacker.attack>=v.target.defence:
+            draws.ar=dice.roll((a.id,"attack"),1,5)
+            draws.dr=dice.roll((a.id,"defence"),1,5)
+            damage=baseDamage(v,draws)
+            if damage>0 and v.targetEvades:
+                draws.er=dice.roll((a.id,"evade"),1,5)
+                draws.rr=dice.roll((a.id,"pursuit"),1,12)
+        ctx.command(Battle.acceptTurn,key=a.id,args=(a,draws))
+
+Logged draws query same ID after interruption, exact bounds/
+basis. Provider receipt before response; cannot use draw from
+different action. Non-deterministic decisions outside draft,
+no model/human wait in commit. acceptTurn validates all
+required draw receipts, recomputes deterministic math
+rather than trusting arbitrary damage patch. Exact relevant
+basis may change between decision and accept; revalidate
+policy (here stale action abandon/reoffer new action with
+new draw IDs, no consumption; if unrelated state changes
+only coarse commit conflict recompute SAME exact action/
+draws if relevant basis unchanged).
+
+    def baseDamage(a,t,rollA,rollD):
+        diff=a.attack-t.defence
+        if diff<0 or rollA<=rollD: return 0
+        return rollA-rollD+(diff+1)//2
+    def losses(a,t,damage,prepared,er,rr):
+        if not prepared or damage==0: return {t.id:damage}
+        defend=t.speed*t.blocking+3*er
+        attack=3*(a.speed+rr)
+        if defend>attack:
+            return {a.id:damage//2,t.id:damage-damage//2}
+        return {t.id:damage//2} # tie loses
+    command Battle.acceptTurn(tx,a,draws):
+        b=tx.own.battles[a.encounter]
+        require game.live(tx) and exactPendingAction(b,a)
+        require relevantTurnBasisMatches(tx,a.basis)
+        require active(a.actor) and a.choice in choices(tx,a.actor)
+        verifyExactLoggedDiceReceipts(a,draws)
+        # Evade expires at actor's next accepted action start.
+        b.evade.discard(a.actor)
+        r=ActionDraft(a.id,a.actor,a.kind,a.target)
+        if a.kind=="attack":
+            x=effective(tx.view,a.actor); y=effective(tx.view,a.target)
+            d=baseDamage(x,y,draws.ar,draws.dr) if x.attack>=y.defence
+                                                else 0
+            loss=losses(x,y,d,b.evade.has(y.id),draws.er,draws.rr)
+            tx.callParticipant(Party.applyHp,negate(loss),a.id)
+            r.damage=loss
+        if a.kind=="aid":
+            tx.callParticipant(Inventory.consume,a.actor,aid,1)
+            healing=min(4,20-hp(a.target))
+            tx.callParticipant(Party.applyHp,{a.target:healing},a.id)
+            r.consumed=1; r.healing=healing
+        if a.kind=="evade": b.evade.add(a.actor)
+        postActionView=tx.read(Party.battleProjection,b.id)
+        deltas=[]
+        for rule in selectedTurnRules:
+            z=tx.callParticipant(rule.afterAction,r,
+                                 project(postActionView,rule))
+            deltas.append(z.hpDelta)
+        tx.callParticipant(Party.applyHp,mergeHpProposals(...),a.id)
+        b.evade=onlyActive(b.evade)
+        b.cursor=nextOriginalIndex(a.actor)
+        b.turnNo+=1; b.pendingAction=null
+        tx.publish(TurnAccepted(a.id,draws,r,finalHpProjection))
+        if terminalNow(tx,b): finishInDraft(tx,b)
+        else:
+            b.phase="ready"
+            tx.defer(key=(b.id,b.turnNo,"offer"),target=offerTurn,args=b.id)
+
+Implementation note baseDamage invoked only with actual
+required roll fields; losses only reads evade rolls if
+required. Validation same exact effective basis. All
+Party.applyHp calls check scope authorized turn/tick and
+living eligible IDs, no arbitrary creator HP mutation;
+dead not healed, negative HP allowed, healing cap20.
+Party engagement and game gate ensure no independent
+unlawful mutation. Status effects proposal HP deltas
+within configured bounds, own counter patch via draft.
+If required rule absent/fails, all draft changes abort,
+including consumed kit. Observer not part of acceptance.
+One accepted action, no independent mutation before commit.
+No implicit transaction around external dice; recorded draws
+are independent observations reusable under same basis.
+
+Initiative trace with Effects A drinks beer before battle:
+    A effective def8 speed7 for next2 own turns.
+    B speed10; K9; C/L8 tie -> [C,L]; A/M/N7 tie -> [A,N,M];
+    D6 O5 P4. Fixed order B,K,C,L,A,N,M,D,O,P.
+    B aid A HP12->16, kit2->1, clears bleeding if A had it.
+    K attacks A diff4 rolls5/3 ->4, A HP16->12.
+    C evades, no damage immediate.
+    L attacks C diff1 rolls5/2 ->4; C defender speed8*12+3*2=102
+       vs attacker 3*(8+9)=51, reflects2, C HP10->8,L7->5.
+    A attacks K diff2 rolls5/3 ->3, K HP8->5;
+       drunk counter2->1; if Bleeding introduced before A turn,
+       HP12->10, applications3->2.
+    Next A own turn expires drunk after accepted action, base
+       speed10 restored for calculations, original order not changed.
+    If Adrenaline on K at HP5, effective attack15; at HP6
+       no bonus, base12. Exhaustion on K excludes Attack; if
+       offered earlier and then introduced, stale action rejected,
+       no turn consumption. Evade/aid remain if legal.
+    A at HP0 skipped, not game end. First aid heals living
+       incapacitated to positive; reentry original slot next
+       eligible traversal, no reshuffle.
+    Later valid terminal snapshot (omitted legal turns):
+       K HP2 active, L0,M-3,N-6,O-1,P-7; A4,B3,C0,D2.
+       A attack12 (if adrenaline etc absent here) diff2,
+       rolls5/3 ->3,K -1. No active bandit, player alive.
+
+04.07. Terminal acceptance, capture and sale
+---------------------------------------------
+    def finishInDraft(tx,b):
+        if hp(player)<=-6:
+            winner=null; reason="player-dead"
+        else:
+            alive=[party for party in b.parties if hasActive(party)]
+            require len(alive)<2
+            winner=alive[0] if alive else null
+            reason="won" if winner else "draw"
+        r=tx.callParticipant(Party.finishBattle,b.id,winner,reason)
+        # Party code below; exact actual captures returned draft
+        b.phase="terminal"; b.winner=winner
+        tx.publish(BattleAcceptedOutcome(b.id,winner,reason))
+        for c in r.captures: tx.publish(CaptureAccepted(c,...))
+        if reason=="player-dead":
+            tx.callParticipant(Game.EndOfGame,reason,b.id)
+        else:
+            tx.defer(key=(b.id,"settled"),target=WorldTurn.encounterDone,
+                     args=r) if worldTurnBound else noOp
+    draft Party.finishBattle(tx,bid,winner,reason):
+        require grantedBattleAndEngagedParties(bid)
+        captures=[]
+        for c in battleMembers(bid):
+            if -5<=c.hp<=0:
+                c.hp=1
+                if winner and c.partyId!=winner:
+                    old=c.partyId
+                    tx.own.parties[old].members.remove(c.id)
+                    tx.own.parties[winner].captives.add(c.id)
+                    c.partyId=null; c.captiveBy=winner
+                    captures.append({id:c.id,origin:old,
+                          wasIncapacitated:true,captor:winner})
+        releaseEngagementInOwnDraft(bid)
+        return FinishDraft(captures)
+    draft Game.EndOfGame(tx,reason,bid):
+        if tx.own.ended: return existingEnd
+        require reason authorized by accepted-draft death rule
+        old=tx.own.generation
+        tx.own.ended=true; tx.own.generation+=1
+        tx.revokePending(gameId,old)
+        tx.publish(GameEnded(reason,bid))
+        tx.defer(key=(gameId,old,"cleanup"),target=Game.cleanup,
+                 args=old,scope=separateCleanupScope)
+
+Player death takes precedence even if allies active.
+Forced death/draw no winner, recover living incapacitated
+HP1, no capture, dead unchanged. Winner's own incapacitated
+recover, loser K,L,M,O captured HP1, C ally recovers,
+N/P dead unchanged. Capture relation separate from item.
+Prisoner sale:
+    command Trade.sellCaptive(tx,captor,captive,merchant,payee,offer):
+        require exactAuthorizedCustodyOfferAndPrice(offer)
+        tx.callParticipant(Party.transferCustody,captive,captor,merchant)
+        tx.callParticipant(Wallet.transfer,merchant,{payee:12})
+        tx.publish(CaptiveSaleAccepted(captive,merchant,payee,12))
+Party validates actual custody, updates captor/merchant
+relation, Wallet funds failure aborts all. Merchant no
+character-as-inventory fiction. Tax if city law applies
+to this sale explicitly selected separate terms; example
+price12 untaxed captive agreement. Exact command receipt
+on lost reply. Independent external merchant wallet not
+same authority -> atomic profile unavailable.
+
+Game end atomic with accepted death/terminal state; future
+queued game turn/movement rejected by generation/game
+gate at actual command, no late result restart. Cleanup
+scope separate can close questions/observe already
+admitted independent effects. Quest accepted facts remain;
+unadmitted new game reward/notice fenced if policy says,
+already sent notice irreversible/unknown. Document
+extraction unrelated App continues. Game end not Host
+termination, no cancellation of shared driver. Local
+effect-free draft of stale game command fails commit.
+If Game.EndOfGame standalone call, authorize exact death/
+user end policy; atomic own state/generation and cleanup
+intent. No global cancellation propagation by parent tree.
+
+04.08. What actually improved, what did not
+--------------------------------------------
+S1/S3 opaque effects trade/craft/aid/map/custody now coherent
+because providers chose draft participation, same authority
+and actual commit. Strong exact recovery comes from
+operation-specific receipt in authority, not current
+balance/HP. LoggedDice provider changed to durable receipts;
+cannot recover unrecorded random observation from old API.
+Stable Map IDs and durable encounter introduction replace
+pair-matching assumption. S3 unknown external effects
+unchanged for Notification, legacy providers; no local
+transaction across them. Human wait, late applicability,
+observer absence still domain handling. New costs:
+provider schema/command participation, App authority
+placement, bounded pure evaluation, store serializability/
+durability, receipt/retention. Strong local invariants worth
+it for game; external providers may deliberately decline.
+No Pack forced to expose private state or know entire game.
+Effects/Tax/Craft/Quest authors use explicit semantic seams,
+not every stage hook. Side-by-side comparison in 11.
+
