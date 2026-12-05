@@ -1,0 +1,771 @@
+===============================================================================
+TERTALIS - INDEPENDENT MODULARITY EXPLORATION #2 - STAGE 4
+===============================================================================
+
+Analyzer: ChatGPTNewHigh
+Status: INCOMPLETE WRITE - NON-AUTHORITATIVE FREE DESIGN
+Date: 2026-12-05
+Repository: Tertalis/Tertalis, integration
+Read basis: 16b8d37fc70f47ae034e1ef6bf853ee4752d114d
+
+Sources (exact blobs):
+file: design/working/modularity-exploration-02/00-assignment.txt
+9cab0d2d7518e5ed688d80675223cc061583d110
+file: design/working/modularity-exploration-02/01-existing-packs.txt
+c5d93077293a1af413d3ac419015dc065b4438e4
+file: design/working/modularity-exploration-02/02-core-tasks.txt
+c321db8f30b562c44852ed65b1138b3fba13cc25
+file: design/working/modularity-exploration-02/03-extension-tasks.txt
+4ff745dd746999a7c33eb2032bfb591160d70bc2
+file: design/working/modularity-exploration-02/04-stress-tasks.txt
+7efc5d000d26701473757f14f095533c8c1c4135
+file: design/working/modularity-exploration-02/05-free-design.txt
+be9dbf32bbee1cabb874246e1288ec13d537e855 (draft 2)
+file: design/working/processing-orchestration-scenarios-01.txt
+f31253e1157f599784ab14bac2913fa8b979d624
+file: design/working/processing-orchestration-scenarios-01-ChatGPTNewHigh.txt
+f79661c31e4e58d901a6d4c6a3d022a7dfd2e069
+file: design/working/modularity-exploration-02/results/ChatGPTNewHigh/01-core-implementation.txt
+e2e12deec2d6cf7ae1510536f62fd24b151f92a5
+file: design/working/modularity-exploration-02/results/ChatGPTNewHigh/02-extension-implementation.txt
+749d5a3cc78230e9f00cf2dbaef648710e210453
+file: design/working/modularity-exploration-02/results/ChatGPTNewHigh/03-stress-analysis.txt
+b6b8717d1dcfce4afa14ccbfb4155770672d6770
+
+This is a preferred architecture, not accepted design or implementation.
+S1/S2/S3 denote the exact earlier submissions; ORIG initial analysis.
+All APIs below are proposed notation unless explicitly identified as
+existing conceptual contracts or old catalog behavior. Code illustrates
+creator cooperation; no runtime or Architectural Test executed.
+
+===============================================================================
+01. WHAT I WOULD CHOOSE AND WHY
+===============================================================================
+
+01.01. The surprising result of the constrained experiments
+------------------------------------------------------------
+The problem was not that independent Packs called one another. It was
+that a domain guarantee crossed a boundary that did not offer it.
+The constraints made us program around irreversible individual writes
+(Inventory, Wallet, Map), then reimplement admission, result matching,
+recovery, attention and continuation for almost every such operation.
+The actual number of concerns was not reduced by giving each a name.
+S1 02.02 and S3 02.02 are especially revealing: a perfectly organized
+saga still cannot answer whether one specific withdrawal happened.
+S3 02.04 and 05.02 similarly cannot repair an unidentifiable Map effect
+from an accepted projection. The architecture should make the appropriate
+guarantee natural to request and conspicuously impossible to fake.
+
+Successes worth retaining:
+- S1 E shared demand and exact PageTextResult was genuinely extensible.
+  Entity did not need to alter extraction or other consumers.
+- S2 stat/action/time/recipe/tax and privacy contracts separated typed
+  contributions, required participation and accepted observation.
+- S2 Chess scoped exact requests could reject obsolete responses. The
+  remaining Mine problem was provider-owned state + queue evidence.
+- S3 showed that preserving known observations and unknown effects
+  works under very weak interfaces; not every failure needs resolution.
+- Whole-world pure resolution was simpler than graph speculation.
+- Physical resource ownership and stream gate are independent of
+  business processing; neither is well represented by parent-child
+  cancellation or a pipeline completion status.
+
+My preferred design: **independent domain programs on a small,
+contract-governed execution and acceptance substrate**, with two
+substantial changes to my earlier L/O direction:
+1. A deliberately assembled local acceptance authority allows independently
+   authored state-owning Packs to participate in one short atomic command
+   without surrendering their private invariants. It is not a transaction
+   over arbitrary calls. Choose this for coherent games/economy, not as
+   universal distribution protocol.
+2. First-class durable transitions can atomically introduce later work,
+   record exact receipts and acknowledge accepted messages in that same
+   authority. Make continuation/effect profiles available as actual
+   reusable runtime contracts, not boilerplate implemented anew by every
+   Pack. Use ordinary calls where they suffice.
+
+Retain explicit scoped calls, immutable material, owned domain rules,
+optional typed subscriptions, resource leases and independent stream
+control. Eliminate the idea of a generic "processing run" whose
+completion controls every suboperation's authority. Eliminate manual
+compensation for a local exchange which could genuinely commit together;
+retain compensation where external authorities actually separate.
+Replace one App-wide mutation lane with scoped short serialized
+acceptance per authority, isolated preparation/worker execution and
+independent control where justified. An App can choose one authority
+and lane initially; correctness does not depend on every App having
+many threads. Do not equate parallel execution with concurrent
+authoritative mutation.
+
+01.02. Alternatives seriously considered
+-----------------------------------------
+Alternative 1: ordinary modules, explicit local service APIs and a
+database transaction, no special task runtime. A perfectly reasonable
+local game solution:
+    with db.transaction():
+        stock.transfer(...)
+        money.transfer(...)
+        db.insert(purchaseReceipt)
+    asyncio.create_task(notify(...))
+For purely synchronous local code this is adequate and preferable to a
+graph. If all Packs share a database and cooperative transaction, use it.
+But independently written code might write to private stores, use an
+external process, call side effects inside the transaction, or forget
+to durably introduce follow-up work. async task lost at restart, callback
+reentry and ownership of shared resource still unresolved. A thin library
+for same-process composition has lower cost and higher velocity; use as
+reference implementation of proposed authority contract. Need mediated
+participant scope, actual single commit and durable due intent when
+promised. Do not force this model on read-only utilities.
+
+Alternative 2: actor mailbox + durable event sourcing everywhere.
+Each Pack owns aggregate, messages mutate via reducer, immutable accepted
+events and projections. Mailbox/receipt dedup/retention natural; great for
+independently available actors, memory timeline, world replay. However,
+if Inventory and Wallet are separate aggregates/authorities, two durable
+messages cannot yield atomic exchange. Need shared aggregate or
+prepare/commit protocol with blocking/in-doubt recovery. Event replay
+can't replay actual sound or notification. A slow projection is not
+authority and may expose inconsistent intermediate views. Whole-world
+turn lends itself to a single aggregate; not all Packs need event replay
+and event migration complexity. Use append-only accepted facts within
+selected authority, optional event-sourced implementation; do not
+require event sourcing to implement state or replay arbitrary code.
+Actor-like mailbox is useful for independent owner transitions, not a
+mandate that every callable be asynchronous or every Pack one actor.
+
+Alternative 3: declarative processing/workflow graph or durable workflow
+language. Strong for Page extraction fanout, bounded joins, prompt
+contribution plans, diagnostics and known dependencies. Could offer
+typed node graph, durable checkpoints, retry policies. The task
+pressure is dynamic: game moves enqueue next, independent consumer
+joins a running page extraction, conflict groups discovered after
+movement, classifier concurrently revokes output. A graph may express
+them but often embeds a state machine, resource broker, domain rules
+and external effect contract anyway. If workflow runtime replays
+imperative code to reconstruct stack, provider effect repeated unless
+explicit replay-safe operations. Language neutrality hard if captured
+stack relies on one language. Keep manifest/collector helper as Pack
+library, not central DAG or universal replay interpreter. Provide
+explicit messages/transitions; creator may build a graph runner on top
+and use exact receipts. A pure finite pipeline remains excellent
+for fixed computation, not an authority model.
+
+Alternative 4: distributed transaction protocol or reservation-based
+business coordination. Needed if merchant stock, money and treasury
+are genuinely separate authorities with independent availability.
+Reservations can enforce scarce quantity/funds/capacity, but introduce
+escrow, expiration, commit decision recovery and coordinator failure.
+Two-phase commit can give atomic durable decision if ALL participants
+cooperate with prepare/commit/abort, hold reservations across
+uncertainty, enforce fencing and do not expose partial commit as
+global consistent snapshot. It can block and does not roll back
+human hearing. For local single-host game all parties intentionally
+part of one economy, co-locating their semantic authority is cheaper,
+better continuity, and no long lock across external wait.
+If owners refuse co-location, expose required protocol and choose
+separate saga/escrow as domain policy. Not automatic distributed
+transactions. For a real remote bank, reserve/settle or operation
+receipt contract much better than pretending local tx controls it.
+
+Choice: local shared acceptance where coherent domain state needed,
+ordinary independent authorities elsewhere, first-class durable
+messages/work/effect profiles where chosen. Retain the successful
+semantic distinctions from ORIG, but the six graphs are analytical
+views, not six engines. A single actor/message or graph mechanism
+does not solve all concerns. This design deliberately costs more
+in kernel contract precision than Alternative 1, less in mandatory
+creator ceremony than prior stages. Key feasibility risk: can we
+actually establish restricted cross-Pack transaction participation
+without raw shared state or arbitrary code under locks? Section 03
+defines the minimum implementation and refusal boundaries.
+
+===============================================================================
+02. CREATOR ENTRY POINT AND CONTRACT MODEL
+===============================================================================
+
+02.01. A small useful Pack first
+---------------------------------
+A creator only needs Pack manifest, versioned input/output types,
+declared Provides/Requires and grants, ordinary code. Example:
+
+    Pack Arithmetic:
+        provides math.clamp@1(x:Int,lo:Int,hi:Int)->Int
+            profile=pure
+        def clamp(x,lo,hi):
+            require lo<=hi
+            return max(lo,min(hi,x))
+
+    Pack ScoreDisplay:
+        requires clamp:math.clamp@1
+        def show(ctx,hp):
+            return ctx.clamp(hp,0,20)
+
+    App:
+        bind ScoreDisplay.clamp -> Arithmetic.math.clamp@1
+        grant ScoreDisplay call(clamp)
+
+No operation log, receipt store, queue, graph, transaction, async
+DSL or Job object in author code. Runtime validates input/output
+and grant, dispatches local function or remote pure evaluator
+through selected adapter, reports ordinary value/error. No promised
+persistent history, retries or replay; can recompute pure function
+if caller chooses. In-process overhead can be near ordinary call,
+authority checked at binding and call as required. Pure profile
+means no semantic writes/external effects via mediated facilities,
+determinism given same exact args/implementation. Native arbitrary
+code trust still needed (02.04). If author wants randomness or
+wall time, not pure; declare observational profile. Type contract
+does not prove implementation obeys it, tests/trust/isolation needed.
+
+An ordinary single service consumer:
+    Pack ClockLabel:
+        requires time:wall.now@1
+        def label(ctx):
+            z=ctx.time("local")
+            return z.value if z.ok else "unavailable"
+
+wall.now observes wall clock, not deterministic, no durable
+promise unless caller selects/retains exact observation. No
+forced Job just because provider RPC. Blocking call on chosen
+worker legitimate, don't block owner acceptance transaction.
+A pure or observational call may run on worker pool with
+budget; ordinary synchronous syntax language-local convenience.
+If provider only synchronous long call and adapter cannot run
+independently, activation of profile needing concurrency fails,
+not magically async. A Pack can choose not to use durable
+continuation, work may be lost when Run exits, caller informed
+through profile. It coexists with durable game commands.
+Ordinary external effect still declared opaque; no automatic
+retry after communication loss, even without durable recovery
+promise. If caller asks for a stronger guarantee than provider/
+adapter/store supports, binder rejects or explicitly offers
+weaker profile for creator/operator to choose. Never silently
+downgrade required guarantee.
+
+02.02. Contract surfaces and assembly
+--------------------------------------
+Conceptual manifest:
+    provides:
+      Capability(name,nominalSchemaVersion,profile,guarantees)
+      FactFeed(name,eventSchema,retentionProfile)
+      StateParticipant(schema,commands,projections,authorityNeeds)
+      StreamSource(schema,ordering,retention,control)
+      ResourceProvider(profile,capacity,cleanupEvidence)
+    requires:
+      bindingName,contract,minimumGuarantees,requiredForFeature
+    owns:
+      domain state namespace(s), logical activities/endpoints
+    accepts:
+      messages with schemas and owner scopes
+    config:
+      selected policy/participant bindings
+
+Not every Pack uses all categories. They are different kinds of
+contract, not inheritance tree or obligatory components. An
+Application assembler chooses actual provider version and
+instance for each binding, selects deliberate extension contracts
+and grants, authority placement, scheduling and feature readiness.
+Provider declares supported behavior and semantic guarantee profile,
+consumer states minimum acceptable. Platform negotiates/checks
+actual adapter/storage/resource capability and no incompatible
+authority placement. Schema versions and exact implementation
+identity explicit; no formal Tertalis releases assumed. Version
+number or identical type is not behavioral compatibility; selected
+profile and migration/rebind evidence required. A provider can be
+narrow and inconvenient; not automatically adaptable to stronger
+semantics. No discovery-by-global-name that grants permission.
+
+    App Game:
+        authority world = localDurableAuthority("game-instance-1")
+        bind Inventory,Wallet,Party,Map,Battle,Trade,Game to world
+            via their StateParticipant contracts
+        bind Dice -> LoggedDice (observation+receipt)
+        select Battle.statRules=[Effects.stats]
+        select Battle.turnRules=[Effects.afterTurn]
+        grant Trade command(Inventory.stageMove,Wallet.stageTransfer)
+        grant Quest observe(Trade.PurchaseAccepted,Craft.CraftAccepted)
+        # no Quest mutation of money
+    App Buddy:
+        authority buddy = localDurableAuthority("buddy-instance-1")
+        bind Assistant,Memory,Experience,GameActivities as chosen
+        bind model -> HostInferencePool (not same local authority)
+        select required ExternalPolicy, outputGate=FamilyGate
+    Host:
+        resources mainModel capacity1, classifier separate
+        classGrant Buddy interactive, Document batch
+
+These are separate Applications in task examples; sharing a Host
+does not place their state in same authority. "Bind to world"
+requires participant explicitly designed for that storage/command
+profile. Legacy opaque Wallet cannot join by configuration. State
+authority is logical semantic owner, may be hosted by one database;
+provider Pack defines invariant/commands, not raw storage service
+access. App operator must own appropriate domain data and consent
+to authority co-location. No ambient read of all namespaces.
+
+Activation report example:
+    feature export: unavailable (PrivacyDecision@2 missing)
+    feature search: ready
+    optional Stats: not bound (coverage disabled)
+    battle: rejected (Inventory only opaque, required atomic participant)
+    family streaming: unavailable (no independent classifier/control)
+    ordinary local assistant: available if selected output policy permits
+
+A creator sees exact missing contract, not generic "plugin error".
+Feature readiness may be conditional over lifetime (required
+provider unavailable later -> hold covered work, not bypass).
+Removal/replacement boundary section 10. Explicit optionality,
+no absent required participant counts as success.
+
+02.03. Identity and evidence vocabulary
+-----------------------------------------
+Use minimal identities at needed boundary, not mandatory fields
+on every math call.
+- AppInstance stable semantic application, Run execution incarnation,
+  PackBinding logical provider binding and provider incarnation.
+- AuthorityId, ValueId, Revision, SnapshotId (exact accepted revision
+  set; may be coarse authority revision initially).
+- ActivityId durable domain undertaking, Generation for supersession.
+- CommandId logical owner mutation + canonical descriptor digest.
+- WorkId durable continuation/message/request, ScopeRef and basis.
+- AttemptId actual execution attempt, TransportMessageId delivery.
+- ResultId exact immutable observed material/evidence; AcceptanceId
+  actual domain receipt. Equal contents not same identity.
+- RegistrationId + generation + lifetime; LeaseId + resource epoch.
+- PermitId exact protected payload, target route/destination, policy
+  revision, scope, validity. Not general authorization.
+
+Opaque handles can be convenient proxies; identity/permissions not
+derived from native address. ValueRef immutable material, logical
+ValueId current resolution, live handle distinct. Scope explicitly
+includes authority and permitted operations; logical IDs alone do
+not grant access. A user-visible observation may be volatile,
+durable, missing, unavailable, rejected or unknown; a single
+"success" cannot encode these. Exact domain receipt defines
+accepted change. Exact adapter entry evidence proves dispatch,
+not necessarily remote consumption. Actual outcome vs caller
+knowledge distinct. Keep physical cleanup independently.
+
+02.04. Adapter and permission boundary
+---------------------------------------
+A fresh ctx carries authenticated caller, App/Run, selected
+binding, current invocation grants, optional transition or
+effect admission scope. No retained ctx, no direct service
+object or global memory store. CodeEntry can use ordinary
+language code, but only mediated interfaces provide promised
+platform authority. Native in-process code is cooperative
+trust, not sandbox against arbitrary reflection/file/network
+access. If hard isolation required, process/sandbox with
+actual restricted I/O; no raw pointers across boundary.
+Pure participant runs with read/patch grants only, not effect
+calls. For native provider that can bypass, guarantee
+conditional on trusted implementation; activation may
+refuse atomic/security profile if untrusted. Language-neutral
+schemas, explicit serialization and nominal identities; do not
+make Python class inheritance part of public contract.
+
+Adapters expose what they actually support: synchronous call,
+independent worker, typed callback, portable result, stream,
+effect fence, managed process stop evidence. Cannot declare
+stronger guarantee based on convenience syntax. Same semantic
+contract in-process or RPC where realized; failure/latency
+profiles differ. Reentrant callbacks post copied messages,
+never retain context or reenter authoritative transaction
+inline. A pure synchronous callback returning value is a
+separate explicit contract (no mutation/await); ordinary
+event callback returns after ingress, not after domain work.
+See cross-cutting demonstration.
+
+===============================================================================
+03. THE PREFERRED SUBSTRATE - SHORT ACCEPTANCE, DURABLE PROGRESSION
+===============================================================================
+
+03.01. Local authority is a choice, not a universal transaction
+---------------------------------------------------------------
+A semantic authority is a set of versioned state namespaces
+with one actual commit protocol and admission boundary.
+A Pack owns its schema/invariants and its command functions;
+the authority owns serializable publication of their
+selected changes. Independent authors choose to offer
+a transaction-participant contract, not direct field access.
+An App can have one local authority for game/economy/world,
+one per independent game, one for Buddy, separate document
+stores. Host resource state independent. A local transaction
+may span several namespaces only if all were deliberately
+bound to same authority, actual storage can commit together,
+all participating commands are draft-only and grants permit.
+This is the material difference from S1 opaque mutations.
+Not a distributed transaction over arbitrary Packs.
+
+Creator-facing choice:
+    Pack Counter:
+        owns CounterState@1 {value:Int}
+        command counter.increment@1(amount:Int):
+            require amount>=0
+            tx.own.value+=amount
+            return tx.own.value
+        query counter.value@1 -> committed projection
+
+    ctx.command(counter.increment,commandId,amount=1)
+    # result Accepted(receipt,value,revision) or Rejected/Conflict/
+    # unavailable/unknown; actual owner can query same command.
+No need write Step, attempt record or retry table for a local
+atomic command. Platform authority stores exact command receipt
+and state together under durable profile. Counter need not
+know Trade or game. Local query returns explicit committed
+snapshot; no raw pointer. A transient counter could use ordinary
+owner memory and weaker volatile profile without durability.
+
+Composite command author:
+    command Trade.buy@2(intent):
+        # tx.callParticipant invokes declared draft commands
+        # only within this authority/transaction.
+        qty=tx.callParticipant(inventory.stageMove,...)
+        tx.callParticipant(wallet.stageTransfer,...)
+        tx.publish(PurchaseAccepted(...))
+        return receiptFields
+    # if any required step rejects -> discard whole draft.
+
+A draft call is not ordinary ctx.call. No external effect,
+blocking user/model/notification wait, resource acquisition,
+ordinary provider writes, arbitrary callback or unbounded
+recursive orchestration inside transaction. A participant
+gets restricted view of OWN namespace and validated args,
+can return authorized patch and result. The composition
+author gets only declared result/projection, not raw private
+records. Participants may read selected typed projections if
+contract grants. A required rejection/validation failure
+aborts draft, no accepted fact or due work. Owner can use
+tentative values within draft but cannot externally publish
+them as committed. If a participant rejects and caller wants
+partial, make explicit accepted draft result or use
+savepoint within same draft; rejection semantics declared.
+Default rejection aborts whole command. No hidden nested
+commit. New work recorded only as draft due intent.
+
+03.02. Concrete implementation model and costs
+-----------------------------------------------
+Prototype one local transactional store per authority (e.g.
+WAL-backed database with versioned rows, actual durable
+commit, not prescribe storage engine). Use coarse authority
+revision initially. Short optimistic evaluation against
+immutable snapshot, private overlays, serialized commit
+CAS. A store can also use single executor and short pure
+commands serialized if all local and bounded. No database
+lock held while waiting for remote participant, LLM or human.
+For cross-language pure participant, send only authorized
+projected data, draft capability token, implementation/
+binding revision; collect response patch; host validates
+scope/schema and declared invariant participation; commit
+under actual revision fence. Cannot trust arbitrary patch
+from untrusted code to uphold semantic invariants; provider
+owner's trusted function defines them, independent review/
+tests. No external authority effect possible in this profile.
+
+    authority.execute(auth,cmdId,description):
+        require commandGrant(auth,description)
+        old=lookupReceipt(auth.owner,cmdId)
+        if old:
+            require old.digest==canonical(description)
+            return old
+        s=readCommittedSnapshot(authorityId)
+        d=newDraft(s,selectedBindingEpoch)
+        # run bounded command in restricted evaluator outside
+        # commit lock; nested participant calls use SAME draft.
+        z=invokeCommand(d,description)
+        if z.rejected:
+            return recordRejectionIfPromised(cmdId,z,s)
+        # d has writes by owning namespaces, expected revision,
+        # exact output/receipt, accepted facts and due intents.
+        with shortCommitAuthority:
+            old=lookupReceipt(auth.owner,cmdId)
+            if old: return exactSameOrConflict(old,description)
+            require currentRevision==s.revision
+            require bindingEpoch==d.bindingEpoch
+            require allGrantsStillValid(d)
+            require allRequiredParticipantReceipts(d)
+            require dueCapacityAndDurabilityAvailable(d)
+            commitAtomicallyDurably(
+                d.patches, nextRevision,
+                acceptanceReceipt(cmdId,description,z),
+                d.acceptedFacts,d.dueIntents,d.messageAcks)
+        wakeDispatcherBestEffort()
+        return confirmedReceipt
+
+If conflict no commit, caller may re-evaluate pure command
+against new snapshot only if semantics allow. A purchase
+with nonbinding quantity may choose new actual quantity
+within consent; an attack with chosen action/draws must
+revalidate exact decision basis and no random re-draw.
+Don't auto retry arbitrary domain command against new basis
+if changes terms or meaning. Exact expected revision can be
+fine-grained later; coarse revision causes false conflicts
+but simple correct first design. Receipt rejection if
+durable idempotency promised record only under matching
+snapshot/epoch or return transient conflict. A durable
+rejected request cannot later execute same key as new intent;
+user creates new key/revised consent. If commit reply lost,
+query exact commandId; if receipt absent and authoritative
+store proves not committed plus no admitted concurrent
+command, safely submit same exact command. If store itself
+unavailable, unknown until verified. No effect gap because
+this profile has no external effects; state+receipt one
+commit. Crash before commit drops draft, after commit
+retains receipt/due work. No mutation visibility outside
+committed revision. A value's draft revision/material may
+be reusable evidence but not authoritative. No store-wide
+promise if bytes lost/corrupt beyond selected durability
+(e.g. disk destruction); surface loss, do not claim recovery.
+
+How tx.callParticipant is implemented:
+    draft.invoke(binding,args):
+        require selectedSameAuthority(binding)
+        require grantForParticipant(caller,binding,args)
+        subview=copyOwnNamespaceAtDraftRevision(binding.owner)
+        res=invokeRestricted(binding.command,subview,args,
+                             selectedAllowedProjections)
+        require res.patchWritesOnly(binding.owner)
+        require schemaValid(res.patch,res.result)
+        # trusted owner logic performed domain validation
+        mergeSequentialNamespacePatch(res.patch)
+        return res.result
+Draft evaluator sees prior own writes and sequential nested
+effects, not live external state. If parallel participant
+evaluation, only merge disjoint write namespaces with
+explicit dependency/read-set check; simplest sequential
+within bounded command. No user sees tentative transfer.
+Multiple calls to same Wallet participant execute on
+same draft and see updated balance. No participant can
+commit its own subtransaction; state owner retains invariant
+authority by its function and allowed patch, composition
+owner selects required calls. App can choose all state
+under one owner Pack if simpler; no framework requirement
+split. Shared storage domain is not shared source code.
+This does constrain provider author: must make state
+transaction-hosted, not private DB side writes; must
+version schema and accept draft-only evaluation. Worth it
+for local coherence; narrow external services may decline.
+No lock to enforce off-platform direct writers; authoritative
+state ONLY this store, providers must route all mutations
+through it or guarantee broken. Read snapshots via mediation,
+no duplicate independent authoritative inventory.
+
+03.03. Durable transition and work introduction
+------------------------------------------------
+A durable Activity is owner-defined state record (not
+execution stack or universal processing tree). A transition
+is a short local command consuming a typed message or
+explicit request, applying local domain changes, emitting
+accepted facts and optionally introducing future work.
+A Work record is logical intention, not physical execution.
+It has key, target binding/endpoint, exact args/immutable
+refs, scope generation, basis, selected contract/profile,
+priority class and not-before condition if needed. No
+generic planner decides the next domain step.
+
+    command Game.acceptMove(message):
+        require message.basis==tx.own.boardRevision
+        tx.own.board=applyValidatedMove(...)
+        tx.publish(MoveAccepted(...))
+        tx.defer(key=(gameId,revision,"next"),
+                 target=Game.prepareMove, args=exactScope)
+        tx.ack(message.id) # accepted this message in same commit
+        return AcceptedMove
+
+    command Game.stop(scope):
+        tx.own.generation+=1; tx.own.active=false
+        tx.revokePending(scope,oldGeneration)
+        tx.publish(GameStopped(...))
+        tx.defer(key=(gameId,newGen,"status"),target=Status,...)
+
+defer stores an intention in SAME commit as state/receipt,
+not actual invocation or synchronous queue append. Local
+dispatcher claims due record, validates scope/generation/
+binding and policy, admits appropriate execution; target
+may be same authority command or external Job. For same
+authority command receiver dedup by stable WorkId/command
+key, exact description. If another authority, delivery
+ACK must mean actual receiver intent durably accepted
+under selected profile, not transport receipt. Retransmit
+message if receiver contract idempotent and retained;
+new physical attempt for effect not implied. For required
+progression, reserve due capacity at commit; if unavailable
+reject before state accepted under chosen contract.
+Deferred record may remain pending while target unavailable.
+Creator owner decides cancel/abandon/replace, never
+auto skip required continuation. Optional telemetry can
+drop with coverage gap. No persisted stack across waits.
+
+    dispatcher.recover():
+        enumerateDurableDueRecords()
+        for w in eligible:
+            if revoked(w.scope,w.generation): recordNotAdmitted(w)
+            elif w.targetProfile==localCommand:
+                deliverSameCommandId(w) # idempotent receiver
+            elif w.targetProfile==pureOrRead:
+                admitNewAttemptIfOwnerPolicyAllows(w)
+            else: useEffectAdmissionProfile(w)
+        # retain pending receipts/ack obligations, not
+        # reexecute every completed operation.
+
+WorkId unique within owner scope, retained key/tombstone
+until promised retry horizon. After horizon unknown expired
+ID rejected, not interpreted as new. Same ID changed
+description conflict. Scheduler policy App-owned readiness,
+not all domains FIFO; Game world FIFO introduction order
+can be persisted sequence, Buddy priority/round-robin.
+Host resource queue separate. One work may return quickly,
+another wait as state. A turn/undertaking not a held lock.
+A worker can be synchronous, async or remote. Job view
+optional handle to execution/result and wait interest;
+logical Work, physical attempt and domain acceptance
+distinct. Cancelling wait does not cancel logical intent;
+cancel logical unadmitted work fences future entry;
+running effect physical stop only by supported control.
+A scope ending doesn't undo accepted commands. Scope
+revocation and admission serialized under actual authority,
+if remote crossing then in-flight possibly entered.
+
+03.04. Calls, Jobs, and effect profiles
+---------------------------------------
+Ordinary call stays ordinary. For external/long work creator
+chooses contract at use or declaration. Reusable effect
+facility, replacing S1 manual Step everywhere:
+    ctx.request(key, capability, exactArgs, basis,
+                profile, onOutcome=typedEndpoint)
+Profiles:
+    observe: no durable repeat promise; read/derivation may
+             explicitly repeat as new attempt.
+    repeatable: provider contract accepts stable logical key
+                and returns/query same authoritative receipt
+                over promised retention; verify exact args.
+    opaque: durable admission before effect if continuity
+            required; lost outcome unknown, no auto replay.
+    pure: recompute exact input/implementation, no effects.
+    localCommand: section 03.02 receipt/state atomic.
+Not all calls require all profiles; long model inference
+usually observable non-repeatable result (new generation
+explicit), physical resource lease. Memory in preferred
+local profile is localCommand or remote repeatable with
+provider receipt; legacy memory opaque. Notification
+remains opaque external. Audio starts effectful with exact
+session control but no human-heard proof.
+
+Effect worker protocol:
+    admit(w):
+        validate exact owner/basis/route/grants and capacity
+        require selectedProfileAvailable(w)
+        durablyRecordAttemptBeforeEntryIfRequired(w,a)
+        claimResourceIfNeeded(a)
+        actualEntryFence(w,a)
+        invokeActualProvider(a,w.args)
+    observe(a,z):
+        recordExactObservationAndDurability(a,z)
+        if promisedDurabilityFailed: pinVolatileAndPauseDependents()
+        if actualStopEvidence(z): releaseExactClaim(a)
+        else if physicalUnknown: retainFencedClaim(a)
+        enqueueOrExposeOutcomeToExactReceiver(a,z)
+    restore(w,a):
+        if exactRetainedReceipt: deliverSameOutcome()
+        elif provenNotEntered: ownerMayAuthorizeEntry()
+        elif profile==repeatable and actualProviderQueryAvailable:
+            queryExactLogicalReceipt()
+        elif profile==pure/observe and explicitNewAttemptPolicy:
+            authorizeNewAttemptWithNewResultIdentity()
+        else: return Unknown("admitted, no exact outcome")
+
+Core handles record/identity/retention/retry of messages,
+not domain semantic success or compensation. For repeatable
+remote command provider must atomically own effect+operation
+receipt, query retention and canonical args; wrapper
+caching result after opaque effect insufficient. No retry
+an unknown send because outbox says pending. Actual
+cleanup may continue even if App closed. Durable storage
+degradation first-class (10). New effect admission may
+be forbidden, urgent abort/cleanup not necessarily forbidden.
+Authority does not promise exactly-once arbitrary callbacks.
+Creator must choose what effect can repeat; if provider
+can't establish stronger requested profile, discovery
+refuses or explicit weaker alternative.
+
+03.05. Accepted facts and subscriptions, distinct from gates
+--------------------------------------------------------------
+A domain producer deliberately publishes a typed fact in
+the same local commit as the accepted change. No global
+subscription to arbitrary private writes. Subscriber
+registration selected by App grants projection and filter,
+from-now or retained interval. Feed source authoritative
+meaning defined by producer; read access only. Consumer
+uses durable message acceptance with own state+seen ID
+same commit if desired. Optional coverage finite; producer
+must not fail because optional observer absent.
+
+    Pack CountCrafts:
+        requires CraftAccepted@2 feed
+        observes onCraft with grant actorScope
+        command onCraft(fact):
+            # runtime exact message dedup in local commit
+            tx.own.total[fact.actor]+=fact.produced
+            tx.ack(fact.deliveryId)
+            if qualifies: tx.defer(... own authorized work ...)
+    App binds CraftAccepted -> CountCrafts, optional
+
+Feed engine projects at producer side, retains receipt
+and cursor or due notices under explicit quota. Race-free
+register/check current committed sequence; from-now
+starts at accepted boundary, retained replay exact range
+or explicit gap. Receiver dedup per source acceptanceId
+and registration/semantic occurrence as needed; rebuilding
+state choose fresh coverage not silently double count.
+If optional backlog exceeds quota, gap/abandon rather than
+block producer. Required reliable audit must be selected
+before effect admission and reserve capacity/durability;
+not every feed guaranteed. A subscriber cannot veto
+accepted fact. A domain owner can deliberately defer
+additional work based on accepted fact, with new grant
+and admission; no inherited write authority.
+
+Outcome-dependent participation (ORIG PP-R04) is now
+a narrow receipt/disposition observation service:
+    watch(knownAuthority,commandOrWorkId,filter,receiver,profile)
+        -> registration + current exact disposition if retained
+Authority serializes registration vs settlement, stores
+due obligation independent of target abort if requested.
+Watch rejection/accepted/unknown exact logical operation;
+no hook at arbitrary parent tree. If caller merely wants
+stage mutation, use draft participant; if wants an accepted
+receipt, direct query or fact feed; if needs reliable
+notice about eventual outcome, explicitly select watch
+with retention/obligation scope. Observer callback
+is fresh independently admitted action, not part of
+target transaction. Negative disposition only when actual
+authority establishes, not timeout. This avoids PP-R04
+"finalize equals success" and storing every lifecycle hook.
+Do not co-commit unrelated authorities just to deliver notice.
+
+03.06. Extension roles: type the domain meaning
+------------------------------------------------
+The assembler selects typed participants at published
+seams. No universal hook API that allows unrelated
+mutation, veto or arbitrary stage injection.
+    contribution: read-only value, named applicability/renderer
+    rule: pure decision or bounded patch, owner-defined merge
+    validator: required exact-basis permit, actual admission gate
+    draft command: same authority, staged mutation and invariants
+    accepted observer: typed receipt, independent follow-up
+    demand: exact material key, shared result/independent wait
+    selector: choose among authorized candidates, not admission
+    stream: bounded ordered data, independent control/revocation
+Reusable binding/identity/dispatch/evidence infrastructure,
+domain contracts specify which type, precedence, failure,
+scope and timing. A rule absent if explicitly optional
+means base behavior; selected required law unavailable
+blocks covered commit. Conflicting contributions handled
+by explicit deterministic owner policy (e.g. distinct
+names, additive modifiers, deny dominates), not incidental
+registration order. A third party without seam cannot
+rewrite private algorithm; can compose own consumer or
+request new public contract. This is desirable modularity,
+not platform defect. See all task demonstrations.
+
