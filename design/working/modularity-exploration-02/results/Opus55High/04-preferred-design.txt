@@ -1,0 +1,2754 @@
+TERTALIS - MODULARITY EXPLORATION #2 - STAGE 4 - PREFERRED DESIGN
+=================================================================
+Analyzer ID: Opus55High
+Stage: 4 (free design)
+
+Location:
+    design/working/modularity-exploration-02/results/Opus55High/
+    04-preferred-design.txt
+
+Status:
+    NON-AUTHORITATIVE EXPLORATORY WORKING MATERIAL. A preferred
+    architectural direction, not an accepted architecture, an
+    implementation plan or a proof of correctness. Pseudocode only.
+    Nothing was implemented or tested.
+
+Evidence used (Tertalis/Tertalis integration f8e3920):
+    00-assignment.txt .. 05-free-design.txt (this directory)
+    results/Opus55High/01-core-implementation.txt      (S1, unchanged)
+    results/Opus55High/02-extension-implementation.txt (S2, unchanged)
+    results/Opus55High/03-stress-analysis.txt          (S3, unchanged)
+    design/working/processing-orchestration-scenarios-01-Opus55High.txt
+      (original analysis, "ORIG")
+    docs/design DA-15, DA-16, DA-19, DA-24, DA-31 as cited earlier
+    Current code facts as cited in S1 3.01 (executor, committed values,
+    dependency()).
+
+Not read: other lineages' material; later stage documents. To keep this
+design independent of the owner's ongoing conclusions, I also did not
+read the newer provider/audio execution architecture review and the
+audio coordination files on integration. Their absence is deliberate,
+not an oversight.
+
+Workflow: delivered as a file to the design owner (this lineage cannot
+push). No STATE, board, mail or implementation file is changed.
+
+
+===============================================================================
+0. READING GUIDE
+===============================================================================
+
+0.01. Labels
+    [CUR]      current Tertalis implementation or design document
+    [ORIG-x]   from the original analysis (P1-P8, ALT-A..E, G2)
+    [S1 x.y], [S2 x.y], [S3 x.y]   earlier submissions of this lineage
+    [F-n]      a facility of the preferred design (section 3; inventory in
+               section 16)
+    [DOM]      domain code written by a Pack creator
+    [LIB]      an optional library: shared code, not a platform promise
+    [CHG-SUP]  a deliberate change to a supplied Pack interface, with
+               its reason
+
+0.02. Structure
+    1   What the exploration taught
+    2   Alternatives considered
+    3   The preferred design: principles, facilities, guarantees
+    4   Creator tiers: from a pure function to a coordinated activity
+    5   Roles, replacement and removal
+    6   Task A    characters, trade, crafting, battle (+ extensions)
+    7   Task B    assistant, memory, speech (+ extensions, streaming)
+    8   Task C    game continuations (+ Chess, Statistics)
+    9   Task D    simulation (+ Weather, Movement Rules)
+    10  Task E    documents and release (+ Entities, Privacy, Export)
+    11  Task F    shared driver (+ Resource Policy, Usage Observer)
+    12  Cross-cutting demonstration
+    13  Independent creator pressure (compatibility, limits, opting out)
+    14  Comparison with the constrained implementation
+    15  Stress matrix revisited
+    16  Inventory of reusable facilities; domain responsibilities
+    17  Uncertainties and investigations
+    18  Handoff
+
+
+===============================================================================
+1. WHAT THE EXPLORATION TAUGHT
+===============================================================================
+
+1.01. What worked and should survive
+
+    E1  Domain records with status, advanced by short units, were
+        adequate for every long activity: purchases, battles, turns,
+        moves, game sessions, document pages and simulation turns
+        [S1 4-9]. No task needed a long transaction or a universal
+        process abstraction. Stage 2's comparison showed that these
+        records share a shape, not semantics [S2 11].
+    E2  A single writer lane per Application made domain handlers easy
+        to reason about: one battle action per unit, purchases
+        serialized, cancel/fire races decided by record state
+        [S1 4.14, 5.10]. It failed only where I/O ran inside units: LLM
+        calls (ORIG G2) and synchronous searches [S3 4.03].
+    E3  Feeds for observation [S2 2.01] and owner-published
+        participation contracts [S2 2.02] handled every extension cleanly
+        once the owner published something [S2 12]. Feeds were cheap.
+        Participation contracts were expensive, and they belonged only at
+        natural decision points.
+    E4  Exclusive capability grants were the only enforcement that worked
+        for release decisions: publicOutput for sound, the run machinery
+        for external prompts, trade for money [S3 12.01 M5].
+    E5  Exact content identity (address and sha; ORIG P1) became central
+        in Stage 3: privacy coverage, prompt evidence, moderation
+        prefixes, extractor basis [S3 G11].
+
+1.02. What hurt, and why
+
+    H1  Immediately authoritative providers without operation ids or
+        receipts (Wallet, Inventory, Memory, Notification, Map) produced
+        most of the uncertainty: AMBIGUOUS classifications, PAYMENT_
+        UNKNOWN, stranded goods, UNKNOWN memories [S1 4.07-4.08,
+        S3 3.02]. This was mostly a property of the supplied contracts,
+        not of the platform.
+    H2  "Attempt record before every external call" needed several
+        commits inside one unit (A-06, never settled) and about 40 lines
+        of bookkeeping per purchase [S1 4.20]. It was repeated in every
+        Pack touching a provider.
+    H3  Callbacks as runtime objects (N3 endpoints, N2 handles) died with
+        the runtime. That caused lost ASR chunks, speech that could not
+        be aborted, alarms that could not be cancelled, and the
+        FIFO-reconcile trick [S3 4.02, 4.05, 5.02].
+    H4  Correlation and late-result discarding were re-implemented per
+        Pack: turnNo, epochs, view digests, decision bases, run ids
+        [S3 12.01 M2]. The checks were always "is the thing this reply
+        was for still the current one?".
+    H5  Stage 1 published no extension contract. Every Stage 2 extension
+        needed owner changes [S2 1.03]. Feeds should be a default for
+        accepted domain outcomes, not an afterthought.
+    H6  Map's mutable collection and fire-and-forget battle made atomic
+        world updates, deduplication of encounters and hiding of
+        intermediate states impossible [S1 4.11, S3 3.04, 6.02].
+    H7  Release decisions (moderation, confidential prompts, privacy
+        export) were built three times with different code, but with one
+        logic: "only content covered by the required verdicts may cross
+        this boundary" [S2 5.06, 6.07, 9.06].
+
+1.03. What the evidence does NOT support
+
+    - Making Tertalis understand games, turns or prompts. Every attempt
+      to generalize domain meaning failed the "same shape, different
+      semantics" test [S2 11.02].
+    - A universal hook mechanism. The meaning lives in when a
+      participant runs, whether it can veto, how answers combine and
+      what failure means [S2 11.02].
+    - Promising recovery of arbitrary external effects. Only a provider
+      that offers keys and receipts makes recovery exact [S3 12.03].
+
+
+===============================================================================
+2. ALTERNATIVES CONSIDERED
+===============================================================================
+
+Each alternative was examined against the same pressures: an uncertain
+payment, a queued encounter, an interrupted battle turn, a callback after
+a restart, a streaming response under moderation, an independent
+extension author.
+
+2.01. ALT-1 Domain code on current Tertalis, with better providers only
+
+    Keep the executor, single lane, transactions, Jobs and capabilities
+    [CUR]. Change only the provider interfaces (add keys, receipts,
+    holds), and leave everything else to creators.
+    Strength: smallest platform. Stage 3 shows that most uncertainty
+    came from providers (H1).
+    Weakness: H2-H4 remain. Every creator re-implements outboxes,
+    correlation, late-reply guards and durable callbacks, each a little
+    differently. That is a platform-sized gap paid by every creator.
+    Verdict: adopted as the baseline. Its provider changes are adopted.
+    It is insufficient alone.
+
+2.02. ALT-2 One transaction across everything (two-phase commit)
+
+    Every Pack and provider joins a distributed transaction coordinated
+    by the platform.
+    Pressure: speech, notification, LLM generation and any external
+    service cannot "prepare" and later "commit" their effect. A spoken
+    word or a sent mail is not provisional. Requiring participation
+    excludes most providers. Allowing non-participants silently weakens
+    the promise.
+    Verdict: rejected as a platform mechanism. Holds with guaranteed
+    confirmation (6.04) give the useful part, only where a provider
+    actually offers it.
+
+2.03. ALT-3 Everything is an actor with a mailbox
+
+    Every Pack is an actor. No shared transaction exists. Every
+    cross-Pack interaction is a message.
+    Pressure: the battle's finish() updated battle, party and world
+    consistently in one commit [S1 4.16]. As three actors, it becomes a
+    saga with compensations for something that is naturally atomic.
+    Creator cost rises for the common case.
+    Verdict: adopted ACROSS authority domains (requests and replies,
+    F-3). Rejected INSIDE a domain, where local transactions are cheaper
+    and stronger.
+
+2.04. ALT-4 Durable workflow functions (replayed sequential code)
+
+    A creator writes `x = await a(); y = await b(x)`. The platform
+    persists progress by replaying the code deterministically.
+    Strength: excellent readability for linear multi-step activities
+    (craft plans, exports).
+    Pressure: replay requires determinism of creator code. LLM results,
+    time and randomness must all be recorded. Changing code while a
+    workflow is in flight is hard (versioning). The battle and the
+    simulation are not linear: they are state machines driven by
+    answers. Hidden replay semantics would be a new kind of magic for
+    independent creators.
+    Verdict: not a platform foundation. Allowed as a creator's own
+    LIBRARY on top of F-2 and F-3 (6.11 shows a craft plan written that
+    way). The platform stays strategy-neutral.
+
+2.05. ALT-5 Optimistic concurrent units with read-basis validation
+
+    Units run concurrently and validate the versions of what they read
+    at commit. On conflict they retry.
+    Strength: no lane contention.
+    Pressure: retries repeat creator code. External effects inside units
+    would repeat, so effects would have to move out of units anyway
+    (F-3). The evidence shows lane contention only from I/O inside
+    units (E2), and F-3 removes that.
+    Verdict: rejected for now. One writer lane per authority domain,
+    with no I/O inside units, is simpler and sufficient. Revisit if one
+    domain becomes hot (17).
+
+2.06. ALT-6 Preferred: authority domains + keyed requests + owner
+      protocols + observation and participation + a release gate
+
+    - Inside an authority domain: owned values, local transactions, one
+      writer lane, no I/O inside units.
+    - Across domains: keyed requests whose effects happen after the
+      requester's commit, with replies delivered as work.
+    - Providers declare effect guarantees. Owners publish holds and
+      participation where cooperation is needed.
+    - Feeds for accepted facts. A release gate for content crossing a
+      trust boundary.
+    Sections 3-16 develop it.
+
+
+===============================================================================
+3. THE PREFERRED DESIGN: PRINCIPLES, FACILITIES, GUARANTEES
+===============================================================================
+
+3.01. Principles
+
+    P-A  Authority is local. A value has exactly one owning Pack. The
+         owner's code is the only code that mutates it. Atomicity is
+         offered only where one store and one writer lane hold all the
+         values involved: the AUTHORITY DOMAIN.
+    P-B  Units never wait on other domains. A unit is one short
+         transaction. Anything outside its domain (another Application,
+         a Host provider, a model server, a remote service, a speaker, a
+         mailbox) is reached by a REQUEST that leaves after the unit
+         commits. The answer comes back as new work.
+    P-C  Effects declare their guarantee. Every provider operation
+         publishes its effect class: pure, idempotent-by-key (with a
+         query and a retention window), or at-most-once. The platform
+         never promises more than the class.
+    P-D  Waiting is a fact, not a stack frame. A domain record says what
+         it waits for (an EXPECTATION). A reply is delivered only while
+         that expectation is open. Late replies are recorded and dropped
+         by default.
+    P-E  Extension is deliberate. Accepted facts are published by their
+         owners (feeds). Decisions that others may share are published as
+         participation points by their owners. Nothing else is visible.
+    P-F  Crossing a trust boundary is a release. Content leaves only
+         through a release gate whose required verdicts cover the exact
+         content.
+    P-G  Shared resources are admitted by their Host owner. Applications
+         choose WHAT to ask for. The Host decides WHEN it runs.
+
+3.02. Facilities (F-1..F-10)
+
+    F-1 Authority domains and owned state            [CUR revised]
+        - A domain = one store + one writer lane. Default: one per
+          Application. A Host may host shared domains (e.g. a household
+          wallet used by several Applications). A remote service is its
+          own domain.
+        - A unit = one handler invocation = one transaction. It may call
+          capabilities of Packs in the SAME domain. Their code runs in the
+          unit, and its changes join the transaction (nested promotion
+          [CUR]). It may read ctx.clock() (a recorded value). It may not
+          call another domain synchronously.
+        - At commit, the unit's owned changes, its outgoing requests
+          (F-3), its feed appends (F-5) and the consumption of its
+          triggering entry (S3 N17) become durable together. Nothing is
+          durable otherwise.
+        Promised: atomicity and isolation per unit within a domain.
+        Not promised: anything across domains.
+
+    F-2 Work, queues, timers                        [S1 N1 + S3 N17-N20]
+        - Entries have kinds. The Application routes kinds to queues and
+          supplies the policy across queues. One handler per kind. The
+          queue is durable and FIFO per queue, and bounded with a
+          per-kind overflow policy.
+        - Timers are durable entries at a domain-chosen time
+          (wall-clock). Simulated time is never a platform clock.
+        - Activation runs every Pack's on_activate before dispatching its
+          kinds (S3 N18).
+        Promised: an entry is consumed exactly when its unit commits; no
+        entry is lost once enqueued durably.
+        Not promised: ordering across queues (Application policy), or
+        processing deadlines.
+
+    F-3 Requests, replies and expectations (the outbox)          [NEW]
+          r = ctx.request(cap, op, args, key=..., reply="kind",
+                          expect=Expect(record, epoch, deadline))
+        - Recorded in the unit's transaction; dispatched after commit;
+          redelivered to the provider until a reply exists, if and only
+          if the op's class allows it (P-C).
+        - The reply arrives as an entry of kind `reply`, delivered to the
+          handler only if the expectation is still open (record exists,
+          epoch equal, not closed). Otherwise it goes to the `late` path:
+          recorded with the request, then dropped, unless the creator
+          handles late replies.
+        - The deadline produces an `expired` entry. Expiry closes the
+          WAITING, not the effect.
+        - ctx.cancel(r): not yet dispatched -> never sent; dispatched ->
+          the provider's cancel operation if it has one, otherwise the
+          expectation closes and a later reply is late.
+        - Reply forms: Ok(result, receipt) | Rejected(reason) |
+          Unknown(evidence), the last only for at-most-once ops.
+        Promised: durable intent before any effect; key-based
+        deduplication when the provider offers it; correlation and the
+        late-reply guard without creator code.
+        Not promised: an effect's exactly-once execution when the
+        provider is at-most-once; "the effect did not happen" after
+        Unknown.
+
+    F-4 References and relationships                 [S1 N2 revised]
+        - A reference = {provider, kind, id, incarnation, grant}. It is a
+          storable value. Calling a method on a reference makes a request
+          (F-3) or, for a same-domain object, a capability call.
+        - A provider declares, per relationship kind, whether it survives
+          a caller restart (speech operations, ASR sessions, alarms,
+          extraction jobs) and for how long. A surviving relationship can
+          be queried, cancelled or resumed from a NEW runtime by its
+          reference.
+        - Grants are ATTENUATED capabilities: "inventory, owners char:*",
+          "wallet, purse city:vel only, deposit only". Delegation is
+          explicit.
+        Promised: a reference never silently rebinds; an incarnation
+        mismatch is visible.
+        Not promised: survival beyond the provider's declared window.
+
+    F-5 Feeds (accepted facts)                        [S2 N9, as default]
+        Publisher-declared; appended in the publisher's transaction;
+        cursors per subscriber; declared retention with GAP markers; no
+        veto. Convention: every Pack that owns domain outcomes publishes
+        a feed of their accepted forms.
+
+    F-6 Participation contracts                       [S2 N10]
+        Owner-published points with owner-defined combination, effect
+        vocabulary and failure policy. The platform only enumerates
+        enabled participants and enforces their required/optional status.
+        Synchronous participation exists only inside the owner's domain.
+        An owner may additionally publish an asynchronous form (requests
+        to participants before a decision). That is its own protocol.
+
+    F-7 Release gate                                  [NEW; generalizes]
+        A gate releases content of one purpose to sinks that only the gate
+        may call (exclusive grants). Verdict sources implement
+        release.verdict v1 and judge an exact basis (segments or prefix,
+        digest). The gate releases only what all required verdicts cover.
+        A refusal is sticky for that gate. Every release is evidenced
+        (what, to which sink, when, under which verdicts). Used by
+        streaming speech, external prompt submission and document export
+        (7, 10).
+
+    F-8 Shared resource arbiter (Host)          [S1 N7, S2 N14-N16, S3 N22]
+        Admission queue per shared resource; work classes granted by the
+        Host; a pluggable policy over metadata only; interruption only
+        through the provider's cancel and only for requests marked
+        restartable; incarnations; a metadata usage feed.
+
+    F-9 Components, assembly, lifecycle            [S3 8.03 + new parts]
+        Manifests declare provides / requires / implements / subscribes
+        / handles / emits / effect classes. The Application assembly
+        marks components required or optional. Activation barrier.
+        Explicit reconfiguration boundary. Replacement through a declared
+        STATE CONTRACT (export/import of owned state under a schema
+        version) when continuity is promised; otherwise a replacement
+        starts empty.
+
+    F-10 Streams                                      [S2 N13 revised]
+        Sequence-numbered, producer-bounded, readable by granted readers
+        with cursors, with a declared replay window (e.g. ASR 60 s,
+        model output while the job lives). Used by model output, ASR,
+        speech progress.
+
+3.03. What the platform deliberately does NOT do
+
+    - understand domain meaning (games, turns, prompts, taxes);
+    - two-phase commit across domains, or rollback of external effects;
+    - generic hooks into Pack internals; observation of private state;
+    - deterministic replay of creator code (ALT-4 is a library);
+    - priority of execution inside a provider beyond what the provider
+      supports (F-8).
+
+3.04. Libraries offered but not promised by the platform [LIB]
+
+    prompt assembly (profiles, contributions, segments, renderers); a
+    collection/barrier helper (ORIG P3); a view builder (ORIG P5); legacy
+    effect classification for at-most-once providers (S1 N6); a
+    sequential-workflow helper (ALT-4); a turn-based-game helper.
+    Creators may use them, copy them, or ignore them.
+
+3.05. Guarantee summary as a creator reads it
+
+    I want...                         I get it by...          guarantee
+    --------------------------------- ----------------------- --------------
+    several of my own values to        one unit                atomic
+    change together
+    my values and another Pack's       a same-domain           atomic, if the
+    values (same Application)          capability call in my   other Pack
+                                       unit                    offers it
+    an effect elsewhere                ctx.request(...)        per effect
+                                                               class (P-C)
+    to know what happened after a      the reply, or the       exact for
+    crash                              provider's query by key keyed ops;
+                                                               Unknown for
+                                                               at-most-once
+    several domains to change          an owner protocol       as strong as
+    "together"                         (holds, 6.04)           the owners
+                                                               promise
+    to react to others' accepted       a feed subscription     at-least-once,
+    facts                                                      no veto
+    to take part in another Pack's     its participation       what the owner
+    decision                           contract                publishes
+    to let content leave               a release gate          only covered
+                                                               content
+
+
+===============================================================================
+4. CREATOR TIERS: FROM A PURE FUNCTION TO A COORDINATED ACTIVITY
+===============================================================================
+
+A creator uses only the tier its functionality needs. Higher tiers add
+concepts and guarantees. Lower tiers never require them.
+
+4.01. Tier 0 - pure or locally stateful calculation: Dice
+
+      pack dice                                            [CHG-SUP]
+        provides:
+          dice.open(purpose) -> StreamRef        effect: local-state
+          dice.roll(stream, key, lo, hi) -> int  effect: pure
+          dice.shuffle(stream, key, items) -> list   effect: pure
+        state (owned): seeds {stream: secret}
+
+      def open(ctx, purpose):
+          with ctx.unit():                       # one transaction
+              s = new_stream_id(); seeds[s] = ctx.secure_random(32)
+              return StreamRef(s)
+
+      def roll(ctx, stream, key, lo, hi):
+          return lo + uniform(hmac(seeds[stream], canonical(key)),
+                              hi - lo + 1)
+
+    Why the supplied interface changed: "no seed, no replay" was an
+    awkward detail [S1 3.10, S3 L2]. The domain requirement (fair
+    random tie-breaks and rolls) is kept. Players cannot predict values:
+    the seed is private to dice, and keys are chosen by the battle. Any
+    re-request with the same key returns the same value. An interrupted
+    turn therefore cannot "re-roll" (6.08). A consumer needs to know: open
+    a stream per purpose; use stable keys.
+
+4.02. Tier 1 - a service invoked once, with a reply
+
+      pack doc.wordcount            # a trivial consumer of a slow service
+        requires: ocr.extract (effect: pure, query by key)
+        handles: wc.Extracted (reply)
+
+      def count(ctx, page):                      # in some unit
+          ctx.request("ocr", "extract", {"page": page},
+                      key=("wc", page.id), reply="wc.Extracted")
+
+      def onExtracted(ctx, reply):               # a later unit
+          if reply.ok:
+              counts[reply.request.args["page"].id] = len(reply.result.split())
+
+    Nothing else is required: no expectation (it uses the default
+    "deliver if the requester still exists"), no feed, no records beyond
+    its own values. Guarantee: the request is durable after commit. It is
+    re-sent after a crash because "pure" allows it. Exactly one reply is
+    delivered per key.
+
+4.03. Tier 2 - owned state with operations: a ledger (Inventory)
+
+      pack inventory                                     [CHG-SUP]
+        provides (contract ledger.items v2):
+          getItems(owner) -> [ItemStack]                 read
+          holdStock(owner, item, qty, key) -> Hold|Rejected
+          holdCapacity(owner, item, qty, key) -> Hold|Rejected
+          confirm(hold, key) -> Receipt                  idempotent-by-key
+          release(hold, key) -> Receipt                  idempotent-by-key
+          transfer(src, dst, item, qty, key) -> Receipt|Rejected
+          add/remove(owner, item, qty, key) -> Receipt   (admin grant)
+          query(key) -> Receipt|None                     retention 30 d
+        guarantees:
+          - a live hold can always be confirmed (stock or capacity is
+            set aside; other operations see only the unheld amount);
+          - holds end only by confirm, release, or the holder's removal
+            (F-9). There is no silent expiry;
+          - every keyed operation executes at most once, and its receipt
+            is returned for every repeat within retention
+        publishes_feed ledger.items.changes v1
+
+      def holdStock(ctx, caller, owner, item, qty, key):
+          with ctx.unit():
+              if (r := journal.get(key)): return r.result      # repeat
+              free = stock[owner][item] - held[owner][item]
+              res = Rejected("insufficient") if free < qty else \
+                    holds.new(owner, item, qty, holder=caller)
+              if isinstance(res, Hold): held[owner][item] += qty
+              journal[key] = Receipt(key, res)
+              return res
+
+    In the Application's own domain, a caller in the same domain calls
+    these synchronously, inside its unit (F-1). From another domain they
+    are requests with the same keys. The creator of inventory writes the
+    same code for both. The platform supplies the transport.
+
+4.04. Tier 3 - an effect elsewhere with an uncertain provider
+
+      pack notifier.mail
+        requires: mail.send (effect: at-most-once, no query)  # external
+        handles: mail.Sent (reply)
+
+      def send(ctx, to, body, ref):
+          ctx.request("mail", "send", {"to": to, "body": body},
+                      key=("mail", ref), reply="mail.Sent",
+                      expect=Expect(outbox[ref], epoch=outbox[ref].epoch))
+
+      def onSent(ctx, reply):
+          o = outbox[reply.request.key[1]]
+          o.status = {"Ok": "ACCEPTED_BY_SERVER", "Rejected": "REJECTED",
+                      "Unknown": "UNKNOWN"}[reply.form]
+
+    The platform delivers Unknown, never a fabricated failure, for an
+    at-most-once op whose reply was lost. The creator learns the class
+    from the provider's manifest, or with ctx.guarantee("mail", "send").
+
+4.05. Tier 4 - a coordinated activity: shown in full in the purchase
+      (6.04), the battle (6.06-6.08), the game sessions (8) and the
+      simulation turn (9). It adds expectations with epochs, timers,
+      feeds and participation contracts.
+
+4.06. Crossing tiers: what a creator gains and pays
+
+    from -> to   new concepts               guarantee change
+    ------------ -------------------------- ---------------------------------
+    0 -> 1       request, reply             effects leave after commit;
+                                            replies are new work
+    1 -> 2       owned values, units        atomic local change; key journal
+                                            if offering keyed ops
+    2 -> 3       effect classes, Unknown    exactness depends on the
+                                            provider's class
+    3 -> 4       expectations, epochs,      late and duplicate replies
+                 timers, feeds,             handled; others can react; others
+                 participation              can take part
+
+4.07. Opting out of the advanced facilities
+
+    Legitimate opt-outs, with the guarantees the platform states for each:
+      - "Service Pack" with its own domain: a Python OCR service runs its
+        own process, blocks inside its own code and keeps its own
+        storage. To others it is a provider with declared effect classes.
+        Its internal behavior is its business.
+      - "Unmanaged state": a Pack that keeps state outside Tertalis
+        values (the supplied Minesweeper, 13.02). The platform marks its
+        operations "unmanaged": no participation in units, no restart
+        promise, at-most-once by default.
+      - Manual correlation: a creator may ignore Expect and match replies
+        with its own ids. The platform still records requests and
+        replies. It no longer drops late ones for that creator.
+    Illegitimate (rejected by the platform): blocking I/O inside a unit of
+    a managed domain. It would stall every other Pack in the domain
+    (E2). The adapter refuses synchronous cross-domain calls inside
+    units.
+
+    Ordinary and advanced work coexist: each request carries its
+    effect class, and each reply its form. A creator reading a reply
+    knows exactly which guarantee applied, whatever the provider's tier.
+
+
+4.08. Defaults, deliberate choices, and what cannot be overridden
+
+    Defaults a creator may replace with its own policy:
+      - expectation delivery (late replies dropped) -> handle late
+        replies itself;
+      - queue routing and pick policy -> the assembler's choice;
+      - effect classification of Unknown -> its own reconciliation;
+      - the prompt library, the workflow library, the view builder ->
+        ignore them;
+      - feed retention -> chosen by the publisher within Host limits;
+      - release policy family/standard -> chosen per gate by the owner.
+    Constraints that cannot be overridden without breaking a platform
+    promise:
+      - no synchronous I/O to another domain inside a unit (otherwise
+        every Pack of the domain loses lane progress, F-1);
+      - requests are durable before dispatch (otherwise "intent before
+        effect" fails, F-3);
+      - a sink reserved by a release gate is reachable only through the
+        gate (otherwise release guarantees are void, F-7);
+      - grants and incarnations are checked on every reference call
+        (F-4);
+      - a required participant or verdict source fails closed (F-6,
+        F-7).
+    A creator who needs to break one of these must move the work into
+    its own domain or service. There, the constraint does not apply to
+    others, and others see only its declared classes.
+
+===============================================================================
+5. ROLES, REPLACEMENT AND REMOVAL
+===============================================================================
+
+5.01. Who knows what, and why
+
+    role          example              knows                      does not
+                                                                  know
+    ------------- -------------------- -------------------------- ------------
+    provider      inventory ledger     its contract, its effect   who buys,
+                                       classes, its own state     prices,
+                                                                  battles
+    consumer      game.trade           the ledger and wallet      ledger
+                                       contracts; trade rules      internals
+    extension     tax.vel              trade.charges v1; its own  trade's
+    author                             rate table                 records,
+                                                                  purses
+    coordinator   sim.world, game.     its domain: turns,         actors' plans
+                  world, buddy.mind    encounters, conversation   or private
+                                                                  algorithms
+    assembler     the Application      which Packs, which routes,  any Pack's
+                  manifest             which grants, which policy  internals
+                                       choices (queues, modes)
+    adapter       native audio bridge  native objects -> refs,     domain
+                                       callbacks -> replies        meaning
+    platform      F-1..F-10            domains, units, entries,    any domain
+                                       requests, feeds, grants     meaning
+
+    An Application coordinator legitimately holds domain knowledge
+    (sim.world knows what a turn is). The platform never needs it.
+
+5.02. Replacement: the inventory ledger is replaced by another creator's
+      implementation
+
+    Compatibility is a list of separate promises:
+      contract     ledger.items v2 operations and semantics (hold
+                   guarantee, no silent expiry, key retention 30 d)
+      data         balances, open holds, the KEY JOURNAL (receipts within
+                   retention)
+      ordering     none promised beyond per-key determinism
+      authority    grants are re-issued to the new Pack identity
+      lifecycle    open holds belong to holders. They must survive.
+
+    Procedure (F-9):
+      1 quiesce: the old ledger stops admitting new requests. Requests
+        already dispatched complete, or are rejected "replacing".
+      2 export: old.exportState(schema "ledger.items/state/2") -> stocks,
+        holds, journal.
+      3 import: new.importState(...). The new Pack verifies counts and
+        holds.
+      4 switch routes and grants; resume.
+
+    Why the key journal matters: a requester whose reply was lost
+    re-sends its keyed request. If the new ledger did not know the key,
+    it would EXECUTE IT AGAIN: a second hold or a double transfer.
+    Without the journal, compatibility of the interface is not
+    continuity. A replacement that cannot import the journal must refuse
+    keys it has not seen and are older than its start ("unknown key from
+    before replacement"). It must answer Unknown, never re-execute.
+
+    If no state contract exists, the replacement starts empty. That is a
+    different ledger, and the assembler must treat it as such (no
+    continuity of stock, holds or keys).
+
+5.03. Removal of an optional extension: game.quests
+
+      1 reconfiguration boundary (S3 8.03): dispatch of quests.* stops.
+        Its running unit finishes.
+      2 its feed cursors are deleted. Publishers are unaffected.
+      3 its open requests (trade.payReward for a completed quest):
+        dispatched ones still execute, because trade owns that effect.
+        Their replies arrive late (the expectation closed with the
+        owner) and are recorded and dropped.
+      4 its owned state is archived per the assembler's choice.
+    Trade, battles and crafting never notice. What the player loses
+    (progress display, future rewards) is a consequence of removing the
+    feature, stated by the assembler, not a platform failure.
+
+
+===============================================================================
+6. TASK A - CHARACTERS, TRADE, CRAFTING AND BATTLE
+===============================================================================
+
+6.01. Domains and contracts
+
+    Game Application domain (one store, one lane): game.party,
+    game.items, game.trade, game.world (owns geo), game.battle,
+    game.consumables, effects.status, game.quests, tax.vel, craft.skill,
+    dice, and the game's own ledgers inventory (6.03 of section 4) and
+    wallet.
+    Deployment variant: the household WALLET is a Host-shared domain
+    used by several Applications. Section 6.04 shows the same trade code
+    working in both.
+
+    Provider contracts (all [CHG-SUP], each with its reason):
+      ledger.items v2   holds, transfers, keys, receipts (4.03)
+                        - replaces "add/remove may be partial; no
+                          reservation" (H1)
+      ledger.money v2   holdFunds(purse, amount, key) -> Hold|Rejected;
+                        confirm(hold, payouts[(purse, amount)], key) ->
+                        Receipt (sum(payouts) == held); release(hold, key);
+                        deposit/withdraw keyed; query(key); retention 30 d
+                        - replaces boolean withdraw/deposit without keys
+      geo v1 (owned by  units with ids; move(unit, to) in-domain;
+      game.world)       requestEncounter(a, b) -> EncounterRef (dedup by
+                        unordered pair while open)
+                        - replaces the mutable Location.units collection
+                          and the fire-and-forget Unit.battle (H6). The
+                          domain behavior (independent movement, a meeting
+                          detected, the encounter executed later in queue
+                          order after earlier work) is preserved
+      interaction v2    ask(question, choices, key) -> QuestionRef; the
+                        answer arrives as a reply; a question survives
+                        restarts of both sides; cancel(ref) ->
+                        Cancelled | AlreadyAnswered(answer)
+                        - replaces non-durable requests (S3 L3)
+      dice v2           keyed and pure (4.01)
+
+6.02. Characters, parties, effective statistics
+
+    Unchanged in substance from S1 4.03 and S2 3.02. Retained, because
+    they worked:
+      - game.party owns characters, base statistics and standing;
+      - party.effective(char) sums modifier deltas and clamps once to
+        [0, 20]; modifiers come from participants of party.statModifiers
+        v1 [S2 3.02];
+      - a party's geo unit is referenced by its geo id. No handle
+        identity problem exists [S1 A-03 resolved by geo identity].
+    The binding is a value:
+
+      party.bindUnit("way", geo.unitOf("way-token"))   # ids, not handles
+
+6.03. Offer and decision
+
+      pack game.trade
+        requires: ledger.items v2, ledger.money v2, interaction v2,
+                  game.world (status)
+        publishes participation: trade.charges v1 [S2 4.09, retained]
+        publishes_feed: trade.purchases v1
+        handles: trade.Answer (reply), trade.Settled (reply), ...
+
+      @unit
+      def quote(ctx, merchant, buyer, item, qty):
+          m = merchants[merchant]
+          free = inventory.free(m.inv, item)          # observation
+          terms = [t for p in ctx.participants("trade.charges")
+                   for t in p.terms(OfferDraft(m.id, m.jurisdiction,
+                                               buyer, item, qty, price))]
+          require_jurisdiction_terms(m, terms)       # Vel -> tax.vel
+          o = offers.new(m.id, buyer, item, qty, m.prices[item], terms,
+                         observedFree=free, status=OPEN)
+          ctx.request("interaction", "ask",
+                      {"question": render_offer(o), "choices": ["Buy",
+                       "Decline"]},
+                      key=("offer", o.id), reply="trade.Answer",
+                      expect=Expect(o, epoch=o.epoch))
+          return o.id
+
+      @unit
+      def onAnswer(ctx, reply):                 # only while o is OPEN
+          o = reply.expectation.record
+          if reply.result != "Buy":
+              o.status = DECLINED; return
+          o.status = USED
+          start_purchase(ctx, o)               # 6.04
+
+    The offer text says "subject to availability". The stock observed at
+    quote time is not reserved. Reservation happens at the buyer's
+    decision (6.04). A domain choice: offers are not held while a human
+    thinks, because a question may stay open for hours, and stock held
+    for hours would starve other buyers.
+
+6.04. Purchase: a coherent exchange through ledger holds
+
+    Who cooperates and what each guarantees:
+      inventory   a live hold on stock or capacity can always be
+                  confirmed; keys are executed once; receipts are queryable
+      wallet      the same for funds
+      trade       coordinates; uses keys; drives the purchase to a
+                  terminal state; never confirms without all holds
+      tax.vel     terms frozen in the offer; it receives money only as a
+                  payout of the funds hold
+    The outcome is all-or-nothing: either every confirm happens, or every
+    hold is released. It is reached EVENTUALLY, because the ledgers keep
+    receipts and holds until trade finishes. No two-phase-commit
+    coordinator exists. No ledger waits for a "prepare" vote. A hold is
+    an ordinary, owner-granted state of the ledger.
+
+      record Purchase: id, offer, buyer, qty, phase ACQUIRE|SETTLE|DONE|
+                       RELEASED, holds {}, k, j, total, epoch
+
+      @unit
+      def start_purchase(ctx, o):
+          p = purchases.new(o, phase=ACQUIRE)
+          step(ctx, p)
+
+      def step(ctx, p):                        # called inside units
+          o = offers[p.offer]; m = merchants[o.merchant]
+          b = party.get(p.buyer)
+          if "stock" not in p.holds:
+              return req(ctx, p, "inventory", "holdStockUpTo",
+                         (m.inv, o.item, o.qty), "stock")
+          if "cap" not in p.holds:
+              return req(ctx, p, "inventory", "holdCapacityUpTo",
+                         (b.inv, o.item, p.k), "cap")
+          if "funds" not in p.holds:
+              p.total = o.price * p.j + charges(o.terms, o.price * p.j)
+              return req(ctx, p, "wallet", "holdFunds",
+                         (b.purse, p.total), "funds")
+          # all holds acquired: settle
+          p.phase = SETTLE
+          req(ctx, p, "inventory", "confirmTransfer",
+              (p.holds["stock"], p.holds["cap"], p.j), "move")
+          req(ctx, p, "wallet", "confirm",
+              (p.holds["funds"], payouts(o, m, p.j)), "pay")
+
+      def req(ctx, p, prov, op, args, tag):
+          ctx.request(prov, op, args, key=("purchase", p.id, tag),
+                      reply="trade.Step",
+                      expect=Expect(p, epoch=p.epoch, tag=tag,
+                                    deadline=hours(1)))
+
+      @unit
+      def onStep(ctx, reply):
+          p = reply.expectation.record; tag = reply.expectation.tag
+          if p.phase == ACQUIRE:
+              if tag == "trim":
+                  return                    # the shrunk hold needs nothing
+              if isinstance(reply.result, Rejected) or reply.result.qty == 0:
+                  return give_up(ctx, p, reason=(tag, reply.result))
+              p.holds[tag] = reply.result
+              if tag == "stock": p.k = reply.result.qty
+              if tag == "cap":
+                  p.j = reply.result.qty                   # j <= k
+                  if p.j < p.k:                            # trim stock hold
+                      req(ctx, p, "inventory", "shrinkHold",
+                          (p.holds["stock"], p.j), "trim")
+              if p.j < o_min(p):  return give_up(ctx, p, "below minimum")
+              return step(ctx, p)
+          if p.phase == SETTLE:
+              p.done.add(tag)
+              if p.done >= {"move", "pay"}:
+                  p.phase = DONE
+                  ctx.feeds.append("trade.purchases", PurchaseSettled(
+                      p.id, p.buyer, item(p), delivered=p.j,
+                      charges=charges_report(p), status=classify(p)))
+
+      def give_up(ctx, p, reason):              # release what was held
+          p.phase = RELEASED; p.reason = reason
+          for tag, h in p.holds.items():
+              ctx.request(hprov(tag), "release", (h,),
+                          key=("purchase", p.id, "rel", tag))
+          ctx.feeds.append("trade.purchases",
+                           PurchaseSettled(p.id, ..., delivered=0,
+                                           status=REJECTED_TERMS))
+
+      @unit
+      def onExpired(ctx, exp):                  # a provider is silent
+          p = exp.record
+          if p.phase == ACQUIRE:
+              return give_up(ctx, p, "provider unavailable")   # safe:
+          # SETTLE: confirms are owed and must eventually happen. The
+          # requests stay outstanding (redelivered by F-3); the player is
+          # told "settlement pending". Never release after confirm began.
+          p.notice = "settlement pending"
+
+    Same code in one domain: when inventory and wallet are in the game
+    domain, ctx.request to a same-domain provider may be executed
+    INLINE in the unit (an F-3 optimization declared by the provider:
+    "inline-capable"). The whole purchase then completes in one unit,
+    atomically. The holds exist only within the transaction. A creator
+    writing for the general case is correct in both deployments. Only
+    the latency differs.
+
+    Classification (unchanged meaning from S3 3.01, fewer cases):
+      REJECTED_TERMS  a hold was refused; nothing moved
+      PARTIAL         j < requested, settled for j
+      COMPLETE        j == requested
+    NO_FULFILLMENT, NEEDS_ATTENTION (stranded/owed) and PAYMENT_UNKNOWN
+    no longer exist. Their causes, non-reservable partial operations and
+    unkeyed transfers, are gone from the contracts.
+
+6.05. Competing purchases and uncertain payment, revisited
+
+    Contention (S3 3.01): bryn and dara both buy 5; the stock is 5; the
+    tavern restocks from the same merchant.
+      - the tavern must use ledger.items (holdStock or remove with its
+        attenuated grant "owner npc:ilsa, remove"). Every consumer goes
+        through the ledger, so holds bind everyone. This is the mechanism
+        that the supplied Inventory lacked.
+      - #1 dara's holdStockUpTo(5) -> Hold(5); #2 bryn's -> Hold(0) ->
+        REJECTED_TERMS("out of stock") before any money is held;
+        #3 the tavern's remove(2) -> Rejected("insufficient unheld
+        stock"). It is the tavern's own outcome to handle.
+      - A repeated decision for the same offer: the offer is USED. A
+        lost reply re-sent by F-3 with the same key gets the same
+        receipt.
+
+    Lost payment reply (S3 3.02 E2): wallet holdFunds succeeded; the
+    reply was lost; another activity paid a fine of the same amount.
+      - F-3 re-sends holdFunds with key ("purchase", p7, "funds"). The
+        wallet's journal returns the original Hold. It is not a second
+        hold. The fine is another key and another receipt.
+      - Classification by balance is never needed.
+      New failure boundaries (what is now assumed):
+        - the wallet keeps receipts for 30 days. A requester that comes
+          back after 30 days gets "unknown key" -> Unknown, as before;
+        - the wallet is reachable. During an outage the purchase waits
+          (ACQUIRE -> released on expiry; SETTLE -> pending, never
+          released);
+        - a replaced wallet must import the journal (5.02).
+      If the household wallet is a legacy, unkeyed provider: see 13.02.
+
+    Partial exchange (S3 3.02 E1): capacity is held before any transfer,
+    so "delivered 3, return of 2 rejected" cannot happen. A capacity
+    hold of 3 makes j = 3 before money is held. Tax is computed on j and
+    paid as a payout leg of the same funds confirm. Tax CALCULATED (offer,
+    on qty), OWED (on j, at settle) and PAID (receipt of the confirm)
+    remain distinct facts in PurchaseSettled.charges.
+
+6.06. Movement and the queued encounter
+
+      pack game.world
+        owns: geo (units, locations), game record, encounters
+        publishes_feed: game.lifecycle v1, world.ticks v1
+        handles: world.TravelTick, encounter.Start, world.JournalNote
+
+      @unit
+      def onTravelTick(ctx, e):
+          g = game()
+          if g.status != TRAVELLING: return
+          w, b = geo.unit("way"), geo.unit("ban")
+          tw, tb = step_toward(w.at, b.at), step_toward(b.at, w.at)
+          geo.move(w, tw); geo.move(b, tb)       # same unit: atomic
+          g.tick += 1
+          ctx.feeds.append("world.ticks", Ticked(g.tick))
+          if tw == tb or (tw == b.at and tb == w.at):
+              enc = geo.requestEncounter(w, b)    # dedup: open pair
+              g.status = ENCOUNTER
+              ctx.work.enqueue("encounter.Start", {"enc": enc.id})
+          else:
+              ctx.work.enqueue("world.TravelTick", {})
+              ctx.work.enqueue("world.JournalNote", {"tick": g.tick})
+
+    Trace (as S1 4.12): #56 tick: meeting at (2,0) -> encounter e1;
+    queue [#57 JournalNote (enqueued by the previous tick), #58
+    encounter.Start{e1}]. #57 runs first, #58 second. The deferred,
+    queue-ordered battle of the original Map contract is preserved. It
+    now has an identity (e1). Duplicate requests for the open pair
+    return e1 [S3 3.04 D3 resolved by contract]. The moves were
+    atomic: no unit is ever absent from the map [S3 3.04 part 1
+    resolved: geo is owned in-domain].
+
+    What is assumed: every mover goes through game.world (authority).
+    Another Application cannot mutate geo (F-4 grants). If it must
+    influence movement, it sends a request that game.world admits as an
+    intent. Section 9.04 shows this for the simulation.
+
+6.07. Battle: selection, attack, evade, acceptance of a turn
+
+      pack game.battle
+        requires: game.party, dice, ledger.items, interaction v2,
+                  game.world
+        publishes participation: battle.participation v1 [S2 3.03]
+        publishes_feed: battle.outcomes v1
+        handles: encounter.Start, battle.Continue, battle.Input (reply)
+
+      @unit
+      def onEncounterStart(ctx, e):
+          enc = geo.encounter(e.payload["enc"])
+          if enc.status != OPEN or not geo.together(enc.a, enc.b):
+              return world.encounterVoid(enc, "no longer together")
+          bt = battles.new(enc.id, sides=(party_of(enc.a), party_of(enc.b)))
+          bt.stream = dice.open(f"battle:{bt.id}")
+          bt.order = initiative(ctx, bt)          # S1 4.14, effective
+          geo.admitEncounter(enc, bt.id)          # speed (S2), keyed
+          ctx.work.enqueue("battle.Continue", {"battle": bt.id})
+
+      def initiative(ctx, bt):
+          ...
+          out = dice.shuffle(bt.stream, ("init", speed), ids)  # keyed
+          ...
+
+      @unit
+      def onContinue(ctx, e):                     # one turn = one unit
+          bt = battles[e.payload["battle"]]
+          if bt.status != ACTIVE or ended(ctx, bt): return
+          actor = next_actor(bt)                  # skips inactive
+          if party.get(actor).controller == PLAYER:
+              return ask_player(ctx, bt, actor)
+          act(ctx, bt, actor, npc_decide(ctx, bt, actor))
+
+      def ask_player(ctx, bt, actor):
+          bt.status = AWAITING_INPUT
+          bt.pending = {"actor": actor, "turn": bt.turnNo,
+                        "choices": legal_choices(ctx, bt, actor)}
+          ctx.request("interaction", "ask",
+                      {"question": f"{name(actor)}'s turn",
+                       "choices": labels(bt.pending["choices"])},
+                      key=("battle", bt.id, bt.turnNo),
+                      reply="battle.Input",
+                      expect=Expect(bt, epoch=bt.turnNo))
+
+      @unit
+      def onInput(ctx, reply):                    # only for this turnNo
+          bt = reply.expectation.record
+          actor = bt.pending["actor"]
+          if not active(actor):                   # S3 3.05 check kept
+              return skip_turn(ctx, bt, "incapacitated before acting")
+          ch = match(bt.pending["choices"], reply.result)
+          d = allowed(ctx, bt, actor, ch.action)  # participants (S2)
+          if not d.ok:
+              return reask(ctx, bt, f"{ch.label} is not available: "
+                                    f"{d.reason}")
+          bt.status = ACTIVE
+          act(ctx, bt, actor, ch.action)
+
+      def act(ctx, bt, actor, action):            # inside the unit
+          k = lambda lbl: (bt.turnNo, lbl)        # stable draw keys
+          if action.kind == "Attack":
+              A, T = party.effective(actor), party.effective(action.t)
+              D = 0
+              if A.attack >= T.defence:
+                  ra = dice.roll(bt.stream, k("atk"), 1, 5)
+                  rt = dice.roll(bt.stream, k("def"), 1, 5)
+                  if ra > rt: D = (ra - rt) + BONUS(A.attack - T.defence)
+              if D > 0 and action.t in bt.evading:
+                  dsc = T.speed * Fraction(T.blocking, 3) + \
+                        dice.roll(bt.stream, k("man"), 1, 5)
+                  asc = A.speed + dice.roll(bt.stream, k("vs"), 1, 12)
+                  if dsc > asc: hurt(bt, actor, D // 2, "reflected")
+                  else:         hurt(bt, action.t, D // 2, "evade failed")
+              else:
+                  hurt(bt, action.t, D, "attack")
+          elif action.kind == "Evade":
+              bt.evading.add(actor)
+          elif action.kind == "FirstAid":
+              inventory.remove(party.get(actor).inv, FIRST_AID, 1,
+                               key=("battle", bt.id, bt.turnNo, "kit"))
+              heal(bt, action.t, 4)              # same unit: atomic
+          effs = participants_effects(ctx, bt, actor, action)  # S2 3.03
+          apply_effects(ctx, bt, effs)
+          ctx.feeds.append("battle.outcomes", TurnTaken(bt.id, bt.turnNo))
+          ctx.work.enqueue("battle.Continue", {"battle": bt.id})
+
+    Acceptance of a turn = the commit of the unit containing act():
+    draws (deterministic by key), damage, kit consumption, heal,
+    participant effects, the feed event and the next Continue. The rules
+    of 02-core-tasks (bonus table, evasion interpretation E1-E8, first
+    aid F1-F4, status thresholds, capture and recovery in finish()) are
+    exactly those of S1 4.15-4.16. Only the plumbing changed.
+
+    The purchase -> first-aid dependency: linen bought (6.04) -> kit
+    crafted in one unit (6.10) -> kit consumed by first aid inside the
+    turn's unit. The ledger is in-domain, so a turn can never consume a
+    kit without its heal, or the reverse. Stage 1 needed an attempt
+    record and recovery for this [S1 4.15 first_aid].
+
+6.08. Interrupted nondeterministic turn, revisited
+
+    Runtime lost during onContinue, before the commit:
+      - the entry is not consumed (F-1/F-2) and is redelivered;
+      - next_actor() selects the same actor (cursor not committed);
+      - every dice.roll uses the same (stream, key) and returns the SAME
+        value; the turn is recomputed identically.
+    The Stage 1 "legitimate re-roll" [S3 3.05 a] and "missing recorded
+    draw" [S3 3.05 b] disappear. The mechanism is keyed, seeded dice
+    with a private seed.
+    New obligations: keys must be stable and unique per decision (the
+    creator writes (turnNo, label)). The seed must stay private (dice
+    owns it). Replay for audit is possible by anyone granted
+    dice.audit.
+    Unchanged: a required participant missing still STALLS the battle;
+    observers catch up through feeds.
+
+6.09. End of game and unrelated work
+
+      @unit
+      def EndOfGame(ctx, reason):                 # game.world capability
+          g = game()
+          if g.status == ENDED: return ALREADY_ENDED
+          g.status = ENDED; g.reason = reason
+          ctx.feeds.append("game.lifecycle", GameEnded(g.id, reason))
+
+    Each owner reacts in its own units (lifecycle feed):
+      battle       ACTIVE battles -> ENDED; open questions:
+                   interaction.cancel(ref) -> Cancelled | AlreadyAnswered
+                   (the provider decides and reports the race; an
+                   AlreadyAnswered answer is recorded, not applied)
+      trade        OPEN offers -> STALE. Purchases in ACQUIRE -> give_up.
+                   Purchases in SETTLE CONTINUE to completion. Their holds
+                   are commitments of two ledgers, and stopping halfway
+                   would break the exchange. "Stop new work, finish
+                   committed work."
+      quests       open quests CLOSED_BY_GAME_END; no follow-ups
+      world        TravelTick and encounter.Start see ENDED -> no-op
+    Expectations of ended records close automatically. A late answer is
+    "late" (F-3) and never reaches a handler. The game can be restarted
+    only as a new game id.
+    Unrelated work: the document Application is another domain. It is
+    not affected at all.
+
+6.10. Extensions in the preferred design
+
+    Status Effects (S2 3.05): retained as written. Participation in
+    party.statModifiers and battle.participation; consumption learned
+    from consumables.consumed; Poison from sim.time. Change: Poison's
+    HP damage uses an attenuated grant ("party.adjustHp for characters
+    with an active POISON effect registered by effects.status"). That
+    closes S2 3.09 R7 (per-capability grants were too coarse).
+
+    Consumables: one unit, atomic:
+
+      @unit
+      def consume(ctx, char, item):
+          r = inventory.remove(party.get(char).inv, item, 1,
+                               key=("consume", ctx.entry_id))
+          if r.ok:
+              ctx.feeds.append("consumables.consumed",
+                               Consumed(r.receipt, char, item))
+          return r
+
+    Quest (S2 4.04): retained. It reads feeds and requests rewards:
+      ctx.request("trade", "payReward", {...}, key=("quest", q.id))
+    The reward is now exact (keyed), and a duplicate is impossible.
+
+    Tax (S2 4.09-4.11): retained participation. Collection is now a
+    payout leg of the funds confirm (6.04). "Owed tax" from a rejected
+    deposit can no longer occur.
+
+    Crafting and Crafting Skill (S2 4.13-4.14): craft becomes one unit:
+
+      @unit
+      def craftAs(ctx, crafter, recipeId):
+          r = available_recipe(ctx, crafter, recipeId)   # sources (S2)
+          inv = party.get(crafter).inv
+          res = inventory.convert(inv, r.inputs, r.outputs,
+                                  key=("craft", ctx.entry_id))
+          if res.ok:                    # all-or-nothing inside the ledger
+              ctx.feeds.append("items.crafts",
+                               CraftCompleted(res.receipt, crafter, r.id,
+                                              r.outputs))
+          return res
+    ledger.items v2 offers convert(inputs, outputs) atomically: inputs
+    removed and outputs added, or nothing. The Stage 3 crash window
+    between consumption and output [S3 3.03] is gone. The skill counts
+    CraftCompleted exactly as before.
+
+6.11. A creator who prefers sequential code (ALT-4 as a library)
+
+      @workflow                              # [LIB] on top of F-2/F-3
+      def craft_plan(w, crafter, recipe, times):
+          done = 0
+          while done < times:
+              r = yield w.call("items", "craftAs", (crafter, recipe),
+                               key=("plan", w.id, done))
+              if not r.ok:
+                  return Stopped(done, r.reason)
+              done += 1
+          return Finished(done)
+
+    The library stores the workflow's position in a record. Each yield
+    is a keyed request, and its reply resumes the workflow in a new unit.
+    The keys make replays harmless. The creator must keep the function
+    deterministic apart from yields. The platform promises nothing about
+    the library. It promises F-2 and F-3, which the library uses.
+
+
+===============================================================================
+7. TASK B - ASSISTANT INPUT, MEMORY, THINKING AND SPEECH
+===============================================================================
+
+7.01. Provider contracts (all [CHG-SUP], with reasons)
+
+    audio.asr v2        asr.open(sessionKey) -> SessionRef (a relationship
+                        that survives a caller restart; resumable)
+                        stream of events with seq (F-10), replay window
+                        60 s: SpeechStarted{who, t} | Chunk{start, end,
+                        text, who} | SessionEnded
+                        - adds speech-start (early barge-in, S3 L6) and
+                          replay (S3 4.02). `who` stays per-session; it is
+                          not an identity
+    audio.speech v2     speech.channel(owner) -> ChannelRef (one public
+                        voice; survives a caller restart for 10 min)
+                        channel.say(text, key) -> UttRef (queued
+                        gaplessly after earlier ones)
+                        channel.append(utt, text, key)
+                        channel.abort(scope: utt | channel, key)
+                        reply Finished{utt, reason, playedChars}
+                        - adds append (gapless streaming, S2 L9),
+                          scoped abort, abort from a new runtime, and the
+                          played position (S3 4.06)
+    memory v2           save(text, reason, date, meta, key) -> MemoryRef
+                        (idempotent; query by key); search(q) ->
+                        [Hit{id, text, score}]; get(id);
+                        retract(id, reason, key) (excluded from search by
+                        default; history kept)
+                        - adds identity, keys and retraction (S3 L5).
+                          Retraction is a new effect, not a rollback
+    experience v2       record(..., key) -> id; search(q) -> {hits,
+                        indexedThrough: seq}; recent(n); feed with seq
+                        - makes indexing lag explicit (S1 5.03)
+    time v2             now(tz) and formatting only. Alarms became platform
+                        timers (F-2): durable, cancellable, delivered after
+                        restarts
+                        - a separate non-durable alarm provider caused S3
+                          4.05
+    llm v2              infer({model, prompt, options}, key, class,
+                        restartable) -> JobRef with an output stream;
+                        cancel(job) -> Cancelled{partialSeq} |
+                        AlreadyDone; incarnation; model identity
+                        - adds streaming, cancellation and model identity
+                          (S2 6.02, S3 8.02)
+
+7.02. The conversation turn as a domain activity (buddy.mind)
+
+      record Turn: id, speaker, trigger, status OPEN|ANSWERED|SUPERSEDED|
+                   FAILED, epoch, steps[], conclusion, acceptance
+
+      @unit
+      def onUtterance(ctx, ev):                 # from the ASR stream reader
+          for t in turns_to_supersede(ev):      # S3 4.01 policy, retained
+              supersede(ctx, t)                 # epoch += 1 -> every open
+                                                # expectation of t closes
+          t = turns.new(speaker=ev.who_ref, trigger=ev)
+          gather(ctx, t, inputs={"text": ev.text, "topic": ev.text})
+
+      def gather(ctx, t, inputs):               # fresh prompt construction
+          run = prompt.run("conversation", t, inputs)  # [LIB] profile from
+          for c in run.contributors():                 # configuration
+              c.start(ctx, run)    # inline (persona, clock) or a request
+                                   # (memory.search, experience.search)
+                                   # with Expect(run, epoch=t.epoch)
+
+      @unit
+      def onContribution(ctx, reply):           # only while t is current
+          run = reply.expectation.record
+          run.add(reply)
+          if run.complete():                    # all contributors answered
+              submit(ctx, run)                  # or expired: "unavailable"
+
+    The library's contributors are the Stage 2 ones [S2 5.03] with one
+    change: searches are requests, not lane-blocking calls (P-B). Search
+    results carry ids (memory v2) and an indexedThrough watermark
+    (experience v2). An empty memory result is recorded as "no match as
+    of t". "Unavailable" is a missing reply at the deadline. Neither is
+    "nothing exists".
+
+      def submit(ctx, run):
+          pp = run.prepare()                    # segments + provenance
+          g = ctx.release.open(purpose=("prompt", run.id),
+                               content=pp, sinks={"model":
+                               run.provider_ref}, policy="external-prompt")
+          g.close()                             # all content present
+          # The gate obtains verdicts (Confidential Context, 7.04) and then
+          # delivers to the model sink; the delivery IS the inference
+          # request.
+
+      @unit
+      def onReleased(ctx, ev):                  # gate -> model delivery
+          run = ev.record                       # the gate made the request:
+          run.job = ev.delivery                 # llm.infer(..., key=(run.id),
+                                                # class INTERACTIVE)
+
+      @unit
+      def onInferenceDone(ctx, reply):          # Expect(run, t.epoch)
+          acts = parse_convention(reply.result.text)   # S1 5.05 + v2 say
+          after_response(ctx, run.turn, acts)          # S1 5.06 logic
+
+    Thinking and recall [S1 5.06]: retained. <recall> starts recall
+    requests and a NEW run with fresh contributions; <think> starts a new
+    run with the note. buddy.mind decides; MAX_DEPTH 4. Interpretation
+    remains owned by the convention parser. The driver knows nothing of
+    tags.
+
+7.03. Speech, interruption, alarms
+
+    Interruption with speech-start (ASR v2):
+      @unit
+      def onSpeechStarted(ctx, ev):            # before any chunk text
+          cur = publicOutput.current()          # the response speaking
+          if cur and cur.speaker != ev.who_ref:
+              publicOutput.abort(cur, scope="utt", why="voice "
+                                 f"{ev.who} started speaking")
+    The utterance's Finished{reason abort, playedChars 41} tells exactly
+    how much was played. "Heard" is still not proven.
+
+    Alarms are timers (F-2):
+      @unit
+      def setReminder(ctx, at, text):
+          r = reminders.new(at, text)
+          r.timer = ctx.timers.at(at, "reminders.Due", {"rem": r.id},
+                                  key=("rem", r.id))
+      @unit
+      def cancelReminder(ctx, rid):
+          r = reminders[rid]
+          res = ctx.timers.cancel(r.timer)      # Cancelled | AlreadyFired
+          r.status = CANCELLED if res.cancelled else r.status
+          return res
+      @unit
+      def onDue(ctx, e):                        # delivered even after
+          r = reminders[e.payload["rem"]]       # restarts (durable)
+          if r.status == ARMED:
+              r.status = FIRED
+              late = ctx.clock() - r.at > minutes(1)
+              start_turn(ctx, ("reminder", r.id),
+                         text=("A reminder was due while I was busy: "
+                               if late else "Reminder: ") + r.text)
+    The timer cancel and the firing are both units in one domain. The
+    platform decides the race and reports it (AlreadyFired). Re-arming,
+    epochs and DUE_UNCERTAIN [S3 4.05] are no longer needed.
+
+7.04. The four Stage 2 participants: four different mechanisms
+
+    Context Clock - contribution (prompt library, configuration):
+      offers_contribution "assistant.context.clock" (topic
+      context.time) [S2 5.03, unchanged]
+      def contribute(ctx, run):
+          return Contribution(text=f"Local time: "
+                              f"{time.format(ctx.clock(), run.tz)}",
+                              provenance=[("clock", ctx.clock())])
+      It contributes data. It cannot see or block anything else.
+
+    Confidential Context - a required verdict source of the release
+    gate for purpose "external-prompt":
+      implements release.verdict v1 (purposes: external-prompt)
+      def judge(ctx, gate, basis):           # basis: segments + digest
+          if gate.sink_class("model") != "external":
+              return Verdict(basis, APPROVE)
+          redact = [s.id for s in basis.segments if restricted(s)]
+          if any(s.kind == "input" for s in basis.segments
+                 if s.id in redact):
+              return Verdict(basis, REFUSE, "the request itself is "
+                                            "restricted")
+          return Verdict(basis, REDACT, segments=redact) if redact \
+                 else Verdict(basis, APPROVE)
+      Memory hits now carry ids (memory v2), so source rules apply to
+      memories too. The Stage 2 limit "memory items have no identity"
+      [S2 5.06] is gone because the Memory contract changed.
+
+    Prompt Evidence - an observer of release records:
+      subscribes release.evidence (purpose external-prompt; metadata
+      grant) and llm.gate usage for its Application.
+      Each release record states: gate id, the basis digest that
+      verdicts covered, the redactions applied, the digest of the bytes
+      delivered to the model sink, the sink, the time and the request key.
+      llm.gate then records Admitted / Completed for that key. So "what
+      was actually submitted" is the gate's delivered digest, and "did
+      the model run" is the llm.gate record. Content is readable only
+      with a content grant [S2 5.11 retained].
+
+    Memory Curator - acceptance-triggered new work:
+      subscribes buddy.activities (ActivityConcluded{ACCEPTED, ...})
+      [S2 5.08]
+      @unit
+      def onActivities(ctx, e):
+          for ev in ctx.feeds.read("buddy.activities"):
+              if ev.acceptance == ACCEPTED and ev.kind == "investigation" \
+                 and not ev.savedMemories:
+                  ctx.request("memory", "save", {...},
+                              key=("curator", ev.turnId))
+      Keyed save: no UNKNOWN, no duplicate [S2 5.09 limits gone]. If the
+      turn is later objected to (an ActivityAmended event), the Curator
+      requests retract(memoryId, "user objected"). History keeps both
+      facts.
+
+    Do they share a mechanism? Partly, and deliberately not more:
+      - Clock and the confidential policy both act on the prompt, but
+        one ADDS DATA (it cannot block) and the other VALIDATES THE
+        RELEASE (it can block). They use different facilities: the
+        prompt library and F-7;
+      - Evidence and Curator both observe (F-5), but one observes
+        RELEASE FACTS and the other ACCEPTED OUTCOMES, and only the
+        Curator creates effects;
+      - the confidential policy shares F-7 with moderation (7.06) and
+        export (10.04). All three judge exact content before it crosses
+        a trust boundary.
+
+7.05. Interrupted speech, stale results, an uncertain memory mutation
+
+    - Interrupted speech: abort(scope utt) stops only that utterance.
+      playedChars gives the played prefix. The turn becomes SUPERSEDED
+      (epoch += 1), so its outstanding recall reply is late and is not
+      used. The played prefix is a fact of DELIVERY. It is not an
+      accepted answer. ActivityConcluded{NOT_ACCEPTED, superseded}.
+    - Stale results: every contribution and inference reply carries
+      Expect(run, turn.epoch). After supersession all of them are late
+      by construction. The prompt library may keep late search replies as
+      reusable OBSERVATIONS (with their time) for the next run [S3 4.03].
+      They never become the next run's basis without being re-chosen.
+    - Uncertain memory mutation: a keyed save whose reply was lost is
+      re-sent by F-3 and returns the same MemoryRef. If memory v2 is
+      unreachable for longer than the expectation deadline, the save is
+      PENDING (not failed, not done). A later reply settles it.
+      Knowledge available afterwards: the turn's record (request,
+      conclusion, delivery), the experiences. Not available as accepted
+      memory: anything not confirmed by a receipt. Not spoken: anything
+      the release gate did not deliver.
+
+7.06. Streaming speech and moderation during inference
+
+    Participants and authors:
+      producer     llm v2 job stream                     driver creator
+      owner        buddy.mind (response, policy mode)    assistant creator
+      extractor +  speech.stream                         speech creator
+      player
+      classifier   content.moderation (verdict source)   moderation creator
+      UI sink      ui.captions v2 (show(text, key) ->    UI creator
+                   CaptionRef; retract(ref) before or
+                   after display; displayed receipt)
+      gate         F-7 release gate                      platform
+
+      @unit
+      def onInferenceStarted(ctx, ev):             # buddy.mind
+          run = ev.record
+          g = ctx.release.open(
+                purpose=("speech", run.turn.id, run.id),
+                content="text/append",
+                sinks={"speech": channel_ref, "captions": captions_ref},
+                policy=cfg.public_mode)            # family | standard
+          ev.job.stream.grant("speech.stream", meta={"gate": g.ref})
+          run.gate = g.ref
+
+      # speech.stream: extractor (S2 6.04, unchanged) feeding the gate
+      @unit
+      def onStream(ctx, chunks):
+          st = extractors[chunks.meta["gate"]]
+          text = "".join(st.x.feed(c.text) for c in chunks)
+          g = ctx.release.ref(chunks.meta["gate"])
+          if text: g.append(text)                  # granted: append
+          if chunks.closed:
+              g.append(st.x.end()); g.close()
+
+      # content.moderation: verdict source (release.verdict v1)
+      @unit
+      def onGateContent(ctx, ev):                  # gate -> sources wake
+          g = ev.gate
+          if g.outstanding(me) or not due(g):      # cadence S2 6.06
+              return
+          b = g.basis()                            # (upTo, digest, text)
+          ctx.request("llm.small", "infer",
+                      {"model": "classifier-1", "prompt": CLASSIFY + b.text},
+                      key=("mod", g.id, b.upTo), class_="CLASSIFIER",
+                      reply="moderation.Done",
+                      expect=Expect(g.record, epoch=g.epoch))
+      @unit
+      def onDone(ctx, reply):
+          v = parse(reply)                         # SFW | NSFW | ERROR
+          reply.expectation.record.verdict(me, reply.request.key[2],
+                                           reply.basis_digest, v)
+
+      # speech.stream: player (gapless with channel.append)
+      @unit
+      def onReleased(ctx, ev):                     # gate -> released grew
+          g = ev.gate
+          seg = next_segment(g.released_text(), g.delivered_to("speech"),
+                             final=g.closed)
+          if seg:
+              g.deliver("speech", seg.start, seg.end)
+
+    The gate's core (platform; per gate):
+
+      def verdict(source, upTo, digest, v):        # inside a unit
+          if digest != sha(content[:upTo]): return Refused("basis")
+          record(source, upTo, v)
+          if status != OPEN: return                # sticky
+          if v == NSFW: return refuse(upTo)
+          if v == SFW: approved = max(approved, upTo)
+          releasable = approved if policy == "family" else len(content)
+          wake_readers()
+
+      def deliver(sink, start, end):
+          if status != OPEN or end > releasable: return Refused
+          if start != delivered[sink]: return Refused("order")
+          delivered[sink] = end
+          sink_call(sink, content[start:end])      # exclusive grant:
+                                                   # speech -> channel.say
+                                                   # or append; captions ->
+                                                   # show(text, key)
+          evidence(sink, start, end, verdicts_covering(end))
+
+      def refuse(upTo):                            # scoped to this gate
+          status = REFUSED
+          sink_call("speech", ABORT, scope=utterances_of(this gate))
+          for c in captions_of(this gate) if not c.displayed:
+              sink_call("captions", RETRACT, c)
+          sink_call("captions", NOTICE, "Part of this answer was withheld.")
+
+    Required resources: the classifier runs in the Host pool
+    "classifier" (F-8), with its own slot and the INTERACTIVE class. It
+    never uses the main model's slot. If the pool is missing, a
+    family-mode gate never approves and ends WITHHELD at close + 5 s
+    (S2 6.07). The usage feed shows the pool's queue.
+
+    Private result with censorship evidence (to buddy.mind, by reply when
+    the gate closes):
+      DeliveryOutcome{gate, intended (all appended text), status
+      RELEASED | REFUSED | WITHHELD, refusal {source, upTo, digest, at},
+      speech [(start, end, playedChars, reason)], captions [(start, end,
+      displayed?, retracted?)], suppressed (from the last delivered
+      offset)}
+    playedChars and displayed receipts make the exposure EXACT as far as
+    the sinks report it. Stage 2 could only say "partly played, extent
+    unknown" [S2 6.08].
+
+    Latency and exposure:
+      family    nothing beyond the last SFW prefix reaches any sink. First
+                sound waits for the first sentence plus one classifier
+                call. append keeps the voice continuous while checks keep
+                pace. If checks fall behind, the voice pauses (the stall
+                notice of S3 4.06 is retained). After NSFW: the utterance
+                in progress is aborted. Captions not yet displayed are
+                retracted. Displayed captions and played audio stay out.
+      standard  release on arrival. Exposure per text = time until the
+                covering verdict (about 0.5-1.5 s). The retract and abort
+                still limit what appears after the verdict.
+
+    Reuse outside assistant processing: the same gate (F-7) releases
+    external prompts (7.04) and document exports (10.04). It could
+    equally release game narration to a public UI, or notifications.
+    The gate knows purposes, sinks, bases and verdicts, never "speech" or
+    "privacy" as concepts.
+
+    Trace (family, compare S2 6.09):
+      0.35 append 36 chars -> K1 [0,36) requested (classifier pool)
+      0.62 K1 SFW -> releasable 36 -> player: deliver(speech, 0, 24) ->
+           channel.say(u1); captions.show(c1)
+      0.95 K2 SFW (60) -> deliver(speech, 24, 60) -> channel.append(u1)
+           (no gap)
+      2.30 K3 NSFW (110) -> REFUSED -> channel.abort(u1) -> Finished{u1,
+           abort, playedChars 47}; c2 not yet displayed -> retracted;
+           notice shown
+      3.40 the stream closes; the extractor keeps appending privately; no
+           delivery is possible
+      DeliveryOutcome: played [0,47), delivered but not played [47,60),
+      caption c1 displayed, c2 retracted, suppressed [60,214), refusal
+      K3@110.
+
+
+===============================================================================
+8. TASK C - INDEPENDENT GAME CONTINUATIONS
+===============================================================================
+
+8.01. Who owns what
+
+    In the constrained stages, the assistant ran each game's move
+    inference [S1 6.03, S2 7.02]. The game only offered material and an
+    interpreter. That arrangement forced buddy.games to learn every
+    game's shape (descriptors), to infer outcomes from message wording,
+    and to guard late results for games it did not own [S3 5.01-5.02].
+    Preferred: each game OWNS its continuation (prompt, request,
+    interpretation, next move, final result). The assistant owns only
+    what is the assistant's:
+      - input routing (recognizers in the assistant's order) [S1 N5,
+        retained];
+      - scheduling policy inside the Application (queues; S1 6.05);
+      - what is spoken: games ASK the assistant to announce. They do not
+        hold the voice.
+    The Application assembler maps each game Pack's model requests to a
+    Host work class (F-8). Games never choose their own priority.
+
+    Shared contracts (intentionally shared, owned by the assistant
+    creator, adoptable by any game):
+      assistant.recognizer v1   recognize(text) -> bool; onClaim(input)
+      assistant.announce v1     announce(text, source, key) -> Accepted
+                                (the assistant decides wording, timing,
+                                voice; through its release gate)
+      games.outcomes v1 (feed)  MoveAccepted{game, instance, moveNo}
+                                GameEnded{game, instance, result}
+
+8.02. Minesweeper (redesigned by its creator) [CHG-SUP]
+
+      pack minesweeper
+        implements: assistant.recognizer v1
+        requires: llm v2 (via the Application's class mapping),
+                  assistant.announce v1
+        publishes_feed: games.outcomes v1
+        state (owned): Game{id, scope, mines, visible, status, moveNo,
+                            epoch, invalidInARow}
+        handles: ms.MoveReply (reply), ms.Next
+
+      def recognize(text):  return "/minesweeper" in text
+
+      @unit
+      def onClaim(ctx, inp):
+          g = playing_game(inp.scope) or saved_game(inp.scope) \
+              or new_game(inp.scope)
+          g.status = PLAYING; g.epoch += 1
+          ctx.work.enqueue("ms.Next", {"game": g.id})
+
+      @unit
+      def onNext(ctx, e):
+          g = games[e.payload["game"]]
+          if g.status != PLAYING: return
+          prompt = (RULES + render_visible(g) +      # never g.mines
+                    f"\nLast result: {g.lastResult}\nOne move only.")
+          ctx.request("llm", "infer", {"prompt": prompt,
+                      "options": {"max_tokens": 20}},
+                      key=("ms", g.id, g.moveNo), reply="ms.MoveReply",
+                      restartable=True,
+                      expect=Expect(g, epoch=g.epoch, deadline=minutes(2)))
+
+      @unit
+      def onMoveReply(ctx, reply):                # only for this epoch
+          g = reply.expectation.record
+          mv = parse_one(reply.result.text)       # flag|reveal|unflag|stop
+          if mv is None or not legal(g, mv):
+              g.invalidInARow += 1
+              if g.invalidInARow > 2:
+                  return finish(ctx, g, "stopped", "I couldn't produce a "
+                                "valid Minesweeper move.")
+              g.lastResult = "That move was not valid."
+              return ctx.work.enqueue("ms.Next", {"game": g.id})
+          if mv.stop:
+              return finish(ctx, g, "stopped", "Minesweeper session "
+                            "stopped; board saved for next time.")
+          res = apply(g, mv); g.moveNo += 1; g.invalidInARow = 0
+          ctx.feeds.append("games.outcomes",
+                           MoveAccepted("minesweeper", g.id, g.moveNo))
+          if res.won or res.lost:
+              r = "win" if res.won else "loss"
+              return finish(ctx, g, r, "Minesweeper game " +
+                            ("won." if res.won else "lost."))
+          g.lastResult = res.message                # "revealed (3,2)"
+          ctx.work.enqueue("ms.Next", {"game": g.id})
+
+      def finish(ctx, g, result, text):           # same unit
+          g.status = ENDED if result in ("win", "loss") else STOPPED
+          g.epoch += 1
+          ctx.feeds.append("games.outcomes",
+                           GameEnded("minesweeper", g.id, result))
+          ctx.request("assistant", "announce",
+                      {"text": text, "source": "minesweeper"},
+                      key=("ms-end", g.id, g.epoch))
+
+      @unit
+      def stop(ctx, gameId):                      # capability (assistant)
+          g = games[gameId]
+          if g.status != PLAYING: return g.status
+          finish(ctx, g, "stopped", "Minesweeper stopped; board saved.")
+          ctx.cancel_requests(expect_record=g)    # cancels the running
+                                                  # inference (llm v2)
+
+    Applying a move, publishing the outcome and requesting the next move
+    happen in ONE unit over Minesweeper's own state. The Stage 3 window
+    "saved but not continued" [S3 5.02] cannot occur. A late or
+    duplicate reply has an old epoch or key and is dropped by F-3.
+    Minesweeper never sees it.
+
+8.03. Chess: the same facilities, a different algorithm
+
+      pack chess
+        implements: assistant.recognizer v1
+        requires: llm v2, assistant.announce v1, chess.engine (own)
+        publishes_feed: games.outcomes v1
+
+      @unit
+      def onNext(ctx, e):
+          g = games[e.payload["game"]]
+          if g.status != PLAYING: return
+          legal_moves = engine.legal(g.position)
+          ctx.request("llm", "infer",
+                      {"prompt": CHESS_PROMPT(g.position, legal_moves)},
+                      key=("chess", g.id, g.ply), reply="chess.Reply",
+                      expect=Expect(g, epoch=g.epoch, deadline=seconds(30)))
+
+      @unit
+      def onReply(ctx, reply):
+          g = reply.expectation.record
+          mv = parse_move(reply.result.text)
+          if mv not in engine.legal(g.position):
+              mv = engine.best(g.position)        # Chess's policy: the
+              g.note = "engine move"              # engine substitutes
+          play(ctx, g, mv)
+
+      @unit
+      def onExpired(ctx, ex):                     # no model reply in 30 s
+          g = ex.record
+          play(ctx, g, engine.best(g.position))   # deadline policy
+
+      def play(ctx, g, mv):
+          g.position = engine.apply(g.position, mv)
+          g.position = engine.apply(g.position, engine.reply(g.position))
+          g.ply += 2
+          ctx.feeds.append("games.outcomes", MoveAccepted("chess", g.id,
+                                                          g.ply))
+          if engine.over(g.position):
+              return finish(ctx, g, engine.result(g.position))
+          ctx.work.enqueue("chess.Next", {"game": g.id})
+
+    Chess decides differently: a model proposal, an engine fallback, a
+    deadline. Minesweeper decides by model only, with bounded retries.
+    The platform requires no common algorithm, only F-2 and F-3.
+
+8.04. Instances, scheduling, distinguishability
+
+    - Instance identity: game-owned ids. The scope comes from the
+      assistant claim. Several Minesweeper games may exist at once if
+      Minesweeper chooses so (here: one PLAYING per scope, by its own
+      rule). Nothing global is "the current board".
+    - Scheduling: the assembler routes ms.* and chess.* to the "game"
+      queue. pick_queue (interactive first, game when the mind is idle;
+      S1 6.05) is unchanged. Model requests from game Packs carry the
+      Host class GAME (NORMAL), and buddy.mind's carry INTERACTIVE (F-8).
+    - Distinguishability: conversation turns, alarms (timers), game
+      activities and announcements are different records, kinds and
+      expectations. A reply always reaches the record that made the
+      request. A question in the middle of a game is a turn of
+      buddy.mind. The game never sees it.
+
+8.05. Stopping one activity; late results
+
+      "Stop the chess game" -> buddy.mind's movea offers games.stop(game,
+      instance) -> chess.stop(g) -> epoch += 1; the running inference is
+      cancelled (llm v2) -> GameEnded(stopped) -> announcement.
+      A Chess reply still in transit arrives late -> dropped by F-3
+      (recorded on the request). Minesweeper's records, epoch and queued
+      ms.Next are untouched. "/chess" later continues: epoch += 1, a new
+      ply key, and the old replies can never match.
+
+8.06. Game Statistics
+
+      pack games.stats
+        subscribes_feed: games.outcomes v1 (start "earliest-retained")
+      [S2 7.08, unchanged code]
+
+    The adapters of S2 7.07 (inferring Minesweeper outcomes from message
+    wording) are gone. Minesweeper now publishes its own outcomes. The
+    "coverage" note stays for games that do not adopt games.outcomes.
+    Their statistics show "not observable".
+
+
+===============================================================================
+9. TASK D - SIMULATION AND INDEPENDENT ACTORS
+===============================================================================
+
+9.01. Contracts
+
+    sim.world (coordinator; the world creator) owns: geo for the
+    simulation, units with types and movement points, turns, inboxes,
+    decisions, simulated time.
+
+    sim.contract v2 (published, versioned) for actors:
+      register(name, role, deliver: kind) -> ActorId
+      observe: each turn the world SENDS View(T) to the actor's kind:
+        View{turn, digest, own, seen, publicEvents, partyIntents,
+             knownWeather, moveCosts, offers}
+      submit(turn, viewDigest, plan) -> Receipt       (a keyed request)
+        plan := Intents[...] | NoAction(reason)
+      Receipt: Accepted | Rejected("phase closed" | "stale basis" | ...)
+
+    Missing vs nothing: NoAction is a decision ("I stay and do nothing").
+    No submission by closure is MISSING: the world applies its default
+    and records DefaultApplied{actor, reason}. The two differ in the
+    record, in the actor's outcome note, and in rules that care (e.g. a
+    merchant that chose NoAction still trades if approached; a missing
+    merchant's conditional trade does not exist).
+
+    Actors may live in the world's domain (Packs) or elsewhere (another
+    Application or service). Delivery and submit are requests either way.
+    Only latency differs.
+
+9.02. Collection, closure, resolution, advancement
+
+      @unit
+      def begin_turn(ctx, T):
+          t = turns.new(T, S0=geo.snapshot(), status=PLANNING_NPC)
+          for a in npc_actors():
+              ctx.request(a.deliver, "plan", view(a, T),
+                          key=("view", T, a.id))
+          ctx.timers.at(ctx.clock() + seconds(20), "sim.Close",
+                        {"turn": T, "phase": "npc"}, key=("close", T))
+
+      @unit
+      def submit(ctx, caller, T, viewDigest, plan):   # capability body
+          t = turns.get(T); a = actor_of(caller)       # F-4 caller identity
+          if t is None or t.phaseOf(a) != t.phase:
+              return Rejected("phase closed")
+          if viewDigest != digest(view(a, T)):
+              return Rejected("stale basis")
+          t.inbox[a.id] = plan
+          if t.collected(): close_phase(ctx, t)
+          return Accepted
+
+      def close_phase(ctx, t):     # timer, all received, or GM closePhase
+          for a in t.required - t.received:
+              t.inbox[a] = default_for(a); t.defaults.add(a)
+          if t.phase == "npc":
+              t.phase = "player"; ask_player_plan(ctx, t)
+          else:
+              resolve(ctx, t)          # in THIS unit (all state owned)
+
+      def resolve(ctx, t):
+          R = phases_R1_to_R6(ctx, t)  # S1 7.06 + S2 8.03 rules
+          for u, dst in R.moves:       # geo is the world's own state:
+              geo.move(u, dst)         # applied in the SAME transaction
+          t.resolution = R
+          for e in R.encounters:
+              enc = geo.requestEncounter(e.a, e.b)
+              ctx.work.enqueue("encounter.Start", {"enc": enc.id})
+          t.status = RESOLVED_PENDING_ENCOUNTERS if R.encounters \
+                     else RESOLVED
+          if not R.encounters: advance(ctx, t)
+
+      def advance(ctx, t):             # same unit as the last condition
+          t.status = ADVANCED; world.simTime = t.T + 1
+          ctx.feeds.append("sim.time", Advanced(t.T, t.T + 1))
+          begin_turn(ctx, t.T + 1)     # one transaction (S3 6.04 fix)
+
+    The whole turn (resolution, Map application, encounters, advance)
+    is one unit over owned state. The Stage 3 windows "half-applied Map"
+    and "deviation by another Application during apply" [S3 6.02]
+    cannot occur. Assumption: geo is mutated only by sim.world. Other
+    Applications that want to move things must become actors and submit.
+
+9.03. Actors with different approaches (one each)
+
+      bandits (code, in-domain):                 S1 7.05 logic; submit
+      companion (LLM, in-domain):
+        @unit
+        def onPlan(ctx, v):
+            ctx.request("llm", "infer", {"prompt": companion_prompt(v)},
+                        key=("vera", v.turn), reply="vera.Thought",
+                        expect=Expect(plans.of(v.turn), epoch=v.turn,
+                                      deadline=seconds(15)))
+        @unit
+        def onThought(ctx, r):
+            ctx.request("sim", "submit", (r.v.turn, r.v.digest,
+                        parse_companion(r.result.text)),
+                        key=("vera-submit", r.v.turn))
+        @unit
+        def onExpired(ctx, ex):            # Vera explicitly does nothing
+            ctx.request("sim", "submit", (ex.v.turn, ex.v.digest,
+                        NoAction("could not decide in time")),
+                        key=("vera-submit", ex.v.turn))
+      government (another Application, a rule engine): receives View by
+        request; submits a group of moves "convoy-7 all-or-none"
+      merchant (a timetable): NoAction most turns; a conditional trade
+      assassin (hidden): attack-at (0,0), private
+      GM (operator tool): events (storm); closePhase(T, reason)
+      player (human): a durable question (interaction v2), 9.05
+
+9.04. Hidden assassin, weather, movement rules, new interactions
+
+    Hidden-assassin turn (clear weather): as S1 7.09. The player moves to
+    (1,0), the bandits to (1,0), the assassin strikes the empty (0,0),
+    and the encounter at (1,0) becomes a battle. Unchanged outcome.
+
+    Weather and Movement Rules: retained from S2 8.01-8.05 (weather.at
+    is a pure provider; rules are participants of sim.movementRules
+    v1 with prohibit-overrides and max cost; views show weather only for
+    seen cells). Turn 15 of S2 8.06 gives the same outcome.
+
+    Newly discovered interactions:
+      - inside a resolution: R4 derives encounters from S1 after all
+        rules. An interaction created by an inapplicable movement is
+        discovered there [S2 8.06];
+      - after resolution, through the actors' later decisions: e.g. the
+        player chooses "Parley" at (1,0), and the merchant's conditional
+        trade becomes possible. That interaction is a NEW domain activity
+        (trade), started by sim.world from the decision. It is not a
+        rewrite of the resolution;
+      - from outside (another Application wants to move a caravan): it
+        must submit as an actor, and it is resolved in the next turn.
+        The Stage 3 case "moved by another Application during apply"
+        becomes impossible by authority (geo grants), not by luck.
+    Partitioned resolution (independent groups resolved separately for
+    scale) is a [LIB] option. A world that uses it must re-check group
+    independence before committing each group. That is not needed here.
+
+9.05. Human input without freezing anything
+
+      @unit
+      def ask_player_plan(ctx, t):
+          d = decisions.new(t.T, offers=player_offers(t),
+                            basis=digest(view(player, t.T)))
+          ctx.request("interaction", "ask",
+                      {"question": render(d), "choices": labels(d.offers)},
+                      key=("decision", d.id), reply="sim.PlayerAnswer",
+                      expect=Expect(d, epoch=d.epoch))
+
+    - The question is durable (interaction v2). A restart of either side
+      needs no re-ask [S3 6.03 simplified]. If the player's view changes
+      (a GM event while waiting), sim.world sets d.epoch += 1 and asks a
+      new question with new offers. The old answer becomes late.
+    - Provisional information stays private: NPC intents in the inbox,
+      the GM's events before resolution. The player sees only their
+      view.
+    - Simulated time is the world's counter. While the world waits for
+      the player, every other kind in the Application (companion chat,
+      announcements) and every other Application keeps running. Nothing
+      but the world's own advance() waits for the human.
+
+
+===============================================================================
+10. TASK E - DOCUMENT PROCESSING AND EXTERNAL RELEASE
+===============================================================================
+
+10.01. Contracts
+
+    document v2 [CHG-SUP]     revision(docId) -> Rev; pages(docId, rev);
+                              extract(page, rev, key) -> JobRef (cancel;
+                              query by key); extractor identity and version
+                              in every result
+                              - adds revision ids (S1 L11) and
+                                cancellation (S3 7.01)
+    notification v2 [CHG-SUP] send(to, body, key) -> Accepted{messageId} |
+                              Rejected; status(key) -> queued | sent |
+                              bounced | unknown; the provider deduplicates
+                              by key (as a message id)
+                              - adds keys and status. It still cannot
+                                prove that a human received or read the
+                                message
+
+    doc.pages (document creator): retained as a reusable derived-result
+    store [S1 8.03], with:
+      - result identity = (doc, rev, page, extractor@version) -> text
+        sha;
+      - demand: require(doc, rev, pages, accept={extractor versions})
+        -> Requirement;
+      - feed doc.pages.events v1 per requirement scope: OK | EMPTY |
+        FAILED | STALE;
+      - the extraction Job is cancelled only when no requirement still
+        needs the page (document v2 cancel).
+
+10.02. Consumers and the reuse decision
+
+      @unit
+      def onStart(ctx, e):                         # doc.entities
+          me.req = pages.require(e.doc, e.rev, "all",
+                                 accept={"ocr@2", "ocr@1"})  # its rule
+      @unit
+      def onEvents(ctx, e):
+          for ev in ctx.feeds.read(me.req.feed):
+              if ev.status in (OK, EMPTY):
+                  found[ev.key] = recognize(pages.read(ev.ref))
+              elif ev.status == FAILED:
+                  gaps.add(ev.key)
+              elif ev.status == STALE:
+                  found.pop(ev.key, None)          # quarantined
+
+    Reuse is DECIDED by each consumer's accept set. The index accepts
+    ocr@1 and ocr@2 texts mixed. The summary accepts one extractor per
+    group, so it asks for ocr@2 and gets new extractions only for pages
+    it lacks. Equal page numbers or the same interface never imply
+    equivalence [S3 7.02]. The store keeps both versions while any
+    requirement accepts them.
+    Partial failure: FAILED never becomes EMPTY [S1 8.02]. Aggregation
+    and completeness stay per consumer [S1 8.04-8.06].
+
+10.03. Cancelling one of several consumers
+
+      summary cancelled -> doc.summary releases its requirement and
+      cancels its own model jobs (llm v2). doc.pages: page 73 is still
+      required by index and entities, so the extraction continues. When
+      the last requirement for a page is released, doc.pages cancels its
+      Job (document v2), and the result, if it arrives anyway, is stored
+      for later reuse.
+
+10.04. Export through the release gate
+
+      pack doc.export
+        requires: release gate (F-7); sink notification v2 (granted to the
+                  gate only)
+        verdict sources configured REQUIRED for purpose "export":
+          doc.privacy      (policy external-release v3) [S2 9.05]
+          doc.freshness    (doc.pages: is each result's revision current?)
+
+      @unit
+      def request(ctx, selection, recipient):
+          x = exports.new(selection, recipient)
+          g = ctx.release.open(purpose=("export", x.id),
+                content=[pages_or_results.ref(r) for r in selection],
+                sinks={"mail": notification_ref}, policy="all-required")
+          g.close()
+          x.gate = g.ref
+
+      @unit
+      def onGateReleasable(ctx, ev):               # all verdicts approve
+          x = exports.by_gate(ev.gate)
+          ev.gate.deliver("mail", ALL, render=x.render,
+                          to=x.recipient, key=("export", x.id))
+
+      @unit
+      def onGateClosed(ctx, ev):                   # DeliveryOutcome
+          x = exports.by_gate(ev.gate)
+          x.status = {"Accepted": "ACCEPTED_BY_PROVIDER",
+                      "Rejected": "REJECTED", "Refused": "DECLINED",
+                      "Unknown": "UNKNOWN"}[ev.outcome.form]
+          x.evidence = ev.outcome            # basis shas, verdicts,
+                                             # delivered body sha,
+                                             # messageId
+
+    What authorizes the release of the actual exported content: the gate
+    delivers only after every required verdict covers the exact basis
+    (each item's result sha, and its source revision for freshness). The
+    rendered body is derived from that basis by the export's declared
+    renderer, and its sha is recorded. No other path to the mail sink
+    exists (exclusive grant).
+
+    Source changed after privacy validation: D-881 rev 2 appears. doc.
+    pages emits STALE for rev-1 results. doc.freshness, a required
+    verdict source, answers REFUSE("source revised") for any gate still
+    open on rev-1 content. Exports already delivered stay delivered,
+    with the note "source revised after export". The approval remains
+    correct for what was sent.
+
+    Uncertain delivery: notification v2 is keyed, so a lost reply is
+    resolved by status(key) or by re-sending with the same key
+    (deduplicated by the provider). The remaining uncertainty is
+    explicit: "accepted by provider" or "bounced" is known; "received by
+    the person" is not, and no contract claims it.
+
+10.05. Changed from the constrained design
+    - pins and "abort if approved content missing" [S3 7.03]: replaced by
+      the gate holding immutable references until it closes;
+    - "UNKNOWN; resend only by explicit user decision" [S3 7.03]: only
+      for at-most-once mail providers (13.02). With notification v2,
+      re-sending is safe;
+    - privacy coverage rule (same sha, same policy, current version)
+      [S2 9.06]: unchanged, now expressed as a verdict on the gate.
+
+
+===============================================================================
+11. TASK F - TWO APPLICATIONS SHARING A DRIVER
+===============================================================================
+
+11.01. Arbiter, policy, observer
+
+    F-8 is the Host's llm admission arbiter [S1 9.03 + S2 10.02 + S3 N22],
+    now with llm v2 underneath (cancel, model identity, streaming).
+
+      Host configuration:
+        resources: {"llm/main": {model: "m-7b", slots: 1},
+                    "llm/classifier": {model: "cls-1", slots: 1}}
+        classes:   grant(app, pack, declared) -> INTERACTIVE | NORMAL |
+                   BACKGROUND | GAME | CLASSIFIER
+        policy:    host.policy.interactiveFirst (gate.admissionPolicy v1,
+                   metadata only) [S2 10.03]
+        preemption: allowed for BACKGROUND requests marked restartable,
+                    when INTERACTIVE waits longer than 2 s
+
+    Choosing, admitting, interrupting (separated):
+      choose     the policy returns which QUEUED request is next
+                 (metadata only)
+      admit      the gate calls llm v2 infer on a free slot
+      interrupt  the gate calls llm v2 cancel on a RUNNING request.
+                 Only if the request is restartable and the policy allows
+                 it. The request returns to QUEUED with "preempted"
+                 recorded. The caller sees one logical request: no
+                 failure, but a stream restart marker if it read the
+                 stream.
+
+    Callers declare restartable honestly: docproc's translations are
+    restartable. buddy's streaming answers under a release gate are NOT,
+    because part of a response may already be public, and a regenerated
+    response could differ. A non-restartable request is never preempted.
+
+      pack host.usage                         [S2 10.04, unchanged]
+        reads llm.gate.usage (metadata: app, class, queued, admitted,
+        preempted, completed, cancelled, failed). No content and no
+        digests.
+
+11.02. Lifecycles and changes
+
+    - docproc closes: QUEUED requests are withdrawn. RUNNING ones are
+      CANCELLED through llm v2, so the slot is freed at once. The Stage
+      1 "detached, slot held until the driver returns" [S3 8.01] is gone
+      because the driver gained cancellation.
+    - buddy needs a different model: its profile names model m-13b. The
+      Host decides whether to load it (into llm/main, evicting m-7b, or
+      a new resource). Requests for an unloaded model wait in that
+      model's queue, or are Rejected("model unavailable") by policy.
+      An eviction requeues restartable requests and fails the others
+      with "model changed".
+    - The shared resource fails: the incarnation changes. QUEUED requests
+      stay. RUNNING restartable requests are requeued. RUNNING
+      non-restartable ones fail "provider lost; outcome unknown". Late
+      results from the old incarnation are discarded [S3 N22].
+      Fencing of a remote server remains a Host capability that may be
+      missing (17).
+
+
+===============================================================================
+12. CROSS-CUTTING DEMONSTRATION
+===============================================================================
+
+12.01. One interaction, in-process and across processes, same semantics
+
+    Interaction: "the release gate delivers released content to a sink".
+
+    In-process: speech sink = the native Audio.cpp adapter.
+      gate.deliver("speech", 24, 60)
+        -> request {cap: channel_ref, op: "append", args: (u1, text),
+                    key: (gate, "speech", 24)}
+        -> the adapter, in-process: looks up channel 3 in its table
+           (A-21), checks incarnation 5 and the grant (only the gate
+           holds it), calls the native append.
+        -> reply: Ok(receipt{utt u1, queuedChars 60})
+        -> later, Finished{u1, reason, playedChars} arrives as a reply
+           from the adapter's native completion callback (a trampoline
+           that only enqueues; S3 9.01).
+
+    Across a process and language boundary: mail sink = notification v2,
+    a Go service.
+      gate.deliver("mail", ALL, ...)
+        -> request {cap: notification_ref, op: "send", args, key:
+                    ("export", x7)}
+        -> the transport sends {key, op, args, routeToken}; the service
+           acknowledges (transport only); it executes; it replies
+           Accepted{messageId} with the key and the token.
+        -> lost acknowledgement or reply: F-3 re-sends with the same key.
+           The service deduplicates by key, because its class is
+           idempotent-by-key, and returns the same receipt.
+
+    Same promised semantics in both: a keyed request, a reply form, an
+    expectation, late handling. Differences are only in timing and in
+    what the adapter can observe.
+
+    Object-like interface: ChannelRef is used like an object
+    (channel.say / append / abort). Each method is a request with the
+    same rules. The reference is a value {provider, kind, id,
+    incarnation, grant}. It survives in records. A call after the
+    incarnation changed is answered Invalid, never silently rebound.
+
+    Adapter that cannot support a guarantee: a legacy SMTP relay with
+    no dedupe. Its adapter declares send: at-most-once, no status. The
+    gate's DeliveryOutcome then can be Unknown, and doc.export shows
+    UNKNOWN with "re-send only by explicit decision" [S3 7.03]. The
+    creator learns this from the manifest or ctx.guarantee(...),
+    before writing the code.
+
+12.02. Lifecycle changes, reentrancy, persistence degradation,
+       interference
+
+    - Lifecycle: relationships declare their survival (F-4). A speech
+      channel survives a buddy restart for 10 min, so the new runtime
+      can abort an utterance started by the old one [S3 4.02 changed].
+      ASR resumes from its last seq within 60 s; beyond that, a gap is
+      recorded, as before.
+    - Reentrancy: every callback is a reply (an entry). Units never
+      wait for replies. The rule of S3 9.01 is retained.
+    - Persistence degradation: a request is DURABLE BEFORE dispatch (it
+      is part of the commit). "Effect before evidence" therefore cannot
+      happen for requests. If a reply cannot be stored, the platform
+      queries by key later (keyed classes), or reports Unknown
+      (at-most-once). The Stage 3 "UnrecordedOutcome in runtime memory"
+      [S3 9.03] is needed only for the at-most-once class.
+    - Interference: attenuated grants bound what any Pack can touch
+      (F-4). Participants receive views (F-6). Feeds give facts, not
+      access (F-5). Required participants and verdict sources fail
+      closed. In-process isolation is still API discipline unless the
+      assembler places a Pack in its own process [S3 9.04 retained].
+
+
+===============================================================================
+13. INDEPENDENT CREATOR PRESSURE
+===============================================================================
+
+13.01. Three kinds of shared agreement
+
+    common platform contracts (every Pack may rely on them; the platform
+    keeps them):
+      units and domains (F-1), work and timers (F-2), requests, replies
+      and expectations (F-3), references and grants (F-4), feeds (F-5),
+      participant enumeration (F-6), the release gate and
+      release.verdict v1 (F-7), the Host arbiter (F-8), components (F-9),
+      streams (F-10).
+    intentionally shared domain contracts (owned and versioned by a
+    domain author; adopted voluntarily):
+      ledger.items v2, ledger.money v2, interaction v2, sim.contract v2,
+      games.outcomes v1, assistant.recognizer/announce v1,
+      battle.participation v1, trade.charges v1, party.statModifiers v1,
+      doc.pages requirements.
+    optional conventions (recommended; not checked):
+      publish a feed of accepted outcomes; compose keys as (pack,
+      record, step); declare effect classes honestly; keep prompt
+      profiles in configuration.
+
+    A creator may conform to the platform and still offer a narrow,
+    inconvenient API. Example: "wallet.mini" offers only keyed deposit.
+    It is a valid Pack. game.trade requires ledger.money v2's holdFunds,
+    so the assembly fails with "game.trade requires ledger.money v2:
+    holdFunds, confirm, release; wallet.mini provides deposit". The
+    limitation is discovered at assembly, not at a player's purchase.
+
+13.02. Compatibility example: the supplied Wallet kept unchanged
+
+    The household wallet stays exactly as in 01-existing-packs section 10
+    (getBalance, withdraw -> bool, deposit -> bool; no keys, no holds).
+    An adapter wallet.legacy presents it as ledger.money v2 at reduced
+    classes:
+
+      pack wallet.legacy                                  (adapter)
+        implements: ledger.money v2 (PARTIAL; declared below)
+        state: journal {key: receipt}, held {holdId: (purse, amount)}
+        effect classes:
+          holdFunds   at-most-once     (withdraw; may end Unknown)
+          confirm     may-reject       (deposit may return false)
+          release     may-reject
+          query(key)  adapter journal only
+
+      @unit
+      def holdFunds(ctx, purse, amount, key):
+          if key in journal: return journal[key]
+          journal[key] = PENDING                      # durable first
+          ctx.request("wallet.supplied", "withdraw", (purse, amount),
+                      key=key, reply="legacy.Withdrawn")   # at-most-once
+      @unit
+      def onWithdrawn(ctx, r):                        # Ok(True|False) or
+          journal[r.key] = (Hold(...) if r.ok and r.result else   # Unknown
+                            Rejected("insufficient") if r.ok else
+                            Unknown(r.evidence))
+
+    Guarantees that remain:
+      - repeats of a completed key return the same receipt (adapter
+        journal);
+      - money "held" is money withdrawn from the buyer, so other
+        withdrawals cannot spend it. That is a real reservation for the
+        buyer's purse;
+      - observation-based classification of Unknown [S1 N6] as a [LIB]
+        option.
+    Guarantees that are NOT available without the original provider:
+      - exactly-once withdrawal across an adapter crash mid-call (the
+        supplied withdraw has no key): Unknown remains possible;
+      - a confirm that cannot fail: deposit may return false, so the
+        exchange can end NEEDS_ATTENTION (owed money) [S1 4.07 e];
+      - a query by key at the provider.
+    Effect on game.trade (6.04): the same code runs. It must handle two
+    reply forms it never saw with ledger.money v2: Unknown on holdFunds
+    (-> PAYMENT_UNKNOWN, S3 3.02) and Rejected on confirm (-> owed,
+    NEEDS_ATTENTION). The inventory leg keeps its full guarantee. The
+    adapter translated the shape and kept the journal. It could not
+    manufacture idempotence or a reservation inside the supplied
+    provider.
+
+13.03. An extension limited to documented contracts
+
+    Author A wants "Stun: the character skips its next turn". The battle
+    creator published battle.participation v1 [S2 3.03]: restrictions
+    (Allow/Deny per action), actionResolved and turnEnded effects
+    (Damage). There is no SkipTurn effect.
+      possible:     deny Attack and FirstAid. The stunned character can
+                    only Evade. That is "forced evasion", a different rule,
+                    and the author must document it as such;
+      not possible: removing a turn from the fixed initiative order;
+                    changing initiative; inventing an effect kind.
+      The platform cannot manufacture the cooperation. It must come from
+      battle.participation v2, from the battle's creator.
+
+    Author B wants "Haggling: lower the merchant's price". trade.charges
+    v1 adds TERMS payable to payees with non-negative rates. Prices are
+    the merchant's authority.
+      possible:     nothing that changes a price; a separate merchant with
+                    its own prices (a new seller, not an extension of
+                    trade);
+      not possible: discounts on existing merchants. trade also publishes
+                    no offer feed, so Haggling cannot even see offers.
+      This limitation is intended: price authority stays with the
+      merchant's owner.
+
+13.04. Not using the advanced facilities
+
+    - "Daily Joke": one durable timer per day, one llm request, one
+      announce. No expectation (default delivery), no feed, no
+      participation. 15 lines.
+    - An external game server (any language) that talks to the assistant
+      only through assistant.recognizer (via an adapter) and announce. It
+      keeps its own state and loop. The assistant sees a provider with
+      declared classes. It does not see a "game".
+    - A creator who correlates replies manually (4.07).
+    The platform distinguishes guarantees by DOMAIN (what one unit can
+    make atomic) and by EFFECT CLASS (what a request can promise), never
+    by coding style. Ordinary and advanced work share the same queues,
+    lanes and reply forms.
+
+
+===============================================================================
+14. COMPARISON WITH THE CONSTRAINED IMPLEMENTATION
+===============================================================================
+
+14.01. Side by side: a simple contribution (the Context Clock)
+
+    constrained [S2 5.03]                 preferred (7.04)
+    ------------------------------------- ---------------------------------
+    offers_contribution clock             offers_contribution clock
+    def contribute(ctx, run):             def contribute(ctx, run):
+      t = ctx.cap("time")                   return Contribution(text=
+          .what_is_the_time("local")          f"Local time: {time.format(
+      return Contribution(text=...)           ctx.clock(), run.tz)}", ...)
+    + profile configuration (S2 N11)      + profile configuration
+    + an "unavailable" branch             (no unavailable branch: the
+                                           clock is platform-recorded)
+
+    Verdict: the old code was already suitable. The difference is minor
+    (the time comes from the unit's recorded clock). No improvement is
+    claimed.
+
+14.02. Side by side: follow-up work (a game continuation)
+
+    constrained: the assistant runs the game's moves [S1 6.03, S2 7.02,
+    S3 5.01-5.02]
+      buddy.games: descriptors; onNextMove (profile run, llm.infer,
+      endpoint); onMoveDone with a completion guard: epoch, activeRun,
+      material digest, ATTEMPTED checkpoint, interpret, pending_in_unit,
+      outcome adapters parsing message wording; on_activate + Reconcile
+      + one re-issue; plus Minesweeper's registrations.
+      Hidden costs: about 150 lines in the assistant per game family; a
+      STALL that requires the user's /minesweeper after interruptions; a
+      CONDITIONAL statistics source.
+
+    preferred (8.02): the game owns its continuation
+      Minesweeper: onClaim, onNext (prompt, keyed request with Expect),
+      onMoveReply (validate, apply, publish, continue in ONE unit),
+      finish, stop. About 60 lines, all game logic. Assistant side: the
+      recognizer order, queue routing, the announce contract.
+      Hidden costs: games must know llm v2 and announce v1; the assembler
+      must map work classes.
+
+    Improvement source: two things changed. (1) A FACILITY (F-3
+    expectations) removed the per-Pack guards. (2) A SUPPLIED INTERFACE
+    changed: Minesweeper now owns its continuation and keeps its state
+    in-domain, which makes "apply, publish, continue" atomic. (2) is an
+    easier problem caused by changing the supplied Pack, and is reported
+    as such. (1) helps every Pack that waits for replies.
+
+14.03. Side by side: an extension (Status Effects)
+
+    constrained [S2 3.02-3.05] and preferred (6.10) are the same code:
+    party.statModifiers, battle.participation, consumables feed. The
+    only differences: Poison's grant is attenuated, and consumption is one
+    atomic unit (no attempt record).
+    Verdict: owner-published participation was already the right
+    mechanism. Retained, not re-invented.
+
+14.04. Side by side: coordinated mutation (a purchase)
+
+    constrained [S1 4.05-4.06, S3 3.01-3.02]
+      effect() helper with two commits per call (A-06); withdraw, take,
+      deliver, return, settle; partial and rejected compensations;
+      NEEDS_ATTENTION, NO_FULFILLMENT, PAYMENT_UNKNOWN; closed-world
+      classification; reconcile and resolvePayment; unresolved-purchase
+      guard. About 120 lines, plus recovery.
+    preferred (6.04)
+      ACQUIRE (three keyed holds) -> SETTLE (two keyed confirms); give_up
+      releases; expiry rules per phase. About 70 lines. No recovery code:
+      redelivery by key IS the recovery.
+      Hidden costs: ledgers must implement holds and journals (provider
+      work); key retention; the lifecycle rule "holders finish or hand
+      off holds before removal".
+    Improvement source: mostly the PROVIDER contract (holds, keys,
+    receipts), which removed uncertainty. The facility F-3 removed the
+    attempt-record plumbing. With the legacy wallet (13.02), the money
+    leg returns to the constrained semantics. The improvement is not
+    magic: it depends on the provider's cooperation.
+
+14.05. Side by side: recovery (reminder cancel after a crash)
+
+    constrained [S1 5.10, S3 4.05]
+      CANCEL_REQUESTED before the canceller; armEpoch; on_activate
+      re-arm; DUE_UNCERTAIN + FIFO Reconcile; a stale-handler check; and
+      "cannot cancel an old provider alarm".
+    preferred (7.03)
+      timers.at(...) and timers.cancel(...) -> Cancelled | AlreadyFired;
+      onDue checks status.
+    Improvement source: alarms became a durable platform timer (F-2).
+    This is a genuine facility improvement. The constrained difficulty
+    came from a non-durable provider handling a platform concern.
+
+14.06. Side by side: interrupted battle turn
+
+    constrained [S1 4.15, S3 3.05]: one-commit turn; a lost roll may be
+    re-rolled legitimately; keyed draw-or-reuse for split turns; a
+    "no display before commit" obligation.
+    preferred (6.08): keyed deterministic dice; recomputation is
+    identical.
+    Improvement source: a SUPPLIED INTERFACE change (Dice gained
+    seeds and keys). The platform part (one turn per unit) was already
+    right.
+
+14.07. Inventory of changes against earlier stages
+
+    Original proposal mechanisms:
+      P1 recorded basis          RETAINED, central (verdict bases,
+                                 extractor basis, view digests)
+      P2 intentions admitted     REVISED into F-3 expectations plus
+         by the owner            domain intents (sim, movea)
+      P3 collection              LIBRARY (sim only)
+      P4 timers / wake-ups       RETAINED as durable F-2 timers;
+                                 replaces the alarm provider
+      P5 scoped views            DOMAIN code (+ library)
+      P6 change feed             RETAINED as F-5, a default convention
+      P7 deterministic inputs    RETAINED, realized by keyed dice
+                                 (vindicated once Dice could support it)
+      P8 effect gateway          REVISED into F-3 (outbox with effect
+                                 classes)
+      ALT-A pipeline library     RETAINED as the prompt library
+      G2 generation off-lane     GENERALIZED: no I/O inside units (P-B)
+    Later additions that were needed only for constrained integration:
+      N6 recovery by observation and AMBIGUOUS (only for legacy
+      providers); N8 recorded draws; A-06 several commits per unit;
+      pending_in_unit; outcome adapters for Minesweeper; Stage 3's FIFO
+      Reconcile trick, armEpoch and DUE_UNCERTAIN; publicOutput's
+      "extent unknown"; pins (subsumed by the gate).
+    New mechanisms useful beyond their motivating task:
+      F-3 expectations (games, turns, battles, simulations, documents);
+      F-7 release gate (speech, external prompts, exports);
+      attenuated grants (Poison, tavern, wallet escrow); state contracts
+      for replacement (any stateful provider); keyed provider classes
+      (every effect).
+    Constraints that moved:
+      - into public contracts: effect classes; hold guarantees; key
+        retention; relationship survival windows; restartability of
+        requests;
+      - to domain owners: acceptance, closure, outcome publication,
+        what counts as "the same" result (accept sets), game
+        continuation.
+    Guarantees:
+      improved   atomic exchange with cooperating ledgers; exact recovery
+                 for keyed effects; abort after restart; exact played
+                 prefix; durable questions and alarms; no partial world
+                 application; interruption of restartable inference
+      weakened   offers are no longer implicitly "current" (held only at
+                 decision); preemption may restart background work
+                 (wasted computation)
+      unchanged  proof of human hearing or reading; recall of delivered
+                 content; behavior with legacy at-most-once providers
+    Costs moved:
+      to the platform: outbox, expectations, durable timers,
+        relationship survival, the release gate, arbiter preemption;
+      to providers: keys, journals, holds, cancellation, playback
+        position;
+      to creators: declaring effect classes and restartability
+        honestly; choosing keys; no I/O inside units.
+    Deliberately excluded possibilities:
+      distributed transactions; rollback of external effects; universal
+      hooks; observation of private state; platform-level
+      domain scheduling (turns, games); deterministic replay of creator
+      code as a platform feature; silent preemption of non-restartable
+      work.
+
+
+===============================================================================
+15. STRESS MATRIX REVISITED
+===============================================================================
+
+For each Stage 3 case [S3 11]: whether the finding changes, the mechanism
+responsible, and the new failure boundary (what is now assumed). "Same"
+means the Stage 3 analysis stands.
+
+  case   S3 class    S4      responsible mechanism        new boundary
+  ------ ----------- ------- ---------------------------- -------------------
+  02.01  CHG/INC     changed ledger holds bind every      every consumer uses
+                             consumer (6.05)              the ledger (grants);
+                                                          holds at decision,
+                                                          not at offer
+  02.02  CHG/INC/CON changed keyed holds and confirms;    key retention 30 d;
+                             receipts by key (6.04-6.05)  ledger availability;
+                                                          journal migration on
+                                                          replacement
+  02.03  CHG/CON     changed ledger convert() atomic      in-domain ledger;
+                             (6.10)                       cross-domain needs
+                                                          holds as in 6.04
+  02.04  CHG/CON/INC changed geo owned by the world;      all movers go
+                             encounters with identity     through the world
+                             (6.06)                       (authority)
+  02.05  SUP/CHG     changed keyed deterministic dice     stable keys; private
+                             (6.08)                       seed
+  02.06  CHG         same+   lifecycle feed; "finish      SETTLE purchases
+                             committed" (6.09)            outlive the game
+  03.01  CHG         same+   speech-start enables early   still not proof of
+                             barge-in (7.03)              hearing
+  03.02  CHG/CON/INC changed resumable ASR (60 s);        beyond the windows:
+                             channels survive restarts    as S3
+                             (7.01, 12.02)
+  03.03  SUP/CHG     same+   searches are requests;       -
+                             late replies by F-3 (7.02)
+  03.04  SUP         changed keyed saves, ids, retract    retract is a new
+                             (7.01, 7.05)                 effect, not a
+                                                          rollback
+  03.05  CHG/CON     changed durable platform timers      platform timer
+                             (7.03)                       durability (A-19
+                                                          kind)
+  03.06  SUP/CHG/... changed append, playedChars,         sinks report
+                             caption retract, gate (7.06) honestly; classifier
+                                                          pool exists
+  04.01  CHG/INC     changed games own continuation;      -
+                             F-3 epochs (8.02-8.05)
+  04.02  CHG/UNR     changed apply+publish+continue in    game state in-domain
+                             one unit (8.02)              (a legacy unmanaged
+                                                          game keeps S3)
+  05.01  CHG         same    NoAction vs MISSING made     -
+                             explicit (9.01)
+  05.02  CHG/INC     changed turn applied atomically on   geo authority; out-
+                             owned geo (9.02, 9.04)       of-band movers must
+                                                          become actors
+  05.03  CHG/INC     changed durable questions (9.05)     basis changes still
+                                                          need a new question
+  05.04  CHG/INC     changed single unit incl. geo        -
+                             (9.02)
+  06.01  SUP/CHG     changed document v2 cancel when no   -
+                             requirement remains (10.03)
+  06.02  CHG/CON/UNR changed revision ids; accept sets    provider reports
+                             (10.01-10.02)                revisions honestly
+  06.03  CHG/INC     changed keyed notification; gate     "received by a
+                             (10.04)                      person" unknowable
+  07.01  SUP/CHG     changed cancel + restartable         wasted work on
+                             preemption (11.01)           preemption
+  07.02  CHG/CON/INC same+   requeue restartable work     fencing of remote
+                             (11.02)                      servers
+  07.03  CHG         same+   state contracts for          journal and hold
+                             replacement (5.02)           migration required
+  08.01  SUP/CHG     same    replies as entries; bounded  -
+                             queues
+  08.02  SUP/CHG/INC same+   same semantics in-process    at-most-once
+                             and remote (12.01)           adapters still
+                                                          Unknown
+  08.03  CHG/INC     changed requests durable before      only at-most-once
+                             dispatch (12.02)             classes keep the S3
+                                                          gap
+  08.04  SUP/CHG     same+   attenuated grants            in-process isolation
+                                                          by API only
+
+    A shorter happy path proves nothing about failure semantics. Every
+    "changed" row names the contract or mechanism that removes the
+    earlier failure. It also names the assumption that the earlier
+    failure turned into.
+
+
+===============================================================================
+16. INVENTORY OF REUSABLE FACILITIES AND DOMAIN RESPONSIBILITIES
+===============================================================================
+
+16.01. Platform facilities (all PROPOSED; current contracts noted)
+
+    F-1 Authority domains, owned state, units
+      purpose     local atomicity and serial reasoning
+      consumers   every stateful Pack
+      provider    platform (Tertalis core)
+      semantics   one store and one writer lane per domain; a unit is one
+                  transaction including requests, feed appends and entry
+                  consumption; same-domain capability calls join it
+      limits      no atomicity across domains; no I/O inside units
+      current     [CUR] committed values, nested promotion, one executor
+                  worker per ApplicationRun, DA-24 single lane. The
+                  domain concept, the inline-request optimization and
+                  the no-I/O rule are new
+
+    F-2 Work, queues, timers, activation
+      purpose     durable progression of activities
+      consumers   all coordinators; timers for reminders, closures,
+                  deadlines
+      provider    platform
+      semantics   kinds, routing, Application queue policy, durable FIFO,
+                  bounded per kind, consumption at commit, durable timers
+                  with cancel -> Cancelled | AlreadyFired, activation
+                  barrier
+      limits      no processing deadlines; no ordering across queues
+                  except by policy
+      current     [CUR] executor step directives and wake reasons; DA-24
+                  OrchestrationUnit. Kinds, routing, durability, bounds
+                  and timer cancel are new (S1 N1, S3 N17-N20)
+
+    F-3 Requests, replies, expectations
+      purpose     effects outside the domain without boilerplate;
+                  correlation; late-reply safety
+      consumers   trade, battle (questions), games, buddy, sim actors,
+                  export, curator
+      provider    platform + adapters
+      semantics   durable before dispatch; redelivery per effect class;
+                  reply forms Ok/Rejected/Unknown; delivery only while the
+                  expectation is open; expiry; cancel
+      limits      cannot exceed the provider's class; Unknown remains for
+                  at-most-once
+      current     [CUR] DA-19 Jobs are the nearest. Everything else is
+                  new
+
+    F-4 References, relationships, attenuated grants
+      purpose     object-like interfaces and continuity across restarts
+      consumers   speech channels, ASR sessions, extraction jobs, dice
+                  streams, ledger holds
+      provider    platform + provider adapters
+      semantics   values {provider, kind, id, incarnation, grant}; never
+                  rebound; declared survival windows; attenuated
+                  delegation
+      limits      survival only as declared; incarnations still lose
+                  undeclared state
+      current     DA-16 capabilities [DESIGN]; attenuation and survival
+                  windows are new
+
+    F-5 Feeds
+      purpose     observation of accepted facts
+      consumers   quests, skill, stats, curator, evidence, effects,
+                  usage
+      provider    platform
+      semantics   S2 N9
+      limits      retention-bounded; no veto; no access to private state
+      current     new (ORIG P6)
+
+    F-6 Participation enumeration
+      purpose     owner-defined shared decisions
+      consumers   party, battle, trade, items, sim.world (owners); effects,
+                  tax, skill, movement rules (participants)
+      provider    platform (enumeration and required/optional
+                  enforcement only)
+      semantics   S2 N10
+      limits      synchronous only within a domain; semantics are the
+                  owner's
+      current     new
+
+    F-7 Release gate
+      purpose     content crossing a trust boundary only when covered by
+                  required verdicts
+      consumers   speech/captions, external prompts, document export
+      provider    platform; verdict sources are Packs
+      semantics   exact bases (segments or prefixes, digests); exclusive
+                  sink grants; sticky refusal; scoped abort and
+                  retraction where sinks support them; evidence records
+      limits      cannot recall delivered content; judges only what
+                  verdict sources judge; latency of required verdicts
+      current     new (generalizes S2 publicOutput, N12, export approval)
+
+    F-8 Host shared-resource arbiter
+      purpose     admission, priority and interruption of shared execution
+      consumers   all Applications using models
+      provider    Host
+      semantics   per-resource queues; granted classes; metadata-only
+                  policy; preemption only of restartable requests via the
+                  provider's cancel; incarnations; usage feed
+      limits      no priority inside the provider; fencing depends on the
+                  Host
+      current     new (S1 N7 lineage)
+
+    F-9 Components, assembly, lifecycle, replacement
+      purpose     explicit dependencies; safe change of composition
+      consumers   assemblers, operators
+      provider    platform
+      semantics   manifests with effect classes; required/optional;
+                  activation barrier; reconfiguration boundary; state
+                  contracts for continuity
+      limits      no live hot-swap; continuity only with a state contract
+      current     DA-28/DA-29 [DESIGN] cover parts of manifests and graph
+                  preparation; the rest is new
+
+    F-10 Streams
+      purpose     incremental output with bounded memory
+      consumers   model output, ASR, speech progress
+      provider    platform + providers
+      semantics   seq; producer bounds; granted readers; replay window
+      limits      no backpressure on producers that do not support it
+      current     new
+
+16.02. Supplied-interface redesigns the design relies on [CHG-SUP]
+
+    ledger.items v2, ledger.money v2, geo v1 (replacing Map), dice v2,
+    interaction v2, audio.asr v2, audio.speech v2, memory v2, experience
+    v2, time v2 (alarms moved to F-2), llm v2, document v2, notification
+    v2, ui.captions v2. Each reason is stated where it is introduced.
+    Each is a provider's obligation, not a platform feature. Section
+    13.02 shows what remains when a provider does not adopt its v2.
+
+16.03. Libraries (useful; not promised)
+
+    prompt assembly and profiles; collection/barrier; view builders;
+    legacy effect classification; sequential workflows; turn-based game
+    helpers; partitioned resolution.
+
+16.04. Domain responsibilities that must NOT become platform features
+
+    - acceptance definitions (turn, purchase, activity, step);
+    - the meaning of "the same result" (accept sets, extractor
+      compatibility);
+    - closure and default policies (MISSING vs NoAction);
+    - resolution rules and their precedence; game rules; tax rules;
+    - moderation and privacy policies (as verdict sources);
+    - supersession of conversation turns; wording to users;
+    - continuation of games and of any multi-step activity;
+    - what counts as "restartable" for one's own requests (declared by
+      the requester; enforced by the arbiter).
+
+16.05. Proposed vs current vs tested
+
+    Everything in F-1..F-10 beyond the "current" notes is PROPOSED.
+    Nothing in this document is tested behavior. Current Tertalis facts
+    relied on: committed values with nested promotion, dependency()
+    bases, content-addressed chunks, one executor worker per
+    ApplicationRun with step directives [CUR, S1 3.01].
+
+
+===============================================================================
+17. UNCERTAINTIES AND INVESTIGATIONS
+===============================================================================
+
+    U1  Domain granularity. One store and lane per Application may be too
+        coarse for large worlds or busy assistants. Investigate lane
+        contention with realistic unit sizes, and whether ALT-5
+        (optimistic units) is needed per domain.
+    U2  The inline-request optimization (same-domain providers executing
+        requests inside the requester's unit) must not change semantics.
+        Investigate re-entrancy and failure: an inline provider rejecting
+        inside the unit vs a separate reply.
+    U3  Key retention and journal size for ledgers, notifications and
+        memory. Investigate costs and how requesters are told that a key
+        aged out.
+    U4  Hold lifetime without expiry relies on holders reaching terminal
+        states. Investigate stuck holders (bugs) and an operator escape
+        hatch that does not break the hold guarantee silently.
+    U5  Release gate latency. Investigate classifier throughput needs
+        for family mode at realistic speech rates, and whether sentence
+        cadence is adequate.
+    U6  Playback position and display receipts: can real TTS/UI
+        providers (Audio.cpp in particular) report them truthfully? The
+        audio characterization on integration was not read for this
+        design (front matter), so the investigation stays open here.
+    U7  Restartable inference and preemption: measure the wasted
+        computation and the user-visible effects of stream restarts.
+    U8  Fencing of remote model servers (F-8).
+    U9  State contracts for replacement: who validates an imported
+        journal, and how is a corrupt import detected?
+    U10 Attenuated grants: an expressive but checkable grammar
+        ("owners char:*", "effects registered by me") is needed.
+        Investigate how far it can go before it becomes policy code.
+    U11 Cross-Application domains (a household wallet) imply Host-level
+        stores. Investigate their lifecycle, backup and ownership.
+    U12 Creator documentation: the tiers (4) must be teachable. A
+        usability study with a creator new to Tertalis is the real test
+        of this design.
+
+
+===============================================================================
+18. HANDOFF
+===============================================================================
+
+    - Changed files: one new file,
+      design/working/modularity-exploration-02/results/Opus55High/
+      04-preferred-design.txt. Stage 1-3 files unchanged (verified
+      byte-equal against integration f8e3920).
+    - Tests: none run; none applies to a design text.
+    - Refs read: Tertalis/Tertalis integration f8e3920.
+    - Deliberately not read: other lineages' submissions; later stage
+      documents; the newer provider/audio execution architecture review
+      and audio coordination files (to keep this design independent).
+    - Unresolved: section 17.
+    - No STATE, board, mail or implementation file changed. This lineage
+      cannot push. The design owner commits the file.
+
+END OF STAGE 4 SUBMISSION (Opus55High)
