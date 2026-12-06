@@ -217,3 +217,157 @@ release/control, timers, lifecycle, physical resource, relationship,
 authority scope, evidence and recovery entries. Reconcile contradictions
 and distinguish original A/B/C evolution. No claim of complete 02.03.
 No runtime tests executed. No preferred combined architecture.
+
+
+03. SEMANTIC RESPONSIBILITIES: PASS 2
+===============================================================================
+Coverage: H 16.05-06,17.04; X 12.06,13.05-06; A 05.05-06,11.07-08;
+N 04.02,11.07. Direct extraction review only, not primary source audit.
+These entries extend, not supersede, SI-01..07.
+
+SI-08 Exact material and availability
+ Consumers: prompts, retrieval, approval, documents, game basis.
+ Purpose: distinguish semantic identity/version from physical representation,
+ actual availability and interpretation.
+ Owner: source establishes revision; retaining/materializing participant
+ establishes availability and representation equivalence.
+ Interaction: direct native value, immutable snapshot or retained reference
+ according to need; select exact basis before approval or reuse.
+ State: semantic source, version/profile, content/reference, lifetime,
+ retention and availability. Content hash alone does not establish source
+ identity or reconstruct missing bytes.
+ Guarantee: exact retained material within actual retention contract;
+ unavailable is not nonexistent, empty or removed.
+ Failure: missing material blocks dependent exact operation or explicit
+ degraded policy; do not silently substitute current material.
+ A 05.05: same document ID/count not same revision, empty page7 vs failed
+ page13; C immutable snapshot/profile improves reuse. H 17.04 records
+ incomplete SC01 freshness and SC02 actual submission evidence.
+ N 11.07 remote draft uses projection/patch, native call also possible.
+ C: strong shared semantic pressure, not evidence that all values need
+ durable references, universal hashing, serialization or a new store.
+
+SI-09 Shared material demand and independent result acceptance
+ Consumers: Index, Summary, Translation, Entity.
+ Purpose: deduplicate compatible actual work while preserving separate
+ consumer requirements, cancellation and completeness.
+ Owner: producer/broker owns material extraction; each consumer owns
+ its demand, accepted result, coverage and policy.
+ Interaction: declare compatible demand, union work, retain matching result,
+ detach one consumer independently, deliver exact result/terminal.
+ State: source revision, extraction method/profile, page slot identity,
+ consumers, actual result/failure and retention.
+ Guarantee: one selected extraction per compatible slot in worked batch,
+ not universal exactly-once provider execution; no cancellation of work
+ still required elsewhere. Strict consumer cannot accept missing coverage.
+ Failure: source change invalidates reuse unless equivalence established;
+ job handle loss not reattachment; missing page differs from empty.
+ A 05.05: 100 pages union100 vs 203 requests; failure page13 leaves Index99,
+ Translation2/7/100 possible, Summary blocked; Summary cancel page73
+ leaves Index/Entity demand. H and X/N detailed E comparisons pending.
+ C: reusable broker/library plausible; no evidence for mandatory global
+ cache, universal demand engine or all consumers sharing acceptance.
+
+SI-10 Exact-basis approval and governed release
+ Consumers: mandatory prompt review, Privacy/Export, speech/UI moderation.
+ Purpose: release only under selected domain policy and actual approval
+ covering exact outgoing material and applicable route/recipient.
+ Owner: policy owner defines required verdicts; gate/release participant
+ controls covered entry; sink owns actual external effect.
+ Interaction: prepare candidate, evaluate exact immutable basis, correlate
+ verdict, check again at actual governed entry; revoke pending release
+ when policy requires. Approval of source not approval of derived output.
+ State: exact content or digest+retained basis, policy/approver identities,
+ route, generation, coverage, pending/entered/observed effect.
+ Guarantee: conditional no unapproved entry on governed routes; no claim
+ of adversarial containment, perfect classification or human perception.
+ Failure: missing required verdict, mismatch, stale approval, unknown
+ effect, storage unavailable. New content requires new applicable approval.
+ A 05.05 freezes M1, refuses silent M2 rebuild; unchanged Notification
+ error may still deliver; no repeat on unknown without authorization.
+ X F12 (13.02) strict opKey,argsDigest,route at release; X 12.06 reveals
+ raw/public prefix coordinate mismatch, mutable check correlation and
+ pending dispatch issues. N 04.02 actual sink entry token/fence.
+ H F7 optional reusable Pack after S5 correction, not necessarily core.
+ C: exact-basis binding shared; export approval and live cutoff have
+ different temporal needs. Distinguish approval helper, dispatch fence
+ and provider delivery evidence. No general mandatory moderation.
+
+SI-11 Live material transport and urgent scoped control
+ Consumers: streaming inference, parser, classifier, TTS, UI, input.
+ Purpose: consume incremental data and selectively stop a public effect
+ while unrelated/private work continues.
+ Owner: producer owns sequence/terminal coverage; consumers own parsing;
+ gate owns public policy and cutoff; physical sink owns actual stop.
+ Interaction: bounded streams, independent readers, backpressure or gap
+ semantics, urgent control path, actual sink abort and terminal report.
+ State: response/attempt/incarnation, sequence and offsets, exact candidate
+ basis, approval, cutoff epoch, pending/entered/played or unknown.
+ Guarantee: early release under chosen held-prefix or optimistic policy;
+ no new governed entry after actual fence, not instantaneous physical
+ cutoff. Exact private completion requires real bounded production or
+ retention/backpressure, not just marking a gap.
+ Failure: overflow, split delimiters, stale verdict, missing classifier
+ capacity, lost handle, asynchronous stop, delayed output, restart.
+ N 04.02 C token scoped to response/attempt/epoch/sink/range/digest;
+ remote dispatch check insufficient without receiver fence.
+ X 12.06 S3 public-prefix review vs C raw offset mismatch; abort held
+ behind durability rule is unresolved; channel handoff must await actual
+ stop if one-speaker guarantee promised. H 5.4 S5 dispatch correction.
+ C: live control is not equivalent to after-commit notification or audit.
+ Provider capability and actual scheduling matter more than API names.
+ Stream mechanism optional for nonstreaming creators.
+
+SI-12 Physical resource admission and supervision
+ Consumers: multiple Applications, model inference, classifier, synthesis.
+ Purpose: coordinate actual shared capacity and resource readiness.
+ Owner: physical resource/Host authority admits; App chooses work and
+ acceptable alternatives; provider establishes actual stop/readiness.
+ Interaction: queue selected requests, choose metadata-based policy,
+ atomically admit or withdraw; release only after actual return/stop
+ or sufficient physical fence. Track logical request vs actual attempt.
+ State: resource/model identity, incarnation, capacity, admitted attempts,
+ class, cancellation/terminal evidence, optional usage projection.
+ Guarantee: actual capacity respected on governed path; fairness conditional
+ on policy and terminating work. Queue priority is not preemption.
+ Failure: lost provider may still occupy device; hold or verify fence,
+ reject late old attempts; no silent model change or early capacity reuse.
+ A 05.06 D1 running, A1 ahead of D2 only on D1 return; p7 lost cannot
+ establish free slot, verified p8 readiness needed.
+ H 16.05-06 preempt restartable work with changed provider; E notes
+ admission fairness not completion fairness, restartable not deterministic,
+ same logical key needs distinct attempt. Separate classifier pool must
+ have actual hardware capacity.
+ X F11 requires return or cancel completion before release.
+ C: cross-App shared authority a strong candidate for platform support;
+ scheduler policy and engine topology remain alternatives, not universal
+ process model. App cancellation and physical release are distinct.
+
+SI-13 Surviving terminal observation and independent watches
+ Consumers: abort-sensitive reaction, memory index, recovery owner.
+ Purpose: know actual root disposition even when watched work discards.
+ Owner: actual subject authority establishes terminal fact; independent
+ observer owns reaction; retention/registration owner must survive abort.
+ Interaction: register-or-read actual outcome without race, retain until
+ promised observation, deliver or query; dedup receiver reaction as needed.
+ State: exact subject/root identity, registration, terminal outcome,
+ retention and delivery/acceptance distinction.
+ Guarantee: child promotion is not root success. Negative watch cannot
+ be registered only in discarded scope; absence without retention is
+ not proof of discard. Does not imply universal callback machinery.
+ Failure: registration/settlement race, lost ACK, expired terminal record;
+ unknown if evidence unavailable.
+ N 11.07 PP-R04/AT-04 child C stages M, root U veto, W survives;
+ A 04.06 distinguishes success intent from abort watch.
+ C: accepted feed alone cannot report all negative dispositions; direct
+ owner receipt or retained query may suffice in narrower use cases.
+ Need compare exact guarantees across original proposals, not names.
+
+04. RECONCILED PASS-2 CONTINUATION
+===============================================================================
+Pass 2 inspected the additional bounded ranges listed at section 03.
+Remaining: all not-yet-read extraction sections (especially task A/C/D,
+constrained B extension and lifecycle), actual primary-source checks,
+timer/relationship/activation/adapter/evidence entries, explicit cost and
+alternative comparisons. Cross-reference 03-comparative-findings.txt.
+Do not declare 02.03 complete. No runtime tests, no operative decision.
