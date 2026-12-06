@@ -1,0 +1,881 @@
+TERTALIS — COMBINED MODULARITY INVESTIGATION 01
+06 — REMAINING QUESTIONS AND DISCRIMINATING WORK
+Step 02.08 | 2026-12-06 | Principal combined-design investigation
+NON-OPERATIVE DESIGN RESEARCH. Not an implementation assignment, not owner approval.
+
+0. Purpose and evidence
+
+This is the decision backlog, not a feature backlog. Its companion, 07-architectural-conclusions.txt, recommends the platform direction. A question remains here because an architectural decision is genuinely underdetermined, because an implementation must establish a required guarantee, or because a domain choice needs to be made by its owner. These are different reasons. Do not treat every question as a missing platform subsystem.
+
+Evidence base: integration at a46ffcec4de3ef868c1ccf887092c234d5678cb1. BL = 01-evaluation-baseline; SI = 02-semantic-inventory; CF = 03-comparative-findings; EP = 04-existing-platform-analysis; CC = 05-contract-composition-review. D1/D2 = the two alternatives directories; CE = creator-experience; AT = architectural-tests (T01–T21). Earlier independent exercise frozen at 2422c1e4a8a1196eb534baf2259bfd518a078b42; existing implementation inspected in EP at ec58afbe9068dc05ca1df03342c64bab80787cf4. The 02.07 checkpoint used b603d805c0f5317ce10240dd738940a2d1d4b2f9. References to implementations are inherited observations at that inspected revision, not a new verification of integration's runtime.
+
+This register uses the accumulated investigations, direct examination of their decision-relevant sections, alternative designs and comparative dispositions, and the complete CE and AT series. It is not a new exhaustive audit of every historical line, independent submission or source implementation. Prior coverage qualifications remain: particularly CF's extraction and historical-pass limitations and EP's limited implementation observations. Examples and Architectural Tests are prospective; no experiment, benchmark, implementation test or fault injection has been executed in 02.08.
+
+Classification:
+  S — semantic result already established by reasoning under a stated contract.
+  D — design competition: select responsibilities, interface, policy or placement.
+  V — executable conformance question: establish whether an implementation
+      actually supplies an independently specified guarantee.
+  E — experiment comparing alternatives at the same guarantee.
+  U — domain/owner decision, not a missing platform primitive.
+Several classifications can apply within one question. Resolving a V does not
+automatically resolve the corresponding D. Test identifiers refer to the
+consolidated AT files, not a new, renumbered suite.
+
+1. Constraints on the remaining investigation
+
+1.1 Do not reopen established requirements by accident
+
+The owner's BL §01 objectives are the evaluation foundation: language freedom and natural language-specific implementation; reconstructable tracing; useful shared flow management; persistence-first continuous multiple Applications; modular reuse; creator autonomy; cooperative rather than adversarial integrity. The questions below explore how to achieve these. No candidate can win merely by reclassifying durability, reconstructability or repeated creator infrastructure as somebody else's problem. Conversely, no earlier mechanism, even an implemented one, acquires immunity.
+
+1.2 Do not confuse guarantee and mechanism
+
+There must be an actual common acceptance boundary for a jointly atomic mutation. This does not imply a common execution lane, a universal transaction API, a particular persistence backend, event sourcing, or a message transport. Durable accepted state must preserve the information necessary to discover its required successor. This does not imply every invocation is durable or every successor must be queued in advance. Durable retained ingress and an arbitrary durable inter-owner handoff are additional obligations, not synonyms for locally recoverable continuation.
+
+An external irreversible effect cannot be retroactively enlisted by a caller's transaction. Without sufficient actual provider recognition, a crash between effect and observation admits incompatible possible histories. No local journal or retry decorator can distinguish them. This is a semantic limit, not a question for benchmarking. What remains is the appropriate supported contract, infrastructure and policy for dealing with it.
+
+The same applies to cancellation and physical release; a logical close is not evidence that an engine stopped. Exact material identity is not evidence of availability or actual consumption. A retained successful root is not necessarily proof that an exact provisional child survived. A diagnostic absence is not evidence that an operation did not happen.
+
+1.3 Experimental method
+
+Use the AT-00 strategy: one semantic fixture with explicitly selected promises and failure model, compare variants while keeping actual authority, provider behavior, domain policy, external effects, material, retention and available hardware equivalent. First run the fixed legacy/CAT provider and require only its actual contract. Enhanced providers are separate fixtures with their additional adoption work visible. A weaker provider returning a truthful Unknown is not a failed implementation of a stronger contract it never advertised. Nor is the extra provider guarantee evidence that one framework architecture is better.
+
+Use actual persistence and a fresh process for crash claims; do not make a surviving mock object the proof of recovery. Crash windows should be explicit barriers, including before and after acceptance, acceptance before wake, ambiguous acknowledgement, entry before response, and close concurrent with admission. For external effects, observe actual effects independently of the recovering participant. Keep the recovery algorithm blind to the experimental oracle. Separate process loss from machine/power loss, unavailable storage, permanent loss, provider restart and transport partition; declare which are promised.
+
+Report failures, including failed adaptation and independent authoring, not just successful demonstrations. Include ordinary native negative controls: no new persistent operation identity, mandatory serialization, runtime queue, journal append or provider mediation for unrelated utility code. Compare total F/P/A/T burden (functionality creator, provider, assembler/operator, Tertalis/facility implementer), including declaration/versioning, integration edits, conflict and failure branches, migration, diagnostics, documentation, tests, and future maintenance. Report runtime distributions, allocations/copies, persistent writes and bytes, retention, recovery latency, queue depth, tail control latency and idle cost as appropriate. Do not impose invented numerical thresholds; declare acceptance thresholds or resource budgets before a measured trial. Neither code-line count nor benchmark throughput alone resolves architectural suitability.
+
+2. Primary design competition — independent axes
+
+2.1 Q01 — Authority scope and reusable participation [D,V,E]
+CF R1/R12; SI acceptance/participation; D1/D2 A versus B; T02,T03,T21.
+
+Question: should durable domain changes normally use a narrow typed owner/store
+contract with shared acceptance helpers, or a more generalized opt-in common
+authority/facet participation facility? How much of the latter is already
+expressible through a revised existing state API?
+
+Established: actual relevant writers must participate in one real commit
+boundary for the L guarantee. A root scope cannot enlist an independently
+committed mutation. Domain invariants, consent and what counts as an accepted
+result remain explicit. Participation in an accepted change is not the same
+as ordinary composition or observation.
+
+Serious alternatives:
+  A. Ordinary domain owner exposes narrow typed operations, a supported
+     store transaction and receipt/owed-work contract.
+  B. A selected general authority supports independently installed facets,
+     compatible staged operations, common checks and common finalization.
+  C. Domain command boundary over current state or history, with independently
+     supplied commands/rules rather than a universal mutable view.
+These are not different provider powers. Each must include the same third
+writer in the actual authority. Shared identity does not require unrestricted
+access or a central global authority.
+
+Discriminator: T02 actual purchase and T03 independent rule/skill/observer
+participation across two independently authored Apps. Use identical available
+stock/capacity, tax and consent semantics, third-writer interference, repeat of
+same request, distinct request under used consent, failure of optional observer
+and missing required rule. Run narrow and facet variants over one equivalent
+actual durable acceptance implementation (Q02). Independently add the same
+functionality using only the documented seam, then add a deliberately new
+semantic requirement requiring an exposed seam change. Count changes to other
+Packs, adoption of authority and declaration burden, invariant errors,
+recovery work and maintainer effort, not syntax novelty.
+
+Decision rule: retain narrow default if reusable helpers remove repeated
+failure handling and general participation buys little independent integration.
+Promote an optional generalized participation facility if it materially reduces
+repeated compatible integration without leaking global context, imposing
+irrelevant serialization or making the invariant's ownership obscure.
+A genuinely new cross-domain invariant may justify a new semantic contract;
+this is not automatically a failure of either architecture. No blanket
+authority facility should be selected from a single purchase example.
+
+Dependencies: contract Q02 before judging durable behavior; can prototype
+interface/authoring first. Independent of event versus current-state
+representation (Q04), worker count (Q06), and native versus RPC transport
+(Q09). A committed local store need not be the App's only authority.
+
+2.2 Q02 — Actual durable acceptance, recognition and state visibility [D,V,E]
+CF R1,R2,R7; EP value/save/Job findings; T02,T04,T06,T19.
+
+Question: what is Tertalis' supported durable acceptance seam, and which
+persistence mechanisms actually implement it? This is the most foundational
+implementation question, not a choice to declare current MVS commit durable.
+
+Established: existing inspected MVS root acceptance and SaveBundle durable
+generation publication are different events. Job can commit memory then fail
+I/O. Neither a returned result nor a trace of a commit proves recoverability.
+Atomic publication, recognized acknowledgement, durable survival and selected
+visibility are separable. For a required durable outcome, a successor cannot
+be left solely in a later volatile queue insertion.
+
+Serious alternatives: (a) revise MVS/current-state acceptance over an
+incremental transactional store including retained receipts and due material;
+(b) append a durable journal with recoverable current state, not necessarily
+domain event sourcing; (c) generation-based atomic publication or group flush
+where latency, size and visibility promise permit; (d) support a domain-owned
+store that demonstrably implements the same selected contract.
+Distinguish a journal as storage/recovery implementation from a domain history
+as authority. Do not force all native working values through a transactional
+backend. A managed store is a useful normal path; alternate stores are not
+automatically interoperable.
+
+Required guarantees for strong fixture: actual state, accepted receipt and
+information determining required successor recover together; one accepted
+logical mutation per recognized exact request within declared lifetime;
+no contradictory result on stale consent/basis; no externally eligible due
+from an unaccepted change. If publication/acknowledgement uncertain, recover
+recognized receipt or explicit uncertainty, not default retry. Declare
+coherence/isolation, conflict behavior, reader snapshot guarantees, exact
+durability failure model, retention and unknown-commit semantics. A visibility
+profile allowing tentative RAM state before durable flush must not be presented
+as the same promise as durable acceptance. Domain effects outside that boundary
+stay separate.
+
+Discriminator: implement only an instrumented store/adapter and minimal
+accept/lookup/restore interface; no full framework redesign. T02 and T04
+crash immediately before/after real commit, lose reply, restart without wake,
+inject conflicting third writer, missing due capacity/material and ambiguous
+commit acknowledgement. Compare generation baseline and incremental approach
+on growing state, small updates and realistic retained material. Measure
+fsync/commit latency, write amplification, bytes retained, conflict handling,
+restore time and recovery branches. Test process loss first; separately
+characterize storage/device/power-loss promises rather than extrapolate.
+Probe actual immutable read/snapshot semantics, not just first-touch conflict
+detection. Examine actual integrity of cross-memory/filesystem promises;
+avoid claiming arbitrary native I/O atomic.
+
+Gate: demonstrate the promised recovery in an actual process boundary and
+specify scope of recognized identity and retention; only then adopt a backend
+as the normal strong path. Retain the semantic MVS distinction between
+provisional and accepted material even if implementation changes. No
+authoritative shadow store alongside an uncoordinated domain authority.
+Dependencies: basis for Q01/Q03/Q04/Q05/Q07 durable variants and T21; can
+proceed independently of choosing generic facets, cells, language runtime
+or provider topology. Q09's material semantics constrain portable interface,
+not which database is used.
+
+2.3 Q03 — Discoverable successor vs managed durable ingress/handoff [D,V,E]
+CF R2,R7; SI due/receipt; D1 A/B/C versus D2 CELL; T04,T05,T13,T21.
+
+Question: how much continuation should Tertalis directly manage, and where
+is retained asynchronous acceptance justified? Separate:
+  Q: local accepted state owes a discoverable successor after interruption;
+  I: a receiver has durably accepted ingress before deciding its domain
+     outcome, even if the submitting owner disappears;
+  D: a sender owes an arbitrary independent handoff until recognized
+     acceptance or an explicitly parked disposition.
+These are the CE/AT promise distinctions, not compulsory operation types.
+
+Serious alternatives:
+  Q1 derived due from a versioned accepted state; managed discovery,
+     scheduling, claiming, invalidation, recovery;
+  Q2 explicit co-accepted due record with the same managed handling;
+  I/D selected durable command receipt, consumption/disposition and outbox;
+     potentially combined with Q1 or Q2, over current state or history.
+  Explicit owner state machine without shared dispatch is a valid comparator,
+  not the recommended normal durable creator burden.
+
+Required: accepted obligation survives loss of wake; exact identity/basis
+and generation recognized, stale attempt fenced from current domain acceptance,
+actual entry checks where promised; unknown physical effect reconciled by
+a surviving owner. No queue/ack equated to completed business result.
+Arbitrary received information cannot be reconstructed from unrelated unchanged
+state. Sender remains responsible until actual recognized acceptance where
+D promised; lifetime of a recipient and its obligations not tied to caller
+stack. Due does not imply immediate progress through unavailable provider.
+Recognized identity expires only at stated boundaries; expiration does not
+retroactively establish failure or authorize repeating an opaque effect.
+
+Discriminator 1 T04: two independent games plus conversation. Accept move and
+required next/status, crash before wake, restore; reject invalid response and
+generate fresh decision ID; stop/resume one generation; reconcile late effect,
+other game continues. Compare derived exact due and explicit record. Need not
+serialize an entire workflow; check actual retained basis and discoverability.
+Discriminator 2 T05: independent sender submits arbitrary payload, receiver
+acknowledges retained ingress, sender disappears, receiver interrupted before
+decision. Restore and consume exactly the promised logical input; compare
+mutable-state+inbox with event authority+inbox. Drop handoff acknowledgement
+after receiver acceptance and verify recognition and surviving sender duty.
+Test identical payload under distinct legitimate request and same key with
+changed payload. Add full queue, expired recognition, retired owner.
+This distinguishes a true retained communication facility from a wake queue
+or merely observing accepted state. Do not give HISTORY an inbox by definition
+or require CELL to use event sourcing for the test.
+
+Decision rule: common managed Q should be useful independent of I/D. Support
+derived due when reconstruction is demonstrably exact and manageable;
+co-record otherwise. Introduce selected I/D where recipients and senders need
+durable independent cooperation; if many continuing domain programs benefit
+from cell-style consumption, offer it as a reusable profile. Do not promote
+it to every call or give the dispatcher authority to decide domain completion.
+Dependencies: Q02 durable boundary and Q05 effect recognition for external
+entry; Q07 lifetime; Q06 actual scheduling separable. Compare representation
+independently in Q04.
+
+2.4 Q04 — Current accepted state, retained facts, authoritative history [D,V,E]
+CF R2,R4,R12; D1 HISTORY; D2 CELL; T04,T05,T08,T17,T19.
+
+Question: which domains need an authoritative accepted transition history
+instead of current accepted state plus selected retained receipts/facts/
+revisions? Is a reusable history facility worthwhile, and what retention and
+migration burden actually follows?
+
+Established: trace is not domain history. Event sourcing does not supply an
+unobserved external result; replaying domain projections is not rerunning
+creator decisions or provider calls. State encoding, storage implementation,
+history authority, and message consumption are independent.
+
+Alternatives:
+  Current state plus selected retained actual receipts, facts and exact bases.
+  Authoritative accepted domain batches with versioned deterministic
+  projections, snapshots/checkpoints as accelerators, and retention.
+  Mixed domains with distinct authorities; do not maintain two competing
+  authoritative truths for the same accepted transition.
+A write-ahead log for a current-state backend does not make it HISTORY.
+
+Required for comparable historical fixture H: query the same exact accepted
+historical basis after compaction, restart and version change, with actual
+retained material and explicit expiry/unavailability; preserve recognized
+receipts and obligations through migration. No reinterpretation of prior
+accepted events under new rules, clock or RNG. Exact historical query is not
+required for every state change, but reconstructability through tracing remains.
+
+Discriminator T19: revision 47 used after later revisions, retained receipts
+and pending work, different representation and deployment version. Compare
+same retention and H promise using incremental current-state+retained facts/
+snapshots versus authoritative domain history. Measure writes, retained bytes,
+query/rebuild/restore times, compaction, migration effort and failure handling.
+Compare no-H baseline separately. T05 mutable-state durable inbox control
+isolates communication/continuation. Use exact retained decisions rather than
+recomputing random/model outputs. Trace dropped independently (T17).
+
+Decision: first implement/measure the minimum current-state durable seam for
+ordinary durable owners, not a universal event store. Adopt history as
+selected authority if historical queries, independent projection or domain
+evolution justify its costs. Revisit normal advanced defaults if independent
+authoring shows event/command semantics reduce total work at equal promises.
+Dependencies: Q02 and selected retention semantics Q09/Q10; no dependency
+on generalized facets or worker granularity. Could develop pure projection
+and version migration fixture in parallel with persistence seam research.
+
+2.5 Q05 — Effect entry, observation, recognized retry and independent settlement [S,D,V]
+CF R2,R9; T06,T07,T10,T15,T16.
+
+Question: design the smallest shared effect/attempt recognition and
+reconciliation contract; characterize actual providers; determine which
+responsibility a surviving owner must retain. Do not attempt to solve the
+impossibility of knowing lost opaque results by inventing a better queue.
+
+For conservative opaque O: actual durable fenced pre-entry claim where that
+safety profile is selected; may omit effect if interrupted before entry;
+after uncertain actual entry never blindly repeat; known nonentry permits
+the policy's next attempt; preserve Unknown rather than convert it to false
+success/failure. To advertise K, actual provider recognizes exact logical
+request and effect atomically as specified, returns/query retained outcome
+within real horizon, and rejects conflicting key reuse. A provider ID alone
+or transport-level delivery/ACK is not K. An explicit new business action
+with informed duplicate risk is distinct from safe retry. Reconciliation
+evidence may change knowledge, not history.
+
+Independent stock/funds/capacity authorities require negotiated settlement
+with actual provider cooperation. Holds have real keys, ownership, expiry,
+confirm and release; release must address even a late grant to a requested
+key, and guarantees after a durable confirm decision must be explicit.
+Partial delivery/refund/compensation is a new domain effect; a journal
+cannot make independent stores one transaction. No eventual settlement
+guarantee under permanent absence. Domain chooses trade terms, compensation,
+acceptable risk and whether to expose unsettled obligations.
+
+Smallest V: T06 two indistinguishable histories (effect executed vs not
+executed before interruption) and lost response after actual effect; opaque
+provider must return uncertainty, not repeat. Then actual keyed provider,
+same request and conflicting request, retention expiry and provider restart.
+Inject preclaim/receipt write failure and independent provider failure.
+T07 later: lost hold reply, late grant after release, expiry before/after
+decision, partial confirm and independent owner disappearance. Observe real
+provider state outside recovery. Test actual supported protocol separately
+from mock-oracle demonstration.
+
+Alternative placement: shared effect runner/recognition seam for repeated
+entry and recovery mechanics; provider adapter supplies actual capability;
+settlement policy/state machine as domain or independently reusable protocol
+Pack. Do not put universal two-phase commit/compensation into the Host.
+Measure adoption complexity and overhead only for comparable actual profiles.
+Dependencies: Q02 for durable attempt and observation, Q03 for retained handoff
+when selected, Q06/Q07 for actual entry/lifetime. Provider contract audit can
+proceed independently immediately. Q07 may require a surviving cleanup owner
+even without durable business recognition. T06 precedes claims of safe
+external resumption; T07 not prerequisite for local acceptance.
+
+2.6 Q06 — Worker scheduling, reentrant ingress, mutation and urgent control [D,V,E]
+CF R3,R6,R11; T10,T11,T16,T20.
+
+Question: how are actual code and control scheduled, independently of state
+authority? A Pack, an authority, a Job, an App, a provider claim and a worker
+need not map one-to-one.
+
+Provisional comparator: short serialized mutation per App/authority as
+appropriate to actual store, expensive preparation and provider work off
+that mutation lane, bounded independent ingress and an urgent control route
+that can make progress under unrelated ordinary store/queue blockage.
+Alternatives: finer authority-scoped mutation scheduling when independence
+or contention warrants it; worker pool/native event loop/provider callback
+integration; existing coarse serialized behavior for simple paths. Additional
+threads/processes per Pack or per operation are not a semantic requirement.
+A single lane can be valid for a local short synchronous path, not for a
+promise of unrelated progress through a blocked call.
+
+Required: no awaiting an unbounded provider or human decision under a held
+mutation boundary where independent progress is required; actual callback
+reentrancy cannot wait on the caller's held lock while the caller waits for
+callback return. Reserve enough bounded terminal ingress for admitted work or
+use actual retained provider query; data path overload has explicit policy.
+Actual entry fence, not only sender-side current check; logical stop and
+observed physical stop distinguished. Urgent existing-effect stop must not
+wait for unrelated durable acceptance. Unavailability of genuinely shared
+backend may block dependent durable operations; no global liveness promise.
+
+Discriminator T11: real synchronous completion inside registration while caller
+holds lane; delayed duplicate foreign callback; N admitted terminal obligations,
+ordinary data full, slow observer, control arriving. Use barriers, test
+wait-for graph, capacity and latency rather than sleep timing. T20 compare
+coarse versus independent mutation scopes at same store/invariant; blocked
+remote reviewer and overlapping writers; actual off-lane work plus urgent
+T10 sink fence. Measure tail latency, conflicts/retries, queue/copy overhead,
+resource claims and author synchronization effort. Do not infer independence
+from async syntax or a named separate queue served by the same blocked worker.
+
+Gate: selected runtime must establish actual responsiveness at advertised
+capacity before using it as a universal durable execution path. Coarse path
+can remain useful. Prove necessity of finer mutation granularity separately.
+Dependencies: can begin independent of Q01/Q03/Q04 via current runtime,
+instrumented lock/provider; Q02 needed to test real blocked durable store.
+Coordinate resource contract with Q08. T10 complete policy fixture later
+depends on Q09/Q11 exact material and sink coverage.
+
+2.7 Q07 — Continuous Application/authority identity, quiescence, closure and restoration [D,V]
+CF R3,R7,R9,R12; T04,T05,T07,T12,T13,T16,T19.
+
+Question: specify stable owner identities and incarnations, lifetimes of
+shared services and obligations, and the actual restore/withdraw sequence.
+When can a logical owner retire rather than remain responsible? What provider
+continuity is necessary for compatible replacement?
+
+Candidate default: logical Application and authority identities persist as
+appropriate; each activation gets new incarnation and reconstructs runtime
+bindings, registered callbacks, desired timer/relationship/work state and
+outstanding effect/claim reconciliation. Quiesce without active compute or
+unneeded resource residency. Restore from authoritative data rather than
+saved arbitrary stack or native pointer. Runtime stop, domain activity stop,
+suspension, quiescence and retirement are different. Static selection and
+explicit quiescent migration are serious simpler alternatives to live hot
+replacement. Reattach only when provider actually supports stable logical
+relationship and recognition; same interface/version does not imply same
+outstanding state. A shared producer or authority may outlive individual Apps.
+
+Required: accepted due work, recognized receipts, required observers and
+unresolved physical/effect obligations cannot disappear merely because their
+original activation disappears. Transfer to actual responsible owner or retain/
+park with a truthful disposition. Late terminal reports do not mutate a new
+generation or release a new claim but may reconcile old effect. Timer due,
+actual firing, accepted reminder and cancellation are separate; overdue and
+interrupt precedence policy belongs to domain. Preserve unsupported feature
+state rather than fabricate healthy restart. App can remain alive with no work.
+
+Discriminator T13: quiet Apps, future reminder, volatile ASR registration and
+one outstanding shared claim; fresh process, stale timer/callback, provider
+may still run, provider unavailable and optional observer removed. Measure
+idle CPU/RAM, time-to-wake, held resources, restore registration and per-owner
+recovery code. T12 old native handle/reused speaker number; T05 sender exits;
+T07/T16 actual unresolved old provider across replacement; T19 compatible
+schema+recognition migration. Test simple App without persistent work as
+negative control.
+
+Gate: define minimum lifecycle and survivor responsibility before general
+durable dispatch becomes normal. Defer universal hot swap; selected
+replacement can explicitly be unsupported or require quiescence. Questions
+about identity encoding, clock/backward-jump policy, termination retention
+and recovery-owner transfer remain design detail; no need to select a global
+workflow architecture first. Depends on provider/resource facts Q05/Q08,
+material availability Q09 and durable state Q02 for covered restoration.
+Can define lifecycle contract and test volatile quiescence in parallel.
+
+2.8 Q08 — Actual physical resource coordination and heterogeneous providers [D,V,E,U]
+CF R11; EP resource domain/session findings; T10,T16,T20.
+
+Question: which actual resource owner coordinates cross-App capacity, and
+which admission policies, provider capabilities and lifecycle helpers are
+shared? Distinguish application intent/priority from Host scheduling and
+provider physical truth.
+
+Retain and investigate existing executionResources/provider composition/
+claim machinery first. Alternative is not a new universal broker unless a
+demonstrable authority gap exists. Coordinate actual shared device memory,
+loaded model residency, session, engine concurrency, playback channel or
+other resource; not all are one interchangeable token. Multiple resource
+requirements and compatible combinations need actual admission checks;
+owner must not assume a process slot is device capacity. Provider owns
+actual entry, stop, readiness, residency and uncertainty; shared facility
+owns claims, compatibility, waiting, handoff and truthful release at that
+boundary. Provider-specific launching/device placement and resource policy
+can remain selected helpers.
+
+Required: cannot oversubscribe actual incompatible capacity, unknown
+occupancy not free, new provider incarnation not evidence old stopped,
+old callback cannot release new claim. Cancelling wait != requesting stop
+!= observing stop != release. Priority affects eligible admission, not
+guaranteed preemption/completion; fairness against actual admission
+opportunities and provider progress. Other independent capacity may progress.
+User-provided engine topology premises are fixture hypotheses, not current
+upstream guarantees: llama.cpp current server arrangement, audio.cpp
+multiple device-constrained models, alternative vLLM arrangement, direct
+in-process native integration. Concurrent speech synthesis and playback
+are separate capabilities; App chooses fallback/turn-taking/mix/disablement.
+
+Smallest V/E T16: instrument single nonpreemptible slot, batch/interactive
+waiting, requester cancellation, App removal while running, lost p7
+provider with unknown physical occupancy, incompatible p8 replacement,
+independent capacity and late p7 completion. Then test real provider
+topologies on available hardware; report which stop/preemption/reattach
+actually supported. Measure admission versus completion, model reload,
+utilization, memory, stop latency and unknown age. Hold policies/hardware
+constant to compare scheduler variants. Define overload and resource
+reservation/deadlock policy for multi-resource requests before promising
+more general admission.
+
+Gate: retain real claim invariant even if future execution architecture
+changes. Shared admission and provider topology interface can advance
+independently of state representation, facets and durable communication.
+Application feature policy is U; benchmark informs but does not choose it.
+
+2.9 Q09 — Language boundaries, semantic material and exact availability [D,V,E]
+CF R4,R10,R12; T01,T09,T12,T15,T19.
+
+Question: what part of material/value/reference semantics is common and
+how should natural native and portable forms coexist? Which adapter
+capability is genuinely required at which boundary?
+
+Established: semantic source/revision, representation, content identity,
+materialization/availability, retention and lifetime are separable.
+A borrowed buffer or native object may be fine in a declared scope;
+it is not a persistent portable identity. Exact approved material must
+remain exact until actual entry. Unavailable is not absent or empty.
+A digest alone does not establish semantic identity or actual availability.
+
+Alternatives: native calls and scoped references/leases for local paths;
+portable values and versioned projection/patch across actual boundary;
+retained material references with resolvers, explicit retention and type/
+representation adaptation for exact data. Reuse MVS identity/revision/
+reference semantics where adequate, revise JSON-centric implementation
+or add specific representation providers, rather than invent a compulsory
+universal object model. Domain or external provider can own material;
+shared resolver does not automatically make content authoritative.
+
+Required: natural use in supported languages, explicit conversion only
+when actual boundary requires it; no hidden alias mutation under promised
+exactness, no stale live handle across incarnation. Identify which
+contract requires canonical bytes versus semantic equivalence, who
+certifies equivalence, and what happens under unavailable remote storage,
+expired lease, failed materialization, version mismatch. Do not pretend
+a uniform Python context is a language-neutral contract. Foreign patch
+does not enlist already changed foreign state.
+
+Smallest V/E T01 and T12: ordinary independently authored weather/utility
+native call, then actual second-language/process contributor; large native
+buffer passed without compulsory copy when legal, actual remote immutable
+basis referenced/materialized, mutate alias after approval, delayed
+duplicate transport, expired material and incompatible version on restore.
+Include actual callback/relationship mapping with Q06. Measure copy/
+allocation/serialization and code overhead separately for native and remote.
+T09/T15 exact retained prompt/document need; T19 retention/migration.
+Existing Python direct + JS browser subprofile not proof of arbitrary
+foreign language support. Do not claim cloud backing or generic zero-copy
+already implemented.
+
+Decision: support native as first-class; specify semantic/lifetime contract
+before broad wire/adapter standard. Make portable/exact retention selected
+where justified. Compare implementation approach for next real language
+with a minimal end-to-end capability, not a maximal abstract language
+SDK. Exact retention implementation may depend on Q02; ordinary and remote
+adaptation experiments can proceed without selecting durable cells or
+general facets.
+
+2.10 Q10 — Tracing, accepted facts and independent disposition [D,V,E]
+CF R5,R12; T03,T08,T17,T19.
+
+Question: what evidence is retained for reconstructing work, and when
+do independently surviving operational readers need a stronger interface?
+
+Established: three uses — authoritative domain state/receipt, operational
+information, retrospective trace — not necessarily three storage systems.
+Accepted history does not prove rejected attempts, physical stop or lost
+external outcome. Dropped trace does not unaccept authoritative state.
+No trace absence proof of nonentry. Exact child candidate survival not
+implied by root success; if independent observer needs a negative
+disposition it must be able to obtain actual retained evidence independent
+of discarded scope. Cursor with its own accepted state can avoid duplicate
+committed projection, not confer exactly-once external reward.
+
+Alternatives: direct result or authoritative query when sufficient;
+publisher-owned retained accepted fact/cursor helper when consumers
+need independent catch-up; selected independent register-or-read
+disposition watch with actual lifetime/expiry; structured trace sinks and
+offline reconstruction indexes/links. Do not create a universal terminal
+registry to support an ordinary local veto.
+
+Required: meaningful correlated boundaries, definition/version information,
+actual retained references, explicit missing/expired/gap/unknown coverage,
+reconstruction without live App, operational decision not dependent on
+optional diagnostic availability. If particular evidence is prerequisite of
+new governed effect, its actual retention/availability is part of that
+entry contract; urgent stop still independent. Decide trace scope,
+payload/material policy, retention and gap representation; not every
+instruction or large payload copied into every record. Distinguish
+best-effort emission from durable evidence; causal links not timestamp total
+order. Owner/assembler chooses content policy, required retained coverage and
+retention cost, while platform provides practical reconstructability.
+
+T17 first: accepted change, rejected candidate, external Unknown, late
+actual stop/correction; fault trace sink before/after each; expire trace,
+material and receipt separately; fresh offline investigator. Operational
+query remains actual authority; reconstruction reports gaps. Compare
+publisher blocking/overhead and possible batching/asynchronous sinks with
+declared loss; don't claim impossible nonblocking lossless unbounded buffer.
+T08 negative control ordinary nested stage and veto; stronger independent
+observer registers exact provisional identity outside root, child replaces X
+with Y, root accepts Y, then abort/late registration/lost callback/expiry.
+No alias to Y, actual register-or-read atomicity with retained disposition;
+watch not stored in discarded scope. Compare simple query and maintained
+facility only at same promised W. Add T03 observer own checkpoint/state.
+Measure retained bytes, investigation time, repeat infrastructure, and
+publication latency, not total trace event count.
+
+Dependencies: tracing common identity/causal schema can proceed in parallel
+with every other decision; T17 should be included in all fixtures' evidence
+plan. Strong retained W and fact replay depend on Q02 actual disposition,
+Q07 lifetime, Q09 exact identity and Q04 selected historical semantics.
+Do not block retrospective tracing on full history selection.
+
+2.11 Q11 — Independently useful selected cooperation facilities [D,V,E,U]
+CF R4,R5,R6,R8,R10; T03,T08,T09,T10,T14,T15,T21.
+
+Question: which recurring domain-adjacent mechanisms should be maintained
+as reusable Packs/libraries and which parts must be shared at an actual
+authority/lifetime? Separate the facilities below; no universal "pipeline"
+competition is necessary to resolve any one.
+
+(a) Contribution/selection and mandatory review. A registry/enumeration
+helper may remove repetitive wiring, but typed semantic seam, ordering,
+requiredness and failure policy belong to domain and assembly. Read
+contributors differ from required mutators and optional observers. T09
+fresh exact prompt, identity/coverage, independently installed Clock and
+Confidential reviewer, route/template/options change; no inferred model
+consumption from request trace. New domain semantic need not in the interface
+requires contract evolution. Start ordinary function selection; compare a
+maintained registry where independence recurs (T03,T21).
+
+(b) Exact release and streaming gate. Same actual basis, approval and
+receiver-entry fencing for a governed route; held public prefix versus
+optimistic exposure are different domain policies. Raw/public coordinates,
+coverage, stale verdict, all required classifiers, bounded private spool,
+stop on active and queued speech/UI, continuing private model response.
+T10 tests actual fence/stop while store blocked, split tags, classifier
+capacity, private overflow and old generation. Do not require durable
+approval to issue existing-effect stop, nor guarantee hearing/retraction
+or perfect classification. T09/T15 static final material share exact
+entry mechanics but not all live control. Reusable gate and provider
+adapters, optional domain policy, actual provider adoption essential.
+Depends Q05/Q06/Q08/Q09.
+
+(c) Material-demand broker. Selected common compatible producer slots with
+independent consumers and actual retained exact result. T15 union of
+203 demands over 100 compatible keys, page7 empty success, page13 failure,
+strict Summary vs partial Index/selected Translation; source revision
+unavailability, last withdrawal/new request before stop, late old
+terminal, separate actual physical attempts and delivery. Durable demand
+profile only if required. Compare ordinary reusable broker vs managed
+durable one at equal survival; no blanket global cache. Provider/consumer
+domain semantics remain independent. Actual shared lifetime beyond
+individual App consumer may require shared service, not library duplicated
+per requester. Depends Q05/Q07/Q08/Q09; Q02/Q03 for durable profiles.
+
+(d) Actor collection/barriers, game/task activity and timers. T14 actual
+NPC/GM then player choices, missing distinct from idle, private view,
+multiway resolution based on actual Map results, human wait without
+held commit; strict world time T vs pending T+1 is policy not infrastructure.
+Generic barrier does not implement resolver, ownership or action rules.
+T04/T13 exact next/timer and scope; shared due/occurrence/admission and
+fresh callback helpers plausibly worthwhile. Compare small registry,
+barrier and timer facilities separately from game/world algorithms.
+Depends Q01/Q02/Q03 for selected coherent transition, Q06/Q07 for
+live lifetime, Q09 for exact basis. The world resolver and policy oracle
+can be developed/tested independently as ordinary domain logic.
+
+(e) Independent observation/disposition and cursor. Q10 defines it; adopt
+helper only when surviving watch or retained catch-up earns cost; do not
+make all staged values globally watched.
+
+Gate for each facility: actual second independent provider/consumer or
+App adoption at the same semantic guarantee, evidence of repeated plumbing
+removed rather than moved, negative ordinary control. A useful facility
+can remain a first-party maintained Pack or library, using shared substrate;
+a feature which owns global capacity or an accepted state boundary needs
+actual common authority rather than separate private copies. No design
+decision should make unrelated users pay persistent storage/queue overhead.
+
+2.12 Q12 — Optional durable procedure replay and explicit continuation [D,V,E]
+CF R2,R7,R12; D1/D2 restartable procedure; T18,T21.
+
+Question: when does linear restartable workflow syntax remove enough
+creator work to justify deterministic replay discipline, journal/version
+management and provider restrictions? Compare ordinary explicit accepted
+state/owed work versus recorded procedure under the same report task.
+
+Required: explicit selected version, ordering and recorded nondeterminism;
+no automatic effect reentry on unknown opaque outcome; use retained exact
+result or explicitly authorized new work, park incompatible replay after
+procedure change. Replay of a finite procedure is not restoration of a
+continuing idle Application; native handles and stacks are not portable
+by default. Domain event projection is a different replay concept.
+
+T18: bounded report, two awaited steps, durable exact source, review and
+external publish; crash at each await and effect window, record actual
+nondeterministic result, change procedure version/step order, expire exact
+material and recognition. Compare authoring/recovery branches, retention,
+migration and maintenance. Include ordinary Buddy negative control.
+Optional DAG/fan-in for known dependencies is a separate non-durable
+or selected durable helper, not required for this fixture.
+
+Decision: not a foundation now; possible reusable sophisticated library.
+Dependencies Q02/Q03/Q05/Q07/Q09, compare with working narrow owner path;
+defer until simpler durable guarantees are real and a user scenario needs
+linear notation. No requirement for arbitrary persisted stack or all-domain
+determinism.
+
+2.13 Q13 — Placement, adoption, compatibility and creator burden [D,E]
+Cross-cutting CF R12 and BL modularity/ease; T01,T03,T12,T21.
+
+Question: what is the right normal supported creator experience, including
+maintenance and independent reuse, not simply the shortest call site?
+Distinguish four responsibilities: domain intent and invariant; actual
+provider capability; shared coordination mechanism; platform authority and
+lifetime. Facility placement is determined by the latter two, not name,
+language or number of consumers alone. Shared does not always mean core.
+
+Alternatives: ordinary typed contracts over maintained common store/due/
+recognition helpers; selected generalized participants; selected retained
+inbox/outbox and cell program; selected history/projection; separately
+reusable libraries; direct calls outside managed promise. Assess combinations
+on independent axes, not as bundled branded alternatives.
+
+T21: two independent App creators each implement actual persistent reminder/
+game, then arbitrary inter-App handoff, retained observer, exact material
+entry and shared demand where selected. Give same usable documentation,
+provider contract, equal guarantee and available maintenance. Add independent
+Stock/Status/Clock/Entity provider, then genuine semantic extension; restore
+and replace provider with/without recognition. Count F/P/A/T effort, learning,
+required declarations, changes to other authors' code, errors, diagnosability,
+failure path completeness, retained state/latency; include ordinary direct
+utility without strong profiles. Need a real maintained helper integrated
+with store and runtime, not a facade whose recovery code is left unwritten.
+Counterexample to narrow direction: repeated hand-authored durable recovery
+and compatible facet adapters in independent Apps despite helper. Counterexample
+to generalized facility: burdens every provider or ordinary call without
+material repeated integration benefit. Counterexample to cells: persistence
+of live/ordinary paths or excessive schema migration for no I/D benefit.
+Do not compare different domain policies or stronger providers as
+architectural improvements.
+
+Gate: this is a decision criterion applied continuously, with a final
+independent authoring pass after minimum acceptance/recovery seam works.
+Architecture may evolve the advanced default without losing ordinary path.
+No fixed threshold invented here. Q01/Q03/Q04/Q11 are competition slices,
+Q06/Q09 constrain natural integration; no need to finish every optional
+facility before evaluating the narrow baseline.
+
+3. Domain and owner choices that research cannot decide on their behalf [U]
+
+- Commerce: exact/partial quantity, tax and fee, how to handle stranded
+  material, consent terms, hold horizon and acceptable unresolved state.
+  Must not falsify actual effect or claim settled when contract not met.
+- Assistant: what counts as deliberate memory/meaningful activity,
+  retrieval coverage policy, interruption precedence, output moderation,
+  speculative versus confirmed speech, content retention. Mandatory
+  validators are a selected requirement, not platform-wide policy.
+- Game: legal move, required status inference, generation and retry
+  semantics, skill rule and its immediate/eventual effect, observer
+  relevance and deterministic historical interpretation.
+- Simulation: required actor manifest and actual fallback, scope of private
+  views, phase/order, multiway conflict oracle, strict whole-turn vs
+  pending encounters and time progression. The supplied oracle is a
+  fixture, not a universal solver.
+- Documents: equivalence of extraction profiles and revision, partial
+  coverage policy, result retention, approval historical vs latest at
+  actual entry. Notification duplicate-risk decision if outcome Unknown.
+- Resources: class/priority policy, relative progress, interactive versus
+  batch admission fairness, optional feature availability and fallback.
+- Deployment: process/power/remote failure promise, data/trace retention
+  horizon, budgets, operator intervention for unresolved work, supported
+  languages/provider profiles.
+
+Domain choice must be fixed in a comparative test or explicitly varied as
+a different guarantee. The owner of Tertalis may choose supported common
+profiles and default policies after reviewing the recommendations. That
+is not approval of any provider contract, domain fixture or implementation.
+
+4. Prioritized follow-up: semantic tests versus architectural competition
+
+P0 — Specify equal promises and obtain owner authorization.
+  Write the smallest observable contracts and failure model for N, L/Q,
+  O/K, selected I/D, G/R and material availability as needed by each
+  fixture. Freeze fixture versions and test oracle, retention and budgets.
+  Use T01 ordinary negative control and T17 evidence instrumentation
+  in every implementation slice. Semantic distinctions in section 1 and
+  AT C-class are already established: do not spend a research phase trying
+  to show that a caller transaction undoes a foreign effect.
+  No runtime changes authorized by this document.
+
+P1 — Foundation verification / minimum supported strong path.
+  Q02 T02,T04: actual durable store commit + recognized receipt + discoverable
+  owed work. Start with current-state/narrow API and actual generation
+  baseline, not four full platform implementations. T06: opaque/keyed
+  provider truth and recovery boundary. These are V first; performance
+  comparison of store strategies is E. T13 initial logical App/restore
+  and quiescence contract, T17 retained evidence. Acceptance unknown
+  must be handled before claiming durable recovery.
+  In parallel P1-control (not gated on state representation):
+  Q06/Q08 T11,T16,T20 actual independent ingress/control/resources,
+  start T10 urgent stop stress; Q09 T01,T12 real native/foreign boundary.
+  Existing shared-resource implementation is starting evidence, not proof.
+  These expose a wrong coupling of ordinary persistence to urgent control
+  early, before adoption of a particular advanced creator model.
+
+P2 — Competition over independent dimensions, not packages.
+  A: T02,T03,Q01 vs narrow/general participation with same actual backend;
+     then independent second App and third writer.
+  B: T04,T05,Q03 exact derived/co-recorded successor, then durable arbitrary
+     ingress/handoff, with same state representation and actual recognition.
+  C: T19,Q04 current state+retained facts versus domain history at equal H;
+     T05 mutable-state inbox control; measure rebuild/compaction/migration.
+  D: T20,Q06 authority granularity vs worker scheduling under same
+     invariant; refine measured control deadline and actual capacity.
+  E: T21,Q13 compare real authoring as these slices become usable. Do not
+     equate one architecture's more complete implementation with superiority.
+  Can run these in bounded passes, reusing actual store/host/provider harness;
+  no need to create complete alternative runtimes. Only V establishes
+  conformance; E discriminates cost/experience at equal V; failures can
+  invalidate a candidate in its claimed profile.
+
+P3 — Selected facility and domain integration, ordered by dependencies.
+  T07 independent settlement after actual recognition and holds; may
+  remain domain-level and should not block unrelated applications.
+  T08 surviving watch vs local veto after actual root dispositions and
+  owner lifetime; T09 exact prompt/approval/material after native/portable
+  material and final entry support; T10 complete governed stream with
+  real control and provider capacity, T15 broker and governed export
+  after exact material/recognition/resources/lifetime. T14 world phase
+  and real resolver under chosen policy, ordinary oracle independent.
+  Revisit T13 full restore and T16 real provider heterogeneity as
+  contracts extend. T03/T21 repeated independent authoring per facility.
+  T17 final reconstruction trial with actual retained data and trace gaps.
+  These chiefly verify selected guarantees (V), compare helper placement/
+  implementation burden (E), or apply fixed domain policy (U). No
+  requirement that every deployment select them.
+
+P4 — Optional sophistication and consolidation.
+  T18 compare durable procedure replay only after real ordinary durable
+  owner path exists. Re-evaluate history/cells/facets based on T19/T05/T21;
+  retain conditional facilities when useful, do not unify them into a
+  new obligatory substrate. Produce accepted decision proposals for
+  affected authoritative specifications separately, with actual code/
+  migration plan and review only on owner instruction.
+
+Coverage map (all existing prospective tests; not a new suite):
+ T01 Q09,Q13 ordinary native baseline (V/E)
+ T02 Q01,Q02 coherent durable acceptance incl third writer (V/E)
+ T03 Q01,Q10,Q11,Q13 independent participation/adoption (V/E/U)
+ T04 Q02,Q03,Q07 recoverable next work (V/E)
+ T05 Q03,Q04,Q07 durable ingress/recognition independent of history (V/E)
+ T06 Q02,Q05 opaque vs keyed actual effects (S/V)
+ T07 Q05,Q07 independent settlement and late holds (S/V/U)
+ T08 Q10,Q11 veto/retained exact negative disposition (S/V/E)
+ T09 Q09,Q11 exact prompt/material/final entry (V/E/U)
+ T10 Q06,Q08,Q11 live control/approval/private retention (V/E/U)
+ T11 Q06,Q09 bounded reentrant callback ingress (V/E)
+ T12 Q07,Q09 actual language/representation/lifetime (V/E)
+ T13 Q03,Q07 continuous lifecycle and timers (V/E/U)
+ T14 Q11 world phase/actual domain resolution (V/U)
+ T15 Q05,Q08,Q09,Q11 material-demand and export (V/E/U)
+ T16 Q06,Q07,Q08 actual resources/provider differences (V/E/U)
+ T17 Q02,Q04,Q10 evidence and authority separation (S/V/E)
+ T18 Q12 optional procedure replay (V/E)
+ T19 Q02,Q04,Q07,Q09 history, retention, compaction, versions (V/E)
+ T20 Q06,Q08 mutation authority vs actual worker scheduling (V/E)
+ T21 Q01,Q03,Q04,Q11,Q13 facility placement/adoption (E with V prerequisite)
+For full test conditions, actual oracles and exact fixtures use AT 01/02,
+not the abbreviated map. Earlier R1–R12 are covered by Q01–Q13;
+the new grouping separates representation, communication and scheduling,
+rather than treating the comparative designs as indivisible alternatives.
+
+5. Dependencies and stopping conditions
+
+The following is a dependency graph of evidence/decisions, not a proposed
+runtime execution graph.
+
+  Equal guarantees + failure/retention/provider contracts (P0)
+    -> actual durable acceptance/recognition baseline (Q02)
+       -> authority participation comparison (Q01)
+       -> discoverable successor/ingress/handoff comparison (Q03)
+       -> representation/compaction comparison (Q04, with Q09/Q10)
+       -> durable effect/obligation implementation (Q05, with provider truth)
+  In parallel:
+    actual provider contracts -> physical resources (Q08)
+    actual worker/ingress/control (Q06) <-> resource boundary (Q08)
+    language/material (Q09) -> portable exact provider/authority seams
+    tracing/evidence (Q10) -> instrument every experiment
+    logical lifecycle/closure (Q07) -> all continuing profiles
+  Actual acceptance + lifetime + selected communication/effect contracts
+    -> strong retained observer/settlement/selected durable facilities
+       (Q05,Q10,Q11)
+  Actual material + actual fence + independent control + actual provider
+    -> governed release/live stream and demand sharing (Q11)
+  Ordinary durable owner path + selected effects/retention/version
+    -> optional recorded procedure (Q12)
+  Repeated independent authoring (Q13) evaluates each promotion decision.
+
+Do not turn mutual concerns into circular design prerequisites. E.g. a
+minimal provider can demonstrate actual cancellation without a new value
+store; an actual atomic durable store can be tested without defining
+PackManager or a second language; a foreign ordinary contribution can be
+tested without durable messages; historical queries need not require
+cell consumption; callbacks can be bounded independently of state
+authority. Use small real interfaces and instrumented fixtures before
+settling general names/decomposition. Conversely, do not declare a
+strong durable continuation completed until the actual store, recognition,
+lifetime and recovery are exercised together.
+
+If a selected guarantee cannot be met with actual provider/store capability,
+reduce the advertised profile or change provider/contract explicitly.
+If cost cannot be compared fairly, retain decision as provisional and
+record missing evidence. If a facility does not reduce recurring creator
+burden or needs unnecessary universal restrictions, narrow/relocate/reject
+it rather than optimize it into permanence. If the narrow baseline
+repeatedly fails creator usability at equivalent guarantees, revisit
+generalized participation or managed message/transition defaults; the
+owner-program recommendation is falsifiable, not doctrine.
+
+6. Continuation and handoff
+
+Step 02.08 is the conclusion checkpoint, not closure of these design
+questions. The next decision is the owner's review of 07 and selection
+of which research slices to authorize. Suggested first scope: minimum
+real durable acceptance + receipt + due restoration (T02/T04/T06),
+ordinary negative control and trace instrumentation, with independent
+control/resource/adapter characterization (T11/T16/T20/T12) early.
+No implementation tasks, changes to existing design contracts, tests
+or runtime migration have been authorized or performed here. All previous
+investigation material remains evidence and should remain unchanged.
+
+END 06
