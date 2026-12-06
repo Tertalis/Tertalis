@@ -1,0 +1,219 @@
+TERTALIS - COMBINED MODULARITY INVESTIGATION #1
+SEMANTIC INVENTORY
+===============================================================================
+Date: 2026-12-06
+Role: principal comparative investigator
+Status: WORKING, PARTIAL PASS 1; NOT AUTHORITATIVE.
+Plan step 02.03. Frozen source: 2422c1e4a8a1196eb534baf2259bfd518a078b42.
+No platform reconciliation, ContractComposition review or selection.
+
+00. EVIDENCE AND CONTINUATION
+===============================================================================
+Owner evaluation: 01-evaluation-baseline.txt, blob
+ff2eaca9eae3dae4d1a931833d55069b20b44b9a. Essential objectives 01.01-08
+take precedence over inherited design doctrine. Plan blob
+fe45c0949c8a09c7c4fd0cece2220d8cb124c7b6.
+Extraction aliases, all under independent-findings/ on integration:
+ H = Opus55High.txt d92e651701225e4884c9ccf0e1fdf98c6feae740 (5096 lines)
+ X = Opus55NewExtra.txt b8ff340496b3c754ce608a8e15fcbea5432e4001 (3463)
+ A = ChatGPTActualHigh.txt aae2b47fe549d07e2a93efddf3e551986afb1860 (2545)
+ N = ChatGPTNewHigh.txt 06a32170031e8bdb189ff28f55d833ff65f087de (1884)
+ Line counts include terminal split newline where present.
+ All four headers and section indexes inspected. H reports exhaustive
+ substantive reading; X selective direct review, not exhaustive audit;
+ A bounded substantive review including all 28 numbered stress cases;
+ N complete direct lineage/common-contract review. All report no
+ executed tests. These are completed extractions with unequal audit depth.
+ The historical 02-extraction-progress.txt is superseded as a statement
+ of present extraction status (4/4, not 1/4); preserve its history.
+ The underlying sources and full extraction bodies have NOT yet all
+ been read by this comparative investigator.
+ Direct comparison in this pass: H lines 541-708 (5.1-5.5);
+ X 2970-3127 (13.02); A 457-605 (04.01-07);
+ N 183-297 (01.03). These are extraction accounts, not fresh primary
+ source inspection. References below refer to extraction sections.
+ L = lineage conclusion as reported; E = extractor assessment;
+ C = present comparative inference. Illustrations are not runtime tests.
+
+01. SEMANTIC RESPONSIBILITIES: FIRST PASS
+===============================================================================
+Identifiers are navigation labels, not proposed components or APIs.
+Each entry distinguishes the responsibility from placement and means.
+
+SI-01 Ordinary invocation and selected implementation
+ Consumers: all domain code, especially weather, arithmetic, read/query.
+ Purpose: obtain a result under a known selected capability contract.
+ Owner: provider owns computation; composition chooses compatible binding.
+ Interaction: ordinary call and return; local native representation is
+ sufficient if contract allows. No mandatory durable work object.
+ State/evidence: only returned material, relevant invocation tracing and
+ any caller-required retention. Clock observation is not pure arithmetic.
+ Guarantee: actual invocation under selected contract, not universal
+ freshness, reproducibility or crash survival.
+ Failure: ordinary error/unavailability; escalate to durable handling only
+ when a continuation obligation or effect needs it.
+ L: A 04.01 and N 01.03 explicitly permit natural direct/native calls.
+ X 13.02 F05 requires copied serialized send payload and mediated refs;
+ distinguish messaging from ordinary invocation before claiming conflict.
+ H 5.2 F1 same-domain synchronous calls join transaction, F3 handles
+ external request. These contracts have different entry semantics.
+ C: language independence does not entail serializing all local calls.
+ Selected binding may warrant reusable support; ordinary computation
+ does not warrant a universal execution abstraction. Obj 01.01-02,04,07.
+
+SI-02 Common authoritative acceptance of coherent state
+ Consumers: trade, crafting, game moves, deliberate memory, world updates.
+ Purpose: publish jointly dependent changes without exposing forbidden
+ intermediate authoritative state.
+ Owner: actual common acceptance authority; individual Packs own their
+ semantic invariants and supported operations.
+ Interaction: bounded coordinated state changes, validate basis and
+ participant decisions, then publish once or discard; staged results
+ are not actual accepted facts.
+ State/evidence: exact target scope, relevant revisions and predicates,
+ changes, accepted receipt where promised, optional due work and facts.
+ Guarantee: atomicity only over actual enlisted state and obligations.
+ Prerequisites: common commit protocol, mediation of relevant writers,
+ compatible storage and validation, applicable consent/operation authority.
+ Failure: rejection/conflict before acceptance; unknown commit requires
+ recognition/reconciliation rather than presumed abort or blind retry.
+ H F1: authority domain, one store/lane; whole handler = short transaction.
+ X F02: Application FIFO Job root, same-root calls join, savepoint covers
+ enlisted namespaces. F04 separates acceptance from durable flush.
+ A 04.02: selected realm (not necessarily whole Application); explicit
+ Tx capabilities, serializable basis, nested root authority; K1 corrects
+ apparent ambient creator commit and consent authority.
+ N 01.03: selected authority, draft command/participant patch, serialized
+ commit; receipt recognition and required due capacity before acceptance.
+ N S5 qualifies per-authority execution concurrency as experimental.
+ C: common commit semantics overlap; lane scope, entry granularity,
+ durability and owner authority differ. No evidence that physical
+ isolation is required for cooperative integrity (baseline 01.08).
+ Common authority can be useful without mandating all Packs adopt it.
+
+SI-03 Independent settlement across authorities
+ Consumers: NPC trade, external Wallet/Inventory, unrelated providers.
+ Purpose: reach known agreed outcome despite independent mutations.
+ Owner: domain settlement coordinator and actual stock/funds authorities.
+ Interaction: reserve stock/capacity/funds, freeze terms, confirm by key,
+ query receipts, release unused reservations and reconcile unknown.
+ State: agreement identity, terms, requested hold keys (including unseen
+ grants), confirmations and actual partial/unknown results.
+ Guarantee: eventual coherent settlement only if valid holds guarantee
+ confirm, writers respect them, recovery and retention suffice and
+ providers return. Not instantaneous multi-authority atomic visibility.
+ Failure: lost hold reply does not mean no hold; release by key must
+ fence future grant; after settlement starts cannot freely abandon
+ obligations. Provider permanent loss may prevent settlement.
+ H 5.3,5.5: detailed hold protocol; S5 withdraws same-code inline atomicity,
+ corrects unseen hold release. E notes unchecked confirm disposition.
+ A 04.02 and N 01.03 distinguish local acceptance from independent
+ effects. X 13.02 F06 calls holds provider profile, not platform service.
+ C: this responsibility is not equivalent to SI-02; reusable effect
+ handling may assist but domain agreement and provider guarantees remain.
+ Compare original SC05, Task A and constrained provider evidence next.
+
+SI-04 Durable future-work obligation
+ Consumers: next game move, assistant continuation, deferred effects.
+ Purpose: preserve required next work across commit-before-wake crash.
+ Owner: deciding domain chooses what to do; acceptance authority records
+ covered obligation; dispatcher manages delivery/admission, receiver owns
+ actual entry/acceptance.
+ Interaction: stage intended work alongside state, activate only on
+ eligible root acceptance; actual attempt is a distinct event.
+ State: exact request/basis, logical key, generation, eligibility,
+ retention and receiver recognition where required.
+ Guarantee: no loss between covered acceptance and durable due work;
+ not exactly-once execution, immediate start or remote atomic ACK.
+ Failure: parent veto leaves no eligible success intent; queue full
+ rejects covered transition if required; unknown receiver entry remains
+ unknown; late pure result may drop, late effectful result needs owner
+ reconciliation when obligation survives.
+ H F2/F3 durable queue and request, after commit dispatch.
+ X F02/F05/F06 transactional outbox; F04 gates external release on flush.
+ A 04.04 explicit CallIntent distinct from passive CallSpec.
+ N 01.03 tx.defer, co-commit selected local ACK, best-effort wake.
+ C: closely overlapping local co-publication semantics; distinct remote
+ delivery guarantees. No requirement for persisted native call stack.
+ Simple synchronous next call suffices if no crash-continuity promise.
+
+SI-05 External effect recognition and uncertainty
+ Consumers: payment, external memory save, notification, inference,
+ public output, remote engine and other nonlocal actions.
+ Purpose: avoid falsely inferring effect, nonentry, rollback or safe repeat.
+ Owner: provider establishes actual effect/recognition; caller/domain
+ owns follow-up decision; execution facility may record attempt evidence.
+ Interaction: actual admission before risky entry where promised, query
+ exact keyed outcome, conditionally retry only within actual contract.
+ State: logical request distinct from physical attempt, provider incarnation,
+ exact arguments, recognition horizon, observed outcome and reconciliation.
+ Guarantee: pure recomputation differs from identical nondeterministic
+ result; keyed provider dedup/query conditional on atomic recognition
+ and retention; at-most-one attempt does not imply known effect.
+ Failure: unknown may persist; timeout closes waiting not necessarily
+ action; cancellation request not confirmed stop; expired key no guarantee.
+ H F3 pure/keyed/at-most-once, S5 mandatory effectful late reconciliation.
+ X F06 EC-R/T/I/A/O separates local transaction and irreversible release;
+ optional late delivery, explicit cancel dispositions.
+ A 04.06 optional independent-effect contract; no universal ledger needed.
+ N 01.03 observe/pure/repeatable/opaque/localCommand profiles.
+ C: these taxonomies partially overlap, not one universal state machine.
+ Important disagreement: optional late notification vs guaranteed owner
+ reconciliation. Need actual consumer obligation and retention contract.
+ Provider idempotency is not synthesized by a caller journal.
+
+SI-06 Accepted facts and independent observation
+ Consumers: Stats, Quest, derived indexes, Curator, document consumers.
+ Purpose: react to actual accepted outcomes without changing source
+ decision or depending on opaque private implementation.
+ Owner: publisher defines facts; observer owns projection and progress.
+ Interaction: direct result or retained feed depending on required recovery;
+ correlate source acceptance with observer-local changes and cursor.
+ State: source identity, actual outcome, material/reference, cursor and
+ retention if durable consumption required.
+ Guarantee: no observer rollback of source; observer-local cursor/state
+ atomicity may prevent duplicated committed projection, not external
+ exactly-once effects. No global order without explicit contract.
+ Failure: retention gaps, parked observer, unavailable material; distinguish
+ source rejected vs observer failed; do not silently infer absence.
+ H F5 publisher-declared feeds; X F07 per-topic cursor, lag limits/gaps;
+ A 04.05 optional common feed; N 01.03 accepted observer.
+ C: same responsibility, differing default retained infrastructure.
+ Trace-only evidence may suffice for retrospective inspection but not
+ timely reaction; direct domain query may suffice without a new feed.
+
+SI-07 Selected participation and independent extension
+ Consumers: status rules, tax/recipes, prompt contribution, mandatory
+ validation, world movement and result filtering.
+ Purpose: let separately authored functionality affect an agreed decision.
+ Owner: domain defines semantic seam and composition, participant owns
+ implementation; assembler selects applicable participants.
+ Interaction: contribution, rule, validation, local draft mutation,
+ observation and candidate selection have different contracts.
+ State/evidence: selected identity, exact basis, result/error/absence,
+ precedence, requiredness and policy version where material.
+ Guarantee: mandatory collaborator failure cannot silently become success;
+ independent optional observer does not veto accepted state.
+ Failure: unbound required participant, stale result, timeout or rejected
+ patch. Remote participant state is not automatically enlisted.
+ H F6 same-domain synchronous or owner-mediated remote protocol.
+ X F08 declarative stages, own writes join local transaction, remote
+ independent changes, fail-open/closed/required; async remains open.
+ A 04.05 selected semantic roles; N 01.03 typed distinct roles.
+ C: extension seam is not a general hook or grant to private behavior.
+ Shared binding/enumeration may help; semantic combination remains domain.
+ A universal stage engine is not yet justified.
+
+02. REMAINING COVERAGE
+===============================================================================
+Pass 1 is deliberately partial. Next: read all extraction bodies in bounded
+ranges (section indexes obtained); compare Task A concrete arithmetic and
+failures, then Task B prompt/memory/streaming, C/D game and simulation,
+E/F documents/resources, cross-cutting identity, lifecycle, evidence,
+language, closure and placement. Verify decisive findings against frozen
+source paths using each extraction's source register. Expand each entry
+with actual example and failure references. Add material/demand,
+release/control, timers, lifecycle, physical resource, relationship,
+authority scope, evidence and recovery entries. Reconcile contradictions
+and distinguish original A/B/C evolution. No claim of complete 02.03.
+No runtime tests executed. No preferred combined architecture.
