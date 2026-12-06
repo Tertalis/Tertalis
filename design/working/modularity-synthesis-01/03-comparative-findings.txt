@@ -409,3 +409,105 @@ Next targeted primary checks: X S2 06.04/S4 08.03 and 08.08, H S4
 topics lifecycle, language adaptation, trace/evidence, common costs,
 unnecessary mechanisms, E/F full comparison and alternatives.
 Do not start platform reconciliation or frozen ContractComposition.
+
+08. FROZEN PRIMARY-SOURCE VERIFICATION (PASS 6)
+===============================================================================
+All paths below relative to design/working/modularity-exploration-02/
+results/ at 2422c1e4a8a1196eb534baf2259bfd518a078b42. Blob identities
+match the plan. Heading extraction is navigation only. Actual read
+ranges listed below. These are inspected illustrative code, not tests.
+This pass corroborates several extractor findings independently.
+
+08.01. CF-16: X prompt validation regression CONFIRMED in shown code.
+ Opus55NewExtra/02-extension-implementation.txt
+ blob d2029715130a6ab189d35974d4b07692bcacab2a, lines 2262-2425,
+ section 06.04: validator MUST see final material. admitStage renders,
+ digests {prompt,options}, calls validator with items,prompt,digest,
+ attempt,route. Validator explicitly checks restricted fragments in
+ rendered prompt including text added by renderer; revisions re-render
+ and revalidate all. N14 compares actual outgoing argument digest.
+ Opus55NewExtra/04-preferred-design.txt
+ blob e7698cfd0e582685a391adf49c49ab6951126509, lines 2668-2819,
+ section 08.03: point review takes {run,class,route,items}; prepare
+ invokes review, then render; start calls confidential.approve with
+ digest(prompt); actual ops.start arguments include prompt AND options.
+ review stores item digests and route; reviewedDigestMatches undefined.
+ Source explicitly describes review before rendering. Thus no shown
+ final rendered fragment inspection. Helper could refuse mismatch or
+ recompute exact output under additional contract, but neither shown.
+ Strict F12 whole-argument digest may refuse; a projected digest may
+ accept but needs explicit coverage. Do not infer actual leak or test
+ failure. The counterexample is to claimed preservation, not to F12
+ matching as a useful mechanism. Same section claims exact closure of
+ index lag via since(indexedUpTo,50); no pagination shown, so conditional
+ on actual lag <=50 or other unshown completeness contract.
+
+08.02. CF-11/12: X stream approval coordinate mismatch CONFIRMED.
+ Same X S4 blob, lines 3039-3159, sections 08.08.2-.4.
+ speech.stream scan(p,c.data) proposes delimiter-derived events.
+ Moderation accumulates raw c.data, takes upTo=len(st.text), submits
+ publicCandidate(st.text[:upTo]), returns upTo=st.checking.
+ Gate uses that value as approvedUpTo and proposedSpeechWithin(r,
+ releasedUpTo,upTo). Raw prefix65 with public length5 illustrates
+ potential authorization of later unreviewed public offset6..65.
+ Mapping/contract not shown. Non-nsfw branch also not explicitly
+ constrained to safe label; provider label contract may exclude others.
+ Gate advances releasedUpTo after staging sink ops, not actual observed
+ handover. censor calls abort then releaseChannel, with no shown wait
+ for actual stop. privateRecord displayWithdrawn calculated from
+ censorship and releasedUpTo>0, not actual UI withdrawal observation.
+ These confirm specific extractor observations in X 12.06.
+ A correct implementation may add mapping, strict verdict validation,
+ entry fence, actual terminal ownership and receipt tracking. Do not
+ treat them as present. Need further source review of F04/F12/S5 before
+ assessing durability-control conflict as an explicit contract conflict.
+
+08.03. CF-19: H game key and applicability gap CONFIRMED.
+ Opus55High/04-preferred-design.txt
+ blob c21590f82add2c210a8df4f16022c9768a91dd0c, lines 1578-1656,
+ section 8.02. onClaim increments epoch and enqueues ms.Next{game}.
+ onNext checks PLAYING, key=("ms",g.id,g.moveNo), expect epoch/deadline.
+ Invalid response changes lastResult, re-enqueues without moveNo++.
+ Stop/resume also changes epoch without necessarily changing moveNo.
+ Therefore same logical provider key with changed prompt or desired
+ fresh generation. Under dedup contract may reject or return old
+ result; epoch is separate applicability condition. No expiry handler
+ shown in this example. Old queued Next carries no epoch. Source
+ assertion that old epoch or key is dropped does not establish new
+ request identity or stale queued admission. No test; need F3 exact
+ pure-request dedup semantics before claiming mandatory replay.
+ Same unit state/outcome/successor is distinct, useful claimed local
+ guarantee. Do not reject it due to independent domain key omission.
+
+08.04. CF-20/21: X world collection, reask and publication gaps confirmed.
+ X S4 same blob lines 3579-3632 (10.03), 3697-3778 (10.05-.06).
+ openTurn loops every member, enqueues plan, phase planning; intend
+ checks phase/current turn/basis and calls unspecified maybeClose.
+ No explicit NPC/GM-before-player admission in shown code. If members
+ exclude player and closeBarrier adds separate player phase, requirement
+ could be met; this is not established by shown bodies. Preserve as
+ missing demonstration rather than unconditional violation.
+ resolve sets key=T:decisionId:digest(plan); lost/cancelled calls resolve
+ with comment NEW key. Unchanged plan yields same key; additional
+ generation not shown. Exact basis key not necessarily new question.
+ apply loops map.move(unit,to,from) ignoring return, applies
+ consequences, requests encounters, advances turn, publishes summary.
+ If map move may return failure without raising, a single atomic
+ commit may still publish incorrect planned outcomes. Verify exact
+ map contract next; current evidence confirms unchecked return, not
+ actual failure. Same root provides atomic publication but cannot
+ make planned results actual. Here source DOES show private provisional
+ plan and waits for decision before T+1, then pending queued encounters
+ gate T+2. Refine CF-21: the X example explicitly demonstrates a
+ pre-acceptance human wait sketch; lack of demonstrated whole-turn
+ waiting is not uniform across all four lineages. It does not show
+ full general multiway resolver or safe changed-basis handling.
+
+08.05. Remaining and evidence limits.
+ No source modifications, runtime verification or test executions.
+ Direct primary verification limited to the exact ranges above.
+ Next: check common CAT/SC requirements, H F3 and X map return/F04
+ contracts and S5 qualifications; inspect remaining extraction ranges
+ (including A 05.02 truncation), E/F cross-lineage and lifecycle/
+ adapter/trace/cost/alternatives. Preserve differing coverage.
+ Both artifacts remain partial; no step 02.04 or selection.
