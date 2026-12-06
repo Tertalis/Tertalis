@@ -1,0 +1,277 @@
+TERTALIS - COMBINED MODULARITY INVESTIGATION 01
+02.07 - SEMANTIC COMPARISON AND VALIDATION BASIS
+================================================
+Date: 2026-12-06. Principal combined-design investigation.
+Status: working evidence; not an architectural decision or API specification.
+Source snapshot: b603d805c0f5317ce10240dd738940a2d1d4b2f9.
+Frozen exercise: 2422c1e4a8a1196eb534baf2259bfd518a078b42.
+Earlier implementation inspection: ec58afbe9068dc05ca1df03342c64bab80787cf4.
+
+01. QUESTION AND EVIDENCE
+-------------------------
+BL = 01-evaluation-baseline; SI = 02-semantic-inventory; CF =
+03-comparative-findings; EP = 04-existing-platform-analysis; CC =
+05-contract-composition-review. D1 and D2 identify the complete
+Architectural-Alternative-1 and Architectural-Alternative-2 investigations,
+not their respective A/B/C candidates. CAT = frozen 01-existing-packs,
+CORE = 02-core-tasks, EXT = 03-extension-tasks, STRESS = 04-stress-tasks;
+SC = processing-orchestration-scenarios-01, all at the frozen exercise ref.
+
+The objective is not maximum representational power. BL 01 requires language
+freedom, independent functionality, useful management of flow, persistent
+continuous Applications, coexistence/resource cooperation and reconstructable
+traces, without treating creators as adversaries. A Pack can simply be a
+library. An idle Application is not a suspended durable function. Neither
+a mandatory execution record nor a particular value representation follows.
+
+This checkpoint compares guarantees, creator responsibilities and actual
+authority. Examples are hypothetical. Existing implementation claims are
+attributed to EP, not newly executed. The prior investigation was consulted
+as the accumulated evidence base (including final inventories, countercases,
+comparative conclusions, existing-platform and CC dispositions); this is not
+a fresh exhaustive line-by-line audit of every large preceding artifact or
+every primary submission. Both alternative investigations were examined
+substantively, including their walkthroughs, profiles and proposed tests.
+
+02. NORMALIZE THE PROMISE, NOT THE LABEL
+----------------------------------------
+Neutral names used throughout this checkpoint (not new operation classes):
+
+ N: native ordinary value/error, no required durable invocation identity.
+ L: local coherent acceptance; actual common durable publication of an
+    agreed invariant, applicable basis, receipt and any owed successor.
+ O: opaque external effect with selected conservative single-entry safety;
+    durable fenced pre-entry claim, possible omission and Unknown.
+ K: provider-recognized logical effect, exact request/key, actual retained
+    result and bounded recognition horizon. No caller-only guarantee.
+ S: independent-authority settlement with actual durable keyed holds,
+    confirm/release, recognized outcomes and no late grant after release.
+ Q: accepted successor discoverable after crash before any wake.
+ D: arbitrary cross-authority durable delivery with receiver recognition;
+    sender remains responsible until actual confirmation or explicit park.
+ I: durable accepted ingress, before domain decision/acceptance; owner owes
+    handling even when original sender disappears, subject to declared
+    scope/retention. Acceptance of ingress is not accepted business outcome.
+ H: exact historical accepted basis/fact query within specified retention.
+ W: independent surviving registration and exact contribution disposition.
+ G: exact governed release, held public coverage and actual entry fence;
+    private retention and independent urgent cutoff where selected.
+ R: physical resource claims at actual capacity owner, unknown occupancy,
+    measured admission/stop; priority policy separate from preemption.
+ P: bounded restartable procedure replay with recorded decisions/version.
+
+D1 P0=N, P1=L+Q when successor owed, P2=O, P3=K, P4=G, P5=R.
+D1 H1=H, H2=D, H3=W, H4=P. S is D1 cooperation-cases section 02.04.
+D2 P0=N, P1=L, P2=S, P3=opaque (O only if conservative mode selected),
+P4=Q plus selected retained observation/W; P5=G incl exact material,
+P6=R. K appears in D2 settlement/effect comparison, not a matching P3
+label. I is explicit in D2 cell design; D1 islands include selected inbox
+eligibility/delivery but D1 history design need not require durable ingress.
+These promises compose conditionally. Do not infer e.g. H or I from L.
+
+Same process-crash boundary and provider/store durability, exact requests,
+retention horizons, visibility and scheduling policy in each comparison.
+Test power loss/remote partition separately, if wanted. Hold expiry and
+recognition retention are separate. A stronger provider or more forgiving
+domain policy is not architectural improvement.
+
+Retain both designers' numerical commerce examples rather than conflating:
+ D1: stock 5, third writer removes 2, capacity 2, unit price 3 plus fee 1,
+     consent UP_TO 3/max 10 -> 2 items, debit 7, seller 6, tax 1.
+ D2: stock 5, third writer removes 2, capacity 4, balance 20, UP_TO 5,
+     price 3 plus floor(q/2) -> 3 items, debit 10, seller 9, tax 1.
+ Frozen EXT tax: ceil(10% of actual agreed base price), disclosed before
+ consent. This is a third policy fixture, not substitution for either.
+ EXACT 5 rejects both shortage fixtures. Receipt includes actual quantities,
+ historical party/actor/time and terms. Quest predicate in designer fixtures
+ is fully settled qualifying purchase; frozen exercise allows aggregation
+ of successful partial purchases. Never credit unestablished delivery.
+
+03. ACTUAL SEMANTIC CONVERGENCE AND DIFFERENCE
+----------------------------------------------
+D1 01-owner-programs and D2 01 section A converge substantially: domain
+programs own their progression and invariant, narrow transaction/store
+contracts as necessary, maintained optional helpers, direct native calls.
+A is not "manually implement storage, wake, retries and cleanup everywhere".
+A shared typed receipt/due/cursor library can earn its place without
+making a general participant model the primary contract. Its real risk:
+each domain invents a different recovery protocol; cross-domain composition
+then requires many adapters or growing aggregate ownership.
+
+D1 02-cooperation-islands and D2 01 section B converge on actual selected
+common authority, short preparation/commit separation, native draft
+participation, independent observation, durable receipts and owed work.
+D1 emphasizes island command/receipt/inbox-outbox/observer progress; D2
+emphasizes typed facet participation and common acceptance, with explicit
+owner deciding finalization and optional delivery. The extent of generic
+facet enlistment is an important remaining competition even if both use
+the same storage engine. One island need not be a Pack, App, worker or DB.
+A narrow typed store shared by independent authors can satisfy the same L.
+A common facet contract only wins if the next independent integration
+is materially easier without moving all domain policy into that fabric.
+
+D1 03-domain-histories C (call it HISTORY) is authoritative accepted domain
+batches, versioned pure projections and derived obligations. It is not
+diagnostic tracing. Direct decisions can append without a durable inbox;
+arbitrary independent handoff still needs real recognition and transfer.
+D2 01 section C (call it CELL) adds a primary persistent message-driven
+boundary: durable ingress, consume/disposition and accepted event batch,
+receipt and outbox atomically, runtime-managed dispatch and recovery.
+It has similar history-based authority but stronger organizing contract
+around asynchronous progression and commands. Durable post acknowledgement
+means retained input, not accepted domain transition. A CELL can retain
+explicit owed records where HISTORY derives them. D1 B overlaps CELL in
+durable messaging, not in authoritative replay. D2 B can use a journal
+backend without making accepted events its domain truth.
+
+Neither C label implies equivalent creator burden or recovery behavior.
+History is a persistence/authority representation. A cell is also a
+progression and ingress model. Both can coexist selectively, but selecting
+which a creator normally adopts changes the actual interface, and two
+authorities for the same invariant are not a valid hybrid. Do not approve
+a combined implementation that simply includes all of them.
+
+D1 05 and D2 01/03 retain optional recorded procedure/graph challengers.
+Replay of a bounded report differs from replay of accepted facts and
+from preserving a continuing logical Application. Graph joins do not
+establish actual effects, consent or acceptance. Neither alternative
+establishes empirical preference. Agreement is not selection evidence.
+
+04. COMPETING AXES AND TESTABLE ARRANGEMENTS
+--------------------------------------------
+Separate axes:
+ (a) authority: domain-specific aggregate vs general compatible facets
+     vs domain event/command authority; truly independent authorities
+     require separate protocols regardless of representation.
+ (b) persistent truth: current accepted state + retained facts/receipts
+     vs authoritative domain history + projections.
+ (c) continuation: owner-derived due query vs co-accepted explicit due
+     vs durable inter-owner ingress/consume/dispatch.
+ (d) execution: native functions, workers, scheduler and real admission
+     independent of (a)-(c); no required lane per Pack/authority.
+ (e) selected history/retention, effect recognition, control, transport
+     and material profiles; orthogonal to primary creator interface.
+
+Compare OWNER (A1/A2 A), FABRIC (A1/A2 B with degree of participation
+declared), HISTORY (D1 C), CELL (D2 C). For small controlled experiments
+use a mutable-state durable-inbox variant as a control (not an additional
+designer proposal): compare same durable I/D on mutable state vs history;
+compare same historical query H on owner-driven vs cell dispatch. Do not
+build four complete Hosts. Use same resource/trace/material fixtures.
+Hold semantics constant or explicitly name the changed guarantee.
+
+Discriminator 1: a legal move atomically accepts a new board and
+deterministically reconstructible next request. OWNER/HISTORY can derive
+it; FABRIC/CELL can co-store it. Crash after accept before wake. If exact
+request identity, applicability and recovery match, no semantic reason
+to insist on explicit queue. Measure cost of discovery/index and evolution.
+Discriminator 2: a second App submits an arbitrary signed delivery command
+with recipient and exact payload not derivable from current domain state.
+It receives a durable ingress acknowledgement before the receiver decides
+and exits. Crash receiver before decision. I requires input survives and
+receiver owes handling; deriving pending from unchanged board cannot do
+so. OWNER can adopt retained inbox helper; HISTORY can append an ingress
+fact (not pretend business accepted); FABRIC can use real inbox; CELL's
+primary contract naturally includes it. If all meet I, compare burden,
+not claim CELL uniquely capable. Without I a direct caller can retain
+responsibility and retry with K/D; this is a different promise.
+Discriminator 3: install an independent Stock writer and Status/Skill
+providers across two distinct Apps. Test existing seam and genuinely new
+semantic requirement separately. Narrow APIs may suffice; generic facets
+may remove repeated common authority adapter work, but cannot supply an
+unpublished semantic predicate. Required and optional participants differ.
+Discriminator 4: old accepted basis at revision 47 needed after compaction
+and provider upgrade; H requires exact historical answer or explicit
+unavailability at declared boundary. Compare equal retention. Latest
+state with no retained basis is not a valid H comparator; accepted history
+does not reconstruct unobserved external effects.
+Discriminator 5: finite report with durable input, two awaited steps and
+opaque publication; compare recorded procedure vs explicit state machine
+under same O/K. Add code upgrade and Unknown. P may reduce repeated
+branching but introduces versioned replay discipline.
+
+05. MINIMUM SHARED FOUNDATION - RESPONSIBILITIES, NOT SUBSYSTEMS
+-----------------------------------------------------------------
+Supported by BL and concrete cross-owner requirements:
+ - Logical Application identity and compatible configuration across
+   runs, actual activation/binding and lifetime cleanup, new runtime
+   incarnation, useful quiescent wake/start/restore and independent
+   progress. Otherwise every App implements the same lifecycle and
+   resource cleanup or cannot participate reliably.
+ - Natural language-local invocation and actual boundary adaptation
+   where chosen; precise version/representation/lifetime/error contract.
+   No universal RPC, copy or mutable draft serialization.
+ - Practical persistence/recovery substrate and semantic material
+   references where needed; actual store contract, authority and
+   recognition must support chosen acceptance guarantees. No implied
+   all-domain transaction or common event log. Help creators persist
+   owed work, not just serialize fields; precise placement remains open.
+ - Shared physical admission/ownership where capacity actually shared;
+   actual provider stop/effect knowledge, scoped closure, independent
+   urgent control/ingress support when cooperative obligations require.
+   Not a global scheduler deciding game turns or all engine topology.
+ - Structured retrospective tracing with meaningful correlation,
+   configurable real retention/gap reporting and source evidence links.
+   Operational truth/receipt remains at actual owner; trace cannot
+   authorize effect or establish absence. Reconstructable scope must
+   be declared, not an always-materialized causal graph.
+
+Some may be realized in existing internals, reusable Packs or maintained
+libraries. The test is authority/lifetime across independent participants
+and total burden, not whether code lives in internals. Specifically,
+co-accepted durable successor + recognition and independent restore
+support deserve serious shared implementation consideration: repeated
+failure patterns in CF-05/33/54/58 are not solved by elegant direct calls.
+A plain wake queue is insufficient. Do not elevate the entire B fabric,
+CELL or current Flow simply to supply these mechanics.
+
+Optional facilities with distinct reasons: common typed multi-facet
+acceptance where recurring L participation needs it; actual D/I messaging
+when independent handoff matters; H history/reducers for exact retained
+domain queries; W disposition watch only for surviving subscribers;
+P replay for bounded procedures; selected contributor enumeration,
+governed release/parser/spool, material-demand broker, timers/cursors,
+resource policy. Each can use common mechanics but has its own lifecycle,
+failure boundary and ordinary negative control. Domain policy stays
+with domain creators. Test common machinery with and without each,
+rather than install every facility in every App.
+
+06. EXISTING TERTALIS AND FROZEN CC
+------------------------------------
+EP 10-12: actual selected binding, native Python calls, fresh context,
+activation cleanup, MVS staging/first-touch conflict/nested promotion,
+SaveBundle generations, runtime wake/step, resource owner/claims and
+unknown occupancy, exact file observation and provider-specific request
+evidence, browser bounded channel and structured trace are starting points.
+Current RAM root acceptance is not automatically durable L; later save
+and managed IO can have separate failure outcomes. Current Flow design
+is relevant to D/Q/K/O but not proof of their implementation. Browser
+channel retention is a specific profile, not durable I. No current
+generic independent terminal watch or source-retention guarantee inferred.
+Reuse semantic responsibilities and inspect real implementation seams
+before adding parallel stores, admission registries or trace ledgers.
+Job may be convenient execution helper; do not make all functions Jobs.
+
+CC 07-09: exact-basis, selected roles and evidence/attempt separation
+remain valuable. General PP/participant profile machinery is challenged
+by simple ordinary functions, selected durable acceptance and distinct
+live paths. A Pipeline could be optional reusable domain functionality.
+No operative contract is rewritten here.
+
+07. CONCLUSIONS AVAILABLE FOR CONSIDERATION
+--------------------------------------------
+Supported by contractual reasoning: do not make provider capabilities
+appear by wrapping; no automatic recovery of opaque lost effects;
+durable state/owed work/entry/observation/physical stop distinct; no
+need for universal workflow/event-sourcing/transaction to express native
+functions; selected authoritative history differs from durable ingress;
+exact revision/approval and actual entry must coincide for G; domain
+semantic extension requires an adequate seam. A distinct actual common
+authority is necessary for L, but a general facility is not thereby proved.
+
+Conditional: best primary advanced creator interface, breadth of
+common acceptance/dispatch, history vs latest state, lane granularity,
+adapter/material efficiency, reliability/cost of actual durable storage
+and control, creator preference, whether helpers reduce total repeated
+work. No measured superiority, no binding selection. See companion
+creator examples and architectural-tests for falsifiable comparisons.
