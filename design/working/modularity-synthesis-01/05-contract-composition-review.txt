@@ -1,0 +1,933 @@
+TERTALIS - COMBINED MODULARITY INVESTIGATION 01
+05 - REVIEW OF FROZEN CONTRACTCOMPOSITION
+===============================================================================
+Date: 2026-12-06
+Role: bounded owner-directed comparative design investigation.
+Status: PASS 1 MATERIALIZED; NON-AUTHORITATIVE WORKING MATERIAL.
+Repository/working ref: Tertalis/Tertalis integration.
+No architecture selection, specification revision or implementation assignment.
+
+00. AUTHORITY, EVIDENCE AND APPROACH
+===============================================================================
+The subject is revision 3 of ContractComposition (CC), frozen before the
+independent free redesign and final assessments. It is a candidate, not
+the destination and not a fifth independent vote. Its own section 00
+(introductory provenance) states that it drew on the four independent
+lineages through Stage 3, with selective rather than exhaustive review.
+Consequently later independent findings can corroborate an underlying
+responsibility but agreement with CC is not an independent experiment,
+and even agreement among all four lineages is partly induced by the
+common exercise and catalog.
+
+Inputs pinned to integration head 60656f427d2b588cdc41803a52c5d2467d5326ec
+at review start (same-directory artifacts):
+  00-investigation-plan.txt
+    fe45c0949c8a09c7c4fd0cece2220d8cb124c7b6
+  01-evaluation-baseline.txt
+    ff2eaca9eae3dae4d1a931833d55069b20b44b9a
+  02-semantic-inventory.txt
+    03c74ad0d86e5a5b406f99cdb04367d7f843411c
+  03-comparative-findings.txt
+    68f5e798f3fa99ffb63a5cfa89257ff38e73afa7
+  04-existing-platform-analysis.txt
+    edce878726616755cc52fa2ca255b9500d1cb5ff
+The five inputs were read in bounded ranges. Use final checkpoints of
+02/03/04 rather than historical partial handoffs. Read CC in full
+(sections 01-17, including its initial provenance and handoff):
+  design/working/modularity-exploration-02/results/ContractComposition/
+    pre-tear-down-proposal.txt
+  ref 2422c1e4a8a1196eb534baf2259bfd518a078b42
+  blob 8b3a42effb9b62b8b48768345ceb0f12a89dbc1a.
+The platform investigation inspects a separate fixed evidence ref
+ec58afbe9068dc05ca1df03342c64bab80787cf4. Its source-body findings,
+test assertions and historical executed results are attributed below,
+not silently advanced to the current branch. Independent extractions
+H=Opus55High, X=Opus55NewExtra, A=ChatGPTActualHigh, N=ChatGPTNewHigh
+are identified in SI 00 and CF 29, with their differing audit depths.
+SI-01..23 and CF-01..71 refer to the completed semantic/comparative
+records. EP denotes 04-existing-platform-analysis.txt; BL denotes
+01-evaluation-baseline.txt. Direct frozen common-contract checks:
+  design/working/processing-orchestration-scenarios-01.txt
+    blob f31253e1157f599784ab14bac2913fa8b979d624, lines 100-155,
+    229-313 (SC02/03 and SC06).
+  design/working/modularity-exploration-02/01-existing-packs.txt
+    blob c5d93077293a1af413d3ac419015dc065b4438e4, lines 1-100,
+    285-423 (CAT introduction, LLM, Mine, Time, Map, Inventory).
+Additional direct evidence checks to be appended in pass 2.
+
+No code or tests executed; CC APIs and scenarios, the independent
+submissions, and new illustrative traces here are reasoning artifacts.
+Prior actual platform evidence is relevant only at its recorded scope.
+A limitation of the fixed provider, an inadequately demonstrated case,
+a missing common platform guarantee, a domain-policy disagreement and
+a defective design proposition are different findings. Negative
+counterexamples below challenge a stated/implicit guarantee conditional
+on the named premises, not imaginary production failures.
+
+Disposition notation, not decisions:
+  J = justified responsibility under stated requirements;
+  R = reuse/rearrange existing responsibility rather than duplicate;
+  C = conditional stronger profile, not default or universal necessity;
+  O = ordinary domain/provider or optional reusable functionality;
+  W = weakened assumption, remove/restrict/reconsider proposed burden;
+  U = unresolved semantics/evidence before selection.
+Several apply to one mechanism. "Justified" does not choose its placement,
+API or existing implementation. No numerical score, winner or preferred
+combined architecture.
+
+01. REVIEW OF THE DESIGN POSITION AGAINST THE REVISED OBJECTIVES
+===============================================================================
+CC 01-02's best contribution is its separation of ordinary computation,
+actual state authority, logical work, attempts, communication and physical
+resource ownership. It explicitly refuses one universal graph, callback
+model, transaction, retry rule or implicit cross-provider atomicity. This
+is consistent with CF-01/03/05/29/30/44, and the final-stage move away
+from mandatory replay, pipeline, global outcome registries and maximum
+Pack separation. It is not distinctive proof in favor of CC: A/N ordinary
+code and narrow authority, H's provider-local stronger semantics and X's
+reduced transactional inbox/outbox also support much of this position.
+The six areas in CC 02 are a responsibility inventory, not six demonstrated
+platform services. Treating them as a core product decomposition would
+contradict CC's own caveat and SI's conditional dependency map.
+
+BL 01.01-02 (language freedom): partly satisfied at concept level. CC
+allows native handles and RPC, recognizes transport vs effect, and does
+not mandate one graph. But it lacks concrete varied-language creator
+bindings, semantic representation/availability contracts, natural native
+unmanaged activities and real adapter lifecycle examples. "Mediated calls"
+and infrastructure-generated identities risk becoming the single obligatory
+shape. Existing Python raw calls, browser JS Promise/HTTP and native
+frontend channel already illustrate more differentiated integration
+(EP 02.04,07.05). H's synchronous same-domain rule and X's F05 no native
+objects across Packs are not necessary for language independence. A/N
+native direct paths and explicit projection/patch remote profiles are
+credible competing alternatives. A remotely owned state authority may
+cooperate with a real local commit protocol; conversely a native device
+effect can escape a local commit. Location is not semantic authority
+(CF-27/35/37/66).
+
+BL 01.03 (Tracing): CC has numerous execution/receipt/basis facts but
+no coherent account of retrospective tracing versus operational access
+and authoritative domain data. Its "invocation and evidence" area is
+overloaded. Stating what should be recorded is not a trace coverage,
+correlation, sink-retention, gap and reconstruction contract. It need
+not introduce new durable per-operation histories to meet this goal.
+Existing Tracing design and publisher already distinguish definitions,
+references, emission, sink retention and reconstruction; default discard
+and terminal sinks do not establish persistent history (EP 07.07,09.02).
+CC must account for actual retained evidence where reconstructability
+is promised. A source receipt can be directly queried by Quest; trace
+can link its identity and recorded causal relationships, without copying
+the entire trade or prompt. A missing trace cannot prove nonentry.
+This is a substantive omission at the architecture-objective level,
+not merely a missing catalog capability.
+
+BL 01.04 (creator ease): CC's weather and additive stat examples are
+good ordinary-path illustrations, and it recognizes owner semantics.
+Its larger examples mostly enumerate required bookkeeping in prose,
+not demonstrate how a creator avoids it. An explicit advanced profile
+may move boilerplate into a shared helper; multiplying role declarations,
+grants, acceptance IDs, durable work, watches, endpoints and approval
+tokens for every operation would do the opposite. Compare exact total
+cost, including independent provider, participant, assembler and runtime
+implementer, not one short coordinator call (CF-32). A creator should
+not need to name eight different IDs to use a synchronous local function.
+Conversely the repeated need to keep an accepted move plus next obligation
+and reconcile interrupted effects is real shared-support pressure; merely
+saying "owner decides" abandons the creator to repeated infrastructure.
+CC does not establish that the six areas plus seven cooperation profiles
+actually offer a simpler total experience than smaller explicit local
+domain transactions and a few reusable libraries.
+
+BL 01.05 (persistence-first continuous Apps): CC separates provisional
+and accepted state, permits recovery and quiescence indirectly through
+continuation, avoids holding lanes while awaiting providers, supports
+physical cleanup after caller closure. It gives useful event-level
+requirements but insufficient Application-level lifecycle and persistence
+model: no concrete boot/restore of same logical App, quiescent wait and
+wake, deliberate suspension vs termination, restoration of running
+relationship obligations, partial storage availability, retained resource
+ownership or unavailable material. It cannot inherit these merely by
+naming Flow/MVS. EP 02.02/03/07.04 show the actual platform already has
+SaveBundle, startup/load hooks, per-run step now/at/idle and shared Host
+ownership, but not general durable due-work restoration. CC should be
+evaluated for ongoing ordinary programs, not just finite activities and
+provider calls. Persistence-first is not durable-all-observations, nor
+automatically a mandatory persistent operation object. Independent
+Apps sharing capacity and data is stronger than several jobs using a
+single model driver. CC 11/12F acknowledges cross-App coordination but
+needs the diversity and dependency model discussed below.
+
+BL 01.06 (modularity/reuse): CC's domain-specific public seams, selected
+roles, and optional libraries are sound. Different Packs need not be
+different stores or processes. But common vocabulary is not permission
+to promote every helper to core, and a closed interface can intentionally
+offer narrow reuse. Modularity can be achieved by ordinary providers and
+domain-local code under a stable shared contract. Conversely reuse of
+one underlying substrate is not sufficient if creators must rebuild
+identical durable dispatch or resource admission logic. CF-07/22/63
+show both positive extension and hard vocabulary limits.
+
+BL 01.07-08 (adult creator; not a security platform): CC originally
+treats grants, restricted views, actual egress admission and a stronger
+OS/process isolation profile as architectural areas. Reinterpret the
+cooperative part by actual promises, not adversarial containment. An
+owner should be able to expose a supported read-only projection, scope
+write/cleanup rights, avoid accidental bypass and refuse invalid
+cooperation; malicious native code containment is not an essential
+objective. Actual sink gating is needed when a creator requests a
+no-new-public-entry guarantee, not a platform duty to police every
+native I/O. A creator may choose an unmanaged native output, explicit
+weaker policy, direct engine call or ordinary file use outside those
+guarantees. Browser sandboxing/HTTP protection may be its own environment
+requirement. CC 08 accurately says hard isolation cannot be manufactured
+by handle APIs; its stronger process/OS containment branch is now
+unjustified as a general Tertalis architectural requirement. Remove
+that pressure from baseline comparison, not cooperative checks or
+domain-required moderation/private actor projections. CC 15's
+"unauthorized private actor view -> deny" must be specified at the
+actual chosen projection/interface, not interpreted as hostile-code test.
+Older DA/DD restrictive wording may also be reconsidered; no operative
+contract changed here.
+
+02. MECHANISM DISPOSITION: COMPOSITION, STATE AND WORK
+===============================================================================
+02.01 Selected versioned roles, bindings, grants (CC 02A,03,07,13).
+ J/R/C/O/U. Selected capability and declared participation have distinct
+ jobs. Binding selects an implementation of weather.at; a contributor
+ registry selects zero or more independent stat modifiers. A required
+ validator controls covered admission, whereas an observer does not veto
+ a source result; collaborator in coherent acceptance is a real state
+ participant. CC usefully distinguishes these, corroborated by H F6,
+ X F08 and A/N selected roles (SI-07, CF-07/37/63). But the eight-role
+ vocabulary is descriptive, not proof of eight execution interfaces.
+ Contribution and transformation can be ordinary functions; validation
+ can be a single owner call and a local check; joint publication need
+ not be a callback; retained observations might be queries; a request
+ is not necessarily a job. Versioned roles are not the same as
+ compatible data, guarantees, actual ordering or state migration.
+ EP 02.03-04,09.01: native name@major capability registry, owner
+ identity, exact activation and provisional publication already exist.
+ Reuse this responsibility if adequate rather than a second composition
+ directory. Multi-contributor enumeration, profile compatibility and
+ optional/required binding are not established by that registry.
+ A narrow selected-role library is a competitor to a generalized
+ declarative participation kernel; ordinary application assembly may
+ suffice for a simple fixed set. Real shared selection/diagnostics
+ warrant evaluating reuse beyond one App.
+ CC says owner declares merge, order, failure and authority, but not
+ how writers are staged or discarded on optional failure. Example:
+ status hook writes a counter then throws; ignoring exception leaves
+ unintended state unless participant used a discardable actual scope.
+ Remote timeout may leave independent effect; a "read-only view" does
+ not prevent effect through another supported call. These are scope
+ and provider contract questions, not justification for universal
+ sandbox. Domain seam cannot express arbitrary new semantics: CF-63
+ Bounty can observe capture, cannot prohibit attack against only one
+ wanted target with kind-only action rule. Need owner amendment or
+ purpose-specific broader seam, not generic event interception.
+ Burden: provider declaration plus owner versioned role and combiner
+ and assembler selection and failure policy. Compare native function
+ list and a small shared registry before requiring all this machinery
+ for each ordinary capability.
+
+02.02 State ownership, acceptance and durability (CC 02B,04,05,06).
+ J/R/C/U. Coherent acceptance of actual jointly owned state is essential
+ where the invariant requires it; no implicit caller enlistment.
+ CC accept() examples properly qualify atomicity and reject rollback of
+ opaque committed effects. Later lineages support local common publication
+ (H writer/store, X App-root/savepoint, A selected realm, N draft authority),
+ not one identical scope. H asynchronous holds for separate owners are
+ eventual settlement, not atomic visibility. CF-03/04/41/48/49 and
+ SI-02/03/21. Same Pack != same authority; separate Packs can adopt one
+ actual domain aggregate. One authority != one execution lane.
+ Current MVS already supplies committed/staged revisions, nested
+ promotion, conflict checks, transaction view and atomic root publication
+ (EP 02.01,07.02,09.01). SaveBundle persistence is separate. Candidate
+ CC accept() must say whether it is child promotion, root publication or
+ required durable acceptance; naming new "acceptance" cannot duplicate
+ these. Current runJob can accept memory then fail managed IO, and root
+ acceptance can precede save. A "durability=required" option is not a
+ proven implementation. Need exact failure boundary, what peers can see
+ before durable save, unknown commit and resolution, and whether required
+ intent co-survives. MVS first-touch conflict is not necessarily immutable
+ read snapshot; revision dependency may omit revision identity, so not an
+ exact historical pin or one-use consent. Compare actual provider-owned
+ domain DB transaction plus receipt/due record, extending/rearranging
+ existing MVS/SaveBundle, or generalized participation. None selected.
+ CC overstates platform ownership if every coherent domain-local update
+ must enter a common generic acceptance unit. A local owner can commit
+ itself under real persistence contract. If a third writer shares the
+ invariant it must cooperate with that actual authority, irrespective
+ of wrapper syntax. Cross-App independent roots need an explicit
+ settlement/authority arrangement, not "join" by caller declaration.
+ Durability of accepted work and controlled release is necessary for
+ specified failure boundaries, not all reads. Full snapshots for every
+ small transition might be expensive; journal, selective material
+ publication, group flush, domain-store or receipt reconstruction are
+ alternatives. No measured latency/throughput/copy evidence.
+
+02.03 Logical work, operation, attempt, message, basis, incarnation,
+ acceptance and scope/generation identities (CC 04).
+ J/C/W/U. Distinguish identity classes when they protect actual recovery
+ or applicability; the eight-element list is not a mandatory object
+ model. Infrastructure can correlate actual invocations and attempts;
+ domain chooses meaning of a new purchase, one-use agreement, valid
+ move, reminder occurrence, or same extraction material. Semantic
+ consent identity is not CC OperationId (CF-08/36); same logical
+ request can require new attempt after explicitly authorized retry,
+ same game moveNo can have different invalid/restarted prompt
+ (CF-19/08.03), and a transport resend can recover a live handle only
+ if receiver recognizes it (CF-69). Do not conflate trace span ID with
+ operation/effect key or acceptance ID with exact material survival.
+ CF-62: discarded m000042 reused for unrelated accepted memory must
+ not resolve external embedding as if original material; not solved
+ by a generic revision or opaque handle identity. CF-67: child and
+ root both succeed yet later child replaces X with Y; success IDs
+ cannot establish X survived. Exact applicable source revision or
+ domain predicate required. Conversely requiring exact root revision
+ on every local decision can reject harmless unrelated updates
+ (CF-65). BasisRef should express actual selection and availability,
+ not universal state lock, not necessarily cryptographic hash.
+ Existing CodeEntry/source identities, MVS metadata/dependencies,
+ runtime Job/admission/claim and tracing IDs cover several scopes.
+ Their lifetimes differ; do not extend every ephemeral ID into durable
+ namespace. Decide expiry, collision/conflicting reuse, restart,
+ known absence vs unknown per selected contract. Provider idempotency
+ needs real atomic effect/key and retention, not generated IDs.
+
+02.04 Future work and owner progression (CC 02D,04,05,07).
+ J/R/C/O/U. CC's immediate/on-acceptance/after-durability distinction
+ addresses genuine crash gap between accepted move and posted next
+ request; durable due record and actual dispatch not the same.
+ Independents converge on co-published selected due work (CF-05,64),
+ but H durable queue consume-final, X root inbox/outbox, A CallIntent,
+ N tx.defer are not identical receiver or persistence contracts.
+ An ordinary next call can suffice when no recovery promise; a
+ reconstructible fact ("board playing at revision 8, no accepted
+ response for 8") may represent due work without dedicated queue.
+ CC's a.introduceWork() is underspecified: if queue/admission capacity
+ unavailable, can root accept required successor? Which identity and
+ expected owner generation survives? What survives parent veto?
+ Does immediate admission occur during open root, and can it read
+ candidate state? What if accepted but not durable then shutdown?
+ Define eligibility independently from physical attempt, eventual
+ dispatch, local recognition, provider receipt and late-effect owner
+ reconciliation. Receiver atomic cursor/receipt cannot establish
+ exactly-once external side effects. An ACK lost after owner accepted
+ successor needs actual retained recognition.
+ EP 02.03,07.04: executor supports queued Jobs, wake, step now/at/idle;
+ not durable queue. MVS can already co-stage a move+due record in
+ actual shared root; SaveBundle restores committed record, not runtime
+ queue/stack. Flow design covers durable admission and continuity;
+ implementation gap not reason for parallel WorkSystem. Compare
+ reconstruct-on-step, domain-specific persistent inbox/outbox helper,
+ generalized durable delivery under actual failure assumptions.
+ Example (illustrative, not implemented CC API):
+   with actualLocalAuthority() as tx:
+       require(applicable(game, reply.basis, reply.generation))
+       accepted = game.validateAndApply(reply.move, tx)
+       if accepted:
+           tx.set("lastAcceptedMove", accepted.receipt)
+           tx.set("due", nextIntent(game.id, game.generation,
+                                    accepted.boardRevision))
+   # after actual required durability: wake/poll due
+   # recipient recognizes exact due identity with own acceptance
+ A simpler state-derived "playing and awaiting revision" predicate
+ may avoid duplicate due record if unambiguous. Neither version proves
+ durable dispatch until storage/restore contract establishes it.
+ Need actual entry generation fence for old queued work, not only
+ stale reply check. Human wait, reminders, ongoing ASR and ordinary
+ Apps require lifecycle choices beyond such discrete work. Durable
+ future-work infrastructure useful but no universal scheduler proven.
+
+02.05 Accepted receipts, publication, retained observations, disposition
+ watches (CC 05,02C,07).
+ J/R/C/O/U. Three fact types in CC (execution, acceptance/durability,
+ domain receipt) are valuable distinctions; a fourth use, retrospective
+ trace, need not be a separate truth store. Publisher-defined accepted
+ facts differ from address-change event or callback success. CF-06/43/
+ 50/53/67 support owner meaning, optional observers, exact survival.
+ CC a.publish(CraftCompleted) should mean receipt agrees with actual
+ craft, source acceptance and actual owner; not necessarily additional
+ persistent event store. For direct observer:
+   receipt = craft.produce(...)
+   if receipt.actualProduced > 0:
+       skill.consider(receipt)
+ Domain rule decides whether receipt qualifies, whether call required
+ before next craft, and whether independent observer failure matters.
+ If durable replay required, persist receipt with actual source
+ acceptance and subscriber projection/cursor under own acceptance,
+ define retention horizon/gap/rebuild. A direct query over durable
+ domain history may remove duplicated feed. A retained wake may be
+ coalesced, not loss of retained facts. A required rule is different:
+ Drunkenness required before next battle cannot rely on asynchronous
+ Consumed event. Fifth accepted craft unlock eventually is different
+ from immediately available recipe; historical party attribution,
+ inclusive/strict quest deadline and known delivered vs fully settled
+ purchase predicates are domain choices (CF-38/50/70).
+ Distinct negative watch: root U rejects child M; watch registered only
+ in U disappears. Independently retained watch or atomic register-or-
+ query on actual disposition can survive, if promised. CC distinguishes
+ registration lifetime but does not define race, retention, unknown,
+ or exact contribution survival. Child and root success not enough
+ (CF-67); an external index must check actual accepted material/revision.
+ Original SC03 basic stage-and-discard needs no extra facility. An
+ index started on provisional memory is different; defer, validate
+ retained source, or reconcile orphan with known identity. CC's
+ "fixed Memory external" case does not address this cheaper original
+ case adequately, though it permits common acceptance in general.
+ Current MVS, Job callbacks (process-local), Tracing, frontend retained
+ outcomes and telemetry already supply disjoint pieces (EP SI-06/13/22,
+ 07.04/05/07); do not introduce new generic ledger for each. Existing
+ outcome/abort notice designs and Flow overlap desired semantics.
+ A retained accepted fact library or narrowly scoped durable terminal
+ watch may be justified when actual consumer needs it, not every
+ callback. Failure of audit sink must not unaccept craft, but required
+ operational evidence may condition admission under selected profile.
+
+02.06 Recorded invocation, degradation, compensation (CC 06).
+ J/R/C/O/U. One of CC's strongest constrained findings: durable pre-entry
+ intent, actual attempt, observed result and durable outcome separate.
+ No blind opaque debit replay, no manufactured idempotency. Later
+ CF-33/35/36/69 corroborate but add missing boundary: durable pending
+ intent alone does not establish at-most-one attempt. Need a durable
+ recognized attempting/admission claim before handover, single actual
+ admission authority and no repeat on unresolved attempt. If crash
+ after claim but before actual send, work may never happen. This trades
+ omission for duplicate risk, not guaranteed settlement. Keyed provider
+ can allow retry only under actual atomic recognition and retained
+ result horizon. A provider returning known result whose receipt was
+ not durably stored leaves different live knowledge and restored
+ uncertainty; do not equate with unperformed or rejected. No proof
+ opaque provider entry from intent or absence of trace.
+ CC invokeRecorded() is intentionally optional. Does "requireDurableIntent"
+ cover the attempt allocation/entry fence, or only queue intent? Prose
+ says exact arguments/route/attempt before admission, but no actual
+ transition or restart recognition. Clarify before promising no
+ duplicate. Need owner of late result/reconciliation if requester
+ closes or provider removed. H S5 stronger surviving effect obligation
+ vs X optional late delivery (CF-36) is a real difference. The latter
+ is insufficient where outstanding money/cleanup obligation survives.
+ CC rightly separates urgent stop from ordinary durability recovery;
+ scope this to stopping an existing effect, not arbitrary new financial
+ compensation. Some known volatile facts may be useful during degraded
+ operation; do not silently advertise promised durable state. Retrying
+ pure calculation, repeating nondeterministic inference, querying
+ receipt, compensating and restarting physical work are not one retry.
+ Existing Flow/checkpoint 11 §§142-150 already articulate durable
+ admission, result evidence, unknown, retention and degradation
+ (EP 07.02); MVS and actual request-evidence/claim support narrow
+ profiles. Candidate new ledger would duplicate design responsibility
+ unless a real missing retention/entry contract warrants it. Generic
+ effect bookkeeping can be shared, but settlement/consent/known outcomes
+ must be grounded in actual provider. Optional replay not established
+ necessary (X F03 narrowed in S5, CF-29/44/69); do not reintroduce
+ universal replay in the name of effect recording.
+
+03. MECHANISM DISPOSITION: LIFECYCLE, MATERIAL, CONTROL, RESOURCES
+===============================================================================
+03.01 Cancellation targets and scoped lifecycle (CC 07).
+ J/R/C/U. CC distinguishes cancel pending entry, withdraw demand, stop
+ waiting, interrupt provider, revoke subscription, close domain,
+ close public release, and noncancellable accepted effect. Correct
+ distinctions; not seven necessarily separate cancellation APIs.
+ CF-19/23/36/54/55 support independent scope closure and actual physical
+ stop. Admission check must be where entry happens, or old queued Next
+ can enter after game stopped. Old result may be stale for mutation
+ yet actual effect/receipt still owed. Do not blanket discard old
+ facts; e.g. speech finished just before ASR input, provider success
+ and owner supersession can both be true. Closing App cannot release
+ active resource claim before actual physical cleanup; new incarnation
+ cannot fence old process by identifier alone.
+ Existing Job pending vs running cancellation, scoped executor/actual
+ resource claim and registration withdrawal solve narrower cases (EP
+ 07.04/06). Candidate shared scope/generation guard may augment actual
+ admission, not duplicate Jobs or physical cancellation. Some closure
+ simply domain predicate under same authority; a generic activity
+ state machine unnecessary. Need actual stop capability and ownership,
+ cleanup after cancellation, and race semantics for all selected scopes.
+
+03.02 Handles, callbacks, endpoint delivery, subscriptions, activation
+ and replacement (CC 07-08).
+ J/R/C/W/U. Native references and RPC are alternative realizations,
+ not inherently one proxy model. A native object can be valid in
+ declared live scope; a durable reference needs actual stable identity
+ and reattachment contract, not pointer serialization. CAT Time alarm
+ callable not persistent; ASR session speaker numeric identity not
+ person; fixed Audio completion semantics not general durable handle.
+ CC endpoint example uses fresh context, no arbitrary reentrant callback
+ on registration stack by default. Existing Job completion callbacks
+ execute after terminal publication and dispatch boundary (EP 07.04),
+ same runner thread in inspected test; not independent control progress
+ or durable watch. Existing frontend channel bounded ingress, run
+ lifetime, retained results, gap and JS Promise provides concrete
+ alternative to universal endpoint object (EP 07.05). Current
+ registrationScope already prevents old withdrawal removing replacement.
+ Actual nonreentry is not independent progress: a native provider
+ invokes callback synchronously and waits for return; callback tries
+ durable enqueue behind lock held by registering unit -> deadlock
+ (CF-34). A separate bounded ingress, return-first trampoline, provider
+ cooperating callback semantics or independently available store/lane
+ needed if that guarantee requested. Avoid requiring durable enqueue
+ for ordinary volatile callback. Capacity reservation must bound
+ outstanding terminal obligations before promising no lost completions.
+ Releasing a lock is not same as scheduling an independent worker.
+ CC activation order reasonable as one option but overly generic:
+ distinguish App lifecycle vs capability, resource readiness, registration
+ publication, actual restore state and external relationships; cyclic
+ dependencies may have valid initialization protocols. Existing
+ ManualActivationPlan/registration publication plus explicit quiescent
+ replacement can be simpler than hot migration machinery.
+ CF-10/26/46: matching API != state/receipt/hold/obligation continuity.
+ Replacement of Wallet must carry recognition journal and unresolved
+ holds or reconcile; removal of active Status must not silently cure,
+ Stats removal does not undo source. No provider incarnation inherits
+ native handles by default. Support actual ownership transfer or
+ explicit uncertainty; no universal live reload requirement.
+ Missing CC detail: restored continuous Application identity/lifecycle
+ and App-independent surviving cleanup even if specific binding cannot
+ reactivate. Need natural long-lived creator program support without
+ forcing all entrypoints into Jobs/endpoints, and honest capability
+ negotiation per actual language/provider instead of one mandatory
+ transport.
+
+03.03 Bounded communication and material identity (CC 08,04,09,12E).
+ J/R/C/O/W/U. Stream vs retained fact vs wake are different. Ordered
+ chunks, coverage, bounded data/control and explicit overflow/loss
+ essential only for respective promise. Durable wake referencing
+ volatile stream does not restore missing data (CF-34/G-G). A reserved
+ buffer alone cannot guarantee terminal delivery absent outstanding
+ admission bound. Existing bounded browser tracks and incremental LLM
+ stream are narrower real profiles, not general reliable streams
+ (EP 07.05,02.06); current inline observer may block and is best-effort,
+ not a required classifier or independent control worker.
+ CC treats exact basis mainly as immutable material/digest and receipt.
+ BL 02.02 requires richer distinction: semantic identity/revision,
+ authoritative/staged state, physical placement/representation,
+ current availability, lifetime, durable retention, equivalence and
+ native adaptation. Missing ValueRef/materialization contract cannot
+ be satisfied by every call recording exact bytes or a separate
+ "basis store." Same content digest does not establish source revision,
+ semantic equivalence, actual model visible content or availability.
+ A large tensor/document/file may be referenced, materialized on
+ demand, retained in memory/disk/remote by actual supported backend;
+ a temporarily unavailable target is not nonexistent or empty.
+ Native local object can remain native under agreed lifetime; mutable
+ representation requires actual scoped consistency rather than blanket
+ serialization or mandatory copy. Current MVS has useful value/dependency/
+ chunk semantics and actual codec restrictions (EP 02.01/07.02/09.01),
+ but latest view is not historical pin; managedIo.readObservedBytes
+ gives exact observed bytes+source metadata, not immutable source
+ retention (EP 07.03). Distinguish material by value vs ref, retention/
+ pin vs trace link, explicit unavailable and provider equivalence.
+ Reconsider CC's generic immutable payload requirement: needed at
+ exact review/reuse boundary, not all working state. Avoid new store
+ unless existing data facility/owner material cannot establish required
+ lifetime. Investigate actual native adaptation and costs (JSON encode,
+ deepcopy, full snapshot, trace/record duplication), no assumed remote
+ storage support. CC lacks explicit full mechanism here, a shortcoming
+ rather than evidence existing platform should be adopted unchanged.
+
+03.04 Exact-basis authorization (CC 09,10,12E).
+ J/R/C/O/W/U. CC distinguishes policy decision and actual guarded entry,
+ binds permit to attempt, operation, destination, relevant model-visible
+ arguments, exact basis and policy. Later X final-render regression
+ (CF-16/08.01) shows why merely reviewing selected items and hashing
+ final prompt is insufficient; hidden templates/options/route may add
+ material. No digest proves correct classification, semantic completeness
+ or actual model consumption. Strong scope may need provider serializer
+ cooperation. Distinguish selected contributions, actual final envelope
+ review, permit match and provider evidence. CC says "all relevant
+ model-visible arguments" but not how those obtained across driver
+ boundary or whether policy covers provider-supplied template. Its
+ prepared -> authorize -> invoke example is correct only when actual
+ frozen material is exactly reviewed scope; if provider adds content,
+ review or contract must cover it. Static export approval may bind old
+ valid snapshot, whereas "current at send" needs actual source authority
+ and fence; separate owner can't guarantee atomic freshness with check
+ then remote send (CF-24/60). Reuse actual approval where contract allows,
+ new approval for changed covered material. Multiple required verdicts,
+ revocation, retention/expiry, route, one-use consent where relevant,
+ and actual entry fence must be defined per policy. Not all requests
+ need authorization token, and not every reuse approval is one-use.
+ Current LLM exact serialized request evidence seam with private required
+ capture already exists for one provider (EP 07.06,09.03), pre-send
+ failure can refuse actual entry; does not establish general approval.
+ Candidate local wrapper/selected reusable gate vs general egress
+ middleware; ordinary policy-specific direct check when caller owns sink.
+ No hostile participant containment. Trace and provider receipt can
+ reference exact material; avoid mandatory duplication or exposing
+ private content by default.
+
+03.05 Live moderated output (CC 10).
+ J/C/O/U; strongest evidence is conceptual, not executed.
+ CC correctly separates raw LLM, parser, classifier, gate/sink, Buddy
+ state, allows continued private inference after censoring. Fixed CAT
+ llm.infer not stream contract; successive say.loud calls not append/
+ gapless; no played-prefix evidence. Distinguish those provider limits
+ from design shortcoming. Required held-prefix vs optimistic release
+ vs full response review are different exposure/latency policies.
+ CC cumulative judged public candidate prefix with immutable offsets
+ explicitly refuses context-truncated global approval; this addresses
+ X S4 raw/public coordinate error (CF-11/08.02) and H truncated last4000
+ candidate coverage concern (CF-52 extractor-reported). Its illustrative
+ verdict handler still needs actual response/attempt/epoch/sink/policy
+ match, public-coordinate mapping, valid bounded range and all required
+ verdict coverage; function requireAuthenticMatchingBasis hides much of
+ the real work. A late older valid NSFW can close the same epoch;
+ cannot close a different response; coalesced pending checks must not
+ accidentally authorize unchecked final tail. Split delimiters and EOS
+ parsing are explicit domain grammar choices, not general transport.
+ Stronger guarantee example (reasoning trace):
+   raw chunks include nonpublic text; P[0:5] is actual public candidate.
+   verdict approves exactly P[0:5], not raw offset 65.
+   pending UI/speech segment P[5:9] has no applicable approval.
+   known NSFW arrives for a matching cumulative basis in epoch e.
+   close gate e and reject new actual sink entry for that epoch;
+   request abort of active segment independently of main LLM and
+   ordinary storage. Already handed to device may still play.
+   later SFW for e cannot reopen; new response e+1 independent.
+   raw generation can finish privately if actual retention permits.
+ CC is better than a queue-time-only check, but no real concurrency or
+ sink atomicity implementation shown. Need synchronize close vs actual
+ entry, define segment/start handle race, remote actual receiver fence,
+ retained approved ranges vs submitted/played/unknown, and actual stop/
+ release before exclusive audio channel reused. Classifier queue
+ starvation, no classifier GPU/CPU capacity, blocked lane or storage,
+ unbounded producer and unavailable spool are real constraints.
+ Urgent abort cannot wait for new durable admission; existing effect
+ stop and new effect entry have different precedence (CF-12/68/71).
+ If required final private response is complete, explicit gaps alone
+ don't satisfy it: actual retained bounded output/backpressure or
+ provider limit required. Mark truncation honestly under weaker
+ profile. Restoration must avoid replaying uncertain old public effect.
+ Additional shortcoming: CC recognizes stream protocol effects before
+ complete interpretation but does not adequately specify action truth.
+ "I saved the reminder" may be spoken before actual save/validation;
+ content moderation is not proof of domain success (CF-52/71).
+ Must choose speculative utterance vs confirmed speech vs action first
+ then second inference, or grammar preventing premature confirmation.
+ If later recall/think invalidates action tags, no generic rollback
+ of spoken material. This is domain protocol, not gate feature.
+ Existing LLM iterator/observer, provider stop and resource admission
+ useful; not independent worker/stream gate/complete private retention.
+ Optional purpose-specific Public Output Pack can realize policy;
+ shared transport/control/actual resource support may relieve repeated
+ infrastructure. Do not require all LLM operations gated or public UI
+ globally mediated. Actual end-to-end capacity and latency unknown.
+
+03.06 Resource claims, Host admission and model diversity (CC 11,12F).
+ J/R/C/W/U. Strong case for shared cross-App resource coordination:
+ application request/priority != actual physical capacity, timeout/
+ cancel/closed owner != resource free. Exact provider incarnation and
+ attempt claim plus observed stop/readiness; do not silently reuse
+ unknown occupancy, old result cannot release newer claim. CF-14/36/61,
+ EP 02.05/07.06/09.03. Existing executionResources, executionSessions,
+ providerComposition, sharedServices and actual llama.cpp slot stop/
+ UNKNOWN behavior already implement substantial overlap. No second
+ ResourceClaim registry merely to rename it. Historical ER04C actual
+ abort evidence at d027870 limited to exact native binding profile;
+ pre-header uncertainty remains. Resource-specific authority and
+ actual provider stop required; Host can coordinate but cannot know
+ unavailable physical facts or enforce arbitrary direct devices.
+ CC recommends authenticated class and bounded batch progress conditional
+ on finite admitted work. Need actual policy under continuous interactive
+ demand; queue priority vs admission fairness vs completion fairness vs
+ preemption. Strict priority may starve batch; selecting every fourth
+ works only when actual admissions happen; running work not preempted
+ by queue rule. Unknown occupancy may block conflicting capacity but
+ unrelated actual resources can continue. Observe attempts vs queued/
+ completed; optional monitoring failure cannot block ordinary inference.
+ CC remains too driver-centric. Separate runtime ownership/lifecycle,
+ engine session/load/config, capacity, request dispatch and actual
+ effect/stop; may be same or different components. Owner examples in
+ BL 02.04 are premises, not universal engine documentation: llama.cpp
+ current driver separate process per load; audio.cpp several models
+ with device constraints; vLLM other topology; direct library no
+ server. Resource authority may represent device memory, resident
+ model, process, slots, shared weights, CPU pool, synthesis or mixer.
+ No force direct library to fake server, nor all providers implement
+ model switching, cancellation, preemption, gapless speech or replay.
+ Application chooses if two Buddies can synthesize concurrently,
+ merely play concurrently, interleave, take turns, speak exclusively
+ or disable feature based on actual resources and capabilities.
+ CC's "Host owns cleanup" needs actual ownership allocation: shared
+ host may supervise, provider owns device-specific stop evidence,
+ external operator may retain responsibility. Existing sharedServices
+ refcount is distinct from physical claim admission and shared
+ material demand; no mega-broker. Provider-specific integration
+ remains reusable functionality, not necessarily Host internal.
+ Compare existing coordinated claim service, narrow common resource
+ domain, provider-local arbitration with Host composition and explicit
+ shared resource coordinator when needed. Need measured contention,
+ resource reporting and ability to continue independent Apps while
+ one native call or store fails. No chosen scheduler/topology.
+
+04. CREATOR-FACING DOMAIN COUNTERCASES AND REQUIREMENT GAPS
+===============================================================================
+This supplements mechanism-by-mechanism analysis. CC 12 is largely
+prose; its correct caveats should be retained as caveats, not counted
+as demonstrated implementations. Each case distinguishes candidate
+problem, supplied provider limitation, and potential alternatives.
+
+04.01 Task A / SC05 - trade, craft, battle, extensions.
+ CC correctly says stock/balance/capacity observations are not reservations;
+ a private trade lock cannot bind unrelated Inventory consumer, actual
+ counts are authoritative and compensation is a new effect. CAT 09/10
+ and CF-08 justify this under fixed opaque providers. Example N S3
+ known partial withdrawal17, remove5, deliver2, restore1 of3, seller6,
+ treasury1 failure, refund10 -> buyer net7, 2 missing goods, tax1 due.
+ This is a known unsettled result, not atomic failure; another policy
+ (H) may count known delivery for Quest, not necessarily fully settled
+ purchase. CC "do not count unestablished success" correct but doesn't
+ establish predicate. A known delivered item can be qualifying if
+ Quest says so; historical membership/deadline matter. Lost withdrawal
+ response -> cannot safely repeat or perform dependent removal just
+ because balance appears sufficient. This is provider limitation, not
+ evidence of weakness of all owner-side orchestration.
+ Later free designs offer substantive alternatives CC did not evaluate:
+ actual shared local stock/funds/capacity authority with frozen terms
+ and one-use consent consumption, domain-local aggregate or generalized
+ realm; separate authorities with real keyed holds/confirm/release and
+ lost-hold fencing. Under same consent and actual providers, compare
+ creator code (illustrative):
+   terms = merchant.agree(offer, buyerConsent, tax.version)
+   with actualAuthority() as tx:
+       require(termsStillApplicable(terms, tx))
+       q = chooseQuantityWithinConsent(terms, stock(tx), capacity(tx))
+       stageStockAndFunds(q, terms, tx)
+       consumeConsentOnce(terms.consentId, tx)
+       recordActualReceiptAndRequiredNext(q, terms, tx)
+ The local case does not work on fixed immediate Wallet/Inventory.
+ Separate holds can achieve eventual settlement only if providers'
+ promises and recognition survive, expiring hold after payment creates
+ unresolved delivery, nonexpiring hold can starve capacity. Lost hold
+ response still requires release fence; replacement must preserve
+ pending holds and key journal. No generic "accept" or recorded call
+ solves negotiation/counteroffer/abandon/one-use consent or legal
+ partial acceptance. CC needs explicit offer/consent identity and
+ business meaning, not just OperationId. Changed fee can violate exact
+ terms even with smaller quantity. This is actual design omission in
+ its domain sketch; not proof a generic consent manager is necessary.
+ Crafting: actual remove/add divergence and skill only on actual
+ production are good. For local participating providers stage inputs,
+ output and accepted craft receipt together; no separate durable
+ effect leg needed. For opaque production known result before craft
+ close -> restore/reconcile, not repeat. H CF-48/49 shows multiple
+ checkpoints can expose cursor or produced receipt before domain
+ completion; CC no concrete loop demonstrating safe boundaries.
+ Battle: additive clamp once, fixed initiative, exhaustion checks,
+ actual personal turn effects and poison simulation time are domain
+ rules. Need actual accepted turn semantics including draw, damage,
+ effect tick and next work; independent Inventory first aid cannot
+ be rolled back by local turn. Capture/recovery and multi-character
+ outcome not demonstrated by CC bullet. Bounty target-specific rule
+ and required Drunk timing test seam limits; optional Quest should
+ not unaccept craft. New authored battle via UnitBattle tail queue
+ must actually preserve earlier queued work, check co-location,
+ active pair and end-scope at admission. Fixed Map has partial
+ membership moves and no stable encounter ID/CAS; free actual Map
+ authority improves semantics by changing provider, not by framework
+ name. CC identifies limitations but no full creator-facing trace
+ showing correct queue, offer, compensation, turn and restore.
+
+04.02 Task B / SC01-04 - assistant, recall, memory, action, alarm.
+ Ordinary fresh prompt with clock, persona, experience and explicit
+ recall can be written as selected native functions:
+   cutoff = experience.currentCutoff()
+   memoryItems = deliberate.search(query, excluded=alreadySelected)
+   recent = experience.recentThrough(cutoff)
+   prepared = owner.selectAndRender(memoryItems, recent, budget)
+   # if applicable: review exact actual outbound envelope, then invoke
+ No graph, no universal ActivityId/ledger necessary for simple case.
+ For durable continuation, retain exact applicable preparation and
+ owner due state; asynchronous late result may attach only if genuinely
+ applicable or retained as separate retrieval observation. CC names
+ selected material, clock slot, recent Experience merge, old response
+ rejection; later CF-15/16/65 emphasize bounded watermark not complete,
+ equal text not same source identity, duplicate recall top1 cannot
+ conjure distinct result, errors vs empty/not-selected and exact
+ selected/attached/rendered/submitted/accepted differences. Actual
+ provider evidence required for stronger actual-input claim. Domain
+ budgets, corpus coverage and explicit recall exclusions remain owner
+ choices. CC lacks detailed retrieval failure/rebuild/coverage and
+ exact material retention, not justified to force generic context graph.
+ Original SC03 local staged deliberate memory -> parent veto discards;
+ no lifecycle callback needed. CC's immediate legacy Memory save
+ cannot be undone, unknown save cannot be repeated; this is correct
+ constrained result, not preservation of original veto. Alternative
+ cooperating memory authority or deferred real save after accepted
+ undertaking with durable due record; optional external index only
+ actual surviving source. A/N root/contribution survival CF-67/62
+ strengthens requirement. Do not treat every save as recorded external
+ effect, and do not infer accepted memory from terminal Job.
+ SC04 actual choose and perform: successful inference or generated
+ tag not action, owner actual result determines completion; save may
+ remain accepted despite speech interruption; Curator reacts to
+ meaningful accepted activity, not every model call or terminal
+ output. CC identifies Curator boundary but gives no concrete
+ no-speech, failed action, save-then-abort or early streaming
+ confirmation protocol. CF-17/51/52/71 supply challenges. Time ordinary
+ direct observation sufficient; wall-clock alarm intent retained with
+ due/generation; native cancel callable volatile; fire/answer !=
+ accepted continuation. If FIRED committed before starting work,
+ crash can omit successor; co-accept due state or reconstruct safely.
+ Reattach ASR as new relationship absent provider replay; no missed
+ audio reconstruction or permanent speaker identity. Urgent speech
+ stop independent of slow Experience save and main LLM. Domain
+ determines catch-up, recurrence, supersession; shared timer/work
+ support only when chosen guarantee requires. CC not full solution
+ for continuous Buddy life, mood/ongoing native work or multiple
+ independent activities, though its scope principles fit.
+
+04.03 Task C - independent game continuations.
+ CC selects activity descriptors and separate prepare/interpret and
+ command claims. Serious competitors: assistant-owned selected per-
+ game interpreter (X), game-owned prompt/request/interpret/continuation
+ (N/H variants), explicit owner loop/receipt; no universal activity
+ descriptor or shared superclass needed. CC's choice might centralize
+ unnecessary routing/interpretation policy in Buddy; independent game
+ can own provider calls and due work while exposing meaningful accepted
+ facts to Buddy. Actual ownership of inference context and scheduling
+ matters; shared physical driver admission separate. Chess board,
+ receipt, next intent can co-accept under real local authority. Fixed
+ Mine owns game state and must request status INFERENCE at terminal
+ per CAT 06, not merely announce. CC "structured Chess statistics;
+ Mine inferred/limited coverage" fails to show exact source-owned
+ terminal status inference and accepted move counts. A continuation
+ request does not prove a valid move (CF-53); status text is not
+ canonical enum; inferred coverage can have false positives as well
+ as gaps. Claim only actual observed or explicitly inferred facts.
+ Stop generation e must fence queued as well as running/adopted work;
+ invalid response or restart same board needs new applicable request/
+ attempt identity, not same game/moveNo key which may dedup old reply.
+ Late pure result may be discarded, effectful late result reconciled.
+ Actual queue order and recovery, expiration and successor not proved
+ by CC work identity. Need demonstrate simultaneous Chess, Mine,
+ conversation, and stop one without affecting shared provider/other
+ activities, including crash after accepted move and before wake.
+ Existing step/executor plus domain state and due intent viable
+ competing ordinary form.
+
+04.04 Task D / SC06 - paused world, private actor choices, multiway.
+ CC freezes planning basis, scopes per actor, records missing fallback
+ explicitly, whole-turn provisional resolution, human question epoch,
+ actual Map partial effects, emergent interactions. These are useful.
+ But its paragraph does not explicitly require NPC/GM decisions
+ complete BEFORE player choice, unlike frozen SC06 lines 229-313.
+ Private views alone insufficient; concurrent player planning with
+ hidden intentions does not satisfy phase requirement. Need manifest,
+ actual actor instance identity (not Pack only), accepted intent or
+ explicit fallback, phase close, then player-visible view, current
+ basis/revalidation choice; late submissions cannot reopen silently.
+ Missing != deliberate idle. GM fallback no movement is selected
+ policy, not universal. Domain decides simultaneous timing and
+ interaction semantics; preserve P0 assassin attacks empty location,
+ bandits/player meet P1 in illustrative clear-weather outcome.
+ CC "discover/revalidate newly connected conflicts" is a requirement,
+ not solver. CF-21/57/70 show no general 3/4+ nontransitive resolver;
+ neither graph nor atomic commit supplies domain oracle. Ordinary
+ whole-world provisional reducer may be simpler; optional conservative
+ grouping/partition must produce equivalent actual results including
+ newly connected groups, costs, partial moves and rule failures.
+ Weather deny/max cost needs actual deduction only for executed moves;
+ re-evaluate occupancy, avoid invalid group acceptance, validate actual
+ Map return rather than planned summary. X S4 unchecked map.move is
+ counterexample to claimed atomic correctness, not proof CC has same
+ code defect. With fixed mutable collection API, already visible
+ effects cannot be discarded; strong publication requires changed
+ actual provider authority. World T while private durable W* waits vs
+ T+1 accepted pending encounter with next-tick fence vs coherent
+ substeps are explicitly open SC06 choices. CC preference for
+ whole-turn provisional at this scale is plausible, not requirement.
+ A/N/X pending alternatives preserve different visible guarantees;
+ H waits before T+1. Human decision same basis reask may require new
+ occurrence identity, not dedup old question; accepted answer must
+ not omit actual progression, closure revalidation essential. No open
+ transaction across wait. World time paused while other actual Apps
+ and operations continue. CC has no complete concrete actor/solver/
+ encounter trace or restore phase; do not credit it with proven
+ simulation correctness.
+
+04.05 Task E - shared documents, retention and privacy.
+ CC broker single-flight compatible extraction, independent Index/
+ Summary/Translation/Entity demand, immutable result, empty vs missing,
+ coverage and exact export approval useful. A worked 100-page union
+ vs 203 per-consumer extractions (CF-13) illustrates potential reuse,
+ not measured execution saving. New Entity via public seam independently
+ extends without owner change (CF-22). Strict Summary can wait while
+ Index99, translation selected pages progress; thresholds 95%, <=3
+ failed or strict100 are domain policy variants, not architecture.
+ Result broker plausible reusable Pack, not universal cache or all-
+ Application data authority. Exact source revision/method/profile/
+ result material and acceptance coverage distinct. Fixed CAT Document
+ cannot establish current cross-page revision or cancellation; old
+ retained result can be historical, not claimed current. Need actual
+ source equivalence and retention, not equal ID/count/hash alone.
+ CC "withdraw demand without cancelling shared producer" protects
+ still-wanted work but leaves last-unwant/new-want unresolved:
+   A last interest withdraws, producer P cancel requested;
+   B wants compatible slot while P cancellation pending;
+   if old cancelled terminal deletes entry, B stranded (X S4
+   confirmed CF-23/15.02). If always preserve P, wasted capacity
+   may be acceptable but policy unclear. Match actual attempt,
+   maintain new interest, settle/restart if P really cancelled,
+   no stale callback deletes new producer/result. No guarantee
+   physical cancellation if provider lacks it.
+ Need retain independent consumer accepted state/cursor, scope stale
+ derived results to exact input revision and missing coverage, handle
+ temporary source/material unavailable distinctly from empty.
+ Existing MVS material/dependency and observed file source help but
+ not broker semantics. Consumer/provider can own ordinary local cache
+ with shared library; actual cross-App producer ownership/lifetime
+ when one App closes is missing CC detail. Privacy approval exact
+ frozen recipient/route/body, do not silently rebuild M2 from M1,
+ currentness selected policy. Notification error may still deliver,
+ no automatic repeat; retained key/receipt/expiry only if provider
+ actually supports it. Internal indexing continues if export blocked.
+ CC largely lists semantics rather than demonstrating race/restore
+ and provider variation. No universal EgressGuard justified.
+
+04.06 Task F - multiple Apps and shared execution.
+ CC 11 and 12F useful physical claims, optional observation and selected
+ policy. Need actual entry and release, not choosing next from queue
+ only. Example D1 running, A1 interactive pending, D2 batch pending;
+ choose A1 after D1 confirmed release, not when D1 caller cancels or
+ times out. Old provider p7 lost might still occupy capacity, p8
+ identifier alone no physical fence; independent device can run.
+ Sustained interactive arrivals could starve D2; bounded progress
+ conditional on actual service, not token cap or policy label.
+ Distinguish active Apps from App activities; keep state and resources
+ according to actual scope. A quiet Buddy can remain alive without
+ holding model claim; restore desired logical work and actual provider
+ relationships as supported. If two synthesis calls cannot overlap,
+ App can offer different speech policy; platform should expose
+ feasibility rather than force one fallback. Separate native engine
+ implementation, resource-specific coordination and generic ownership,
+ not a driver wrapper that assumes process/slot topology for all.
+ Existing concrete resources are the strongest overlap; CC did not
+ investigate them in its frozen material. Provider-specific actual
+ evidence and shared resource implementation can improve confidence
+ without selecting CC as a whole.
+
+05. PASS 1 HANDOFF
+===============================================================================
+This first materialized pass covers CC 01-15 substantively, all six
+task families and original SC01-06 pressure, revised objectives,
+major mechanisms and current-platform overlaps via EP. It identifies
+additional omissions and non-equivalent guarantees; no preferred
+combined architecture. Next pass: targeted independent extraction and
+frozen primary-source checks on consequential later counterexamples;
+verify current implementation examples at EP's evidence ref as needed;
+evaluate CC 13-16 explicitly against alternative costs and unresolved
+research groups; consolidate disposition/uncertainty and source
+coverage; verify repository identity and update board projection.
+No implementation or tests, no changes to input or authoritative
+files, no new workstream or ownership. This artifact serves as
+investigation-local state/handoff (plan 03). Earlier completed
+artifacts unchanged. Do not proceed to step 02.06 without owner
+direction.
+
+END OF PASS 1 CHECKPOINT
+===============================================================================
