@@ -2,7 +2,8 @@ TERTALIS - COMBINED MODULARITY INVESTIGATION 01
 04 - EXISTING PLATFORM ANALYSIS
 ===============================================================================
 Date: 2026-12-06
-Status: STEP 02.04 / BOUNDED PASS 1 MATERIALIZED; continuation required.
+Status: STEP 02.04 COMPLETE - NON-AUTHORITATIVE INVESTIGATION CHECKPOINT.
+  Three bounded passes; final coverage and limitations in section 12.
 Owner: principal combined-design investigation (design only).
 Working repository/ref: Tertalis/Tertalis integration.
 Current-platform evidence ref: ec58afbe9068dc05ca1df03342c64bab80787cf4
@@ -1349,4 +1350,426 @@ directive, callback race, pipeline reuse/abort and resource uncertainty.
  No platform or completed investigation input modified. Scope remains
  Step 02.04; no frozen ContractComposition. Next pass uses same ref.
 END OF PASS 2 CHECKPOINT
+===============================================================================
+
+
+09. PASS 3 - FINAL RECONCILIATION OF CURRENT-PLATFORM EVIDENCE
+===============================================================================
+09.01 Additional implementation and specification checks
+-------------------------------------------------------------------------------
+I backend/registration/registry.py (full body): provisional registrations
+  hidden; publish preflights duplicate names and existing collisions while
+  holding global publication and participating registry locks; withdrawal
+  removes exact registration objects, not arbitrary future same-name entries.
+  unregisterOwnedBy uses owning CodeEntry incarnation. This already solves
+  meaningful atomic registration and replacement cleanup, independent of
+  capability dispatch and graph preparation. It is not atomic migration of
+  domain state, durable registration, cancellation/drain of admitted users,
+  nor generalized live provider replacement. A fetched native registration
+  object is not automatically a lifetime-managed distributed handle.
+  Existing single exact-name selection is a useful ordinary case; multiple
+  contributors, explicit required participation and resolution remain a
+  separate contract question, not reason to duplicate this registry.
+S tests/backend/registration/test_registrationScope.py 1-67: hidden until
+  publish, owner preserved, collision prevents partial publication, old
+  scope withdrawal cannot remove replacement. Assertions inspected.
+I backend/application/applicationRuntime.py 984-1131: public invocation
+  checks current execution admission; trusted nested entry inherits the
+  admitted caller's views, NOT arbitrary public caller supplying a view.
+  Inspection is distinct read path (no transactions, execution or new
+  registrations), counted before entry and drainable; nested inspection
+  inherits mode. Fresh context belongs to selected active CodeEntry.
+  _invokeLocked finally invalidates that context and withdraws its newly
+  created invocation registration scope, NOT the selected CodeEntry's
+  already published capability registration. This clarification governs
+  any less precise earlier description. Cooperative boundary, not
+  security: unmediated native Python remains outside those guarantees.
+S tests/backend/context/test_codeEntryContext.py 179-236: retained memory
+  facade and transaction load/commit rejected after context invalidation;
+  staged value never accepted. Real creator transaction.set takes
+  validity and provenance, and committed metadata records Pack identity,
+  version, CodeEntry, source digest, implementation format/id;
+  isReusable true for matching validity, false for changed input revision.
+  Reuse is local explicit dependency/producer semantics, not automatic
+  discovery of external dependencies or a universal material cache.
+I backend/core/immutableValue.py (full body): recursive value freezer
+  accepts supported scalars, mappings with exact string keys, sequences
+  copied to tuples; finite floats only, callable/bytes/set/unsupported
+  objects rejected, cycle detected, optional per-operation traversal
+  limits; repeated aliases independently frozen. Useful for immutable
+  structured observations and boundary records. NOT general native
+  object lifetime, byte storage, zero-copy ValueRef resolution or
+  language-independent application type system. Distinguish such frozen
+  boundary representation from ordinary native capability arguments.
+I backend/memory/__init__.py, hooks/__init__.py, services/__init__.py:
+  empty exports/placeholders, not evidence that corresponding DA
+  responsibilities have implementation in those modules. Actual committed
+  model and shared services inspected earlier live elsewhere.
+I backend/packManager/__init__.py: preparePackGraph and
+  prepareActivationPlan explicitly NotImplementedError; comment states
+  proving-ground runtime uses ManualActivationPlan and PackResolver
+  uniqueness checks. No need infer graph tooling from a class name.
+  Creator-selectable explicit plan already supported, automatic assistance
+  unresolved; catalog UI/graph proposal may remain reusable tooling
+  distinct from actual runtime activation and execution admission.
+
+D Targeted clause scan (not full clause-by-clause review) of:
+ docs/design/DA-07_FILE_IO_READERS_WRITERS_AND_PERSISTENCE_SAFETY.txt
+  134-160,247-267,331,362-376: requested persistence authority distinct
+  from committed authority; sole IoManager, provider selection and
+  unsupported native I/O outside mediated persistence. Under revised
+  objectives, consider reducing compulsory mediation to actual managed
+  durability/coordination guarantees rather than treating ordinary
+  creator-owned file use as a security violation.
+ DA-19_JOBS_LONG_RUNNING_WORK_AND_CANCELLATION.txt
+  170,203,246-271,280-302,342-375,406-428,468-471: stable Job ID within
+  Job lifetime, owning scope, closed Job not restarted, retry distinct,
+  Job lifecycle distinct from mutation authority, cancellation explicit.
+  Actual execution phases and durable job semantics must not be inferred
+  from that larger design vocabulary. Runtime Job inspected in pass 2
+  supports narrower observable execution, not persisted continuation.
+ DA-16_SERVICES_CAPABILITIES_AND_PERMISSIONS.txt
+  142-176,192-211: Services and named versioned Capabilities distinct,
+  neither implies persistence; caller receives capability contract not
+  backing Service object; trace retention does not redefine capability.
+  Compare natural native returned handles with restriction on exposing
+  provider implementation authority. Do not prescribe proxy/serialization
+  when same-runtime object and agreed lifetime suffice.
+ DA-30_MODCALLCONTEXT_INVOCATION_GATEWAY_SEMANTICS.txt
+  72-129,171-208,283-291: Pack-bound invocation gateway, retained
+  callback registration stores owner/endpoint/metadata, fresh context
+  later, no fabricated authority. Existing CodeEntryContext behavior
+  partially realizes these semantics. Distinguish mandatory runtime
+  cooperation from creator-owned library or native callback.
+ DA-14_ACTIVATION_LIFECYCLE_AND_EXECUTION_GUARANTEES.txt
+  175-227,273-325,448-457: plan preparation is separate; loader does not
+  solve graph; phase barriers not intra-phase callback order; runtime
+  readiness not every capability's availability. Compare implementation
+  already inspected; do not infer general cyclic activation guarantees.
+ DA-29_PACK_MANAGEMENT_CATALOG_OPERATIONS_AND_GRAPH_PREPARATION.txt
+  163-246: graph preparation and helpful management tooling distinct
+  from Kernel, persistence, lifecycle and accepted decision authority.
+  Missing graph tooling does not imply missing ability to activate an
+  explicitly selected Pack. Actual stub above confirms gap.
+
+09.02 Tracing coverage and reconstruction boundary
+-------------------------------------------------------------------------------
+I backend/tracing/destinations.py (full): TraceDestination receives
+  type definitions and immutable records. Shared destination owns its
+  synchronization; repeated equivalent definitions must be idempotent.
+  TraceSinkDestination explicitly discards both definitions and records.
+  Compare host default inspected earlier. Emission or successful write
+  to such sink is not historical retention.
+I backend/tracing/terminalDestination.py: live best-effort presentation,
+  caches definitions, active spans reconstructed locally from observed
+  starts/ends, unknown parent explicitly marked, primary line writes and
+  flushes before committing presentation state, optional detail later.
+  Terminal presentation is not authoritative trace state or structured
+  persistent history. Reusing the destination API for a durable sink is
+  plausible; actual retained evidence semantics, loss metadata, indexing
+  and reconstruction are not provided merely by this interface.
+I Recursive tree inspection at pinned ref: backend/tracing includes
+  builders, canonical, context, destinations, emergency, errors,
+  exceptionSnapshot, ids, publisher, recordFactory, records, references,
+  spans, terminalDestination, tracer, typeDefinitions, typeRegistry,
+  validation. No identified general durable tracing destination or
+  history query implementation in that subtree. Not a repository-wide
+  negative proof; external/creator-defined destination possible.
+  Prior pass identified synchronous publisher/failure isolation.
+  Runtime capability start/completed/failed/cancelled events inspected
+  09.01. Need measure actual relevant emission coverage and retained
+  data to substantiate owner's reconstructability objective in a
+  deployment, not merely identify tracing infrastructure.
+  Existing tracing is an important shared substrate; no claim that
+  default setup durably reconstructs arbitrary Application execution.
+  Current operational observation facilities (frontend/stream/resource)
+  do not become retrospective trace history unless deliberately retained;
+  domain receipt/current state may answer a query without consulting
+  any trace. Conversely a trace of a known decision cannot by itself
+  grant state authority or certify a physical effect.
+
+09.03 Additional test body evidence and extraction reconciliation
+-------------------------------------------------------------------------------
+S tests/first_party/frontendHost/test_channel.py 88-109,146-170:
+  202 duplicate while pending, 429 busy, 200 cached result after
+  resolution; unknown/already settled resolution rejected; failure
+  projected on invocation track. Draining pending actions cannot bypass
+  retention bound; evict settled not pending; frozen cached outcome
+  unaffected by later mutation. This supports a bounded same-run
+  communication profile, not durable exactly-once effect.
+S tests/first_party/llmDrivers/test_llamaCppRequestEvidence.py 56-110,
+  185-199: synthetic transport independently observes exact bytes,
+  equality/hash/length, resolved options and slot controls; server
+  consumption remains unknown. Required evidence scope/sink failures
+  prevent sending completion request and leave resource ready; final
+  sink failure after provider cleanup raises evidence error at host
+  scope while successful Job outcome remains successful. This is a
+  concrete creator/host-facing boundary, not hypothetical adapter
+  support. Test fixture is synthetic; distinguish from prior native
+  resource experiments separately recorded. No execution this pass.
+T More named test specifications identified in those two files, plus
+  test_compositionAdmission.py, test_runtimeHost.py, test_observation.py,
+  test_bridge.py, tests/backend/tracing/test_runtimeContext.py,
+  test_tracerRelationships.py, test_contextAndExceptions.py; names and
+  earlier targeted bodies are not current execution evidence.
+
+Independent H overlap: independent-findings/Opus55High.txt at current
+  ref blob d92e651701225e4884c9ccf0e1fdf98c6feae740, lines 217-263
+  directly checked. Reports implemented staging/nested promotion,
+  dependencies, step now/at/idle and writer, metadata, while stable
+  Invocation/admission/attempt/result mostly design. Actual code
+  corroborates the local subset. Its constrained Wallet/Inventory,
+  Map, alarms, notification, LLM and memory interfaces remain weak
+  supplied contracts; not claims about existing providers. H proposal
+  typed work binding and atomic queue eligibility on root acceptance,
+  provider-qualified handles, address actual gaps if stronger promises
+  needed; ordinary owner step and cooperative same-root state already
+  useful without introducing universal routed work or proxy identity.
+  Combined with §07.08, all four extraction overlap sections consulted
+  directly. Comparative artifact and selected frozen common material
+  still provide primary cross-lineage context; no exhaustive re-audit
+  of all frozen analyzer files attempted or needed to claim this
+  bounded platform comparison.
+
+10. CONSOLIDATED DISPOSITION - REUSE, REARRANGE, ADD OR LEAVE ORDINARY
+===============================================================================
+These are evidence-constrained options, not binding decisions or chosen
+architecture. Read detailed SI crosswalk in sections 03-05 and refinements
+06-09. A new named subsystem is not the unit of comparison.
+
+A. Substantial reusable implemented behavior
+  - Exact selected capability and owner identity; native call, fresh
+    context, actual staging view and cleanup; lifecycle registration
+    publication with exact withdrawal.
+  - Semantic address/committed value layer, transaction overlay,
+    nested promotion, first-touch conflict, validity/provenance and
+    dependency identity. Application snapshot + storage publication/
+    validation and managed file I/O. This is a meaningful starting
+    point for local atomic acceptance, not distributed settlement.
+  - Executor/wake/step, scoped admission, Job outcome/cancellation/
+    observation, multiple ApplicationRuns and actual physical resource
+    admission with explicit unknown occupancy. These solve different
+    concerns; no reason every ordinary call becomes a Job.
+  - Exact file observation and provider-specific exact serialized
+    request evidence, live observation and bounded frontend channel.
+    Optional facilities solve real concrete subprofiles; not generic
+    replacements for material system, durable Flow or trace retention.
+  - Structured tracing with portable definitions/references, publisher
+    and destinations. Domain-independent audit substrate; useful
+    historical retention needs actual chosen storage and coverage.
+
+B. Current implemented facts whose broader creator-facing contract is
+   absent, narrower, historical, or not yet demonstrated
+  - Native return of ordinary object and direct Python argument versus
+    queued deepcopy and frontend serialization. Cannot assume uniform
+    native identity, lease, cancellation, portability or object lifetime.
+  - Concrete transaction dependency metadata, first-touch version
+    protection and snapshot closure; exact material retention, larger
+    independent storage and external source equivalence are different.
+  - Job callbacks, observed result vs accepted state, partial IO failure,
+    runtime stop/failure and resource Unknown. Do not promote runtime
+    identity or callback receipt to durable invocation/delivery claim.
+  - Browser retained invocation outcome, track replay and gap behavior
+    constitute a documented/tested local implementation profile; general
+    Flow delivery, durable business receipt, expiry and restart still
+    separate. Provider exact private receipt is a specific required
+    evidence policy, not common final authorization or server knowledge.
+  - Physical provider composition/admission and per-incarnation cleanup
+    have substantial concrete contract/test evidence. Do not flatten
+    every provider into llama.cpp's exact slot/request/process topology.
+  - Existing tests and implementation details constrain actual behavior;
+    no claim that every observed detail is an accepted stable public
+    interface. Clarify which cooperative semantics creators may rely on
+    before turning any detail into a mandatory abstraction.
+
+C. Documented/design responsibilities with substantial missing or
+   incomplete implementation (conditional on selecting their guarantee)
+  - General durable Flow invocation/admission/attempt/confirmation,
+    replay horizon, persistent subscription/continuation/reconciliation,
+    truthful degradation and durable-before-effect admission.
+  - Per-acceptance durable visibility/recognition for a coupled domain
+    outcome and owed due action; crash recovery/replay of accepted
+    logical work distinct from runtime Job restart. Can potentially
+    rearrange existing snapshots/values and add owner receipts or use
+    different persistence strategy. Not necessarily shared global log.
+  - Material revision availability and retention/pins, storage
+    indirection/large representations, declared language adaptation and
+    broader type/identity semantics where needed. Current latest state
+    and chunk storage cannot be called a complete historical service.
+  - Contracted multi-contributor participation, independent durable
+    disposition watch, generalized lifecycle/graph assistance; existing
+    registries and scopes useful, hooks/PackManager placeholders or
+    more limited current realization. Need avoid obligatory Pipeline.
+  - Cross-language capability/effect profiles beyond existing native
+    Python and browser-specific interface. Actual adaptation semantics
+    and cost, not uniform spelling, determines sufficiency.
+  - Retained structured tracing, reconstruction tooling and deployment
+    retention guarantee not established by current default sink.
+
+D. Genuine additional functionality only where desired requirements
+   cannot be met through existing ordinary composition
+  - Provider-side atomicity/conditional mutation or explicit settlement
+    protocol with actual owner consent, holds, recognition and effect
+    inquiry; no platform-local transaction can synthesize these
+    guarantees for an opaque immediate effect.
+  - Durable acceptance+owed-work recovery, bounded identity recognition
+    (including expiry), coherent external release and incomplete/unknown
+    recovery where stronger contract requires them. Use MVS/Flow
+    semantic distinctions first; add implementation only at actual gap.
+  - Shared material demand and independent consumers, actual
+    cancellation/ownership race, retained exact results when multiple
+    Apps genuinely share production, not blanket sharing of every
+    computation or source.
+  - Exact release/approval of actual material, stream gating and
+    separate urgent control when domain explicitly asks. Requires
+    cooperation from real sink/provider; no all-system adversarial
+    enforcement. Existing exact request evidence and native stop
+    primitives are relevant but insufficient alone.
+  - Independent worker responsiveness and actual resource scheduling
+    when needed; possibly owner-level composition with existing host
+    admission. No universal priority guarantee independent of provider.
+  - Prospective tests of all stronger profiles and measurements. Do not
+    turn plausible rearrangements into claimed verified implementation.
+
+E. Simplify/rearrange/relocate/eliminate candidates (tradeoffs unresolved)
+  - Separate admission, state mutation, actual execution, and outcome
+    publication: retain simple root-scoped serialized ordinary case,
+    consider shorter mutation boundaries and independent workers for
+    long provider activity. Cost: revalidation, snapshot/basis, actual
+    conflict, ordered handoff and explicit recovery.
+  - Explicit owner step + ordinary functions can replace general graph
+    or mandatory three-segment Pipeline for simple cases. Reusable
+    helpers for genuinely shared staging/contribution semantics; more
+    complex selected durable segments only when needed. Preserve
+    current one-segment convenience where useful.
+  - Do not require all values enter serialized managed storage or all
+    native objects use cross-language proxy. Use managed semantic
+    references at durable/retained/portable boundary, native values
+    or direct access inside agreed scope. Measure copying, hashing,
+    storage and materialization; retain explicit unavailable state.
+  - Avoid duplicating facts across trace, operational feeds and domain
+    data. Link exact retained material rather than logging whole
+    payloads; use direct domain state/receipt and runtime notices for
+    control; trace for retrospective reconstruction. May reuse common
+    storage technology without sharing authority or retention policy.
+  - Separate provider-specific engine topology, actual stop/slot
+    protocols, serialization, model residency from generally reusable
+    resource coordination. Compare existing shared services and
+    resource domain ownership before adding a new broker.
+  - Consider making graph/catalog assistance, optional pipeline/stream
+    helpers, trace viewing/export and optional durable replay modular
+    tooling or Packs where their responsibilities do not constitute
+    platform truth. Keep actual lifecycle, persistence and admission
+    responsibility where guarantees require common cooperation.
+  - Challenge inherited blanket mediation, single-lane, all-I/O
+    centralization and naming restrictions against owner objectives,
+    not by silently breaking existing contracts. Cooperative integrity
+    can be explicit scope with unsupported paths left to creator.
+    No sandbox requirement. Avoid two or more mechanisms for identical
+    semantic promise, but do not conflate distinct lifetimes/outcomes.
+
+F. Ordinary Pack/Application responsibility
+  Game rules, accepted moves and their semantic outcomes, world actor
+  phases and multiway resolver/negotiation, pricing/holds business
+  semantics, memory/experience retrieval meaning and coverage, prompt
+  assembly, chosen participant policies and required validators,
+  presentation and moderation policy, actual purpose/approval identity,
+  recurrence/overdue meaning, correction/compensation/late-result
+  policy, provider-specific protocol and feature differences, deciding
+  when retention and stronger persistence are worth their cost.
+  Platform may facilitate repeated mechanics without deciding these
+  semantics. A simple creator-owned calculation or local staged
+  mutation need not acquire all stronger machinery.
+
+11. CF-47 RESEARCH QUESTIONS - CURRENT EVIDENCE AND RESIDUAL PRESSURE
+===============================================================================
+R1 Local coherent acceptance/consent/receipt and due intent:
+ same-root staging and atomic promotion are real; due intent may be
+ ordinary staged value. Durable dispatch eligibility, exact participant
+ acceptance/consent and local vs independent authority remain open.
+R2 Durable/accepted visibility/external release/recognition:
+ snapshot protection distinct from in-memory acceptance; required
+ provider exact capture shows a narrower release fence. General durable
+ admission, uncertain recovery, expired IDs and provider receipt missing.
+R3 Responsiveness/scope/callback-worker independence:
+ current serial admitted lane, executor/wake, fresh contexts, live
+ cancellation, inspection/drain and frontend bound useful. Long provider
+ call may occupy lane; callbacks not independent merely after unlock.
+ Need actual off-lane work/ingress/control and measured contention.
+R4 Exact material/provenance/prompt/retrieval:
+ current dependency, producer stamp, exact read and provider body
+ strong subprofiles. Retained revision, exact actual consumption
+ uncertainty, source equivalence, recall coverage/rebuild remain.
+R5 Memory veto/index and surviving disposition watch:
+ existing nested abort sufficient for purely staged save (negative
+ control). Independent external embedding/index cannot be vetoed by
+ same mechanism; exact surviving contribution/accepted revision
+ watch and reconciliation separate, not universal callback required.
+R6 Live gate/urgent stop/classifier/capacity/private result:
+ provider physical stop and live stream observation established only
+ in their own profiles. Actual independent sink release, bounded
+ classifier resources, stop while unrelated storage unavailable,
+ prefix and final private result/receipt remain provider/domain issues.
+R7 Durable game continuation/scope/reminder:
+ step now/at/idle and state can express ordinary continuation. Runtime
+ queue/wake not durable acceptance, restart must reconstruct accepted
+ next work. Scope identity/generation and domain actual-move outcome.
+R8 World actor phase/multiway oracle/pending vs whole turn:
+ staging can compose cooperative same-root mutations and visibility;
+ ordinary domain resolver and phase/state semantics, opaque effect
+ conflict, long waits and actual basis not generic platform knowledge.
+R9 Independent settlement/holds/migration/consent:
+ current local state/lifecycle do not provide remote atomic agreement.
+ Actual participant guarantees and recognition through owner replacement,
+ expiry and late effect essential. No fake global transaction.
+R10 Shared material demand/cancellation/source/evidence:
+ exact observed bytes, reusable metadata, resource sharing relevant
+ but not shared demand/broker and durable retained material. Need real
+ identity of equivalent inputs, independent wants/results, last cancel
+ race and exact release approval only as required.
+R11 Resource ownership/fairness/admission/completion/stop:
+ concrete resource domain/provider implementation and tests strongest
+ direct existing support. Retain distinction ready/admitted/occupied/
+ stopping/unknown and real physical admission. Scheduling fairness,
+ native topology variety and replacement compatibility still open.
+R12 Native/cross-language equivalence/lifecycle/burden/cost:
+ Python direct and browser-specific natural API demonstrate useful
+ heterogeneity; exact registration lifecycle and scope; no general
+ cross-language adapter proof. Ordinary case cost, actual sharing,
+ revalidation, persistence and copy/latency require measurement.
+
+12. COMPLETION CHECKPOINT AND LIMITATIONS
+===============================================================================
+Step 02.04 COMPLETE as a non-authoritative current-platform investigation
+checkpoint, subject to owner review. Earlier partial status and handoffs
+superseded, retained for provenance. Completion means substantive
+responsibility-by-responsibility comparison and explicit investigation
+limits, not resolution of R1..12 or exhaustive source audit.
+
+All SI-01..23 covered by preceding crosswalk and refinements; all five
+owner considerations and eight essential objectives examined; CF-47
+R1..12 reconciled above. All four extraction overlap sections directly
+consulted. Frozen common source consulted selectively. No direct read
+or evaluation of frozen ContractComposition proposal. No selected
+combined architecture or binding architectural decision.
+Evidence ref fixed ec58afbe9068dc05ca1df03342c64bab80787cf4. Distinguish
+documentation and working checkpoint from implementation, existing test
+specifications, inspected assertions and historical reported results.
+No tests (including Architectural Tests), performance measurements,
+native provider experiments or fault injection executed during this
+investigation. No independently verified full suite at this ref.
+Historical test results are attributed at their original refs only.
+GitHub connector supplied source inspection, not a local execution
+environment. Targeted legacy doctrine scans and representative bodies
+are not exhaustive contract audits. Direct code coverage, trace
+retention deployment, provider-specific alternatives, full lifecycle
+failure matrices and any exact performance claims require subsequent
+targeted evidence. The earlier handoffs list additional potentially
+useful deep dives; they are research follow-ups, not claims completed.
+No new platform, Pack, test or specification implementation; no
+modification of earlier investigation artifacts or original submissions.
+Board projection to be reconciled separately to this checkpoint under
+coordination protocol. Next planned investigation step is separate
+frozen ContractComposition comparison, only after owner direction.
+END OF STEP 02.04 EXISTING-PLATFORM CHECKPOINT
 ===============================================================================
