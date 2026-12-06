@@ -1304,3 +1304,75 @@ through 1948 (except earlier coverage gaps); next H 1949-2101,
 2320-2726,2861-4187,4405-4641 plus other missing ranges; X/A/N
 unread ranges from prior checkpoint. Compare source anchors for
 CF-48/49/52 as needed. No tests, no original edits, no selection.
+
+21. DETAILED H ASSISTANT AND GAME STRESS EVIDENCE (PASS 13)
+===============================================================================
+Direct extraction ranges H 1949-2101,2320-2726,2861-2927.
+Extractor findings distinguished from source claims. No new primary
+source verification in this pass.
+
+CF-53 Operational consequence cannot establish converse domain fact.
+ H 13.03 Minesweeper adapter observes pending NextMove after interpret
+ and emits MoveAccepted. CAT06 promises successful nonterminal -> next,
+ not next -> successful; invalid retry policy unspecified. Terminal
+ status strings examples, not canonical enum. A generated/queued
+ continuation cannot prove actual durable move or terminal state.
+ H 13.04 unknown interruption emitted GameEnded unclassified; game may
+ remain unfinished. Test requires terminal observation which precisely
+ is unavailable. Counts not even assured lower bound if false-positive
+ retry/duplicate publications. Distinguish inferred, actual accepted,
+ incomplete and unavailable coverage. A/N source-owned accepted facts
+ avoid this ambiguity only if actual provider publishes correct receipt.
+ C: observer must not promote possible explanation into source truth.
+ Exact event ID suppresses redelivery, not multiple erroneous source
+ facts. Generalizes to speech, trade, inference, and operational traces.
+
+CF-54 Recovery order and queued stale work.
+ H 13.03 trace runs MS-R2 completion before earlier Chess NextMove in
+ same FIFO game queue; chosen illustrative order inconsistent unless
+ policy changes. 13.04 Reconcile queued after recovery relies on
+ older entries before it, but route unspecified and status work in
+ interactive queue. Per-queue FIFO cannot prove cross-queue absence.
+ PLAYING-only recovery excludes STOP_REQUESTED; current-runtime
+ ATTEMPTED ignored, no DONE branch; stale-board discard can retain
+ activeRun and stall. Epoch checks on inference replies do not fence
+ older NextMove/StatusInference payloads. Scope/generation must cover
+ actual queued admission and owner adoption, independently of queue
+ identity. Conservative STALL avoids blind repeat of opaque move
+ but not guaranteed progress. Reissue pure inference may repeat cost,
+ not same output. H C game-owned progression removes some adapter
+ bookkeeping only with changed provider contract; new key issues 08.03.
+ C: queue semantics, recovery scope and exact identity are prerequisites
+ not consequences of durable storage. Fixed token cap40 not latency
+ bound; strict interactive priority can starve games.
+
+CF-55 Recognition, supersession and reminder recovery.
+ H 12.06 SF->H versus H->SF: actual speech success may coexist with
+ owner supersession; one domain acceptance must not overwrite
+ independent provider outcome. ASR admission order not source time
+ or physical callback order. Old unknown speech may still play after
+ restart; shared voice promise conditional on actual stop/lease.
+ Old-session durable chunk may be retained as experience without
+ starting new turn. Gap interval requires comparable clocks; no
+ observed chunk not proof no speech occurred.
+ RetrievalObservation can be retained independent of requested run
+ and reselected if genuinely compatible; query hash alone insufficient
+ when parameters/scope/provider differ. Age10s is domain policy.
+ Digest-based approval needs actual route/model/policy/validator scope.
+ Alarm cancel-requested commit before provider cancel corrects rearm
+ gap; DUE_UNCERTAIN exception accepts old epoch without showing latest
+ applicable generation. FIFO Reconcile only covers known queued work;
+ FIRED/MISSED checkpoint before turn start can lose actual continuation.
+ C: record native registration and desired occurrence separately;
+ scope stale-result handling by actual use rather than blanket discard.
+ Ordinary state and timer service may suffice; durable intent plus
+ recognized occurrence only when recovery promise requested.
+
+22. PASS-13 HANDOFF
+===============================================================================
+CF-01..55; SI-01..23. H detailed assistant/game expansion largely
+read, next H D/E/F ranges from pass12 checkpoint. Other three
+lineage ranges remain outstanding. Need correct any unverified
+artifact metadata, reconcile historical and current coverage and
+coordination state before closure. No tests, original edits, selection,
+or existing platform reconciliation.
