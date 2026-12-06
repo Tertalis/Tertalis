@@ -1,0 +1,391 @@
+TERTALIS - 02.07 CREATOR EXPERIENCE: NATIVE PROGRAMS AND AI BUDDY
+================================================================
+Working investigation, 2026-12-06. No proposed API is operative.
+Basis: 00-semantic-comparison.txt; source snapshot b603d805c0f5317ce10240dd738940a2d1d4b2f9.
+SC01-04; CORE B; EXT B; STRESS B,08; CF-11/12/15-18/33/34/52/62/67/68/71.
+D1 01-05; D2 01-03. Names OWNER, FABRIC, HISTORY, CELL as normalized.
+
+01. ORDINARY PROGRAM AND INDEPENDENT FUNCTIONALITY
+-------------------------------------------------
+Example manifests are illustrative, not a proposal for a manifest format.
+Independent provider:
+
+    exports = {"weather.at@1": weatherAt}
+    def weatherAt(x, y, simulationTime):
+        return Weather.CLEAR if localTable[x,y,simulationTime] == 0 else Weather.RAIN
+
+Consumer, written independently:
+
+    requires = {"weather.at@1": WeatherAt}
+    def cost(location, time, unit, weather):
+        w = weather(location.x, location.y, time)
+        return movementCost(unit, w)
+
+Assembly selects weather implementation and passes a compatible binding.
+No operation ID, event history, transaction, persisted receipt, queue,
+schema for work, generic contribution, or universal cross-language proxy.
+Failure: ordinary value/error/unavailable per interface; caller decides.
+Another independent Pack can consume weather without depending on cost.
+If owner needs exact observed weather for turn acceptance, retain result
+with its basis at that boundary, not for every weather call.
+
+    def start(app):
+        app.onInput(handleInput)
+        app.onWake(reconcile)
+        app.onClose(closeRelationships)
+
+Actual lifetime/registration cleanup, binding compatibility and wake
+are provided by Host where needed. Provider can be an ordinary local
+function and consumer may call a native library directly. Cross-boundary
+details in 03. All four arrangements can support this path; if their
+primary durable abstraction is compulsory here, that is an avoidable
+design restriction. Compare direct native baseline, selected mediated
+call and actual foreign adapter, not merely syntax.
+
+Burden: creator writes function and domain error policy; provider publishes
+interface; assembler selects version; platform implements discovery,
+actual lifetime and adaptation. No advanced participation declaration
+unless required. A useful negative control for every proposed facility.
+
+02. PROMPT PREPARATION AND INDEPENDENT EXTENSIONS
+------------------------------------------------
+Domain publishes these seams (selected scope, not every model call):
+    ContextSource.contribute(request, observedBasis) -> Items | Unavailable
+    ContextTransform.apply(items, request) -> Items | Reject
+    FinalReviewer.check(envelope, policyVersion) -> Verdict
+    SubmissionObserver.observe(actualSubmissionEvidence)
+    AcceptedActivityObserver.observe(domainReceipt)
+
+Provider authors:
+    class Clock:
+        applies = {"conversation"}
+        def contribute(self, req, basis):
+            return [Item("assistant.context.clock", time.local(), origin="clock")]
+    class Confidential:
+        applies = {"external"}
+        def check(self, envelope, version):
+            if not self.hasRequiredProvenance(envelope):
+                return Reject("unknown provenance")
+            return evaluateKnownPolicy(envelope, version)
+    class Evidence:
+        def observe(self, actual):
+            diagnostics.retainAuthorized(actual.attempt, actual.payloadRef,
+                                         actual.route, actual.knowledge)
+
+Assembler binds clock only to conversations (replaces old direct time
+source, no duplicate), optional persona, required Confidential for external
+route, evidence observer independently optional. No need for these creators
+to know one another. Owner explicitly selects phases, names, cardinality,
+combine policy; no accidental registration-order semantics.
+
+    async def prepare(req):
+        basis = buddy.snapshot(req.id, req.inputGeneration)
+        exp = await experience.search(req.topic, basis.cutoff)
+        # Enhanced provider contract reports actual indexed coverage.
+        tail = await experience.readAllAfter(exp.coverage, basis.cutoff)
+        recalled = await memory.search(req.topic, excluded=basis.recalledIds)
+        items = combineWithOrigin(exp, tail, recalled, basis.recent)
+        for src in selectedSources(req.activity):
+            result = await src.contribute(req, basis)
+            if result.unavailable: applyDeclaredSourcePolicy(src, result)
+            else: items.extend(result.items)
+        for transform in selectedTransforms(req):
+            items = transform.apply(items, req)
+        if not buddy.applicable(req, basis):
+            return Obsolete(reusableSearch=exp)
+        envelope = driver.finalizeEnvelope(items, req.options, req.route)
+        # immutable representation including actual added template/options
+        verdicts = await reviewAllRequired(envelope, req.policy)
+        if not allApplicableApproved(verdicts, envelope, req.policy):
+            return Rejected("required review absent, failed or mismatched")
+        return Prepared(basis, envelope, verdicts)
+
+    async def infer(req):
+        prepared = await prepare(req)
+        if not prepared.ready: return prepared
+        # exact approval verified at actual provider entry, not queueing
+        return driver.enterGoverned(req.scope, req.generation,
+                                    prepared.envelope, prepared.verdicts)
+
+Driver adoption: finalize actual outgoing representation before review or
+declare inability to supply required G; entry checks same exact bytes,
+route/options, required verdict identities and actual scope, emits evidence
+at actual submission. A mutable alias must be frozen or leased so actual
+bytes cannot change between check and entry. Remote entry fence requires
+remote cooperation. Prepared-but-never-submitted is a distinct event.
+Evidence of serialized request does not prove model consumed it. Provider
+may change template internally; only observable boundary is claimed.
+
+CAT Experience search may lag, Memory search returns strings only.
+Above coverage, pagination and stable exclusion IDs are explicit enhanced
+contracts, not supplied by CAT. Under fixed CAT:
+    exp = experience.search(topic)
+    recent = experience.recent(availableLimit)
+    items = distinctSources(exp, recent, memory.search(topic))
+    coverage = UnknownUnlessProviderProvesComplete()
+    # equal strings are not identity, no fabricated provenance.
+If actual required coverage/provenance missing, reject covered feature
+or explicitly use narrower policy. Empty != failed != not searched.
+For two requested distinct memory recalls, two identical top-1 strings
+cannot prove distinct memories. With enhanced identity contract, exclusion
+sets, over-fetch and coverage can establish it. An index lag of >50 is
+not repaired by blindly merging last 50. New U2 input invalidates U1
+attachment according to owner; retained reusable U1 search is not U2 evidence.
+
+OWNER: ordinary function selection plus reusable scoped binding helpers.
+FABRIC: selection can use registry, but most sources are reads, reviewers
+are required entry predicates, not draft mutations; no need to enlist.
+HISTORY: retain exact accepted context decisions/material as required,
+not every contribution as an event. CELL: durable undertaking ingress
+can owe preparation, accept result with exact basis; native preparation
+still off the commit lane. None solves missing final-envelope interface.
+
+Burden: prompt creator exposes seams and defines ordering/budget/selection;
+provider supplies actual coverage and review/entry/evidence; assembler
+chooses policy/routes/requiredness; platform manages selected discovery,
+binding/lifetime, scope and material boundary if shared. New Clock or
+observer should need no edits to an adequate seam; a new restriction on
+unexposed provenance necessarily changes that contract. No generic hook
+can manufacture it. Optional missing Clock omits clock; required missing
+Confidential disables covered route, not local inference or unrelated Apps.
+
+03. CONTINUOUS BUDDY AND PERSISTENCE
+------------------------------------
+Domain state: logical Buddy, experiences, deliberate memories, undertaking
+generation, owed work, reminder occurrences and desired relationships.
+Transient state: native ASR registration/handle, worker tasks, current
+stream/gate and buffers unless selected retention. Separate provider state.
+Pseudocode shared owner contract:
+
+    def receiveAsr(chunk, subscriptionIncarnation):
+        if not relationships.current(subscriptionIncarnation): return
+        speaker = identities.lookup(subscriptionIncarnation, chunk.speaker)
+        accepted = buddy.acceptInput(chunk, speaker or Unknown)
+        # owner policy: interrupt public output, prioritize input
+        control.closeAndAbortSpeech(accepted.supersededSpeechScope)
+        host.wake(buddy.id)
+
+    def chooseMovea(undertaking, modelResult):
+        action = interpret(modelResult)
+        if not buddy.applicable(undertaking, action.basis): return Obsolete
+        outcome = performWithDeclaredContract(action)
+        return buddy.acceptOutcome(undertaking, action, outcome)
+
+    def onRecall(undertaking, result):
+        return buddy.acceptWorkingRecallAndSuccessor(
+            undertaking.id, undertaking.generation, result)
+    def remember(draft, candidate):
+        draft.addMemory(candidate.content, candidate.reason, candidate.origin)
+
+Example: U1 records ASR as experience; first fresh inference emits recall;
+accept actual working recall and next inference atomically if Q selected.
+Second fresh inference proposes memory save + speech. For confirmed speech
+first establish actual memory acceptance, then allow utterance claiming it
+was saved. Curator observes meaningful accepted activity receipt, not
+inference success, recall, proposed memory or failed speech; its own save
+may fail without undoing source activity. Output experience records actual
+intention and known delivery separately. Owner chooses completion predicate.
+
+Pure local save negative control:
+    with store.change() as draft:
+        remember(draft, candidate)
+        if ownerVeto(): draft.discard()
+        else: draft.accept()
+No terminal registry needed when no independent witness/obligation.
+If independent index sees provisional X, later child writes Y at same
+address and root succeeds, X did not thereby survive. Use non-reused exact
+candidate ID and independent watch or do not expose until accepted.
+    watch = disposition.registerOrRead(subject, exactCandidateId, subscriber)
+    # registration at surviving authority, atomic with terminal lookup
+    if watch.acceptedExactRevision: index.owe(watch.acceptedExactRevision)
+    elif watch.discardedOrSuperseded: index.discardCandidate()
+    else: index.parkUnknown()
+Watch retention and subscriber cursor/update atomicity required if W.
+Registering within aborting draft loses obligation. Trace-only not enough.
+The frozen save.memory immediately writes, no undo/dedup/identity; if lost
+response, equal string in search does not establish save. O profile:
+durable preclaim then enter at real fence; Unknown on lost effect response;
+do not retry blindly, or claim rollback after later rejection. Curator
+uses same effect policy. Stronger memory provider needs actual adoption.
+
+Continuation realizations at L+Q:
+ OWNER:
+    def acceptInput(event):
+        with buddyStore.transaction() as tx:
+            receipt = tx.appendExperienceAndUpdateUndertaking(event)
+            tx.setDueOrReconstructibleBasis(receipt)
+        wakeHint()
+    def restore():
+        for due in store.discoverApplicableDue(): runner.offer(due)
+ FABRIC:
+    @buddyAuthority.command("input")
+    def input(draft, event):
+        receipt = appendExperienceAndUpdateUndertaking(draft, event)
+        draft.owe("prepare", exactRequest(receipt))
+        return receipt
+    # authority atomically retains receipt/obligation; dispatcher restores
+ HISTORY:
+    def acceptInput(event, basis):
+        return history.appendIf(basis, [
+            ExperienceAccepted(event), UndertakingSelected(exactBasis(event))])
+    def due(projection): return projection.nextUndertakingIfUnfinished()
+ CELL:
+    @buddyCell.handle("Input")
+    def input(state, msg):
+        return Events([ExperienceAccepted(msg), UndertakingSelected(msg.id)],
+                      owe=[Prepare(exactBasis(msg))])
+    # durable post acknowledgement precedes business acceptance;
+    # consume, events, command receipt and owed work co-accepted.
+
+All must reject stale basis/generation and recognize same logical accepted
+request; actual unknown commit -> query receipt or park. No await holding
+draft/write lane. OWNER recovery helper must be real and joined to store;
+otherwise creator owns scan, claim, exact identity, late callbacks and
+cleanup. FABRIC removes generic commit/dispatch bookkeeping, not domain
+completion. HISTORY requires reducers/projector/retention. CELL removes
+more durable ingress and consume/recovery bookkeeping at price of commands,
+event schemas, queue capacity and migrations. Compare I separately; a
+native ASR callback is not durable input just because posted later.
+
+    def arm(reminder):
+        # durable desired occurrence, generation, due and overdue policy
+        reminders.acceptDesired(reminder)
+        host.timer(reminder.when, lambda: wake(reminder.id, reminder.gen))
+    def onTimer(id, gen):
+        reminders.acceptIfApplicable(id, gen,
+            lambda state: (markFired(state), oweReminder(state)))
+    def restore():
+        bindCompatibleProviders()
+        recreateDesiredRelationships()  # new actual handles/incarnation
+        for due in discoverOwed(): runner.offer(due)
+        for timer in pendingReminders(): scheduleOrApplyOverduePolicy(timer)
+        reconcileSurvivingPhysicalClaims()
+        host.waitForWakeOrInput()        # quiescent, no busy work
+
+Fired and owed reminder co-accepted (or reconstructible), not a volatile
+wake after FIRED. Cancel increments durable generation; actual entry fence
+rejects stale queued work. Old callback can still arrive; exact old scope
+and reconciliation retained. ASR speaker 0 is session-local; no durable
+replay or old native handle under CAT; report gap, create new relationship.
+If provider absent, remain alive with feature unavailable; no invented
+work. Stopping Buddy does not release unknown physical occupancy.
+
+Two orders: speech completion arrives before input abort, report completed
+operation; abort may be no-op. Or input accepted/close before completion,
+report actual aborted or completed reason when known. Alarm and earlier
+recall carry own generations; neither changes the current undertaking
+without owner decision. User input vs autonomous work scheduling is App
+policy; shared resource arbitration is distinct. Required local commit
+may block new durable actions; urgent stop of already active output must
+not wait on unrelated storage (see 04).
+
+04. STREAMING SPEECH, MODERATION AND PRIVATE RETENTION
+-----------------------------------------------------
+EXT 04.05 explicitly allows an incremental provider for this exercise;
+CAT llm.infer does not itself supply one, and say.loud is one operation,
+not append-to-playing. Adaptation: explicit chunk callback and one speech
+operation per accepted segment, or a provider with bounded feed/stop
+contract. No claimed gapless audio; classifier needs separate actual
+capacity or wait until capacity available. Policy selected for comparison:
+held prefix, checks exact cumulative public prefix/coverage, all required
+verdicts, sticky close on any applicable NSFW. Compare optimistic release
+separately, with real exposure window.
+
+Speech creator:
+    parser = IncrementalTagParser("<say>", "</say>")
+    def onChunk(response, seq, raw):
+        if not privateSpool.appendExact(response, seq, raw):
+            if producer.canBackpressure: producer.pause(response)
+            else: markPrivateGap(response, seq)
+        for publicSpan in parser.feed(raw):
+            gate.offer(response, publicSpan)  # public offsets, not raw
+        scheduleReviewIfDue(response)
+    def onEnd(response):
+        parser.finish(policy="open section ends; incomplete tag literal")
+        scheduleFinalReview(response)
+        privateSpool.seal(response, actualCoverage())
+
+Moderation creator:
+    def requestCheck(response):
+        basis = gate.frozenPublicPrefix(response)
+        return classifier.submit(response, basis.range, basis.digest,
+                                 policyVersion, basis.material)
+    def onVerdict(v):
+        if not gate.matchesRequestAndScope(v): return recordLate(v)
+        if v.label == "NSFW":
+            fence = gate.closeAtActualSinkBoundary(v.scope)
+            control.requestAbort(fence.activeHandles) # independent worker
+            ui.suppressAndShowSafeNotice(v.scope)
+            recordWhenPossible(v, fence)
+        elif v.label == "SFW":
+            gate.recordExactCoverage(v)
+            gate.wakeEligiblePublicRelease()
+        else: gate.holdOrClose(v.scope)
+
+Actual sink owner:
+    def enter(segment, scope, approvals):
+        # single serialized admission/close arbitration at receiver
+        if not currentOpenScope(scope): return Denied
+        if not allRequiredCoverExact(segment, approvals): return Denied
+        return admitBoundedSegment(segment, scope)
+    def close(scope):
+        markClosedAndRejectLaterAdmission(scope)
+        return actualFenceAckAndActiveHandles(scope)
+
+Assembler: bind stream, parser, required moderation policy, actual UI/TTS
+sinks and independent control; select bounded queues/private spool, check
+cadence (e.g. each completed 100 chars and at EOS; initial shorter segment
+per latency budget), exact representation, provider capability profiles.
+UI streaming content governed too; censorship notice independent safe
+text. Sink entry and close are linearized at actual receiver; never hold
+gate lock across a blocking provider invocation or issue abort behind
+ordinary persistence. For a remote sink an acknowledged actual fence
+is necessary for no-new-entry guarantee; queued transport ack is not it.
+Already admitted audio/display cannot be reliably retracted. Actual stop,
+provider completion and human hearing differ; CAT no exact playback
+position. If required durable admission evidence fails, no new release;
+stop still runs. Latch survives chosen restoration only if actual retained
+state/fence permits; default restart with closed old output scopes, never
+replay raw suppressed text. Old verdict cannot reopen new generation.
+
+Trace example:
+ raw chunks "<sa", "y>Hello", " there", "</sa", "y>" split delimiters.
+ Public "Hello there" exact offsets. First review covers "Hello" and
+ TTS starts while generation/check continues. Next segment buffered;
+ applicable NSFW arrives while playing, close wins actual entry race
+ or already admitted segment remains known/unknown residual; abort current,
+ suppress queued/later content; model continues privately. If raw prefix
+ has 65 chars but public length is 5, approved 5 never grants 65. A last
+ 4000-char review cannot establish earlier unreviewed prefix coverage.
+ Private final response and censorship outcome returned to Buddy, not public.
+ Safe variant: first exact covered segment releases, final segment waits
+ after model EOS until last required review; all approved -> public sink
+ completes according to its own evidence. Generation end is not approval.
+ Classifier missing or no resource: hold; if spool full and no producer
+ backpressure/other retention, explicit private gap, not exact final text.
+ Alternative optimistic policy allows pre-verdict exposure, not G safety.
+
+All four can use the same gate; no architectural gain by moving every
+chunk into durable commands. What distinguishes them is actual independent
+control, closure, ingress and retained private outcome under failure.
+OWNER writes ordinary parser/owner state and adopts maintained gate;
+FABRIC can co-accept final private status, never hold gate behind draft;
+HISTORY appends selected accepted delivery/censor facts (not unobserved
+hearing); CELL consumes durable outcome after live control, not a queued
+ordinary command as sole abort. Reusable gate and provider integration
+earn complexity if unrelated Apps reuse same actual admission semantics;
+domain parser, SFW policy, check cadence and meaning remain domain choices.
+ 
+05. WHAT TERTALIS MANAGES
+-------------------------
+Ordinary selected binding, fresh lifetime, wake and resource sharing should
+not force creator to write infrastructure. For persistent profiles platform
+or maintained reusable facility should own actual atomic receipt+due,
+recovery enumeration/claim, dedup and generation fencing where promised,
+independent terminal ingress and actual trace correlation. Domain still
+writes exact successor, completion and applicability. An OWNER example
+without a real joined helper merely relocates repeated flow work. A CELL
+example that makes simple native calls, live streams and stop persist as
+events imposes unnecessary work. FABRIC must prove shared participant
+adoption, not just convenience facade. HISTORY must prove retention/rebuild
+value. All require actual provider contracts; no new tests executed.
