@@ -1,0 +1,1345 @@
+TERTALIS - COMBINED MODULARITY INVESTIGATION #1
+INDEPENDENT LINEAGE EXTRACTION - ChatGPTNewHigh
+===============================================================================
+Date: 2026-12-06
+Status: NON-AUTHORITATIVE WORKING MATERIAL.
+Role: independent investigator of ChatGPTNewHigh, not its original author.
+Assignment: investigation plan 02.02 only; target lineage ChatGPTNewHigh.
+Evidence snapshot: 2422c1e4a8a1196eb534baf2259bfd518a078b42
+Coverage: substantive extraction, with bounded-reading limitations in 10.
+No cross-lineage comparison, semantic normalization, or architecture selection.
+
+00. READING KEY AND CENTRAL FINDING
+===============================================================================
+
+Use [L] for a conclusion, design or example in the lineage; [I] for the
+investigator's assessment of evidence or an inference from it. Pseudocode
+below is condensed from the cited source, not a new implementation proposal.
+A/B/C denote the three chronological positions required by the plan, NOT
+the six task families also called A-F. ORIG, S1...S5 denote the source
+documents identified in 10. References use the original section numbers.
+Source S5 is an entry point and correction record, not normative authority.
+"Demonstrated" here means an illustrative code/trace under specified
+conditions. No executed implementation, real fault injection, resource
+benchmark, or Architectural Test is evidenced by those documents.
+
+[L] Central discovery: a domain guarantee cannot extend across an authority
+boundary merely because a caller organizes its work, records its outcome,
+or stages its own data. Independently authored domain programs can cooperate
+without becoming stages of a universal pipeline. A simple local call, an
+authoritative local command, durable future work, an independent external
+effect, an accepted-fact observer, a shared material demand, a real resource
+admission and a live stream control are different cooperation needs.
+The preferred design chooses actual local common acceptance for coherent
+game/economy state and reusable optional execution/continuity profiles.
+It preserves honest weaker behavior for opaque independent providers.
+
+[I] Three different sources of improvement must not be conflated:
+  - B records known/unknown outcomes and coordinates independently mutable
+    providers better; it does not make them transactional.
+  - C can actually remove saga branches for a local economy because it
+    CHANGES Inventory, Wallet and other provider contracts and their real
+    state placement. That is a stronger cooperation agreement, not a new
+    wrapper around B.
+  - C proposes reusable acceptance/continuation/effect mechanics to reduce
+    repetitive creator code. Their feasibility, necessity and relative cost
+    compared with an ordinary database transaction/outbox remain untested.
+The most persuasive results are contract counterexamples and exact traces.
+The preferred implementation architecture is substantially less established.
+Neither statement is a judgment against another lineage.
+
+01. THE THREE POSITIONS AND THEIR EVOLUTION
+===============================================================================
+
+01.01. A - original exploration (ORIG 01-14,16)
+-------------------------------------------------------------------------------
+
+[L] Six analytical projections: material, progress, authority,
+consistency/interaction, observation/obligation, temporal. They are NOT six
+persisted graphs or engines. A data edge does not establish a grant, a
+commit relationship, readiness, or physical concurrency. A clock timestamp
+does not determine simulation order or causal order. A valid local function
+may need none of the durable machinery.
+
+Distinguish description (ordinary data) from intention (owner decision),
+admission (actual authority permits entry), attempt (physical execution),
+response/observation (available evidence), disposition (authoritative
+acceptance, rejection or unknown), fact and obligation. Logical request,
+attempt, exact result, basis revision and acceptance identity have different
+deduplication and recovery purposes; allocate only where promises require.
+Execution, domain, storage, effect, delivery and cleanup are orthogonal
+facts. One Job outcome cannot establish all of them.
+
+Alternatives:
+  L: small local authority kernel plus domain programs, ordinary calls,
+     exact immutable material where relevant, owner-owned state, explicit
+     coordination; likely starting point.
+  O: owner-centered operation/obligation runtime with durable request,
+     attempt, result and owner transition where needed; optional extension.
+  G: declarative graph and participation engine for bounded named inputs,
+     fan-out/join and fixed composition. A useful specialized library or
+     processing mechanism, not universal execution/authority substrate.
+  E: event-sourced/branch-based authority and actor protocols; viable
+     representation alternatives, not selected mandatory event replay.
+
+A chooses a local trusted common authority as an explicit simplifying
+assumption, not a given property of all independent Packs. Consider actual
+separate-authority cases independently. Compact acceptance means the smallest
+coherent set of facts whose independent publication would violate the
+declared invariant. A long undertaking, pending encounter, recall or human
+question does not require holding an open mutable transaction. Recoverable
+working proposals may remain non-authoritative about their target while being
+authoritative about their own existence/status.
+
+PP-R04: explicit owner receipt; query of actual disposition/accepted change
+feed; independent scoped watch/notification; owner-owned reaction
+description. These are alternatives/combinations, not all mandatory.
+Registration racing settlement must not lose promised fact; if negative
+notice promised, registration must survive target abort. Child merge into
+parent != root acceptance. A finalize hook is not proof of actual disposition.
+Delivery ACK != receiver reaction success. A reaction requiring mutation is
+fresh work with its own authority; an observer cannot veto a committed fact.
+
+[I] A already has much of C's vocabulary and conditional authority logic.
+Do not portray S4 as first discovering these distinctions. A deliberately
+does not commit to a particular substrate or prove an API. Its strongest
+starting premise, common local authority, is explicitly conditional.
+
+01.02. B - constrained integration, extensions, stress (S1-S3)
+-------------------------------------------------------------------------------
+
+[L] S1 applies L/O and limited G to the supplied immutable public contracts.
+The difficult work is creator glue at actual provider boundaries. Illustrative
+ordinary operations:
+    ctx.call(capability,args)
+    ctx.submit(capability,args)
+    ctx.readOwn(key)
+    ctx.acceptOwn(expectedRevision,changes,receipt)
+    ctx.post(endpoint,message)
+    ctx.watchJob(jobRef,endpoint,correlation)
+    ctx.handleMethod(handle,member,args)
+    ctx.endpoint(name,correlation)
+
+These are proposed shorthand, not installed Tertalis API. acceptOwn refers
+to actual local authority only. post is not automatically durable; a Job
+watch must observe-or-read terminal outcome without losing fast completion.
+Every consequential opaque operation needing continuity uses a Step record
+(operationId,stepId,description,basis,state,observation,effectClass,
+repeatPolicy). Accept intention; confirm required admission and attempt
+record; then invoke actual provider; observe exact result; accept result and
+decide next. This must cross a REAL persistence boundary before effect, not
+a method inside a still-uncommitted outer transaction. The attemptOnce/step
+macro does not add provider idempotency. Known false/zero/partial outcomes are
+distinct from lost response/unknown. Stop dependent actions on unknown; owner
+may authorize distinct compensation or reconciliation, not blindly repeat.
+
+S1 ADD-01 object/callback bridge: scoped live handle, provider instance,
+member and Run checks; Map Location.units is actually mutable membership,
+Inventory.getItems is read-only observation. Raw pointer or detached list
+copy cannot preserve both semantics. Trampoline copies evidence and offers
+bounded ingress; fresh invocation handles owner work. No retained ctx.
+Handle identity/rebind needs actual provider equivalence, not self-assigned
+UUID. Speech and Request specifically allow late registration while valid;
+not a universal callback guarantee.
+
+ADD-02 typed queue/work binding: actual Map Unit.battle queue port appends
+UnitBattle pair at tail; Battle dispatch must use the SAME queue. No
+immediate battle or unrelated substitute queue. S1 chooses strict ordinary
+head completion before battle introduction, then battle owner progresses in
+short steps; a human wait yields the lane. Assistant priority, world FIFO,
+and Host physical resource scheduling are distinct policies. Current
+DA-24 single mutation lane is acknowledged; an ongoing nonmutating provider
+worker must actually be independent to allow responsive ingress/control.
+Writing async syntax alone supplies no independent execution.
+
+ADD-03 effect records; ADD-04 material demand; ADD-05 Host admission;
+ADD-06 domain authority agreements; ADD-07 outcome connection selection.
+S2 adds explicit accepted feeds and domain seams for stats, rules, charge,
+recipes, clock/material contributions, approval, activity routing, streaming,
+derived output and resource policy. S3 does not upgrade fixed providers:
+adds exact logical request/continuation identity, reconciliation, generation
+and actual admission fences, finite ingress and physical-claim evidence,
+provider incarnation and degradation handling. A trace of possible behavior
+and a declared new contract are different from existing supplied capability.
+
+[L] S2 01.02 accepted feed producer stores state + typed receipt + required
+due notices in its actual local authority (conditional). Register/check
+against sequence; from-now or retained interval with gaps. Consumer accepts
+own progress and seen ID, ACK separately; optional observer absence or
+failure cannot veto source. Receipt means actual settled trade, accepted
+move, completed undertaking, etc., not merely generic capability success.
+No ambient interception of arbitrary private state. Required pre-action
+participation needs a separate selected rule or approval seam.
+
+[I] B shows concrete modularity and its absence. An independent creator
+can add Entity using a published PageText demand contract; cannot add Tax,
+Confidential or accepted move statistics just by inspecting internal traces.
+S1's new APIs are not proof existing Packs offer the necessary registration,
+queue, state or lifecycle contracts. S2 honestly enumerates producer changes.
+S3's conservative uncertainty is often a correct outcome, but not a
+demonstration of the stronger behavior the stress case asks to explore.
+
+01.03. C - preferred free design (S4 01-03,12; S5 02,05-06)
+-------------------------------------------------------------------------------
+
+[L] "Independent domain programs on a small, contract-governed execution
+and acceptance substrate." Actual selected local acceptance authority
+owns one commit protocol over versioned state namespaces; independently
+authored Packs own their schemas, invariants and commands. Composition
+author chooses domain operations and terms; assembler selects actual
+authority placement and compatible bindings; platform/adapter mediates
+supported invocation and state publication. No global mutable domain object.
+
+Ordinary provider and consumer, e.g. arithmetic clamp and Time.wall.now:
+    value = ctx.call(selectedCapability,args)
+No mandatory Work, Job, ledger, draft, graph, durable attempt, stream or
+observer. Clock read is observational, not deterministic pure. Creator may
+choose volatile scope. Durable consumer may retain actual returned value.
+
+For coherent local state:
+    Pack Counter:
+        owns CounterState@1 {value:Int}
+        command counter.increment(amount):
+            require amount >= 0
+            tx.own.value += amount
+            return tx.own.value
+    ctx.command(counter.increment,commandId,amount=1)
+    -> Accepted(receipt,value,revision) | Rejected | Conflict |
+       Unknown | Unavailable
+
+An actual authority validates canonical description, owner, scope, revision,
+binding epoch, required participants and due capacity. Pseudocode:
+    s = readCommittedSnapshot(authority)
+    d = newDraft(s,selectedBindingEpoch)
+    result = invokeBoundedCommand(d,description)
+    if rejected: discard draft; record rejection only if promised
+    under short commit authority:
+        check same receipt key/descriptor (existing -> exact receipt)
+        check actual revision, binding, grant and required contributions
+        atomically commit patches, receipt, accepted facts,
+                         selected due intents and local message ACKs
+    wake dispatcher (best effort, not proof next work admitted)
+
+tx.callParticipant (also tx.participant) is NOT ctx.call. Its contract
+permits own-namespace draft computation/patch and authorized projections,
+never external side effects or independent commit. Each participant sees
+prior writes in same draft, can reject, validates own semantic invariants.
+Composition can stage multiple transfers; actual shared store publishes
+once. Default rejection discards draft; savepoints/partial must be explicit
+domain meaning. No network effect, human/model wait or resource acquisition
+inside the draft. Prepare exact external observations beforehand. Trusted
+remote pure evaluator may receive projection and return scoped typed patch;
+host validates structure/scope, not arbitrary business correctness.
+Actual single store/protocol, mediated writers, storage and serialization
+are prerequisites. Ordinary remote or privately mutating provider cannot
+be turned into participant with an adapter.
+
+Durable owner transition:
+    command Game.acceptMove(message):
+        require message.basis == tx.own.boardRevision
+        tx.own.board = applyValidatedMove(...)
+        tx.publish(MoveAccepted(...))
+        tx.defer(key=(gameId,revision,"next"),
+                 target=Game.prepareMove,args=exactScope)
+        tx.ack(message.id)
+    # state, receipt, required due intent, selected local ACK co-commit
+
+defer is a logical intention, not entry or physical execution. Dispatcher
+recovers actual due record after commit-before-wake; recipient recognizes
+same message or command within horizon. Across authorities actual receiver
+acceptance/ACK distinct; no automatic co-commit across Flow and MVS.
+Required due capacity unavailable rejects covered state change; optional
+observation may have gap. No persisted arbitrary native stack.
+
+External/long work:
+    ctx.request(key,capability,exactArgs,basis,profile,onOutcome)
+    profiles: observe, pure, repeatable, opaque, localCommand
+    actual entry fence and required durable admission before effect
+    physical AttemptId != logical key != exact result != domain receipt
+    actual observed result or nonentry proof or unknown
+Repeatable requires provider atomic receipt/effect recognition within
+horizon. In-memory response cache after effect is insufficient on crash.
+A lost nondeterministic model output is not exactly reproducible; new
+inference is distinct explicitly authorized attempt. Opaque effect unknown
+not automatically retried. Cancellation of waiter, revocation of future
+intent, actual stop and cleanup remain distinct.
+
+Typed extension roles: contribution (value), rule (pure decision or patch),
+validator (mandatory exact-basis permit), draft command (same authority),
+accepted observer (independent reaction), demand (exact shared material),
+selector (eligible candidates not actual admission), stream (bounded data
+and independent control). Domain owner declares precedence, applicability,
+merge, failure and whether required. No unrestricted generic hooks.
+
+S4 changes S1/S2 providers: Inventory/Wallet/Party/Map/Game actual draft
+participation/stable identity; Dice optional exact draw receipt; Memory/
+Experience richer stable refs/coverage, actual local participation or actual
+repeatable external provider; Time/Human optional durable occurrence/
+question; LLM/Audio actual stream/control; games own stable instance/rev/
+generation and accepted outcomes; documents immutable source/profile.
+Notification deliberately remains opaque. Legacy Memory unchanged is an
+explicit compatibility demonstration (07 below). No assumption all providers
+adopt C. No forced minimum common API or language. App may host one
+authority/lane or several. S4 suggests replacing fundamental App-wide lane
+with short per-authority serialized acceptance and independent workers;
+S5 qualifies this as an experimental change: one mutation lane plus
+nonmutating workers/control may suffice. Test actual concurrency first.
+
+[I] C's strongest new candidate is a selected coherent acceptance contract
+plus recoverable due work, not a new universal scheduler. Need distinguish
+implementation (ordinary store vs MVS overlay vs event-sourced aggregate)
+from semantic contract. S4 draft evaluator moves author restrictions to
+provider ownership/placement and implementation validation; ease for
+consumer does not imply less total complexity. No evidence that fine-grained
+parallel mutation is required by these examples. No evidence that a
+restricted evaluator is superior to a cooperative library for a local game.
+
+02. ORIGINAL SCENARIOS - PRESSURES PRESERVED
+===============================================================================
+
+02.01. SC-01 automatic experience search (ORIG 02; S1 03.02; S2 04;
+S3 03.03; S4 05.02; S5 04)
+-------------------------------------------------------------------------------
+[L] Independent contributions from experience and memory can be ordinary
+sequential functions, immutable named slots with optional concurrency, or a
+standing material feed. Same database possible; meaning still distinct.
+Preserve separate source/identity/provenance even if texts coincide. Frozen
+prep P0 for U@4 and corpus cutoff71; new input U@5/cutoff72 does not turn
+late P0 slot into P1 slot. Owner decides supersession, omission or wait.
+Index coverage is actual accepted watermark, not elapsed time. Include
+recent just-recorded E101 even if search lag. Error != empty match; no
+invented ranking or stable Memory IDs in B. C richer source contract
+enables actual exact exclusion and coverage only where provided.
+
+[I] A's material fan-in is evidenced by B's explicit render/contribution
+code; a generic graph adds little for sequential case. Whole-corpus
+consistency and freshness differ; exact prompt identity does not prove
+provider consumed it. C's stronger result identity relies on provider change.
+
+02.02. SC-02 explicit recall (ORIG 03; S1 03.03,03.06; S4 05)
+-------------------------------------------------------------------------------
+[L] Retrieval results are working attachments, not new deliberate memory.
+Example two top-1 queries overlap at m1: serial allocation excluding m1
+from second, or overfetch and deterministic allocation, can yield m1,m2;
+independent top-1 then dedup may return only m1 and violate requested
+cardinality. Same query text can be new recall or retry of same logical
+request. Distinguish selected/rendered/attached/submitted/seen/accepted.
+A offers inline acceptance or independent durable recall obligation.
+B Memory returns strings: retain by value with occurrence index (not
+provider ID); exact repeated-text exclusions impossible. RR7 result survives
+next automatic search; owner chooses continuation within budget. C retains
+actual stable reference/receipt if supported and atomically accepts attachment
+plus required future thinking. No mandatory continuation for any recall.
+
+02.03. SC-03 adding memory and veto (ORIG 04,10; S1 03.03; S3 03.04;
+S4 05,11.05; S5 05, AT-04)
+-------------------------------------------------------------------------------
+[L] Original staged memory m@r: child success merges only into parent;
+later veto means no authoritative memory and no accepted index projection.
+Derived embedding cache can survive if independently valid/authorized;
+retention of proposal is not acceptance of semantic memory. Independent
+indexer follows accepted revisions and actual coverage; no need to observe
+every run failure. Journal/branch representation is alternative, not proof.
+B fixed save.memory immediately establishes memory when successful: veto
+must precede actual admission or scope must explicitly be split. Later
+speech failure does not undo saved memory. Unknown save cannot be
+disambiguated by equal text. C local Memory draft and exact authority
+commit allow genuine staged participation. Independent external Memory
+requires actual atomic effect+receipt or opaque weaker behavior.
+[I] SC-03 directly motivates PP-R04's distinction, but C has NOT
+demonstrated an actual durable negative ancestor-disposition watch through
+crash. S5 AT-04 preserves that gap. Pure local staging needs no callback.
+
+02.04. SC-04 movea (ORIG 05; S1 03.03; S4 05)
+-------------------------------------------------------------------------------
+[L] Owner-defined semantic operation: observe -> think (including recall)
+-> choose -> check current basis -> admit actual effect -> observe -> accept
+under owner completion predicate. Can include multiple inferences or plain
+deterministic actions. Candidate producer has no actuator grant by producing
+a description. B example choose "speak-time" vs "rest"; owner checks
+work revision, gets actual local wall time, requests speech; move complete
+on provider speech success under chosen policy, not hearing. Unknown
+effect or interrupted speech is independent of valid choice. S4 transitions
+make durable continuation available, not compulsory. Speech delivered then
+ACK lost cannot distinguish completed vs missed without actual evidence.
+[I] Domain policy defines movea completion, not generic Job or processing
+run. No long transaction spans thought or hearing.
+
+02.05. SC-05 NPC purchase (ORIG 06; S1 02; S2 03; S3 02; S4 04)
+-------------------------------------------------------------------------------
+[L] Buyer wants 2 water at 4 and 1 medicine at 6, funds14 (A example).
+Offer/negotiation/consent is not a transfer/reservation. Common world
+ledger can validate consent, price, stock, funds and commit exchange;
+actual holds reserve resources under owner/expiry, not mere quote.
+Different authorities: real escrow or compatible prepare/commit can
+guarantee stronger behavior but may block in doubt; saga has partial
+effects, compensation can fail; postpone is legitimate. Autonomy of NPC
+does not require distinct storage authority. B tests opaque providers, C
+selects a common actual authority, not universal distributed atomicity.
+[I] Most compelling counterexample to "a more general graph solves
+cooperation." See 03. Actual invariant depends on authority, not topology.
+
+02.06. SC-06 simulation (ORIG 07; S1 05; S2 07; S3 05; S4 08)
+-------------------------------------------------------------------------------
+[L] Pause simulation T while wall/monotonic and other work continue.
+NPC/GM choose before player; owner seals required manifest, gives player
+only authorized projection. Arrival order != domain order. Missing actor
+requires explicit policy. Interactions may be newly discovered or involve
+more than two units. Use pure whole-world reducer as reference, optional
+conservative interaction partition/merge on same basis with bounded
+fallback. Discrete-event calendar and actor mailbox are alternatives; time-
+warp speculative not selected. Resolve intended location P0 after player
+leaves for P1; bandits P2->P1; attack empty P0, encounter P1.
+Distinguish cell vs entity target; movement-then-attack is THIS rule, not
+universal. Whole turn private W* durable while pending question, accepted
+substeps, and T+1 with explicitly pending encounters are three distinct
+visibility/completion choices. C demonstrates selected T+1 pending policy,
+not arbitrary whole-turn pause/commit or multiway encounter solution.
+[I] B and C preserve hidden plan ordering and emergent interaction, but
+only the simpler supported domain policy. Domain oracle needed before
+parallel group optimization. See 06.
+
+03. TASK A - CHARACTERS, TRADE, CRAFT, BATTLE, EXTENSIONS
+===============================================================================
+
+03.01. Actual constrained cooperation (S1 02, S2 02-03, S3 02)
+-------------------------------------------------------------------------------
+[L] CharacterParty owns HP/stats/party/custody and Unit association;
+TradeCraft owns price/offer, consent, recipe and settlement; Battle owns
+initiative, choice, action and cursor; Movement owns path and membership;
+Game terminal rule. Inventory/Wallet keep immediate authoritative writes.
+Map has live unit collections, no CAS/atomic move. Dice draws consume RNG,
+no replay/seed. UserInteraction Request may answer immediately/later/never.
+
+Trade S1 02.02:
+    validate quote and buyer consent, partial allowed
+    paid = wallet.withdraw(buyer, q*price)
+    if not paid: return insufficient
+    r = seller.remove(item,q)
+    a = buyer.add(item,r)
+    back = seller.add(item,r-a) if needed
+    credit merchant a*price; refund buyer (q-a)*price
+    record gaps = (r-a-back, failed merchant credit, failed refund)
+Each actual call uses separate admitted attempt and observed outcome before
+next; known gaps != unknown effects. Ordinary A buys 5 beer at3, balance25
+->10; B buys 4 linen at4, balance25->9; merchant100->131. Alternate withdraw
+15, remove4, add2, return2, credit6, refund9: accepted partial 2/net6. If
+return1, missingGoods1; if refund false, refund due9. Unknown withdrawal
+stops before stock change. All-or-nothing consent must be rejected before
+mutating, even in cooperative single lane.
+
+S2 Tax terms known before consent; calculate ceiling10% on actual
+settled subtotal, separate Treasury credit in B. S3 02.02 stress trace:
+    max5 beer*3 + ceil(15/10) =17; withdraw true, A25->8
+    seller removes5, buyer adds2, seller restores1 of3
+    merchant credited6, treasury deposit1 false, refund10 true
+    A balance18, goods2 missing, tax due1, known net7
+    unsettled receipt, no PurchaseAccepted/Quest credit
+Reconcile known missing goods or tax due with a new authorized attempt.
+Unknown response does not imply false or justify refund. Current balance
+can be identical in two histories, A1 withdrawal executed or an unrelated
+withdrawal instead. S3 quarantine affected scope can pause TradeCraft's
+new coupled actions; cannot stop unmediated provider writer. No history
+proof from value comparison. Contention third party uses last stock;
+nonbinding quote not hold. Exact request retry identity absent in S1
+newExchange; S3 adds identity and actual admission check, not provider dedup.
+
+Craft recipe consumes two linen, produces one aid kit; actual partial
+remove/add and compensation are separate writes. B four linen -> two kits
+via two independent operations. Output unknown -> no blind restore of linen.
+Skill counts actual accepted crafts; failed/restored/unknown not progress.
+Movement locates actual canonical Unit, remove source, append destination,
+verify. Gap between calls can lose membership or expose intermediate state.
+Queue already [CityNotice], Unit.battle appends UnitBattle, dispatch later;
+Battle revalidates actual co-location. No stable Unit rebind or durable
+queue receipt/cancel contract, two units alone cannot identify arbitrary
+same-pair requests. S3 adds cooperative queue correlation, not universal
+recovery. Captivity is a character/custody relation, not Inventory item.
+Prisoner sale price12 has separate wallet withdrawal, custody transfer and
+credit; known failed credit is debt, no atomic sale.
+
+03.02. Battle creator logic and status extension
+-------------------------------------------------------------------------------
+[L] S1 fixture A,B,C,D vs K,L,M,N,O,P; fixed initiative ties shuffled once
+(actual returned order A,B,K,C,L,N,M,D,O,P). HP>0 active, -5..0
+incapacitated, <=-6 dead. For attacker.attack - target.defence <0 zero;
+else rolls ar/dr 1..5, if ar>dr, damage ar-dr+ceil(diff/2).
+Prepared Evade remains until next own action, defender comparison
+speed*blocking+3*droll vs 3*(attacker.speed+aroll), defender droll 1..5,
+attacker aroll 1..12. Success reflects floor(damage/2) and defender takes
+remainder; failure defender floor(damage/2); tie failure. Reflection does
+not recurse. Aid consumes actual kit, heal4 cap20, no resurrection. Ally
+target permitted, self attack not. Human exact decision ID/basis, request
+answered vs applicability distinct; invalid choice reoffer, no turn
+consumption. Local Party/Battle commit HP/cursor with actual receipt under
+express common scope; kit externally consumed cannot be rolled back.
+S1 02.05 explicitly debates permanent removal from initiative vs HP>0;
+selected reinsertion after healing at original slot, no reshuffle.
+The earlier no-reentry wording is not controlling; preserve the conflict
+and final choice. Example A hits K 8->5, B aids A12->16, K hits A->13;
+C Evade vs L attack damage4 reflects2, C10->8,L7->5. Later terminal
+snapshot has omitted rounds, NOT full deterministic transcript. K,L,M,O
+incapacitated captured/recovered HP1, C allied recovery HP1, N/P dead;
+player death overrides other active allies and draw. EndOfGame in B
+separate acceptance may leave owed notification; actual death fence
+needed to prevent another relevant action.
+
+S2 status/consumption seams, not generic callback into every stat:
+    drinkBeer -> actual remove(beer,1) -> ConsumptionReceipt
+    required onConsumed returns Drunkenness patch
+    effectiveStats = clamp(base + selected modifiers,0,20)
+    allowedActions = base minus selected denials
+    post-turn rule(s) and selected clock rules
+Drunkenness defence-2/speed-3 next two own turns (initiative frozen);
+Adrenaline when HP1..5 attack+3; Exhaustion denies attack; Bleeding -2
+post-action next three own turns or successful aid clears; Poison on actual
+simulation tick, not wall alarm. Refresh/stack/lifetime selected by domain
+rules; B actual consumption separate from required status acceptance.
+Missing selected required rule blocks covered operation, optional absent
+at activation means chosen base behavior. Removing active effects needs
+migration/explicit policy, not silent cure. Battle author explicitly calls
+typed rule seams. A previously private algorithm cannot be changed by
+independent extension without new agreement.
+
+S2 Quest observes actual settled PurchaseAccepted quantities, CraftAccepted
+output, CaptureAccepted actual custody, DeliveryAccepted before world T<12.
+No credit based on stock changes, failed/partial unsettled receipt or attempt.
+Crafting Skill after fifth accepted kit exposes next entitlement; if reward
+must exist at fifth craft acceptance, optional asynchronous observer
+insufficient: participate in same acceptance or required progression rule.
+Quest and Skill own own state; consumer dedup source acceptance occurrence
+as well as transport identity. Tax is required pricing/settlement rule,
+not observer. Quest failure must not invalidate purchase.
+[I] These are distinct domain roles; dataflow edges alone fail to explain
+their authority. B code proves modularity only at deliberately published
+seams. Active extension removal, same-epoch composition and rule order
+remain domain/placement concerns.
+
+03.03. Free cooperation and corrections (S4 04,12.04; S5 03,05,AT-02)
+-------------------------------------------------------------------------------
+[L] C redesigns Inventory.move and Wallet.transfer as actual draft
+participants, Inventory can consume/produce within draft, Party/Effects/
+Battle/Game and Map share selected game/world authority as needed.
+    Trade.buy(consent):
+        check exact quote terms/current rule manifest and scope
+        n=tx.participant(Inventory.move,seller,buyer,item,max,partial)
+        subtotal=n*price
+        credits={seller:subtotal, treasury:ceil(subtotal/10)}
+        require total <= consent.maxTotal
+        tx.participant(Wallet.transfer,buyer,credits)
+        tx.publish(PurchaseAccepted(actual n,total,...))
+All writes and receipt coherent; rejection discards entire draft. If stock5
+and third removes1, A commits4 at3 plus2 tax=14; B conflict, permitted
+reevaluation sees0, reject no debit. Required tax binding/version changes
+invalidate quote. Optional Quest sees actual4 later. Craft input/output,
+aid+HP+required post-action patch, death+generation+appropriate due work,
+Map move and coherent world tick possible by changed contracts.
+S5 corrects S4: command ID dedup alone does NOT consume buyer consent.
+A fresh commandId reusing same one-use consent could transfer twice.
+Consume actual scoped consent in SAME acceptance; standing repeatable
+allowance only if explicit. Same command descriptor/retry and permission
+to repeat business action separate. S4/S5 also require draw receipts before
+applicable damage, no lost draw replay of accepted turn, no stale decision
+applied to new HP basis. S3 old Dice absent draw status remains weak.
+
+[I] C removes much saga code exactly by co-locating authority and requiring
+providers offer draft-only commands. Strong invariant conditional on actual
+atomic state/receipt, all authoritative writers, correct domain rules,
+storage/retention. Stronger than B by changed public contract, not proof
+new kernel API necessary. Simple local DB transaction/aggregate + receipt/
+outbox is a real competitor explicitly recognized by lineage. Real
+independent remote Wallet still saga/reservations, no draft adapter magic.
+
+04. TASK B - ASSISTANT, INPUT, MEMORY, OUTPUT, ALARMS
+===============================================================================
+
+04.01. Core/extension cooperation (S1 03; S2 04; S3 03; S4 05)
+-------------------------------------------------------------------------------
+[L] ASR chunk carries source/session timeline, text, numeric who; not
+identity of person, no global order/durable replay/onset event. Separate
+experience recording and immediate control: new ASR requests abort actual
+speech independently of slow/durable experience recording (S3 correction).
+Actual independent worker/control required. Stale source/Run rejected,
+lost handle may leave old operation unknown; unsubscribe one consumer
+does not stop other consumers or source. New subscription not old history.
+
+S1 AssistantCore owns undertaking/revision, allowed action convention,
+prompt/render budget and interpretation; TimePrompt reads actual time and
+owns logical alarm request; SpeechBridge owns live Speech and actual
+terminal reason. LLM fresh prompt/options only, no automatic history.
+Selected named contribution slots: current input required, optional
+Experience, Memory, Time. Store exact manifest and text; local occurrence
+IDs, no provider memory identity/rank. Example E101 tea input recent even
+before index; E42 search, time17:45, separate deliberate-memory texts.
+P1 returns recall "preferred tea", RR7 "I prefer jasmine green tea."
+Attach working information, fresh P2 rememberAndSay. Save reason/date/
+metadata; known success no useful MemoryRef. S9 starts; ASR "Wait, what
+time is it?" arrives, abort S9; saved memory remains, full hearing unknown.
+Movea chooses actual time read then S10 speech outcome. R1 alarm fires,
+R2 canceled; other work remains ready. Callback fast completion handled
+by valid late registration; output experience recording is separate effect
+and cannot withhold terminal notice if it fails. Record intended supplied
+speech and success/abort/error, not fabricated heard prefix.
+
+S2 roles:
+  Context Clock: named applicable read contribution; do not inject every
+    game, prompt or policy context or duplicate time slot.
+  Confidential Context: actual external route, typed material transformation
+    and exact final envelope approval AFTER render/budget, including topic,
+    labels, raw recall, metadata and options. Known forbidden fragments/
+    identities; unidentified Memory source restricted -> omit optional/
+    reject required. Permit exact route/digest/basis/policy version; actual
+    mediator entry check, no bypass via direct route. Literal filter not
+    universal semantic secrecy; no proof model consumed bytes.
+  Prompt Evidence: Prepared, Queued, Admitted, ProviderCallEntered,
+    ProviderAccepted only if actually supplied, Returned, NotEntered
+    separately. Actual entry instrumentation, no inference from prepared
+    or successful result alone. Optional sanitized observer; required
+    audit capacity/retention a different selected contract.
+  Deliberate Memory Curator: consume actual accepted completed undertaking
+    (not raw inference or recall success), own independent save attempt;
+    speech abort may mean activity not completed under chosen policy.
+    Unknown curator save cannot retroactively change completed undertaking.
+Combined order contribution -> transform -> render/freeze/approve ->
+actual admission/entry -> result/interpret/action -> owner accepted
+completion -> Curator. Four roles; authors need only deliberate contracts.
+
+Time alarm B: set.alarm(callback,absoluteTime) returns cancel callable,
+no recurrence registry/replay. Record wanted id/g before registering;
+cancel changes generation, stale fires ignored; if fire owner already
+accepted, cancellation of native alarm not undo accepted owner action.
+S3 desired occurrence persists, new registration only with explicit
+catchup/recreate policy, cannot resurrect old callable. C logical
+occurrence/question status, receipt and due notice in actual authority
+where selected; durable desired registration distinct from real OS wake/
+UI display. User answer separate from current decision applicability;
+cancellation vs answer actual provider terminal order.
+
+C richer Experience/Memory supports actual stable IDs, source versions/
+index coverage where supplied, exact prompt/material references, recall
+attachment + future thinking acceptance, model response still independent
+effect. Example E101 recent despite coverage100, M8 recall and M9 memory
+established in selected same authority, abort public speech leaves M9
+accepted; human questions/alarms independent. No one-size-fits-all
+memory save, raw response not deliberate memory. Legacy branch below.
+[I] The lineage repeatedly distinguishes operational data (actual verdict,
+recall response, speech reason) from retrospective tracing, and actual
+semantic state from observations. A new platform ledger is not thereby
+justified for every contribution. Source lag, old Memory contract and
+physical worker independence are genuine limits.
+
+04.02. Streaming Speech and Content Moderation (S2 05; S3 03.06;
+S4 06; S5 05, AT-05)
+-------------------------------------------------------------------------------
+[L] S1 llm.infer gives final result only; splitting afterwards is not
+streaming. Audio say.loud(text) returns live Speech with abort/onFinish,
+no append to running session. S2 explicitly adds real ordered incremental
+source and independent small-model capacity; S2 uses successive Speech
+segments, S4 chooses actual bounded append session/pull. Single busy
+nonpreemptive model cannot run classifier simultaneously unless actual
+independent capacity. Hardware placement conditional; no universal
+simultaneous synthesis or cancellation capability.
+
+Private raw stream -> StreamingSpeech incremental delimiter parser ->
+candidate append-only text/source ranges -> classifier exact cumulative
+prefix -> required PublicOutputGate -> actual authorized Audio/UI entry.
+Private raw result/IntendedSpeech/actual public delivery ledger -> Buddy.
+LLM and Audio need not know <say> or moderation semantics. Moderation
+doesn't own Audio handle; gate owns policy/latch/sink scope. Other final
+public routes also use gate for covered mode; no raw debug/log bypass.
+Actual authorization concerns selected cooperative route, not adversarial
+security or perfect classifier.
+
+Policy B held prefix chosen over optimistic early exposure and full-context
+wait. Check after first/next 16 code points or 250ms change (illustrative),
+coalesce latest pending prefix, exact final prefix at EOS. SFW authorizes
+only exact immutable candidate range, not later text. NSFW even older valid
+check closes permanently; timeout/error/overflow/missing required policy
+fail closed. Late SFW no reopen; new response distinct. Prefix-safe verdict
+not proof future context safe. Full-context approval requires wait and loses
+early TTS. Exact raw retention subject to actual cap/backpressure/spool.
+
+S2 05.08 illustrative sequence:
+    chunk0 "<sa" (hold partial open)
+    chunk1 "y>Good morning. Here " (candidate, check C1)
+    chunk2 "is a calm update. " (cumulative P, check C2)
+    C1 SFW -> release exact approved prefix, start S1 "Good morning. "
+      while main generation and C2 run
+    C2 SFW -> more approved candidate (not necessarily admitted speech)
+    chunk3 "[segment classified NSFW] " -> C3 over P+Q
+    chunk4 "More private text</s" -> pending close delimiter
+    C3 NSFW while S1 ongoing -> latch, revoke epoch, stop actual S1,
+      suppress approved-not-entered and unapproved remainder;
+      UI constant notice, already displayed P cannot retract
+    chunk5 "ay>private reasoning" -> close; private main completes
+Actual S1 terminal may be abort or success if finished first; heard prefix
+unknown. Private intended = exact P+Q+"More private text"; raw includes
+private material; no automatic memory from it. SFW R2 exact final tail
+released only after actual final check, not EOS. Split closing tag at EOS
+inside open section (e.g. "<say>Hi</sa") literal suffix under chosen
+parser rule; partial open outside not public. Missing sequence incomplete,
+cannot manufacture exact final. Byte decoder incremental, offsets defined.
+
+S3 race: epoch7 S1 range0..14 live, S2 range14..37 planned, UI update
+queued. Latch first -> epoch8, stale tokens cannot enter; S1 abort/actual
+terminal. S1 finish first and S2 actually enters before latch -> abort S2,
+already admitted bytes may play. Token granted but not yet actual entry
+requires actual sink check; if entry before handle return, abort returned
+handle ASAP; lost handle physical unknown. Classifier completion time !=
+gate application order; bounded urgent ingress independent ordinary queue.
+Conflicting verdict for same check -> evidence conflict, not overwrite.
+C actual gate.pullApproved issues response/attempt/epoch/sink/range/digest
+token, one unconsumed per sink, actual sink entry must honor revocation.
+Remote dispatch check not sufficient to guarantee receiver actual entry;
+needs real receiver fence/lease or explicitly weaker cutoff. Physical
+buffers and hearing irreversible/unobservable. No instant universal stop.
+
+[I] Strongest nontransactional pressure: simultaneous data/control and
+actual resource ownership. No staged commit alone supplies this. C retains
+S2 policy and adds actual provider/control prerequisites. Critically,
+"main continues uncensored privately" and bounded spool can conflict:
+strict complete original response requires enforceable production limit,
+backpressure or enough actual retention. Reporting incomplete on overflow
+is truthful degradation, not satisfying strict complete-result requirement.
+Actual first-release latency, cutoff timing, queue saturation and hardware
+capacity unmeasured. S5 calls AT-05/10 real experiments. No guarantee
+classification correct or all future context harmless.
+
+05. TASK C - INDEPENDENT GAMES
+===============================================================================
+(S1 04; S2 06; S3 04; S4 07; S5 03, AT-03)
+
+[L] Fixed Mine owns one unfinished game per scope; /minesweeper recognized,
+named visible board (F,#,M,E,1-8) and rules, interprets <flag>x,y</flag>,
+<reveal>x,y</reveal>, <unflag>x,y</unflag>, <stop>. Requests next move
+after actual valid nonterminal, terminal/stop requests separate status
+inference; no hidden board export or arbitrary game selection API.
+S1 introduces ActivityRequest(kind,ownerEndpoint,scope,materialRequest,
+responseEndpoint,message,correlation) and selected binding, but literal
+branches in AssistantCore.executeActivity and inferenceReturned remain.
+Adapter must capture actual provider participation/queue behavior, not
+invent public board methods. Human questions priority100, reminder60,
+status50, game10, eligible FIFO/burst fairness; no running preemption.
+Only stored work kind routes interpretation, not sniff tags globally.
+S2 adds generic ActivityBinding registry, Chess independent owner, board
+revision/generation and status, Stats actual accepted outcome feed.
+Legacy Mine no authoritative board revision/accepted move query:
+cannot count raw tag/status as accepted move, prove exact stale basis or
+crash-atomic board+next intent. S3 exclusive ordinary route reduces race;
+if actual external mutation/restore possible discard old response and
+request fresh material. Same visible board != same hidden board.
+S3 Chess C8 at g4/rev7 returns after stop g5/new g6 -> retain raw,
+no apply. Stop after accepted move leaves that move authoritative.
+S1/S2 board accepted then crash before queue insertion unresolved:
+no exact recovery from inspecting board/tag, provider needs new contract.
+
+C removes assistant-specific game interpreter registry as mandatory
+facility: App input routing selects game owner, game prepares own prompt,
+receives result and owns legal moves/next/status. Model/resource contract
+shared, domain does not require all games use LLM. GameInstanceId =
+(appInstance,packBinding,gameId), generation/revision/decisionId. Each
+game authority command state+exact accepted receipt+required next/status
+due intent. Duplicate delivery no reapply, dispatcher wake lost recover
+actual due record. Trace Mine reveal(1,1) rev1; Chess e2e4 rev1; human
+question priority; Mine flag(3,3); Chess e7e5; stop Chess invalidates
+generation, old result not applied, Mine continues. Stats consumes typed
+GameMoveAccepted/Terminal, source-specific meaning; no common game base
+class. Add new game by selected routing/bindings, no edits other game
+code. Old provider may offer one scope only; refuse stronger profile or
+explicit weaker resume.
+
+[I] This is a genuine evolution S1 hardcoded dispatcher -> S2 registry ->
+C ordinary independent owner transitions, not a universal activity type.
+C stronger restart and stale guarantees require redesigned actual Mine.
+Domain scheduler policy and Host resource admission separate; no promise
+unrelated inference can run while sole server physically occupied.
+
+06. TASK D - SIMULATION WITH INDEPENDENT ACTORS
+===============================================================================
+(S1 05; S2 07; S3 05; S4 08,12.04; S5 AT-11)
+
+[L] WorldTurn owns epoch, exact immutable planning basis/rule versions,
+expected actor slots and seal, player projection, pure resolution, simulation
+clock and pending encounter. Actor creators implement public plan contract,
+receive only selected view; arbitrary new intent type needs domain agreement.
+NPC/GM seal BEFORE player; don't disclose hidden plans via progress or
+diagnostics. Duplicate/wrong-basis/late plan not accepted into manifest;
+missing required waits/rejects/attention, optional Stay only if explicit
+GM policy. No generic timeout=Stay. Reference clear assassin scenario
+SC-06. Government coordinated convoy g1 denied and g2 held due GM
+restriction at (3,1); independent companion movement unaffected; whole
+group legality before publication. Weather Pack observes exact weather,
+movement-rule author decides rain cost2/storm deny. Rain player points1
+stays P0, bandit/scout with points2 can reach P1 and another scout P0,
+new conflict grouping; recompute actual resulting occupants, not original
+assumptions. Rule source and merge order explicit. No arbitrary multiway
+hostility solution inferred from connected components.
+B resolver is pure proposal, publication isn't: Map remove/append separate,
+clock accepted only after known actual final membership and queue call.
+If partial publication, no clock advance, record actual known effects and
+pause; cannot hide partial state from direct Map consumer. Stable rebind,
+true queue receipt and identity needed to recover exact encounter.
+S1 pending encounter recorded before Unit.battle pair, assumes unique
+open pair, no other same-pair producer, ordinary lane no dispatch before
+pending receipt. Actual CityNotice ahead; tick T+1 accepted then queued
+UnitBattle starts later. Pair matching insufficient under arbitrary writers.
+Pending encounter settlement gates next tick; waiting for future battle
+inside current FIFO head could deadlock and violates queue behavior.
+
+C actual common authority Map membership/points/clock/required Effects
+(including Poison tick) and pending encounter+FIFO due intent+receipt.
+All selected writes accepted together, next tick ineligible while required
+encounter unresolved. Stale FIFO battle admission explicitly records
+EncounterDeclined and informs WorldTurn; don't leave pending forever.
+Additional occupied-cell approach phase uses same post-move basis,
+collects allowed approach, validates uniqueness/group constraints, updates
+actual final positions/points and rediscovers occupants before conflict;
+no iterative arbitrary cascading motion. S4 12.04 correction makes
+WorldTurn.own.clock authoritative, not turn-local field. Supports selected
+two allied sides; arbitrary nontransitive three/four-party conflict unresolved.
+Human question exact episode/basis may survive restart logically, new answer
+revalidated; no held transaction or global Host pause.
+
+[I] Compare A whole-turn speculative W* and pending question, B/C T+1
+pending policy, and accepted intermediate substeps. C does not prove all
+equivalent or preserve whole-turn atomic visibility if decision occurs after
+accepted tick. Selected semantics legitimate by catalog (resolve encounters
+or establish pending); document narrower guarantee. Need oracle for dynamic
+multiway interactions and reference-vs-optimized partition, not a platform
+conflict-graph engine by default. Local shared authority provides actual
+coherent publication only if all changed providers cooperate.
+
+07. TASK E AND F, LEGACY COMPATIBILITY
+===============================================================================
+
+07.01. E document material demand, independent extensions and release
+-------------------------------------------------------------------------------
+(S1 06; S2 08; S3 06; S4 09; S5 AT-07)
+[L] PageTextBroker owns exact (basisId,page) production slot, immutable
+PageTextResult ID, bounded active window (8 in example), demand/cancel/
+getResult contract, race-free settle/register and retained coverage. Provider
+owns extraction Job; consumers own meaning/completeness. Index all100,
+Translate selected 2,7,50, Summary all100 with exact ordered manifest/
+bounded reduction; one actual selected extraction per active key, not one
+per consumer. Empty page7 known success, empty translation without model
+by chosen policy; unavailable page50 means index99 covered and strict
+summary incomplete, other translations progress. No successful empty result
+synthesized from error. LLM text summary itself not accuracy guarantee.
+Entity S2 adds demand/read consumer without changing broker, Index,
+Translate, Summary. Late consumer reuses retained result or gets explicit
+gap, not automatic second OCR. Cancellation Summary page73 removes only
+its demand, Index/Entity continue. If settle before cancellation, consumer
+generation fence rejects queued delivery; producer may finish/cache when no
+demand under explicit policy; no Job cancel method supplied.
+B document ID/pagecount/live page opaque source not stable content
+revision/rebind. 65 retained results historical valid by value; continuing
+same B1 requires actual proof source and OCR profile compatible. Same ID/
+pagecount or equal OCR text not source equivalence. C actual immutable
+source manifest/page ref + processing/render profile, optional certified
+equivalence, exact coverage and result IDs. New B2/incompatible profile
+requires separate work; mixed V1/V2 only under explicit consumer agreement.
+Retain pinned material/receipt within capacity; gap when evicted.
+Export/Privacy exact selected artifact refs, payload, recipient, actual
+route and policy version/basis approved before actual Notification entry.
+Notification unchanged: Job can error after send, no external query/dedup/
+undo; no automatic resend or recall, human reading not established.
+Historical snapshot approval vs latest-at-delivery are different promises;
+cross-authority latest check remains unresolved if no actual common fence.
+
+[I] Strong B success: Entity really uses only published material demand
+and read agreement. General cache not proven necessary in kernel. Need
+serialize producer's actual slot selection with demand vs settle; actual
+durability/retention optional. Reuse depends on same semantic production
+requirement, not API shape. Privacy gate actual entry vs observer separate
+from artifact authority; no guarantee after external boundary.
+
+07.02. F shared driver/resource ownership
+-------------------------------------------------------------------------------
+(S1 07; S2 09; S3 07; S4 10; S5 AT-10)
+[L] App readiness/scheduling and Host actual resource admission separate.
+One capacity1 server in example; exact claim attempt/epoch/app/run.
+Interactive preference with max3 consecutive admissions while eligible
+batch waiting, then batch; nonpreemptive. Driver receives exact prompt/
+options and does not own Buddy or document scheduling. ResourcePolicy
+selects among eligible authorized requests, Host validates and actually
+claims/admits; no policy ability to bypass physical capacity or change
+model silently. UsageObserver sanitized request/admitted/entered/outcome
+kinds, not all queued treated as used, no private text by default; optional
+gap, policy replacement future admissions. Fairness conditional resource
+eventually idle and actual eligibility.
+Trace D1 batch running; A1 interactive arrives -> waits; D1 actual
+completion releases claim, A1 chosen next; A2 recall follows if eligible
+before next admission, else waits behind admitted D2. App D close cancels
+queued D3/revokes stale Run delivery, D2 may continue. Cancel waiter
+!= cancel queued intent != request running stop != actual cleanup.
+Provider loss/timeout/new endpoint not proof old resource stopped; block
+same physical capacity until actual supervisor stop or isolated capacity.
+Late old epoch terminal cannot release newer claim. Other apps/nonmodel
+work possible where independent prerequisites. Model switch requires
+real provider capability and exact profile/policy revalidation. No forced
+preemption, resumable token or universal resource implementation.
+[I] Illustrative scheduler policy does not prove performance, physical
+ownership across host loss or actual independent small-classifier capacity.
+Baseline specifically allows direct library/multi-model/process-specific
+integrations: the selected resource contract is per actual capability, not
+a prescription that all engines use same server model.
+
+07.03. Free design keeps a narrow provider unchanged (S4 11.05; S5 03/05)
+-------------------------------------------------------------------------------
+[L] LegacyMemoryAdapter exposes old search.memory(query)->list[string],
+save.memory(text,reason,date,metadata) with no useful ID. TextSearch
+profile observe (identity/provenance/coverage unknown), SaveOpaque
+opaqueDurable with actual admission. Caller may choose ordinary weaker
+volatile behavior. Cannot join draft, no rollback, dedup/receipt query,
+metadata retrieval; exact content equality not identity. C strong local
+Memory+Assistant atomic feature refuses this binding; weaker save-then-
+speak permitted explicitly.
+    selectRemember(tx,w,p):
+        require currentApplicable and validators
+        tx.defer(key=(w.id,w.rev,"save"), target=LegacyMemory.save,
+                 args=p,profile=opaqueDurable,onOutcome=legacySaved)
+    legacySaved(tx,z):
+        exact attempt/proposal
+        known success -> record observation, speak only if still applicable
+        proven no effect -> failed
+        otherwise -> attention unknown, no repeat
+After successful provider save, later veto/stale speech does not erase it.
+Lost response cannot reconcile by searching equal text. Curator independent
+save same rule. Old Wallet may similarly serve TradeSaga but not TradeAtomic.
+[I] Strongest evidence of optionality: not all providers forced to new
+state model. Adapter may mediate/record real behavior but not upgrade
+semantic guarantee. Refusal of incompatible profile means unsupported
+guarantee, not prohibition against creator using weaker service.
+
+08. REUSABLE FACILITIES IN THE LINEAGE'S OWN VOCABULARY
+===============================================================================
+(S5 06, compare ORIG 08-14, S4 03,13)
+These are semantic categories, not twelve mandatory internal components.
+Each listed necessity is conditional on chosen guarantee. The placement
+below records lineage's candidate, not an accepted decision.
+
+F01. Scoped typed binding and mediated invocation.
+  Provider declares operation/schema/profile; assembler selects instance,
+  version, placement and scope; adapter enforces actual supported call and
+  fresh context. Ordinary calls need no ledger. Platform fundamental
+  boundary; syntax convenience library. F07 for ongoing objects. DA-16
+  Services vs Capabilities, DA-30 context, adapter/CodeEntry overlap.
+  Unknown actual cross-language ABI, semantic profile negotiation.
+
+F02. Exact material and local authoritative acceptance.
+  Actual authority manages value/revision, draft vs committed, exact receipt
+  and state under chosen durability, immutable readExact vs readCurrent.
+  Retention/availability not semantic existence. Domain owns invariants,
+  authority validates actual publication; F01 and actual store, F03 only
+  if composite, F04 if selected continuation. MVS obvious candidate;
+  actual state+receipt atomicity, conflict/predicate granularity, retention,
+  materialization and unknown commit unresolved. No requirement all
+  transient observations persistent values.
+
+F03. Restricted same-authority draft participation.
+  Own-namespace draft commands with selected projections and delegated
+  calls, actual same commit; no nested independent commit/external effect.
+  F01/F02, optional F07 for actual remote evaluator. Experimental platform
+  profile or cooperative domain-local library; ordinary transaction may
+  suffice. Requires actual same state placement and all writers, trusted
+  invariants, bounded evaluator, schema/scope validation. DA-24/MVS
+  overlap, not already established cross-Pack semantics. Optional.
+
+F04. Durable owner transition and subsequent work.
+  Domain defines state machine and target; selected authority accepts
+  state+receipt+required due intent/local ACK, runtime separately dispatches.
+  F01/F02, F05 if external work, F07 actual delivery, F06 optional feed.
+  Actual due capacity and recognition horizon, no arbitrary stack or all-
+  authority co-commit. Flow obligation/communication and MVS authority
+  overlap. Receipt-derived reconstruction vs local outbox vs reconciliation
+  unresolved; avoid parallel authoritative ledger.
+
+F05. Effect admission/attempt/observation profile.
+  Domain chooses repeat/compensation; worker/provider owns actual entry,
+  observation and receipt. Required durable evidence before entry, exact
+  logical/attempt/result identity, observed volatile vs promised durable,
+  unknown no blind repeat. F01/F07, actual evidence store, F09 actual
+  fence, F11 where shared physical; F04 optional durable reaction. Flow
+  admission/reconciliation and DA-19 Jobs already conceptually relevant.
+  No generic retry oracle, provider receipt not post-effect cache.
+  Ordinary pure/nonpersistent observation can omit.
+
+F06. Accepted fact feed and exact disposition observation.
+  Producer actual receipt/fact, selected scope/registration, race-free
+  register/check, finite retention/gap; receiver own state+seen/ACK and
+  new reaction. Direct receipt/query may suffice. Required reliable audit
+  capacity explicitly reserved; optional gaps don't block. Negative/root
+  watch must survive target abort, no inference from missing fact. F01,
+  F02 or actual fact store, F07, F04 if durable receiver, F05 if actual
+  attempt evidence. Flow Subscription/Emit/obligation, PP-R04 open.
+  May be library/Flow extension, not universal mandatory observer.
+
+F07. Worker, ingress, live handles and relationship lifecycle.
+  Adapter/provider actual live token/instance/members/epoch, fresh typed
+  ingress and scoped callback, bounded terminal/data/control, revoke stale
+  Run without losing actual cleanup responsibility. Logical ID may restore
+  only with provider contract. Transport ACK != actual handler entry/
+  accepted state. F01, F05 for durable effects, F04/F06 for promised
+  delivery, F11 for resource cleanup. DA-16/19/24/30 and Flow relationship
+  overlap; native trusted mediation != hard isolation, no mandatory remote
+  transport. Actual independent workers, language ABI and cleanup unproven.
+
+F08. Material demand/result sharing library.
+  Producer owns exact equivalence key, one selected production slot and
+  retention; independent consumer demand/cancel/completeness. F01/F02,
+  optional durable F04/F06 and real Job F07/F05. Transient library fine if
+  selected. MVS exact material, Flow result/obligation, Job building blocks.
+  PageText+Entity strongest B demonstration; no universal memoization.
+
+F09. Exact actual-admission policy/fence.
+  Domain policy approves exact immutable payload/manifest/basis/route/
+  destination/policy version, gateway/adapter actual supported entry
+  enforces scope and revalidation; issuer/assembler prevent cooperative
+  bypass on selected route. Changed bytes/route/policy needs new approval.
+  F01/F02/F07 and F05 for durable entry, F10/F11 as required. DA-16/24,
+  Flow effect admission relevant. Remote actual-entry revocation and latest
+  cross-authority semantics unresolved; accuracy and malicious bypass
+  not proven by a token. No permit ceremony for ordinary pure call.
+
+F10. Ordered bounded data plane and urgent control.
+  Actual stream/decoder/sequence/cursor/credits, independent control,
+  gate/sink actual admission and abort evidence. Parser/classifier/prefix
+  policy domain, not kernel. F07/F09/F11 actual workers/resources, F05
+  attempt/evidence, F02 or spool for retained material. DA-31 and Jobs
+  partial overlap only. Physical stop, remote fence, bounded private
+  completeness, latency/throughput unproven. Not same as accepted fact feed.
+
+F11. Shared physical resource broker.
+  Host actual capacity/lease/attempt/incarnation/admission/release,
+  provider supplies real stop evidence/capabilities, App supplies work
+  priority, selected policy may be separate Pack. F01/F05/F07/F09 as needed,
+  actual Host claim authority and control; no universal server/process.
+  Existing Host shared facilities and Jobs physical lifecycle relevant.
+  Unknown claim cannot be released by logical timeout. Recovery/supervisor
+  and fairness conditional actual behavior.
+
+F12. Logical reminder and question services.
+  Ordinary time observation F01 only. Durable logical occurrence/question
+  registration, actual answer/cancel/fire receipt and due notice; domain
+  current applicability/catchup, provider actual time/UI. F02/F04/F06/F07
+  as selected. Rebind new live timer, not serialized callable; no exact
+  display count. Reusable Packs/services, not universal scheduler.
+
+[L] Omission examples S5 06.02: stateless pure utility F01 only; ordinary
+time also simple F12; local counter F01/F02; local coherent economy
+F01/F02/F03 and F04 if durable followup; optional observer F06 plus own
+state if needed; documents F08 plus selected Job/retention/derived
+inference/export; assistant chooses F04/F05/F07 and F09/F10/F11 only when
+required, F03 only actual common memory authority; shared capacity without
+shared domain state F11 plus actual mediation/claim/effect profile.
+A graph runner can be optional Pack; domain rules, parser, pricing,
+eligibility, meaning, simulation and scheduler policy remain owner code.
+
+Existing platform mapping (ORIG 16, S5 06.04):
+  Flow: contractual communication, identity, progression, attempt/ACK/
+  obligations; not domain success, resource broker or generic workflow
+  engine. F04-07 overlap; don't duplicate authoritative relationship state.
+  MVS: semantic values/revisions/material, staged/committed, ValueRef,
+  SaveBundle committed only; no silent overwrite. F02/F03 selected local
+  profile needs actual specification, not implied by current area name.
+  Jobs: physical execution lifecycle, not domain acceptance/lease/due
+  work automatically. OrchestrationUnit mutation authority current DA-24
+  single AppRun lane; suggested short per-authority lane remains open.
+  ModCallContext fresh, mediated Services/Capabilities; ProcessingPipeline
+  valid bounded processing composition, no universal control/authority.
+  PP-R04 open; watch/direct receipt/feed/owner reaction differ.
+  Tracing reconstructs reported actions, not proof of unrecorded effect,
+  not authoritative state/receipt by presence of span.
+  Historical AI Buddy prepare/generate/process, HostLink provisional
+  batch then confirmation via committed evidence, outbox/watermark ACK
+  possible repeated delivery after restart, shownMemoryIds advances on
+  attachment, not proof model submission. ORIG 16/17 gives exact historic
+  source refs; no current implementation audit or re-test here.
+[I] These overlaps are candidates, not preservation requirements. Need
+evaluate existing MVS/Flow/Tracing and ordinary libraries before adding
+new services for similar names. Current #11 working checkpoint direction
+(simple first, contract-relative recovery, no mandatory shared ledger,
+actual evidence before effect, independent obligations and cleanup despite
+caller-visible error) conceptually agrees; precise APIs not established.
+
+09. EVIDENCE ASSESSMENT, CONTRADICTIONS AND OPEN QUESTIONS
+===============================================================================
+
+09.01. Strength and remaining contradictions/limits
+-------------------------------------------------------------------------------
+[L] S3 classifications E (existing pseudocode handles scope), C (explicit
+change), A (additional assumption), I (incompatible guarantee), U
+(unresolved), per demanded behavior not whole Pack. E/I can mean correct
+unknown representation plus impossible stronger recovery. No actual test pass.
+S5 differentiates gains from provider contract, reusable substrate, domain
+change and conservative refusal. All 28 named stress probes addressed in
+the lineage (A6,B6,C2,D4,E3,F3,cross4); no full implementation claimed.
+
+[I] Strong evidence, relative to stated contracts:
+  - Same current balance/stock/text/board/metadata can have distinct
+    histories. With no exact provider receipt or coherent authority,
+    caller cannot infer which opaque mutation occurred. S1/S3 explicit
+    partial-effect arithmetic and counterexamples.
+  - S2 Entity extension joins actual designed public demand without edits
+    to producer/other consumers (illustrative modularity, not executed).
+  - Accepted observer cannot be substituted for required law/gate; actual
+    source fact distinct from notification. Demonstrated by Tax/Quest
+    and Confidential/Evidence/Curator.
+  - Resource cancellation and physical cleanup distinct; stream safety
+    requires actual independent source, classification/control, sink entry.
+    Fixed contracts explicitly lack stronger features.
+Moderate conceptual support: explicit compact owner transitions, separate
+observation/attempt/authority; selected same-authority local commands,
+receipt/due atomic acceptance under real store. Conditional logic and
+creator pseudocode good, no measured framework benefit.
+Weak empirical support: actual kernel architecture, distributed/cross-
+language runtime, remote entry fences, bounded retention/exposure, raw
+spool, storage recovery, creator ergonomics, performance and real adapters.
+No comparative test or benchmark; substantial code hidden behind proposed
+actual admission/evaluator/dispatch/retention operations. S4 length not
+evidence of less creator work. Domain examples sometimes contain omitted
+rounds, chosen fixtures or selected fallback rather than exhaustive oracle.
+
+Explicit changes/tensions:
+  * S1 shared Party/Battle scope conditional; does not cover supplied
+    Inventory, Wallet or Map. C can do so only by changing providers.
+  * S1 initiative recovery wording initially no reentry, then selected
+    original-slot reentry after HP positive. Preserve actual selected
+    interpretation and alternatives, not silently rewrite rule.
+  * S4 Trade.buy exact command receipt doesn't consume consent; S5 adds
+    explicit semantic one-use consent same commit. Message/command dedup
+    not sufficient business dedup, including duplicate facts via multiple
+    registrations.
+  * S4 expired ID refused after retention horizon: deleting random-ID
+    receipt alone cannot tell never-used vs expired. Need actual
+    recognition scheme, retention/authentic issuance/epoch/sequence or
+    explicit refusal; unresolved. Absence of receipt not proof no
+    concurrent admitted command.
+  * S4 local entry permit vs remote actual entry: digest/dispatch proves
+    neither receiver fence nor cross-authority latest-at-delivery. S5
+    narrows guarantee. Host crash/new endpoint != physical stop.
+  * Private output completeness conditional actual spool/production cap;
+    closed gate doesn't itself ensure retained complete raw result.
+  * PP-R04 negative watch not demonstrated end-to-end through ancestor
+    abort and crash. Accepted feed/direct receipt may be enough for real
+    case; no mandatory watcher.
+  * S4 per-authority mutation lane vs current single lane: S5 retains
+    simpler single lane+independent workers as alternative, no proof need
+    finer mutation concurrency.
+  * Original whole-turn provisional world plus player wait not equivalent
+    to accepted T+1 and pending encounter. C selects narrower semantics;
+    arbitrary multiway conflict/visibility unresolved.
+  * Required rule removal and migration with outstanding obligations not
+    automatically hot-replaceable. Optional observer removal safe only
+    under actual generation/coverage and selected composition; can't
+    silently remove active status effects or required legal policy.
+  * B and C call exact request descriptor/owner basis checks meaningful
+    but no universal guarantee of exact past model ingestion, hearing,
+    timing, provider-side completion or human display count.
+
+09.02. Baseline evaluation without normalization or selection
+-------------------------------------------------------------------------------
+[I] Language independence: profiles separate native/logical identity,
+typed mediation and actual transport; appropriate for Python and other
+adapters, browser sandbox where independently supplied. Need actual
+second-language test; native direct calls should not incur unnecessary
+serialization or projection copying. C remote evaluator not mandatory.
+Supported coordination contracts versus security: lineage's scopes,
+grants and projection checks protect cooperative ownership and intended
+invariants. Baseline explicitly excludes adversarial security platform.
+Treat hard sandbox and hostile native code as optional separately required
+environment property, not reason to make C restrictive. Domain privacy/
+moderation gates legitimate when application chooses them. Unsupported
+strong profile must be visible, not prohibit legitimate weaker usage.
+
+Tracing: retrospective traces can link actual domain receipts/material/
+attempt facts and distinguish unknowns; no persisted causal graph required.
+Real-time verdict and cleanup information must be operationally accessible;
+not reconstruct from diagnostics on critical path. No three independent
+authoritative copies required merely because different consumers. Existing
+Tracing retention/reconstruction cost not measured, provider event never
+observed cannot be recovered by tracing.
+
+Persistence-first continuous operation: short acceptance and durable due
+intent address meaningful work/restoration; no held lock across waits or
+need to run inference while quiescent. B records recovery failures
+honestly. C actual state/receipt/due commit (or equivalent recoverable
+receipt-derived intent) important but unproven. Conditional degradation:
+before required admission durable record unavailable -> no entry if actual
+fence proves it; after effect known volatile observation + durability
+unmet, stop dependent effects, if lost on restart -> unknown. Urgent
+actual cleanup narrowly allowed even when storage degraded; not arbitrary
+compensation. A broken within-contract durability promise not normal
+allowed uncertainty.
+
+Ease/reuse: C ordinary function and legacy case help; narrower typed
+contracts allow separate authors. Work previously written repeatedly in
+B moves to shared F04/F05/F07 machinery; F03 may increase provider
+authoring/placement and transaction constraints. Need measure actual code/
+setup/debugging/learning, migration, receipt/outbox and retention cost.
+Same capability names or topological patterns not sufficient reason to
+promote to internals. Shared Host physical authority may justify platform
+placement; PageText demand, reminders, domain rules often reusable Packs.
+Actual authority/durability matters more than number of modules.
+
+Performance/material: immutable exact refs vs by-value native projections,
+placement and materialization distinct. Need avoid copying all prompts/pages/
+draft state and unbounded receipts, trace payloads, global locks. Coarse CAS
+false conflicts, real cross-language costs, queue pressure and provider
+latency unknown. C optional profiles enable weak/fast choices, not evidence
+of achievable performance. Retention and privacy scope selected by consumer
+and source. Do not equate exact identity with actual availability.
+Provider-specific resource capabilities: capacity1 example is not universal
+llama.cpp/audio.cpp/vLLM or direct engine lifecycle; actual resource facts,
+model compatibility, overlap and features determine choice. No assertion
+all simultaneous playback requires simultaneous synthesis. Creator selects
+fallback, not platform default policy for every application.
+
+09.03. Unresolved discriminating investigations (S5 07)
+-------------------------------------------------------------------------------
+[L] Q01 actual local authority/participant integrity vs ordinary aggregate/
+transaction library; compare independent Inventory/Wallet with real atomic
+receipt+state, participant failure, concurrency, migration. Q02 durable
+state+receipt+due/ACK vs receipt-derived obligation; avoid universal co-
+commit. Q03 actual effect admission/recognition, loss, retention and
+degradation; compare provider receipt vs live response cache. Q04 actual
+stream/independent classifier/control/fence (local vs remote, prefix vs
+full context, capped private raw, actual latency). Q05 PP-R04 durable
+negative/ancestor watch vs direct receipt/feed; determine real need.
+Q06 actual language adapter, fresh callbacks, typed native/remote semantics,
+replacement and lifecycle; optional isolation only if actually requested.
+Q07 Host real physical claims, stop evidence, model replacement, fairness
+under actual load and provider loss. Q08 exact source/profile equivalence,
+material retention/replacement and migration. Q09 domain simulation
+multiway conflicts, acceptance/encounter wait and real separate-authority
+trade. Q10 creator burden and facility placement comparative actual code
+and performance; not measured by pseudocode length.
+
+Prospective AT-01 ordinary utilities without advanced machinery; AT-02
+coherent local cooperating authority and semantic consent (vs legacy);
+AT-03 game state+next recovery, stale activity/question/alarm; AT-04 root
+acceptance/discard and independent watcher crash/registration/ACK; AT-05
+incremental stream actual cutoff and private cap; AT-06 exact protected
+material and opaque external effect; AT-07 independent demand/reuse/
+coverage/removal; AT-08 cross-adapter and replacement; AT-09 actual
+persistence degradation and recognition horizon; AT-10 real resource
+capacity and independent control; AT-11 supplemental simulation domain
+oracle. These are discriminating tests, not performed checks. Expected
+honest unknown under explicitly weaker contract may be correct; cannot
+count broken stronger promised behavior as pass.
+[I] The lineage itself favors C moderately while retaining serious
+competitors: simple ordinary domain program + actual transaction and
+receipt/outbox library, event-sourced local aggregate, selected graph
+library, and real independent-authority reservation/saga/prepare protocol.
+C's proposed implementation necessity remains conditional. This extraction
+does not choose among them or against any other lineage.
+
+10. SOURCE MANIFEST, COVERAGE, COORDINATION AND HANDOFF
+===============================================================================
+All paths below relative to Tertalis/Tertalis at the pinned snapshot
+2422c1e4a8a1196eb534baf2259bfd518a078b42 unless specifically noted.
+GitHub file links can be constructed as
+https://github.com/Tertalis/Tertalis/blob/<snapshot>/<path>.
+Exact blob identities checked against plan manifest.
+
+ORIG design/working/processing-orchestration-scenarios-01-ChatGPTNewHigh.txt
+     f79661c31e4e58d901a6d4c6a3d022a7dfd2e069
+S1-S5 directory:
+     design/working/modularity-exploration-02/results/ChatGPTNewHigh/
+S1 01-core-implementation.txt
+     e2e12deec2d6cf7ae1510536f62fd24b151f92a5
+S2 02-extension-implementation.txt
+     749d5a3cc78230e9f00cf2dbaef648710e210453
+S3 03-stress-analysis.txt
+     b6b8717d1dcfce4afa14ccbfb4155770672d6770
+S4 04-preferred-design.txt
+     ec6cd4c279593049cf12689cbb3e95408a5ed42a
+S5 05-final-assessment.txt
+     c8e05bf364f30125a87e7a8ff9900a1e79bc9c54
+Original shared scenario catalog:
+     design/working/processing-orchestration-scenarios-01.txt
+     f31253e1157f599784ab14bac2913fa8b979d624
+Common contract/task directory design/working/modularity-exploration-02/
+     00-assignment.txt
+     9cab0d2d7518e5ed688d80675223cc061583d110
+     01-existing-packs.txt
+     c5d93077293a1af413d3ac419015dc065b4438e4
+     02-core-tasks.txt
+     c321db8f30b562c44852ed65b1138b3fba13cc25
+     03-extension-tasks.txt
+     4ff745dd746999a7c33eb2032bfb591160d70bc2
+     04-stress-tasks.txt
+     7efc5d000d26701473757f14f095533c8c1c4135
+     05-free-design.txt
+     be9dbf32bbee1cabb874246e1288ec13d537e855
+     06-final-assessment.txt
+     27dd8d334fcf7fbda60130241c796b6be18dd5f4
+
+Plan and evaluation baseline read on integration:
+design/working/modularity-synthesis-01/00-investigation-plan.txt
+     fe45c0949c8a09c7c4fd0cece2220d8cb124c7b6
+design/working/modularity-synthesis-01/01-evaluation-baseline.txt
+     ff2eaca9eae3dae4d1a931833d55069b20b44b9a
+
+Coverage register (important limitation):
+  All six lineage files retrieved at exact pinned ref and their complete
+  blob identities/lengths and structure inspected. Full retrieval is NOT
+  equivalent to line-by-line semantic examination. S5 used as entry point,
+  then original and underlying submissions inspected in bounded sections.
+  Some large responses were truncated; never count unseen intervals as
+  fully read. The extraction covers every task/scenario/facility family,
+  but some details are supported by S5's own evidence references rather
+  than independent direct review of every underlying line. Specifically:
+  ORIG (2368 lines): 1-1580 directly reviewed, 1581-end mostly reviewed;
+    output truncation around alternatives E/facility inventory prior to
+    sec15. Sec15-17 read.
+  S1 (3620): 1-1140, 1244-1954 directly reviewed in substantial ranges;
+    sampled later C/D/E/F (1955-2034,2480-2596,2810-2910,3180-3293).
+    Not all remaining world/document/resource and closing code directly
+    reviewed; some combined outputs truncated.
+  S2 (3006): 50-167,237-310,478-555,882-995,1078-1251,
+    1383-1481,1714-1817 sampled directly (with minor truncation);
+    remaining effect/extension/game/weather/document/Host and gate
+    implementations use S5 references/structural retrieval. Not complete
+    sequential read.
+  S3 (4147): 56-166,257-347,1091-1185,1417-1500,2051-2150,
+    2653-2745,3050-3140,3305-3390 direct excerpts (some truncation);
+    remainder of cases and classifications primarily S5 traceback.
+  S4 (6084): 42-183,381-772,889-1010,2379-2460,2531-2635,
+    2823-2900,4714-4808,5073-5178,5457-5560 direct excerpts; other
+    sections traced through S5, not full direct sequential review.
+  S5 (3916): read in successive ranges across full file; minor
+    truncations in combined outputs, including portion of early change
+    inventory and AT-04 beginning. Facilities F01-F12 and Q01-Q10
+    reviewed, final recommendation read. All ATs prospective.
+  Scenario catalog and existing Pack catalog directly reviewed in full.
+  Common assignment/task documents retrieved; task structure and relevant
+  contract requirements checked, not exhaustive line-by-line independent
+  review of every common assignment. Plan and baseline reviewed.
+This limitation matters: do not present this artifact as an exhaustive
+verified 02.02 checkpoint. A follow-up coverage pass should independently
+inspect the unreviewed/truncated ranges (especially S2-S4 implementations
+and full stress matrix), verify the precise evidence references, and
+extend or correct this extraction only where supported. The substantive
+findings above distinguish source claims and independent evidence assessment
+and are useful for later review, but this explicit open action remains.
+
+Coordination: direct bounded owner assignment, no new operational workstream
+registration per plan. Read root AGENTS, README, SETUP, design index,
+canonical ai-workflow index/protocol and relevant coordination state,
+integration-sharing and design-reconciliation material. Canonical migration
+freeze lifted. Checked Integration inbox filenames for target lineage/
+synthesis assignment; no matching task-specific mail identified; unrelated
+audio-provider exploration registration not opened or handled. Target
+path checked absent before create. No implementation ownership acquired,
+no unrelated assignments, no changes to common contracts/plan, prior
+submissions, other extractions, shared STATE/board/registry or code.
+No other lineage proposal/submission/extraction or ContractComposition
+content consulted. No runtime tests, source-code changes or platform
+acceptance. This file is bounded working-material handoff only. The next
+unresolved action is direct coverage completion and owner review before
+claiming this lineage extraction checkpoint closed; no synthesis or
+architecture selection performed.
+
+END OF INDEPENDENT LINEAGE EXTRACTION - ChatGPTNewHigh
+===============================================================================
