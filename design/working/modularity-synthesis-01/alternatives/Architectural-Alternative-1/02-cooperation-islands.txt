@@ -1,0 +1,401 @@
+ALTERNATIVE B - SELECTED TRANSACTIONAL COOPERATION ISLANDS
+=========================================================
+Designer: Architectural-Alternative-1
+Status: proposed, independent, non-binding
+Read 00-comparison-basis.txt for fixed guarantees and provenance.
+
+01. Architectural arrangement
+------------------------------
+
+01.01. The recurring problem is not executing a function but accepting
+a change and the cooperation it makes necessary. B makes this a
+shared reusable facility for selected participants. An island is
+an actual state authority with a common durable publication
+boundary. It can cover one domain, several collaborating Packs,
+or a shared cross-App domain. It is not necessarily a process,
+actor, Pack, Application, database instance or scheduler lane.
+Island membership says which state/receipts/intents can be
+accepted together. Execution still occurs in ordinary programs,
+including outside the island.
+
+    Host (lifetimes, bindings, material, resources, tracing)
+        App programs / selected participants / external providers
+            |                 |                |
+       island X          island Y       independent effects
+       state+receipts    state+receipts   explicit protocols
+       inbox/outbox      inbox/outbox
+            +----- selected durable delivery and observers -----+
+
+01.02. B provides a maintained authority facility with:
+- selected participant registration and supported narrow views;
+- short draft/accept with actual validation, conflict detection,
+  state writes, exact receipt and required due-work co-publication;
+- durable command recognition, inbox eligibility and dispatch
+  outbox for selected cooperation; exact key/request consistency;
+- accepted domain fact retention and subscriber cursor support;
+- scoped admission, revalidation, terminal observation and
+  durable effect-attempt helper at appropriate boundaries.
+
+These can share a transactional backend. They are semantic
+responsibilities, not five mandatory data stores. No universal
+graph, universal namespace, durable stack, state machine per
+ordinary call, or mandatory serialization. Host supplies actual
+run and provider resources; a selected island facility may
+itself be a first-party Pack if it can own the real shared
+lifetime and publication. Domain code still owns schema,
+invariants, choice, completion, deadlines and combination rules.
+A capability may be an ordinary native function without island
+membership. A selected participant may return a read-only
+contribution without joining state acceptance.
+
+01.03. Distinction from A: common authority and durable cooperation
+protocol are deliberately standardized, rather than a collection
+of domain-specific state transitions, due queries and store
+adapters. A can reuse the same storage engine but has no general
+participant/command/inbox/outbox contract. B's advantage must
+be demonstrated in repeatedly independent authoring, not by
+assuming that A has no transactions or durable successors.
+
+02. Ordinary creator experience
+-------------------------------
+
+02.01. Ordinary pure calculation or observational call:
+    forecast = app.bind("weather@1").at(place, now)
+    return terrain.cost(forecast, unit)
+
+No island or persistent command. Long-running ordinary App code
+can await input, compute, run native workers, and use optional
+island commands for meaningful transitions.
+
+02.02. Creator who wants durable acceptance opts in:
+    game = app.useIsland("boardAuthority", gameSchema)
+    game.onCommand("move@1", applyMove)
+    game.onCommand("statusResult@1", acceptStatus)
+    game.onDue("nextMove@1", askModel)
+
+Public command and due schemas are domain contracts, not generic
+activity stages. Participants declare the actual supported
+mutation interface/version, including read/write scope and
+relevant preconditions; the assembler selects compatible providers.
+Simple single-domain island can use a direct transaction interface
+instead of elaborate registration. Ordinary programs may call a
+command and get an actual durable receipt, or query it later.
+Such syntax is illustrative, not existing runtime APIs.
+
+03. Local cooperation at equal P1
+---------------------------------
+
+03.01. Example independently authored providers:
+    # Inventory Pack, selected for commerce island
+    def stageDelivery(draft, agreement, q):
+        require(draft.stock(agreement.item) >= q)
+        require(draft.capacity(agreement.buyer) >= q)
+        draft.moveItems(agreement.seller, agreement.buyer, q)
+        return q
+
+    # Wallet Pack
+    def stagePayment(draft, agreement, charge):
+        require(draft.balance(agreement.buyer) >= charge.total)
+        draft.transfer(agreement.buyer, agreement.seller, charge.net)
+        draft.transfer(agreement.buyer, agreement.taxOffice, charge.tax)
+
+    # Commerce owner
+    @commerce.command("buy@1")
+    def buy(draft, cmd):
+        consent = draft.consent(cmd.consentId)
+        requireUnusedAndApplicable(consent, cmd, draft)
+        require(tax.version == consent.taxVersion)
+        q = allowedQuantity(consent, draft.stockView(),
+                            draft.capacityView())
+        charge = agreedCharge(consent, q)
+        require(inventory.stageDelivery(draft, consent, q) == q)
+        wallet.stagePayment(draft, consent, charge)
+        draft.consumeConsent(consent.id)
+        r = PurchaseReceipt(cmd.id, consent.id, q, charge,
+                            historicalParty(draft))
+        draft.fact("PurchaseAccepted", r)
+        if notificationRequired(r):
+            draft.owe("notify@1", exactNotification(r))
+        return r
+
+Invocation supplies stable command ID/exact request. Actual
+acceptance implementation recognizes duplicate and rejects
+conflicting same-key request; validates all relevant basis,
+constraints, required participants, and one-use consent under
+the actual authority. All state, receipt, selected facts and
+owed work publish durably in one atomic commit. Result returned
+only after that boundary. On unknown commit query command
+receipt; retry same key only under known recognition contract.
+No second accepted purchase with consumed consent, including
+new command ID. Receipt identity is not consent identity.
+
+03.02. Draft is a cooperating semantic interface, not sandbox.
+Native local provider may invoke a stage method directly using
+the same draft. Remote preparation may receive an immutable
+projection and return proposed patch with basis and provider
+version, only if provider actually supports such a contract.
+Authority validates applicability and semantics and commits
+shortly; a remote device operation is NOT a draft change.
+A provider can reject an unsupported scope. A provider with an
+independent authority can participate by a real hold/settlement
+protocol, not by sending its effect as a patch. Required remote
+preparation unavailable means no governed acceptance, not
+fabricated empty contribution. Optional participant staged writes
+must discard together on exclusion or failure if such semantics
+promised. B may use isolated child drafts or purely returned
+patches; avoid invoking side effects in rollbackable draft.
+Avoid holding a write lane across a remote computation.
+
+03.03. Example where B plausibly reduces burden:
+    @quest.observe(commerce, "PurchaseAccepted", durable=True)
+    def receive(projection, fact):
+        if qualifies(fact.receipt, fact.historicalParty):
+            projection.credit(fact.receipt)
+The observer facility atomically commits own projection and
+cursor, not the source purchase. It handles duplicate delivery
+and retained fact identity, explicit gaps, rebuilding from
+supported authoritative material, and independent observer stop.
+An optional observer is not a prerequisite. Mandatory status
+or rule must instead be selected in acceptance or required
+progression before action. The owner defines predicate and fact
+semantics; generic observe cannot infer actual accepted move.
+
+04. Durable continuation and admission
+--------------------------------------
+
+04.01. A command commits required owed work with its state:
+    @game.command("moveResult@1")
+    def acceptMove(draft, reply):
+        s = draft.game()
+        require(applicable(s, reply.request))
+        if legal(reply, s):
+            s = applyAndCheckTerminal(s, reply)
+            draft.fact("MoveAccepted", exactReceipt(s, reply))
+        else:
+            s.retryNo += 1
+        draft.setGame(s)
+        if s.playing:
+            draft.owe("nextMove@1", exactRequest(s),
+                       scope=s.session, generation=s.generation)
+        elif s.statusRequired:
+            draft.owe("terminalStatus@1", exactStatusRequest(s))
+
+A completed command does not mean an owed action entered. Owed
+work has stable identity, exact payload/basis, recipient binding,
+scope/generation, eligible time, selected entry/recognition
+contract and disposition. It is allocated as part of actual
+commit or commit is rejected if the required capacity cannot
+be reserved. Volatile wake after commit is optimization.
+Dispatcher enumerates durable pending intents on restore.
+A command receipt includes accepted successor identity when
+needed. Terminal intent result and consumption of its local
+command must be co-accepted if the requirement demands both.
+If an action is deterministic from state, B permits a
+derived due predicate as a narrower profile; no mandatory
+inbox/outbox overhead for that case, but B's principal advantage
+is the standardized explicit cooperation protocol.
+
+04.02. Delivery protocol across islands:
+    sender.commit(state, receipt, due)
+    sender.wakeDispatcher()
+    # independent dispatcher:
+    target.acceptCommand(due.id, due.exactRequest, due.scope)
+    # target's state and receipt publish together
+    sender.confirmFromRecognizedReceipt(due.id, targetReceipt)
+
+Sender and receiver commits are independent; crash after receiver
+acceptance before sender confirmation is normal. Retransmission
+queries/reuses same exact receipt within retained recognition
+horizon. Receiver checks actual scope/generation at admission.
+If close authority is not the same receiver, a sender check
+alone is insufficient: use receiver-installed close fence or
+explicitly weaker guarantee until confirmed. No new physical
+entry after the actual fence, not after a UI button press.
+After retention expiry, reconcile or park; do not silently
+reuse a key. At-least-once delivery attempts may occur; no
+duplicate accepted local command conditional on recognition.
+Network availability and receiver progress are required for
+eventual delivery. No hidden two-phase global commit.
+
+04.03. P2 external entry uses a separate durable claim before
+actual provider entry; a persistent outbox does not prevent
+duplicate physical attempts. Atomically claim the exact intent
+for a single fenced runner, verify actual admission scope,
+record trying state before handing off; on recovery do not
+retry if entry unknown. If claim is durable but no entry
+occurred, allowed omission. For P3 query/retransmit only if
+provider recognizes same key/exact material and retains outcome.
+If claim belongs to closed App, surviving effect authority
+owns reconciliation; stale domain result may still be useful
+as effect receipt. A cancellation command is not rollback.
+Urgent physical stop does not require successful normal
+state commit and runs through independently admitted control.
+Report known/unknown stop and reconcile evidence afterward.
+
+04.04. A timer can insert/co-accept a due intent with not-before
+and generation; local/native alarm only wakes scheduler. At
+restore enumerate due records, apply owner overdue semantics.
+Fired disposition and successor eligibility co-accepted if
+needed; no native handles persisted. Independent timer/library
+may instead serve ordinary ephemeral use. Human waiting state
+is committed private material, not long open draft.
+
+05. Concurrency and lifecycle
+-----------------------------
+
+05.01. Initially use short serialized durable writer boundary
+per island (or equivalent transactional backend). Read/prepare
+outside, submit exact basis and domain predicate at acceptance.
+Independent islands/ordinary workers can progress separately.
+Single-lane commit simplifies invariant checks; does not promise
+arbitrary throughput or fairness. Long provider call, moderation,
+device stop, native callback ingress or human wait cannot
+hold that lane. No mandatory thread per island; actual worker
+pool plus admission scope may suffice. Test independence under
+a blocked normal store. Callback trampoline returns before
+attempting held commit lock, reserves terminal capacity or
+uses recoverable provider outcome query.
+
+05.02. Host establishes App logical identity and run incarnation,
+restores selected islands and versioned participant bindings
+before affected features become ready. Rebuild durable due
+indices/dispatcher, reconcile outstanding attempts, refresh
+native relationships, launch creator loops. Quiescent Apps
+consume no physical inference reservation; islands may keep
+state and owed work while no App code runs. Pause scope stops
+new governed admissions; unresolved effects and delivery
+remain owed by actual authority. Island serving other Apps
+cannot be destroyed when one client exits. Explicit retirement
+requires obligation disposition or agreed successor. Provider
+replacement validates schema/bindings, migrates receipt and
+observer horizon, holds and unresolved work, or explicitly
+preserves old owner. A fresh incarnation cannot assume old
+physical occupancy is gone. Static assembly or quiescent
+migration is enough; hot migration optional.
+
+05.03. B risks introducing lifecycle cycles: participants require
+island registration; island recovery depends on selected
+participants. Separate declaration/compatibility from actual
+entry, keep durable work visible but non-admissible until
+needed features ready, report unavailable scopes. Partial
+activation failure withdraws exact provisional registrations,
+not a subsequent replacement. Domain policy decides which
+features may continue. Do not blanket fail the whole Host
+on one missing Pack. An arbitrary native App can coexist
+without island participation.
+
+06. Material, tracing and resources
+-----------------------------------
+
+06.01. Draft values can reference retained material with exact
+revision/availability. Avoid copying or serializing large native
+values unless their actual boundary needs it. Co-acceptance
+of a reference requires sufficient retention/atomic publication
+contract for referenced data; external storage unavailable or
+unknown cannot count as known durable acceptance. Stage/publish
+material first with exact identity, then commit references
+under retained lifetime; clean unreferenced material only when
+safe. MVS current latest state/JSON chunks need extensions or
+compatible backend for this. A remote patch must establish
+material equivalence and basis, not merely data hash.
+
+06.02. Common tracing retained sink, definitions and correlation
+applies. B can generate acceptance, recognized duplicate,
+due enqueue/entry/observation/confirmation and cursor advances
+at standardized seams, giving more consistent retrospective
+coverage than hand-coded A. Domain emits semantic decisions
+and source facts, providers actual effect/physical observations.
+Neither inbox/outbox nor fact store is a complete trace.
+Trace links receipt/material, has separate retention/loss.
+No graph needs to be maintained synchronously. An observer
+reading an operational fact does not prove a diagnostic record
+was persisted. A diagnostic sink cannot authorize effect.
+
+06.03. Physical resource owner remains independent of island
+acceptance. Actual GPU/CPU/model/session/sink availability
+and provider claim are not transactional merely because work
+is owed. B can use common resource admission to take eligible
+intent at actual entry; policy and readiness remain distinct.
+A separate domain production broker and stream gate can be
+implemented in ordinary native code with optional island
+state for durable demand/receipts, but urgent control cannot
+be serialized behind a held store lane. Different engine
+topologies remain natural. C# provider, Python domain and
+browser JS use agreed native or adapted contracts; no common
+instruction-level interpreter.
+
+07. Reuse, costs, and evidence against
+--------------------------------------
+
+07.01. Retain Host and resource implementation, registration,
+fresh contexts, existing value/transaction semantics and
+source/material evidence. EP 02.01-03/07.02/09.01: MVS child
+promotion and actual root acceptance useful, but P1 requires
+durable boundary beyond current Job + later SaveBundle.
+Extend/rearrange storage for selected islands, not second
+competing authority for same state. Consider native SQL
+transaction backend with common semantic references or new
+durable journal+snapshot publication, test actual atomicity.
+Current application-scoped lane not necessarily correct
+island boundary. Split Job execution and mutation acceptance.
+Flow's intended relationship/message/attempt semantics
+substantially overlap durable delivery; implement/revise
+selected subset rather than create independent overlapping
+systems. Move LLM pipeline/stage roles, broker and gate
+to optional reusable domain-facing Packs. Existing Job
+remains optional execution helper, not required for every
+command; browser bounded channel a possible adapter pattern,
+not proof of durable inbox. Trace must actually retain records.
+
+07.02. Cost: ordinary path same as A in principle. Advanced
+common machinery has more implementation surface: compatible
+draft schemas, ownership/participation, atomically indexed
+receipt/outbox, recognition/expiry, delivery, cursor/retention,
+generation closure, migration, recovery and admission races.
+Per durable command stores state plus receipt/owed records,
+possibly acknowledgements/cursors; writes may be combined
+under one commit but external admission still separate.
+Storage/index/GC and serialization at remote boundaries
+cost; small native draft changes need not serialize entire
+App. Lane contention and repeated preparation under conflicts
+can be worse than A's specialized optimized transaction.
+Creator may save repetitive durable handoff and observer
+bookkeeping; provider and assembler take on protocol adoption
+and compatibility. Same-store domain owner is still required.
+A general facility must earn its complexity, not simply
+hide it from the caller. No empirical cost claims.
+
+07.03. Evidence for B: CF-05/33 lost successor and attempt gaps,
+CF-34/36 admission and lifetime, CF-41 shared authority,
+CF-43 retained facts, CF-62/67 exact contribution fate, CC
+02.02-06, EP Flow overlap. Repeated pitfalls across independent
+analyses suggest standardized cooperative bookkeeping might
+be valuable. Existing staging and receipt evidence provide
+a narrower implementation basis. B avoids a universal
+execution abstraction and distinguishes actual external effect.
+
+07.04. Evidence against B: A/N final and CC 06.01/07.01 explicitly
+retain ordinary local domain aggregate alternative. A purchase
+does not intrinsically require generic delegated namespaces,
+and SC03 local veto does not require external effect records.
+Current trace evidence and physical claims need not become
+durable commands. B may force ordinary providers to adopt
+common schemas, cause excessive retained intent rows and
+overconstrain native cooperation. If island becomes an App-wide
+gate for all calls, blocked lane and accidental complexity
+contradict its motivating distinction. If every draft call
+needs a serialized patch, natural language use worsens.
+General accepted-fact stream and terminal watches are not
+required for every callback. Coherence across independent
+authority remains impossible without real provider contract.
+
+07.05. Falsifier: under same P1 and P2/P3 contracts, build
+independent Pack implementations with narrow A transaction
+and B shared island. Include replacement, conflict, actor
+phase, accepted observation, late closure and cross-App
+domain owner. Measure all code required for platform, provider,
+owner and assembler, plus runtime cost; see tests. If B has
+no meaningful decrease in repeated protocol work, use A or
+narrow B further. If A requires bespoke incompatible recovery
+and repeatedly breaks invariants, B becomes compelling for
+the relevant domains, not all programs.
