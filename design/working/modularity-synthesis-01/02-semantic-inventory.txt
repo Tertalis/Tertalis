@@ -646,3 +646,111 @@ B/D/constrained cases, X earlier O/S1-S3 sections, A stress/recovery
 and N supplemental checks. Verify X result-store race directly and
 common contract/source checks from previous checkpoint. No full coverage
 claim, no existing platform reconciliation, no architectural selection.
+
+09. CONDITIONAL DEPENDENCY CROSSWALK (PASS 9)
+===============================================================================
+Evidence added H 447-540,4738-4870; X 1062-1172,3128-3314.
+These are semantic dependencies, not proposed subsystem dependencies.
+A dependency applies only when the corresponding guarantee is requested.
+Several responsibilities may be provided by a single ordinary component.
+
+SI-01 invocation: selected compatible binding and actual provider entry;
+  SI-20 only across relevant adaptation boundary. No persistence dependency.
+SI-02 coherent acceptance: actual common state authority, relevant basis
+  SI-08, consent/invariants SI-15, SI-21 only for durable guarantee;
+  SI-04/06 only if required due work/fact is part of accepted invariant.
+SI-03 independent settlement: provider hold/confirm or other actual
+  cooperation, SI-05 recognition, SI-15 terms, SI-19 surviving obligations.
+  SI-02 within each participating authority does not compose globally.
+SI-04 future work: SI-02/21 or equivalent actual atomic durable record
+  when tied to accepted state; SI-05/20 receiver recognition and entry.
+  A direct next call or reconstructible receipt may suffice otherwise.
+SI-05 independent effect: exact logical and attempt identity, actual
+  provider observation SI-20; SI-21 durable pre-entry fence if promised;
+  SI-12 for shared physical claim, SI-15 for reconciliation decision.
+SI-06 accepted facts: actual source acceptance SI-02 or equivalent;
+  cursor/state coherence SI-02 for no duplicate committed projection,
+  SI-08 retention and SI-04/20 for promised delivery. Direct query
+  alternative. Not external effect exactly-once.
+SI-07 selected participation: SI-01 binding, owner semantic combination;
+  SI-02 if staged participant mutation must be atomic, SI-05 for
+  independent effects, SI-08 for exact basis. Remote timeout may leave
+  independent participant mutation; local read-only declaration alone
+  does not specify effects through other calls.
+SI-08 exact material: actual semantic source and retention, SI-20 only
+  if material adapted. Hash/identifier does not create availability.
+SI-09 shared demand: exact compatible SI-08, owner interest/slot lifecycle,
+  SI-05/20 actual producer; SI-02/04/06 only for selected durable
+  registration, production and receipt guarantees.
+SI-10 governed release: SI-08 exact payload/basis, SI-07 required policy,
+  actual entry fence SI-05/20; SI-21 if release waits for durability.
+  SI-11 for live cutoff; approval itself cannot establish physical stop.
+SI-11 live transport/control: SI-20 independent bounded data/control,
+  SI-12 actual capacity, SI-10 only for governed public release.
+  SI-08 retention for exact private completion; durable wake SI-04
+  cannot recover missing volatile chunks.
+SI-12 physical admission: actual resource owner and claim/terminal
+  evidence SI-05/20, SI-19 lifecycle; policy choice distinct from
+  physical availability. Caller terminal status does not release claim.
+SI-13 terminal watch: independent surviving registration, actual subject
+  disposition SI-02/05, retention SI-08/21, SI-06/04 if delivery promised.
+  Negative outcome query may be sufficient instead of watch engine.
+SI-14 context assembly: SI-01 ordinary contributions and SI-08 exact
+  basis; SI-07 for selected extension, SI-10 for required approval;
+  durable fan-in only if promised. Domain selection/budget remains.
+SI-15 domain choice/completion: actual observations SI-01/05/08,
+  applicable basis and owner rules; SI-02/04 when coherent persistent
+  transition required. Not a generic execution engine.
+SI-16 activity routing/closure: SI-01 selected owner, SI-15 actual
+  applicability, SI-04 durable next where required, SI-12 physical
+  admission. Strong no-new-entry requires actual fence SI-05/20.
+SI-17 temporal/relationship: provider actual clock, lifetime and terminal
+  SI-20; SI-02/04/21 for durable occurrence; SI-15 applicability.
+  Native timer may suffice; durable intent != actual wake.
+SI-18 planning/resolution: SI-14/08 scoped exact views, owner closure
+  and conflict policy SI-15, SI-17 human wait, SI-02 coherent
+  publication where selected; SI-04 pending encounters. Domain
+  solver not furnished by atomic state or graph scheduler.
+SI-19 lifecycle: SI-01 binding, SI-20 actual incarnation, SI-05/12
+  outstanding physical/effect obligations, SI-08/21 real migration
+  material. Static composition does not require hot migration machinery.
+SI-20 adaptation: actual native/remote provider contract; SI-05/12
+  when entry or physical cleanup consequential, SI-04/06 only if
+  durable delivery promised. Bounded ingress reliability conditional
+  on admission reservation, store/lock independence and producer API.
+SI-21 durability: actual storage semantics, recognition on uncertain
+  commit; SI-04/05 for covered effects. No universal flush requirement.
+SI-22 evidence: actual reportable facts from relevant responsibilities,
+  correlation and retained trace/data; no obligation to duplicate all
+  evidence in separate state store. Operational availability may need
+  stronger retention than audit. Missing trace cannot prove nonentry.
+SI-23 replay: SI-05/21 durable attempt and actual result retention,
+  deterministic/order/version contract; SI-08 retained nondeterministic
+  input/basis where necessary. Optional; staged-only continuation
+  avoids general replay in many examples.
+
+09.01. Cross-cutting guarantee separations
+-------------------------------------------------------------------------------
+G-A Atomic state publication != known commit != durable survival.
+G-B Durable future work != actual attempt != accepted provider outcome.
+G-C Provider key recognition != transport dedup != one-use consent.
+G-D Logical terminal/cancel != physical stop/release != domain completion.
+G-E Exact retained content != current source != actual model-visible bytes.
+G-F Approved prefix != sink entry != actual playback/display/perception.
+G-G Durable wake != durable stream data != complete private result.
+G-H Subscriber committed projection != external exactly-once effect.
+G-I Compatible API != state/receipt/relationship continuity.
+G-J Callback nonreentry != independent lock-free progress.
+G-K Reserved buffer != guaranteed terminal delivery without admission bound.
+G-L Local effect-free computation relative to domain != no external
+    disclosure/resource consumption.
+G-M Trace emitted != retained != authoritative evidence of absent action.
+These distinctions are conditional contract requirements, not universal
+state enums. See comparative CF-33 onward for concrete stress evidence.
+
+10. PASS-9 HANDOFF
+===============================================================================
+Dependency map SI-01..23 now explicit. Still partial: full extraction
+reading not complete; common contract and selected frozen checks remain,
+as do remaining original/stress detail and final alternative/coverage
+assessment. No binding placement or architecture chosen.
