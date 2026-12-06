@@ -1,0 +1,207 @@
+TERTALIS - 02.07 PROSPECTIVE ARCHITECTURAL TEST STRATEGY
+========================================================
+Date: 2026-12-06. Non-authoritative, not an implementation assignment.
+Evidence b603d805c0f5317ce10240dd738940a2d1d4b2f9.
+Frozen exercise 2422c1e4a8a1196eb534baf2259bfd518a078b42.
+See creator-experience/00-03, normalized profiles N,L,O,K,S,Q,D,I,H,W,G,R,P.
+Test register 01-02; continuation 03. No tests run.
+
+01. PURPOSE AND EVIDENCE CLASSES
+---------------------------------
+A test discriminates an architectural choice, rather than demonstrates
+an architecture's own preferred API. SI-01..23 and CF-47 R1..12 are
+semantic requirements/research questions, not numbers of components.
+Existing platform evidence EP 10-12 and CC 07-09 inform the baseline.
+D1 05-comparison-and-continuation AT01-16 and D2
+03-tests-and-continuation AT2-00..14 (numbers as used in submissions)
+are consolidated by semantic obligation. The register adds discriminators
+for distinct primary continuation and state arrangements.
+
+C = contractual reasoning: already established necessity/impossibility
+from actual stated semantics and a counterhistory. Do not spend runtime
+experiments merely to establish this distinction. Test an implementation's
+conformance separately, not rediscover the distinction by timing.
+V = executable verification: actual provider/store/adapter/host prototype
+or existing implementation, controlled fault/interleaving, observable
+contract conformance. E = comparative experiment: authoring effort,
+ergonomics, runtime/space/latency/operational cost, controlled alternative.
+U = unresolved domain policy; requires owner choice or separate domain
+oracle; no benchmark decides it. Each test can combine classes.
+
+Established C examples: no same-authority atomic rollback of independent
+opaque immediate effects; no definitive receipt from current balance or
+equal text; no preemption from priority; no proof of actual stop from
+caller terminal; no guaranteed exact material availability from digest;
+no next entry after actual fence rather than queue check; no root success
+proving child contribution; no required historical archive from ordinary
+native call; no approval of unreviewed content; no consumption from
+transport ACK; no domain rule from framework hook name; no accepted
+business state from durable ingress alone. These constrain experiments.
+Do not score an implementation as superior because it was given a
+stronger provider or changed completion/visibility/retention policy.
+
+02. FAIR EXPERIMENT DESIGN
+--------------------------
+Use separate fixtures:
+ * Fixed CAT legacy provider exactly as specified. Record closest valid
+   weaker behavior. Explicit unknown/rejection/partial outcome may PASS.
+ * Enhanced cooperating provider with actual advertised guarantee. Test
+   adoption cost and provider responsibility separately from architecture.
+ * Negative control ordinary N or volatile owner state, no unnecessary
+   retention, durable identity or dispatch.
+ * Equal selected strong profiles. Same domain policy, workload, topology,
+   failure model, retention, actual authority/store, resource capacity.
+   Keep versioned fixture manifest and exact material/provenance.
+Process crash with actual persisted state and fresh process required
+for process-crash claims. Exceptions and runtime cancellation are separate.
+Power loss, corruption, remote partition, provider process survival and
+clock skew separately configured, not implicitly covered. State exactly
+what survives each failure. No tests against an imagined malicious creator.
+
+First implement a shared instrumented harness (only after authorization).
+Record test-oracle actual events outside faulted subject (provider-side
+entries/effects/stop, durable-store publication/readback, transport,
+admission and observer records); recovering creator cannot read oracle
+unless advertised real interface exposes that evidence. Exact ordering
+via controllable barriers, not sleeps; inject before/after durable
+publication, before reply, claim-before-entry, entry-before-return,
+return-before-retained observation, closure vs actual entry, restart
+with old provider still alive, registration vs final disposition.
+Test actual persistent storage, not mocks alone. Fake providers useful
+for deterministic oracle/contract cases, real native/foreign/provider
+experiments needed where actual behavior determines guarantee.
+
+History notation: prepare, ingressAck, accept, durable, owe, claim,
+enter, effect, observed, receipt, closeFence, stop, release, restore.
+These are semantic events, not proposed event schema. Some may coincide
+atomically under contract. Record causal relationships and observed
+ordering, not universal total order from timestamps. For each run check
+permitted and forbidden histories and truthful recoverable knowledge.
+No absence proof from dropped trace. Unknown distinguished from failure,
+success, absence and not-yet. Verify unrelated progress using an
+independent probe; define deadline/capacity experimentally before testing.
+
+03. COMPARATIVE SLICES, NOT FOUR NEW PLATFORMS
+---------------------------------------------
+Slice A (authority): one actual incremental durable backend; independent
+Inventory/Wallet/Tax/third writer, ordinary narrow owner contract vs
+general selected facets. Use same accepted transition, receipt and due
+helper. Add genuinely new domain semantics separately. Repeat with
+another App using same providers (craft/battle, not same caller copied).
+Compare both with and without maintained receipt/dispatch helper, where
+same guarantee remains implementable. Do not count unimplemented
+manual boilerplate as saved. Test local L, not independent S masquerading
+as local. Include fixed legacy negative control.
+
+Slice B (continuation): same accepted game/assistant transition,
+owner query-derived due vs explicit co-accepted due vs durable I/D.
+Then arbitrary remote recipient/payload submitted before domain decision,
+sender disappears after ingressAck. Compare same I/D where required;
+owner that retains responsibility/retries instead is different profile.
+History vs mutable-state retained inbox as independent control. This
+isolates CELL primary progression from HISTORY persistence. Test recovery
+of exact request, expiry, generation fence and independent progress.
+
+Slice C (representation): same L/Q/H exact retained basis, current
+state+facts/receipts vs authoritative event log+projections, with same
+historical query and retention. Measure incremental storage independently
+from full SaveBundle baseline. Rebuild at restart, compaction, schema
+migration, old receipts/outstanding work. No extra historical capability
+credited at unequal H. Measure history-free negative control.
+ 
+Slice D (runtime): actual independent worker/control/terminal ingress,
+resource owner and adapter boundaries independent of A/B/C. Compare
+per-App serial mutation with off-lane preparation vs finer actual
+authority scopes, independent live control, bounded callbacks. Hold
+domain invariant/acceptance fixed. Record correctness, tail latency,
+conflicts, lock ownership and throughput. No per-Pack thread required.
+
+Slice E (selected helpers): broker, review/gate, timers, retained
+observer/watch, optional replay. Each compares manual domain-specific
+implementation (if needed and same guarantee) vs maintained reusable
+facility, with two independently authored consumers and provider.
+If helper only wraps call without providing actual store/receiver
+cooperation, record missing guarantee. Measure repeated integration
+work and ordinary path overhead. A helper may be a first-party Pack;
+authority/lifetime required decides placement, not label.
+
+Suggested sequence, conditional on explicit future authorization:
+1. Baseline native, actual current durable publication and resource
+   semantics; determine real existing MVS/Flow/SaveBundle gaps.
+2. A/B narrow authority and co-accepted due/recognition, opaque effect
+   controls. These expose foundational persistence-first gaps.
+3. B ingress/continuation, C history/migration; choose equal profiles.
+4. D urgent control, native callback and actual provider resource
+   experiments early enough to falsify inappropriate serialized designs.
+5. Remaining domain/selected facilities and authoring evaluation.
+Do not begin runtime implementation in this investigation. This is a
+research priority order, not selected architecture or approved plan.
+
+04. CREATOR EXPERIENCE MEASUREMENT
+------------------------------------
+For each competing implementation give independent author teams only
+the public contracts, sample assembly and test fixture. Avoid using
+one author familiar with all private internals for all integrations.
+Counterbalance order or acknowledge learning effect. Require normal
+usage, new independent Pack, second App reuse, missing/failed provider,
+restore and replacement; give equal documentation quality and time
+constraints. Observe actual edits, diagnostics and failure handling.
+Author burden ledger:
+ F functionality creator: domain logic vs plumbing, declarations,
+   recovery state, callback/cursor code, schema/event/reducer design,
+   edits to original owner and concepts learned.
+ P cooperating provider: adoption of actual store/facet/command,
+   version/semantic agreement, native/remote representations, real
+   recognition/entry/stop, changes to private persistence and migration.
+ A assembler/operator: version/role/requiredness, actual authority/
+   compatibility selection, resource topology, retention/overdue policy,
+   reconfiguration, feature unavailability, diagnosis.
+ T platform/facility implementer: supported store/adapters, atomic
+   boundaries, dispatch/claim/recovery, ingress/control, migration/
+   retention, trace/evidence; code/test/maintenance complexity.
+Separate required domain work (not avoidable by platform) from reusable
+coordination machinery, actual provider capability work and burden moved
+to other authors. Report how many existing Packs change, new public
+contracts, author hours, failed attempts, recovery debugging effort,
+code by responsibility, declaration counts and concept/learning burden.
+LOC alone insufficient; include correctness of extension and ability
+to explain observable history. A short facade is not evidence that
+the platform actually implements it. Record whether optional facility
+imposes setup/retention on unrelated paths.
+
+Runtime measures: direct/native/adapted latency and allocations/copies;
+durable commit p50/p95/p99 and writes/bytes/fsyncs; state/log/receipt/
+retained material/trace size and growth; startup/rebuild/scan/catch-up;
+dispatch and control latency; actual provider attempts/reloads/stops;
+queue/terminal capacity and overflow; idle CPU/memory/held resources;
+conflict retries/throughput; other-owner responsiveness. Separate
+wall-clock processing from queue/admission/execution; use same sample
+sizes/hardware/configuration/retention and report distributions and
+uncertainty. No composite score. Compare safety/knowledge first;
+unmet contract cannot be bought with faster benchmark.
+
+05. COVERAGE MAP (NOT IMPLEMENTATION DEPENDENCIES)
+--------------------------------------------------
+Register IDs in 01 and 02; previous proposals retained unchanged.
+ D1 AT01 -> T01,T12; AT02 -> T02,T03; AT03 -> T04,T05;
+ AT04 -> T06; AT05 -> T07; AT06 -> T08; AT07 -> T09,T12;
+ AT08 -> T10; AT09 -> T11; AT10 -> T04,T13; AT11 -> T14;
+ AT12 -> T15; AT13 -> T16; AT14 -> T17; AT15 -> T18;
+ AT16 -> T19.
+ D2 AT2-00 -> T01,T12; AT2-01 -> T02,T03; AT2-02 -> T06,T07;
+ AT2-03 -> T04,T05; AT2-04 -> T13,T16; AT2-05 -> T08;
+ AT2-06 -> T09; AT2-07 -> T10; AT2-08 -> T11,T12;
+ AT2-09 -> T14; AT2-10 -> T15,T09; AT2-11 -> T16;
+ AT2-12 -> T17; AT2-13 -> T19,T13,T16; AT2-14 -> T18.
+ T20 comparative lane/control and T21 facility placement/independent
+ adoption extend the register; T05 explicitly separates ingress/history
+ and arbitrary inter-authority handoff, not just next move.
+ CF-47 R1 -> T02,T03,T04; R2 -> T04,T05,T06,T07,T17,T19;
+ R3 -> T10,T11,T12,T20; R4 -> T09,T12,T19; R5 -> T08;
+ R6 -> T10,T11,T16; R7 -> T04,T05,T13; R8 -> T14;
+ R9 -> T02,T06,T07; R10 -> T09,T15; R11 -> T16,T20;
+ R12 -> T01,T03,T11,T12,T13,T17,T18,T19,T21.
+ Cross-cutting SI-22 evidence in every fixture; explicit T17.
+Check source anchors and per-test concrete contracts. No claim that
+every prior test subcase is exhausted by the mapping. Expand matrix
+when an authorized experiment selects additional failure profile.
