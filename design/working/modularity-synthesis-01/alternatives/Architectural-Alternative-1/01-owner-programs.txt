@@ -1,0 +1,412 @@
+ALTERNATIVE A - OWNER PROGRAMS ON A COOPERATIVE HOST
+==================================================
+Designer: Architectural-Alternative-1
+Status: proposed, independent, non-binding
+Read 00-comparison-basis.txt for fixed guarantees and provenance.
+
+01. Architectural arrangement
+------------------------------
+
+01.01. The primary thing a creator makes is a program, not a workflow
+description. It has ordinary functions, data structures and event loops.
+Its meaningful state has a chosen authority and persistence contract.
+Tertalis supplies the shared Host described in the comparison basis.
+Each authority implements a public domain contract, optionally using
+maintained persistence, continuation, recognition and observation
+libraries. The Host may execute an App step or deliver a wake, but
+does not determine whether an action, turn, or task is owed.
+A Pack need not own either a store or an execution context.
+
+    Host: App lifetimes, bindings, adapters, trace, shared resources
+       App program A          App program B
+       domain owner(s)        domain owner(s)
+          |                         |
+       selected stores, provider contracts, optional shared libraries
+          +----- shared physical resource owners / production owner
+
+01.02. Owner means the party defining and accepting a domain invariant,
+not necessarily one Pack, one human author or the App itself. For
+example, a commerce authority may be shared by independent Apps.
+Stock and money functions may be independently authored but enlisted
+in one actual commerce store, under the agreed transaction interface.
+The store owns atomic durable publication; the commerce owner defines
+the invariant and orchestrates normal calls. An independent remote bank
+not enlisted in this store remains an independent authority.
+Ordinary reads and pure computations need no durable acceptance.
+
+01.03. Facility placement:
+- Host: activation, actual lifecycle/worker scopes, cross-App resource
+  authority, adapter bindings, trace plumbing.
+- Shared storage/material facility: typed or native values, snapshots,
+  retained material and transactions with actual durability profiles.
+  A domain may instead provide a compatible store of its own.
+- Maintained optional libraries: durable transition with receipt,
+  due predicate or due table, scan-and-wake dispatcher, attempt
+  recognition, timer and retained fact reader. A library operating
+  on a store uses that authority's real atomic transaction, not its
+  own separate shadow database.
+- Domain or reusable Pack: selected contributors, game/assistant
+  programs, broker, resolver, gate policy, provider adaptation.
+- Ordinary language tooling: callbacks, coroutines, functions,
+  local queues, immutable data, condition variables, algorithms.
+
+A need not invent a second platform job system to support ordinary
+functions. It does need a supported way to execute a callback safely
+in an active App, and a way to restore due work if requested. If
+multiple Apps use the same domain store, its service is shared at
+the proper lifetime; each App does not instantiate a private copy.
+
+02. Ordinary creator experience
+-------------------------------
+
+02.01. Python-like pseudocode. Direct interfaces may be ordinary
+imports for a fixed composition, or bindings for selected providers.
+
+    def forecast(place, now):
+        data = weather.at(place, now)
+        return terrain.adjust(data)
+
+    def main(app):
+        view = app.bind("view@1")
+        clock = app.bind("clock@1")
+        while app.active:
+            event = app.waitInputOrTimer()
+            if event.kind == "refresh":
+                view.show(forecast(event.place, clock.now()))
+
+This example is a volatile interactive program, not a durable command.
+No work journal, semantic value address or transactional scope is
+required for its weather call. App startup and stop still belong to
+Host. If forecast must be the basis of an accepted simulation turn,
+the owner retains its exact applicable result under the chosen store
+contract before acceptance. A direct local call may use an ordinary
+native array or object; a remote binding adapts only the agreed API.
+
+02.02. An independently authored clock/persona Pack implements a
+contribution contract defined by the assistant owner. Selection can
+be a simple configured list or a maintained enumeration helper:
+    def assemble(input, context, contributors):
+        items = []
+        for contribute in contributors:
+            items.extend(contribute(input, context))
+        return selectAndRender(items, context.budget)
+
+Nothing says contributors are jobs or that each needs write access.
+The assembler defines ordering, selected versions, optional/mandatory
+failure, and context shape. If a mandatory contributor fails, governed
+progression stops. Optional writers cannot silently leave accepted
+partial state unless that contract allows it. Pure contributions
+avoid that issue; otherwise use discardable staging or explicitly
+independent effects. Observer of accepted actions is a separate
+contract. A reusable contribution enumeration library need not be
+a general stage graph.
+
+03. Advanced creator experience: durable domain authority
+---------------------------------------------------------
+
+03.01. Proposed narrow commerce interface (P1).
+Independent Wallet, Inventory and Tax authors agree on compatible
+operations, including where all relevant state is accepted:
+    def buy(cmd, store, wallet, inventory, tax):
+        with store.durableTransaction() as tx:
+            old = tx.receiptFor(cmd.id, cmd.exactRequest)
+            if old.exists:
+                return old
+            consent = tx.getConsent(cmd.consentId)
+            requireUnusedAndApplicable(consent, cmd, tx)
+            require(tax.version == consent.taxVersion)
+            q = allowedQuantity(consent, inventory.stock(tx),
+                                inventory.capacity(tx))
+            charge = agreedCharge(consent, q)
+            inventory.stageTransfer(tx, consent, q)
+            wallet.stageTransfer(tx, consent, charge)
+            tx.consumeConsent(consent.id)
+            r = tx.retainReceipt(cmd, q, charge, "fullySettled")
+            tx.retainFact("PurchaseAccepted", r, historicalParty(tx))
+            if notificationRequired(r):
+                tx.addDue(notifyIntent(r))
+        return r
+
+The tx context shown returns to caller only after actual durable
+commit; unknown publication raises an unknown disposition and
+requires lookup using same command and exact request. No second
+command may consume the same consent. All state writers use this
+actual authority, and stage methods validate quantities/capacity,
+balances, tax terms and return actual staged outcomes or reject.
+Pure tax calculation is not transactional just because used within
+transaction. External calls or effects inside tx cannot be rolled
+back by store. If stock/funds are external, these stage methods
+are not available, and the separate settlement protocol applies.
+
+03.02. Creator may use an ordinary database transaction or a reusable
+local-store adapter preserving MVS semantics. The library can provide
+receipt equality, co-retention and recognized commit lookup, but
+the schema and composition remain domain-owned. There is no generic
+namespace delegation or runtime mutation DSL required.
+The price of this simplicity: Wallet/Inventory must actually agree
+with the commerce authority. If every independently authored domain
+adopts unique store primitives, their reusable helpers become
+fragmented. Define narrow domain contracts first; promote a common
+transaction protocol only if repeated real integration proves need.
+
+03.03. Quest reads actual accepted domain facts, not raw success
+callback or current party lookup. It can use retained facts through
+a domain interface:
+    def projectQuest():
+        for fact in commerce.factsAfter(quest.cursor, limit=64):
+            with questStore.durableTransaction() as tx:
+                if tx.cursorCovers(fact.id):
+                    continue
+                quest.applyQualifyingFact(tx, fact)
+                tx.advanceCursor(fact.id)
+
+If facts are compacted beyond cursor, return a gap, then rebuild
+from supported snapshot/history or park. No retroactive inference
+of deleted events. Cursor and resulting state share real local
+commit. Optional observer failure does not invalidate purchase.
+If an achievement must be visible before a subsequent action, the
+domain explicitly makes that dependency required (same authority
+or actual progression gate). The cursor pattern is a candidate
+maintained reusable library, not mandatory for ordinary observers.
+
+04. Continuation without universal durable work
+-----------------------------------------------
+
+04.01. A game can represent next owed step as a property of state:
+    def desiredWork(s):
+        if s.mode == "playing" and s.awaitingMove:
+            return MoveRequest(s.session, s.generation, s.boardRev,
+                               s.retryNo, s.exactPrompt)
+        if s.terminal and s.statusRequired and not s.statusRecorded:
+            return StatusRequest(s.session, s.generation, s.boardRev)
+        return None
+
+    def onModelReply(request, reply):
+        with gameStore.durableTransaction() as tx:
+            s = tx.loadGame()
+            if not applicable(s, request):
+                return
+            if tx.recognizesReply(request):
+                return
+            if legal(reply, s):
+                s = applyMoveAndCheckTerminal(s, reply)
+                tx.retainAcceptedMove(request, s)
+            else:
+                s.retryNo += 1
+            s = determineOwedWork(s)
+            tx.save(s)
+        wake()
+
+The owner stores the exact desired request/basis or reconstructs
+it deterministically from retained state and selected version.
+If material or provider version is unavailable, park explicitly.
+On restart, read durable state and compute desired work without
+relying on a previously queued wake. An ordinary wake can coalesce.
+If a next step has arbitrary recipient/arguments not derivable from
+state, stage a due record with the state. An independently owned
+continuation needs stable receiver recognition and an actual durable
+handoff protocol. That can be an optional shared dispatcher, not a
+claim that querying game state guarantees remote delivery.
+
+04.02. Dispatcher sketch for co-accepted due records:
+    async def drive():
+        while app.active:
+            for d in domain.due():
+                if admission.tryEnter(d.scope, d.generation, d.id):
+                    await deliverAccordingToContract(d)
+            await waitForWakeOrNextDeadline()
+
+Due discovery does not imply actual entry or completion. Admission
+must fence stale queued generation at the actual entry boundary.
+Receiver atomically accepts a local command and receipt under P1;
+sender marks delivery only after actual recognized receipt. For
+opaque P2 effects use pre-entry claim, not automatic retry. Poll
+or startup scan recovers lost wakes. Held receipt/status includes
+known rejection and unknown; cannot infer nonentry from silence.
+There is no transaction across await. A long provider call must
+not block unrelated domain progress or urgent control. Multiple
+owners can independently schedule their ordinary loops, with Host
+admission/resource coordination when required.
+
+04.03. A durable timer is a desired occurrence, not native handle.
+    reminder = {id, generation, dueAt, disposition, nextOwed}
+    handle = clock.schedule(reminder.dueAt, wake)
+On restore re-register a fresh native handle and evaluate due state
+from persisted occurrence. The owner chooses overdue policy.
+If firing makes a durable action owed, accept both together or
+derive the action unambiguously from actual accepted occurrence.
+A volatile timer may simply use the native cancel handle. A closed
+relationship does not prove a previously entered call was undone.
+
+05. External effects and cooperation between authorities
+--------------------------------------------------------
+
+05.01. P2 maintained optional helper operates at actual admission
+authority, storing exact request and stable effect identity:
+    claim = attempts.claimDurably(effectId, exactRequest, scope)
+    if claim == "newAndFenced":
+        try:
+            observation = provider.enter(exactRequest)
+        except LostResult:
+            observation = Unknown
+        attempts.retainObservation(effectId, observation)
+    return attempts.knownDisposition(effectId)
+
+Claim and scope check must genuinely fence competing entry, including
+an old process still alive. Claim is not proof of actual entry.
+If crash after claim but before entry, no resend; mark uncertainty,
+reconcile under provider contract. A known result that cannot be
+persisted is live knowledge, but restored knowledge may be unknown.
+P3 uses actual provider recognition of same exact request; retry
+only within retained horizon. Any correction/compensation is a
+new authorized effect. An independent owner retains responsibility
+for unresolved claims after requester closure. No ordinary calls
+are forced through this helper.
+
+05.02. With independent stock/funds authorities, a commerce owner
+can maintain agreement and settlement state in its own durable store.
+It requests actual keyed holds, retains every requested hold key,
+including no reply, commits settlement decision before confirmation,
+and drives confirm/query/release with provider-specific guarantees.
+A fenced release must prevent later grant for an abandoned key.
+Expiration after irreversible settlement starts is incompatible
+with guaranteed eventual settlement unless another actual contract
+preserves the reserved ability to fulfill. Actual receipt may be
+unknown despite completed transfer. There is no general atomic
+visibility across authorities. User/owner resolves remaining
+uncertainty; the Host can coordinate resources but not invent escrow.
+
+05.03. If original providers are opaque, use ordinary calls plus
+effect record where selected, record known counts and compensate
+only actual known effects. No candidate can enforce exact coherent
+external purchase under these original contracts. See shared cases.
+A's transaction cannot encompass device output, native file write,
+another App's uncooperating store or physical inference cancellation
+by placing a call inside a transaction block.
+
+06. State and lifecycle in continuous operation
+----------------------------------------------
+
+06.01. On load, App composes selected providers, restores domain
+stores, reconstructs due work, creates fresh native relationships,
+reports unavailable dependencies, resumes selected owner programs.
+Each owner can be quiescent independently; no Job representing an
+idle App is necessary. Work may be ordinary long-running code or
+bounded tasks under Host supervision. A held store writer must not
+span inference, human decision, or callback wait. Long preparation
+uses a frozen basis and revalidation at acceptance.
+
+06.02. Domain state authority can outlive a requesting App. A shared
+game server, production broker or settlement owner continues after
+the last current consumer disappears if it still owes cleanup or
+work. Otherwise may quiesce/unload under actual lifetime contract.
+App retirement requires durable disposition or explicit transfer
+of obligations and actual admission closure. Store migration is
+domain-owned, with retained recognition/consent/hold schema and
+unresolved effects; a new binding is not automatically equivalent.
+A uses Host run identity and exact registration ownership from
+common basis. Its additional challenge is discovering every
+surviving obligation across potentially heterogeneous stores.
+An explicit recovery registration per persistent owner, with
+declared enumeration or query, is needed; no magical scan of
+arbitrary creator data.
+
+06.03. In-process native provider may call a callback synchronously.
+A return-first trampoline copies/retains only necessary material,
+queues within reserved capacity, returns without awaiting the
+owner's held lock. A separate ingress worker enters a fresh owner
+scope. If completion cannot be lost, admission reserves capacity
+for every outstanding terminal signal, or actual provider retention
+supports query; best-effort callbacks alone cannot supply it.
+Separate urgent sink control can run while normal state persistence
+is unavailable. Browser promise settlement and a native direct
+function result have natural distinct representations. A remote
+provider returns a patch only if explicitly contracted to do so;
+A does not require every local transaction to serialize patches.
+
+07. Tracing, materials and physical resources
+---------------------------------------------
+
+07.01. The common trace/material/resource design applies directly.
+Instrument selected domain acceptance and due/effect helper seams,
+actual adapter/claim operations, and meaningful owner decisions.
+A pure local utility may need no explicit span; retrospective
+reconstruction for a creator-chosen critical region requires
+instrumentation of the region and its relevant decisions, not
+just Host invocation. A trace link to receipt or retained source
+is sufficient only while that evidence is accessible. Tracing
+can reconstruct durable state changes and attempts as far as
+evidence permits, never recreate an unobserved payment.
+
+07.02. Optional broker can be an ordinary shared provider Pack.
+It owns actual material production, per-consumer demand, attempt
+state, cancellation race, retention and lifecycle. Domain consumers
+own acceptance/coverage. No global memory cache required.
+Resource owners coordinate actual capacity across Apps independently
+of these domain stores; no engine claim embedded as a transaction
+lock. Native library need not fake a server. Provider-specific
+capability differences and application fallback policies are retained.
+See common cases for exact gate/broker/resource contracts.
+
+08. Reuse, costs, and evidence against
+--------------------------------------
+
+08.01. Reuse existing Host, lifecycle/step now-at-idle, fresh contexts,
+activation/registration, native capability invocation, structured
+Tracing, executionResources and compatible shared services.
+Existing value/material semantics and source observations are useful.
+Revise storage acceptance boundary: current first-touch/latest JSON
+MVS and SaveBundle publication do not establish P1 at each accepted
+transition. Need transaction backend or carefully contracted durable
+publish path, retained exact material and recognition. Reuse Job as
+optional execution helper rather than default state+IO authority;
+decouple acceptance from physical work. EP 02.01-03,07.02,09,10.
+Move fixed LLM processing/pipeline, prompt contributions and gate
+into reusable creator-level facilities where practical.
+Flow's selected durable communication may be implemented as shared
+library/service or remain supported optional profile. No replacement
+of terminology or runtime mandated by A.
+
+08.02. Likely ordinary cost lowest: direct calls, no mandatory record,
+minimal adaptation and allocations. P1 still needs transactional
+durable writes, read conflict validation, due/receipt retention and
+possibly wake scans. P2 requires extra durable claim, observation,
+unknown resolution. Domain owner bears schema, progression and
+policy; provider bears real invariant participation; assembler bears
+choosing mutually compatible contracts. Shared libraries lower
+repeated bookkeeping only if they actually integrate with stores.
+Multiple incompatible store adapters may dominate implementation
+cost. Polling broad state can be costly; indexed due predicates and
+coalesced wake improve but do not erase persistence work. Recovery
+cost bounded by domain due query rather than whole history if
+maintained indexes exist. No measured claim.
+
+08.03. Strong evidence for A: CF-41 ordinary domain aggregate,
+CF-05/43 reconstructible due versus queue, CF-17 simple veto,
+CF-29 optional replay, CF-32 burden, CC 07.01-02. Existing native
+bindings and ordinary local staging show feasibility of the simple
+path, not completed durable guarantees.
+
+08.04. Evidence against A: CF-04/33/34/36 repeatedly expose subtle
+handoff/attempt/worker problems; independently authored owners
+may each get these wrong. Mere optionality can become abandonment
+if shared library cannot atomically join actual domain state.
+Cross-domain durable observations and obligations may need common
+compatibility, discovery, retention and backpressure; owner code
+may accumulate an implicit, undocumented Flow clone.
+A may centralize domain authority and require every new participant
+to negotiate bespoke interfaces. If recurring cooperation needs
+identical mechanics across multiple independent domains, B may
+reduce total author burden. If exact historical basis/projection
+is the principal need, A's mutable latest state plus ad hoc logs
+may cost more or lose reconstructability relative to C.
+
+08.05. Serious falsifier: implement two independently authored
+local commerce providers and two games using maintained A library;
+test exact co-acceptance, lost wakes, receipt recovery, expiry and
+unknown P2 entry, independent observer cursor and replacement.
+Measure all code/adapter/schema and migration burden against B
+and C at the same provider/guarantee profile. If every new owner
+implements a custom dispatch, receipt and terminal-watch system,
+A's placement is wrong even if its direct API looks elegant.
+Conversely no need to move every ordinary call to B to repair that.
