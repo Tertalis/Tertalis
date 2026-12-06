@@ -502,3 +502,147 @@ for X prompt and raw/public offset regressions, H game key and X world
 phase/return checks, and common catalog. Remaining extraction bodies
 not yet reviewed; use exact cumulative coverage ledger in comparative
 document. No current platform review or preferred architecture.
+
+07. SEMANTIC RESPONSIBILITIES: CROSS-CUTTING PASS 7
+===============================================================================
+Direct extraction coverage added H 4188-4404,4871-5032; X 2603-2779,
+3315-3372; A 1403-1567; N 821-1070. Frozen source checks in comparative
+section 08. This is not a current platform inspection.
+
+SI-19 Lifecycle, composition and continuity of replacement
+ Consumers: assembler, all independently authored Packs, active providers,
+ observers, shared resources and pending work.
+ Purpose: select compatible actual contracts and change composition
+ without silently discarding accepted state or outstanding obligations.
+ Owner: assembler chooses bindings/profile/feature availability;
+ domain owns meaning and migration policy; provider owns actual state
+ and continuity; runtime coordinates selected lifecycle boundaries.
+ Interaction: resolve required/optional capabilities, activate, withdraw
+ new entry, drain/fence or explicitly transfer obligations, migrate actual
+ state and recognition history, switch binding, resume. Simpler static
+ configuration sufficient when no live reconfiguration requested.
+ State: binding identity/version, incarnation, schema, grants, logical
+ relationship/receipt retention, pending effects, outstanding reservations,
+ observer cursor, migration evidence.
+ Guarantee: selected required feature unavailable if incompatible;
+ unrelated work need not fail. Interface compatibility alone does not
+ imply state, key journal, or live handle continuity.
+ Failure: old provider inaccessible, incomplete migration, outstanding
+ effect after removal, old result delivered to new owner, unavailable
+ cleanup. Preserve known/unknown responsibility or refuse claimed
+ continuity; do not silently create fresh provider under old identity.
+ H F9 and 11.06 ledger journal/open holds; X 12.09 wallet.basic2.0 ->
+ wallet.ledger2.1 requires actual migration grant, same-root compatibility,
+ hold preservation, or explicit new empty provider. A F1/F8; N F01/F07.
+ C: domain-specific migration is ordinary functionality, but shared
+ binding/lifecycle and stable routing may justify reusable infrastructure.
+ Hot replacement not essential; static composition or explicit stop/
+ restart with preserved state are alternatives.
+
+SI-20 Native adaptation, fresh ingress and actual worker independence
+ Consumers: Python/native library, remote provider, device callbacks,
+ browser/UI, C# or other language Pack, ongoing stream/control.
+ Purpose: cooperate across actual execution/language boundaries without
+ inventing uniform transport or provider semantics.
+ Owner: adapter/provider maps actual operation, object identity, lifetime
+ and guarantees; composition chooses compatible profile; domain owns
+ interpretation; worker runtime owns entry and scheduling.
+ Interaction: direct native calls if suitable; mediated native handle,
+ bounded callback trampoline into fresh context, remote request and
+ response, or selected remote pure projection/patch. Transport ACK is
+ distinct from actual entry/acceptance; native pointer not durable ID.
+ State: logical and physical identities, incarnation, valid lifetime,
+ member/interface, actual delivery and cleanup evidence as required.
+ Guarantee: preserve supported provider semantics, not arbitrary
+ rollback/replay/portability; real independent worker needed if a held
+ mutation lane must remain responsive. Async syntax alone insufficient.
+ Failure: reentrant callback, stale context, bounded ingress saturation,
+ transport loss, invalid handle, physically still-running provider.
+ H 17.02 native audio vs remote Go mail; X 12.09 local device.enqueue
+ cannot be transactional merely because colocated; remote root protocol
+ experimental. A F1/F5/F7; N F07 and remote draft example.
+ C: language-specific adaptation is essential objective; mandatory
+ serialization, global mediated object model and hostile-code isolation
+ are not. Lifecycle and worker independence overlap but not identical.
+
+SI-21 Durable acceptance and effect eligibility
+ Consumers: local state, external notifications, continuation, UI,
+ recovery owner. Separate from semantic coherence SI-02 and due SI-04.
+ Purpose: decide what survives interruption and whether external effect
+ may escape before its prerequisite state is recoverable.
+ Owner: actual store establishes durable state; domain selects acceptable
+ visibility/continuity contract; dispatcher controls actual governed release.
+ Interaction: accept state, establish promised durability, then release
+ covered intent; optional group flush/volatile internal visibility under
+ explicit policy. Evidence of intent precedes risky effect when promised.
+ State: committed revision/receipt, flush status, due intent, entry and
+ outcome evidence, degraded/unknown disposition.
+ Guarantee: only promised durable boundary survives specified failure;
+ accepted may be visible yet not durable. External release after durable
+ prerequisite is not external rollback or proof of effect result.
+ Failure: flush failure, process/storage loss, unknown commit, pending
+ release invalidated, urgent abort blocked by storage policy.
+ X F04 explicit ACCEPTED vs DURABLE and strict external release barrier,
+ optional unsaved UI exception; X S5 F03 optional replay. H F1/F3 short
+ unit/outbox; A K2 and F2/F4; N F02/F04 actual selected durability.
+ C: strict durable-before-effect for specific obligations not universal
+ synchronous persistence of observations. Urgent safety/control of already
+ released effect may need separate semantics. Compare group flush, direct
+ durable commit and receipt-derived recovery; no measurements.
+
+SI-22 Retrospective reconstruction and operational evidence access
+ Consumers: owner recovery, other participants deciding next work,
+ debugging/audit tooling and user-facing reports.
+ Purpose: establish what evidence is needed, by whom and when; reconstruct
+ reported actions and relations without equating trace with domain truth.
+ Owner: authoritative state/provider establishes facts; operational
+ interfaces expose relevant state; trace producer/sink retains reported
+ evidence under declared coverage. Auditor reconstructs, not invents.
+ Interaction: direct result/query, retained receipt/feed, scoped urgent
+ notice or structured trace referencing retained material as appropriate.
+ State: correlation identities, causality/basis, source/attempt,
+ disposition, retention and gap markers; avoid duplicating exact material
+ unless required. Trace may describe rejected or unknown work.
+ Guarantee: evidence supports only what was actually observed/retained.
+ Emission not proof retention; transport entry not model consumption;
+ provider accepted not human received; absent record not proof nonentry.
+ Failure: sink loss, retention expiry, insufficient correlation, sensitive
+ content scope, lost actual result. Report reconstruction limitations.
+ H F5/F8, 17.02; X F07/F11/F12 and S5 optional F03; A F3/F5/F6a;
+ N F05/F06 and 08 mapping distinguish trace from authoritative receipt.
+ C: no mandatory globally materialized graph or universal ledger follows
+ from reconstruction objective. Required operational evidence may need
+ stronger retention than optional trace. Source of truth should not be
+ duplicated without a consistency contract.
+
+SI-23 Optional durable replay / recovery of execution context
+ Consumers: creators wanting linear synchronous-looking durable
+ procedures, exact previous observations, repeated long workflows.
+ Purpose: reduce manual continuation splitting where replay can be sound.
+ Owner: execution facility records selected call results/ordering;
+ creator declares meaningful deterministic/version/effect boundaries.
+ Interaction: replay stored result or recompute permitted work; keyed
+ provider recognition for actual effects; park divergence rather than
+ silently executing a different historical call.
+ State: trigger/operation identity, ordered call descriptions/digests,
+ recorded nondeterminism, version, effect class, receipt retention.
+ Guarantee: scoped replay only; cannot retract already performed effect,
+ reproduce nondeterministic lost model output or invent provider receipt.
+ Failure: changed code/args/order, expired key, unknown effect, journal
+ durability failure. Ordinary durable state machine/outbox alternative.
+ X 13.04 F03 reclassified optional/experimental in S5; staged-only ALT-E
+ avoids need for universal Job replay in principal examples. H optional
+ sequential workflow library and rejected mandatory replay foundation.
+ A/N retain ordinary owner transitions; N F04 no arbitrary stack.
+ C: optional sophistication, not established platform requirement.
+ Cost of linear appearance moves into journal, replay determinism,
+ versioning and provider contracts; benchmark and compare creator burden.
+
+08. PASS-7 HANDOFF
+===============================================================================
+SI-01..23. Cross-cutting coverage added, with targeted E/F comparison
+in comparative section 09. Further reading remains, especially H detailed
+B/D/constrained cases, X earlier O/S1-S3 sections, A stress/recovery
+and N supplemental checks. Verify X result-store race directly and
+common contract/source checks from previous checkpoint. No full coverage
+claim, no existing platform reconciliation, no architectural selection.
