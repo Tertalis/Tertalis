@@ -2836,5 +2836,627 @@ comparison, especially where a later source claim was stronger
 than the creator-facing code. The combined investigation's
 other authorized lineages remain outside this task.
 
+13. PLATFORM CONTRACT AND RECOVERY REVIEW (2026-12-06)
+====================================================
+Same bounded extraction assignment (02.02), same source snapshot.
+This continuation compares the exact facility definitions WITHIN the
+Opus55NewExtra lineage, their constrained precursors, and S5's
+self-corrections. It is not a new preferred architecture. Section 12
+examined creator-facing demonstrations; this section checks whether
+the proposed facilities themselves give a sufficient account of
+their claimed guarantees. Preserve earlier sections and source files.
+The labels SOURCE, OBSERVATION, GAP and COUNTERCASE have the meanings
+defined in section 12. A gap in a proposed contract is not an
+observed runtime defect.
+
+13.01. B: operational boundaries and the actual cost of recovery
+----------------------------------------------------------------
+Direct review S1 04.02-04.05; S2 03.01-03.03; S3 01.04-01.06,
+04 (ASR incarnation passage), 08.02,09.01,09.03.
+
+N1 mediated HandleRef = (providerPack,handleKind,handleId,runId).
+Equality denotes the same provider object within the same run
+(ASM-S5). May be stored but becomes meaningless after run ends;
+owner must reconstruct a logical relationship or record loss.
+A mutable Map Location.units collection is still immediate
+provider mutation through a handle. N1 mediation does not
+change it into a staged value. N2 callback endpoint has owner
+Pack, run, capability, bound-by-value data. One Job per invocation
+during live run, FIFO relative to other queued work, provider
+returns after queuing, new Job runs under endpoint owner's authority.
+No dedup, replay, durability or post-run delivery. Callback-only
+providers force push delivery even though O preferred outcome
+query by identity (S0-F2). The provider can fire immediately during
+registration without running the consumer's Job reentrantly.
+
+N3 distinguishes ordinary FIFO work (map.UnitBattle bound by
+composition) from the owner's domain activity queue N4 (Minesweeper).
+when=now enqueues immediately, survives failure of enqueuing Job;
+when=onAccept stages enqueue with that Job. Neither survives loss
+of the run queue. Binding resolved when work starts; unbound kind
+fails visibly. FIFO is start order, not success dependency. N19
+later adds queue identity/withdrawal. Important: now is an
+intentional nontransactional action, not an earlier delivery of
+a committed fact.
+
+N5 exact S1 staged effect ledger:
+    deciding Job stages fx/key {kind,args,state:staged,waits:F9|F10}
+    later owner-selected Job loads staged entry; if F10 check save
+    same later Job stages attempted; calls external performer
+    stages done/result or failed/error; commits
+A nested transaction commit only promotes to outer Job. Thus a
+crash after performer but before root commit restores staged, not
+attempted. F10 waits for the deciding state to survive, but does
+NOT distinguish whether the later performer ran. Default no
+automatic retry; mark unknown; repeat only if provider contract
+makes that harmless or attributable. For stronger attempt evidence:
+    Job A decide; commit/save
+    Job B mark attempting; commit/save
+    Job C perform; record result; commit/save as needed
+Pipeline previous step's result and next step admission when
+possible (S1 06.04.1). An attempting record still cannot tell
+whether external action occurred. Durable admission is not a
+receipt. This is a genuine burden of the fixed Job/snapshot
+boundary, not proof every application needs a separate operational
+ledger. S3 N23 enqueues when successful snapshot includes deciding
+commit; status lastSavedCommit,pendingSince,lastError. No per-unit
+durability or delay bound. F9 work (including UI) continues while
+save fails. It may show provisional/unsaved state. Owner can
+withdraw still-unreleased purchase; externally not executed is
+true there. If outcome was accepted but not saved after external
+send, restore durable sending/admitted record, mark outcome unknown.
+S3 does not equate loss of receipt with failure of effect.
+
+S3 separates five failure boundaries: Job discard, Pack adapter
+restart, ApplicationRun restart, Host restart, communication loss.
+ApplicationRun restore may lose committed unsaved state, queued
+Jobs, N1 handles, N2/N6 pending replies and N13 buffers; provider
+effects/registrations can remain. A Host restart additionally
+loses Host gate/feed memory, not necessarily native service state.
+S3 ASM-S3-1..4 specify snapshot restore and separately managed
+provider persistence. These distinctions matter when replacing
+the platform queue but not the provider. No single notion of
+'restart' covers all boundaries.
+
+N20 extends handle identity with provider incarnation and declares
+per-kind best-effort release at run end (unsubscribe, abort,
+cancel). Dependent endpoints receive onProviderRestarted(old,new).
+This is not generic destructor success or guaranteed cancellation.
+If Audio restarts, silent ASR alone is not detection of lost
+subscription. Re-subscribe under a fresh session; record permanent
+input gap; mark old speeches outcome unknown. Numeric speaker
+labels are local to session. The provider may continue registered
+dead endpoints after run ends if cleanup fails.
+N21 off-lane deadline returns timeout; later result discarded with
+feed record. provider-unavailable includes submitted flag based
+on recorded started event. That event is not proof of actual
+remote completion. Transport retry only when known not sent;
+fresh generation is owner-authorized NEW attempt; no resume.
+N22 coalesces accepted-topic wakes: at most one pending per
+subscription, subscriber reads bounded batch from own committed
+cursor; five consecutive wake Job failures suspend/report,
+owner resumes. Source illustrates per-ASR 500 queued chunk
+limit, 64KB inference per consumer, metrics feed drops reported.
+Its 'no bound needed' for one-per-operation callbacks is a
+per-operation observation, not bound on number of outstanding
+operations. N2 prevents synchronous callback reentry; N12
+participation is nested and S3 refuses call back into invoking
+owner (even status read could see committed rather than staged
+state). A synchronous wait for callback Job would deadlock.
+
+N11 in B:
+  publisher stages typed topic value in own root Job;
+  seq globally within Application, tseq within topic;
+  entries accepted with publisher state, saved in same snapshot;
+  subscribers register onLoad; one volatile FIFO delivery per
+  entry per live run; pull(afterTseq,limit) reports truncatedBefore.
+  Each subscriber stores cursor with its own progress, recovers
+  missed entries at run start. No external exactly-once effect
+  guarantee. N22 fixes burst/failure pressure, not retention loss.
+  Provider effect in failed Job may be real but no published
+  accepted fact exists. Observer of accepted outcome is not
+  independent audit of external effects. S2 explicitly admits this.
+N12 declares owner point stages, projections, response vocabulary,
+failure policy and grant; invokes nested under owner Job; response
+is data owner validates/applies. Participant's own staged writes
+promote with owner. Order=(order,pack id), but owner combines
+independent responses commutatively or revalidates revisions
+rather than make semantic outcome accidentally registration-order
+dependent. Install/remove between runs, own data orphaned, topics
+retained; undeclared registration reported as installed-but-inert.
+Difference N11/N12 is acceptance and influence, not merely
+different ways to dispatch a callback.
+
+13.02. C: exact guarantees and residual dependencies by facility
+----------------------------------------------------------------
+Direct review S4 05.01-05.18 and 06.01; S5 06.02-06.05.
+Earlier extraction lists facilities; here preserve the actual
+contract-level particulars needed to assess dependencies.
+
+F01: every Application-held value exactly one Pack owner, own
+namespace get/put/delete/scan. No ambient foreign-state read;
+foreign data via owner's capability/fact/point/projection.
+ctx.caller={application,pack}; manifest contract major version;
+composition binds one provider unless explicitly multi-provider.
+Optional grants. Optional process isolation. S4 acknowledges
+cooperative API scope, but S5 P-5 / Q-06 elevate physical
+isolation as possible requirement. Baseline 01.08 explicitly
+does NOT require adversarial isolation. Preserve both the
+lineage's own stronger claim and the owner's actual requirement;
+do not infer that same-root atomicity needs physical isolation.
+Logical ownership and transactional authority are the relevant
+common cooperation needs demonstrated.
+
+F02: one trigger per Job, all triggers supposedly durable inbox,
+one FIFO lane per Application. Synchronous same-root calls join
+root transaction. Savepoint rolls back all scoped Pack writes;
+only EC-R/T allowed, rejects external effect classes. Commit
+bundles state, consumption, outbox (messages,facts,timers,
+operation starts) and, if used, journal closure. Escaping error
+discards writes/outbox and parks trigger; optional onFailed
+receives summary as new message. No automatic retry of parked
+error. Interrupted pre-durable Job can re-run. At-least-once
+code execution distinct from state effect per trigger.
+S5 F02 'rollback leaves no internal trace' must be understood
+as no authoritative scoped state/outbox effect; diagnostic
+failure record, trace and parked summary deliberately survive.
+It cannot literally mean erasing retrospective evidence.
+S4 explicitly allows slow blocking synchronous calls; S5's
+'nothing waits inside a Job' summarizes the normal continuation
+pattern, not all blocking forbidden. Waiting for something
+that requires the held lane is a different issue. Baseline
+creator freedom favors stating actual guarantees and costs.
+
+F04: ACCEPTED at end of Job, DURABLE at successful log flush.
+Group flush e.g. 30ms setting and immediate flush when external
+output waits. Flush every earlier commit in that root and
+synchronous external journal prefix when used. Internal delivery
+after acceptance (optional stricter durable-first). External
+EC-I/A/O, cross-App message and Host UI release after durability.
+Failure exposes degraded status and holds output until deadline
+then abandons with not-released:durability. Internal accepted
+work continues; recovery flushes first, then releases still
+eligible. S4 13.04 allows explicit unsaved-marked UI exception.
+Thus absolute 'no person observes revertible state' holds only
+on governed routes under strict policy. Degradation can lose
+unsaved accepted chain together, not just individual Job.
+S5 classifies log and output rule NECESSARY but actual latency
+(ASM-S4-2) and physical log design remain untested.
+
+F05: ctx.send payload BY COPY serialized, no native object or
+callable cross Pack boundary. Id at commit; optional (sender
+Pack,key) dedup only until delivery. Withdraw exact pending/
+delivered/processing/unknown-key outcome; bound declared work
+kind, unbound error. Same-App messages FIFO after commit;
+cross-App via Flow after durability, per sender/receiver App
+FIFO. Durable bounded stopped receiver inbox; overflow delivery
+outcome. Reference token provider,kind,id,holder,lifetime;
+job/run/durable/provider-incarnation. Native sugar allowed over
+mediated operations. Sync call into active stack refused except
+declared read-only reentrant. No global total order.
+
+F06: caller namespace op record {opId,key,contract,provider,
+incarnation,class,state,result?,late?}; start staged; EC-R
+release after commit (not necessarily durable); EC-I/A/O after
+durability. status local record vs query EC-I provider by key.
+reply endpoint message retained even stopped; optional acceptLate.
+Provider can complete immediately or later reply; hosted
+provider's reply staged with its own Job. Per-operation
+deadline, terminal timeout, late evidence and optional delivery;
+incarnation change query keyed op or lost. Cancellation answers
+cancelled/completed-before-cancel/not-cancellable, not bare success.
+Effect class part of contract version, describe reports key
+retention/cancel/grants/incarnation. EC-R read no freshness;
+EC-T same-root staged mutation; EC-I dedup+query within declared
+retention; EC-A at-most-one attempt, unknown on interruption;
+EC-O visible irreversible output, at-most-one attempt with
+durable release. No compensation. Holds are provider profile,
+not platform reservation service.
+
+F07: publication iff commit. seq (Application), tseq (topic).
+One platform-maintained cursor per subscriber/topic, advances
+with subscriber Job state. Batch delivery exactly once WITH
+RESPECT TO subscriber's committed state; never external effects
+merely because cursor advances. Park failure pauses that
+subscription; others and publisher unaffected. start from
+oldest retained or now. Retention until every active subscriber
+passed, up to maxLagEntries; explicit gap after truncation.
+Manifest examples retain {entries:5000,maxLagEntries:20000},
+batch maxEntries:50. These are illustrative policy numbers.
+F07 moves cursor code and wake management out of B's creators.
+
+F08: stages declared with input, output, owner combination,
+failure, writes, admission, deadline; result per participant
+pack/response|error|timeout|absent. In-process participant
+runs inside owner transaction; own namespace writes accepted
+or discarded with owner; read-only stage writes raise. Remote
+participant called with deadline, own changes NOT atomic with
+owner commit; stage declaration says whether allowed.
+Failure policy fail-open ignore/record, fail-closed refusal,
+required additionally absence refusal. Explicitly not arbitrary
+unannounced insertion into decision. S5 Q-08 still open for
+remote/asynchronous participation.
+
+F09: durable wall-clock timer set with key, at, endpoint,payload;
+firing moves timer to inbox atomically; cancellation serialized
+with firing, before fire cancelled, pending inbox withdrawn,
+after processed delivered, unknown-key. Late dueAt/firedAt
+reported after downtime. Domain decides usefulness and owns
+simulation time. S5 Q-11 clock jumps not specified.
+F10: stream belongs to operation or Pack, owner names readers,
+chunk seq, end/outcome or error. At most one wake pending per
+consumer. 'lossless' uses producer backpressure only when
+declared; otherwise terminates that consumer view with overflow.
+'gap' drops oldest with marker; 'latest' retains newest.
+Volatile, interrupted on restart. Thus lossless is conditional
+delivery policy, NOT an unconditional promise to preserve
+every byte. F10 placement platform or library remains open.
+
+F11: Host owns capacity and admission, per-resource class ceilings,
+provider capability/preemption/incarnation/profile information.
+Release ticket capacity only when call returns or cancel completes.
+Withdraw waiting tickets on cancel/stop; ceiling change re-caps
+waiting. Preemption only if driver supports cancel and work marked
+preemptible; owner sees preempted (not failed/resumed). Broker
+model swaps, not Application ownership. Feed with Host-metadata,
+App-metadata and App-content views, F07-style bounded cursor
+delivery. Released event at handover with argument digest,
+content optional. S5 06.03 calls feed execution evidence not
+authority and retains Tracing as evidence record.
+
+F12: granted approver stages {opKey,argsDigest,route} same or
+earlier commit, strict comparison at actual release; mismatch
+egress-not-approved. Knows no meaning. S4 examples of actual
+review binding need qualifications in section 12.05/12.08.
+F13: activation resolves contracts, required participants,
+grants; refuse or named degraded feature per assembler.
+Optional observers/declared-live points change live. Other
+reconfiguration stops new triggers, finishes Job, leaves ops
+running (replies stored), flushes, applies configuration.
+Replacement compatible major version, declared schema versions
+and onUpgrade, run refs expire, durable refs survive only if
+continuity declared. Same Pack namespace persists; replacement
+by another Pack needs one-time migration grant (13.03).
+F14: adapter contract across runtime boundaries; root-state
+remote Pack may join caller Job via protocol; transport loss
+discards root-state staging, journal unaffected if present.
+Independent provider own state modeled as operations. Maps
+callback, handle, incarnation; cannot synthesize missing
+native guarantees. S5 corrects local nontransactional device
+effects and makes remote-root-state protocol EXPERIMENTAL.
+
+13.03. Facility-level gaps distinct from sample-code defects
+------------------------------------------------------------
+These additional findings are investigator's interpretation.
+They must not be attributed as S5 corrections. Scope: proposed
+semantics, not actual Tertalis current implementation.
+
+A. At-most-once requires a release attempt boundary even without F03.
+F02 state/outbox atomic commit and F04 durable deciding commit
+do not by themselves establish at-most-once delivery of EC-A/O.
+    t0 Job stages external send and commits durably.
+    t1 release worker hands send to provider; effect happens.
+    t2 host crashes before durable record of release/outcome.
+    t3 restore durable staged outbox.
+If t3 sends again, external effect repeats. If t3 never sends
+anything previously staged, an actual never-attempted operation
+may be abandoned. A persisted attempting/admission-release
+decision before handing over, plus no blind reissue, permits
+at-most-one attempt with honest Unknown even if actual handover
+never happened. This is the lesson already in B N5 and S5 C2
+('attempting' record). S4 F06 lists staged/released/running but
+does not specify when release record becomes durable relative
+to handover independent of F03. Staged-only design needs that
+contract; it does not need general per-call deterministic
+replay just to fulfill it. A durable attempt is evidence of
+authorization to attempt, not proof of provider execution.
+No new prescribed implementation is being selected here.
+
+B. Distinguish crash replay from failure/rejection and retry policy.
+F02 says code runs at least once per trigger; parked exceptions
+are not automatically retried; crash before durable commit is
+redelivery. S4 F03 on owner/operator retry says same sequence
+through failure point or divergence parks. Replaying a parked
+trigger much later may occur against DIFFERENT committed root
+state from the original start (other Jobs continued), or after
+provider contract/config change. F03 says re-execute in-root
+calls against 'same restored state', which is a crash recovery
+premise, not guaranteed for arbitrary operator retry. Sequence/
+args digest comparison detects some divergence but does not
+ensure unchanged base semantics (same calls can update different
+values). Need pin/validate appropriate base or explicitly treat
+as new decision; no such general retry baseline is specified.
+S5 makes F03 optional; this gap concerns the optional alternative,
+not staged-only crash recovery. If no external effect escaped,
+redelivery may intentionally re-evaluate nondeterministic inputs.
+
+C. EC-R means no effect in the declared domain, not no observable
+disclosure. F06 allows EC-R start after accepted commit without
+flush; F04 output rule includes cross-App messages and egress,
+and says no external service observes a consequence of revertible
+state. An external model inference can be EC-R (no mutable domain
+state) yet disclose prompt bytes and incur resource/cost effects.
+Example: accepted-only private working change yields prompt;
+EC-R starts, external server receives text; local crash reverts
+state. If F12 route is governed, release must be subject to its
+approval and applicable durability rule. S4 F06's EC-R rule
+must not be read as exemption from F04 for external egress;
+S4 does not clearly state precedence of rules or define effects
+w.r.t. resource, privacy and observation separately. Strict
+interpretation 'every external handover' could include EC-R;
+weaker intentional policy could allow harmless transient reads.
+The important unresolved issue is exact guarantee scope, not
+mandatory disk flush on every read. S5 C4 correctly observes
+model calls staged; staging alone still differs from durability.
+
+D. Key meanings are different. F05 sender key unique pending
+only; F06 key intended provider operation identity within
+retention; F12 key approval binding; domain trade intent or
+game session basis is yet another lifetime. Reuse after message
+delivery is legal F05. F06 ctx.ops.start(key) does not give a
+local duplicate-start argument mismatch policy for EC-A/O.
+EC-I protects provider effect for SAME keyed operation if
+correctly scoped and within retention; two changed argument
+sets with same key need refusal or a defined equivalence, not
+dedup that returns unrelated result. Unknown by expired key is
+not negative proof. F12 approval keyed only opKey,argsDigest,
+route does not specify expiration, provider/contract version,
+authorization reuse across repeated op records or revocation
+of previously staged approval; needed if owner changes policy
+between approval and release, not universally required for a
+frozen snapshot export. Section 12 shows exact domain failures
+that could depend on these identities. Do not equate one
+mechanism's key with another because strings match.
+
+E. Terminal operation and physical resource occupancy differ.
+F06 timeout makes record timeout and delivers terminal reply;
+F11 frees capacity when actual provider returns/cancel completes.
+If uncancellable model still generating after timeout, ticket
+must remain occupied despite caller's timeout, or Host may
+oversubscribe K=1. This follows F11's stated rule, but needs
+distinct operational tracking from terminal caller record.
+If communication loss while provider kept running, changing
+connection incarnation is not proof old generation stopped;
+S3/S4 acknowledge old result may arrive. Admission after
+recovery must rely on provider health/capacity evidence, not
+merely concluding old tickets as lost. New incarnation means
+old handles/results invalid according to contract, not always
+physical server process restart. S5 Q-10 covers honesty of
+declarations; not a guarantee of ability to know real capacity
+after lost communication. Also F06 'one completion message'
+vs acceptLate=true and cancellation race: distinguish first
+terminal notification, later evidence/allowed delivery, and
+which event completes domain activity. No exactly-once
+terminal callback if late deliveries counted as completions.
+S4/S5 use preempted as outcome though F06 state enum omits it;
+needs precise state/outcome vocabulary.
+
+F. Remote participation contract tension. S4 F08 excludes atomic
+remote participant writes; F14 permits remote Pack with root
+state to join caller transaction via state protocol. These can
+be compatible if F08 refers ONLY to independent-root remote
+participants, but F08 wording is all out-of-process. S5 leaves
+remote point semantics Q-08 and root protocol experimental.
+Location must not be used as substitute for transaction
+participation; S5 C1 makes same distinction for effect class.
+If a timed-out remote participant can still mutate its own
+authoritative state, owner refusal cannot undo it. If staging
+remote-root writes instead, timeout must invalidate the
+transaction/session so late writes cannot enter committed root.
+Read-only declaration must say whether it restricts calls
+to other mutable providers, sends/outbox and effects, not
+merely direct ctx.state.put. Writable fail-open failure still
+needs rollback semantics (section 12.04). No architecture-wide
+hostile-security premise is needed to justify this contract.
+
+G. Atomic timer cancellation and generation. F09 resolves
+cancel-versus-firing transition on one timer entry. It does
+not explicitly define replacing a key after earlier firing
+queued a message, cancelling a processing handler, or firing
+during another Job's savepoint. Re-arm same key needs distinct
+generation or a documented overwrite/withdraw rule so stale
+old payload cannot fire new reminder. This was S1-C7/S3
+04.05 pressure. An exact cancel answer depends on which
+generation is addressed; 'no race left' stronger than shown
+definition. S4 itself distinguishes lateness and domain validity;
+S5 Q-11 covers wall-clock jumps but not all key-generation
+semantics. A wall clock alone doesn't define simulated deadline.
+
+H. Durable wake vs volatile material. F02 says all triggers
+wait in durable inbox; F10 stream buffers volatile. Durable
+wake may restore referencing missing chunks. A correct
+handler must get a lost/overflow/terminal result rather than
+replay old stream consumption as if source exists. F10
+explicitly says consumers learn loss at next start, but the
+ordering between restored wake and lifecycle loss notice,
+and atomic cursor update vs buffer reclamation, unspecified.
+A consumer's last committed cursor and provider chunk retention
+must not cause silent skipping if its Job failed. Backpressure
+requires ability to wake/drain while producing, and should
+not deadlock if producer itself occupies consumer's lane.
+This does not require making all chunks durable: a lost stream
+is allowed and distinct from a replayable accepted message.
+N22/N13 already distinguish bounded obligations.
+
+I. Fact subscription progress and history. F07 cursor+state
+atomicity proves no committed double-count while entry retained
+and subscription identity stable. It cannot prove a failing
+subscriber eventually processes it; parked failure requires
+explicit recovery. 'Retain until all active passed' and
+maxLagEntries need concrete definition when subscriber paused,
+detached or newly joined; if old batch already in inbox
+contains entries now evicted, decide whether that payload
+still counts as available. Gap policy must advance cursor
+only under correct consumer decision or explicit loss notice.
+The word 'never delay publisher' refers to no waiting for
+subscriber behavior, not zero write/flush/queue overhead in
+publisher Job. F07 publication accepted in memory vs durable
+after flush distinction must survive F11 feed use; a Host-
+level feed and App cursor commit cannot be treated as one
+atomic root without a delivery/ack protocol. This is why
+S5 leaves Flow overlap and retention Q-04/Q-14 open.
+
+J. Evidence layers. F11 feed is more than retrospective trace
+when an independent observer needs a bounded operational
+subscription to actual handover. S5 06.03 explicitly denies
+authority to feed. If execution feed entry is lost by crash
+before retained observer state, absence cannot prove 'not
+released' unless release/attempt ledger covers that query
+within defined retention. No need to duplicate entire prompt/
+argument content into every feed record if identity/ref and
+actual accessible material suffice; baseline 02.01/02.02
+distinguishes evidence, authoritative values and operational
+queries, and permits native/ref representation. F05's
+serialized-copy rule is the lineage's choice, not a protected
+requirement. S4 reference tokens serve authority, not a general
+semantic ValueRef for large content; replacing one with other
+without preserving lifetimes/identity would be inaccurate.
+
+13.04. S5's actual conclusion about F03 and ALT-E, revisited
+-----------------------------------------------------------
+Direct review S4 03.05-03.07,05.03,14.04; S5 01.03,
+06.02-06.05,07.01 (selected Qs),07.02-07.03 (beginning).
+S4 adopts ALT-E transaction + outbox + keys + commit log,
+adds per-Job F03 to avoid splitting decide/perform.
+F03 journals external calls by location (incorrect, S5 C1)
+and ctx.now/newId/random anywhere. Before effect flush prefix
+and pending entry with key hash(triggerId,seq) or domain key;
+after result append with next flush/commit. Replay returns
+recorded result; pending EC-I reissues same key if retention
+valid; pending EC-A/O -> Unknown (no call); missing entry
+calls; differing contract or args digest parks divergence.
+No activity-history replay. Pure in-root code reexecutes.
+S5 C1 corrects journal scope to effect class regardless of
+location (and external EC-R); C2 corrects device output
+before lastSeq commit; C3 synchronous keyed remote memory
+save still violates acceptance/veto; C4 reclassifies F03
+EXPERIMENTAL/OPTIONAL; C5 Host command durable acknowledgment
+unspecified. These are analyzer self-corrections, not new
+independent findings.
+
+Important reasoning:
+    Case 1: a draw is made; Job lost before durability; no
+            output could leave under strict F04.
+            Redrawing is permissible, not evidence corruption.
+    Case 2: draw/state commit durable before display release.
+            Restored state includes draw's accepted result;
+            no need to re-execute committed trigger.
+    Case 3: external staged op released after durable decision;
+            operation may be uncertain, but durable attempt
+            boundary + keys/status or explicit Unknown applies.
+            General Job replay not needed for this.
+    Case 4: synchronous foreign effect before deciding Job
+            accepted; replay may avoid duplicate effect, but
+            if decision vetoed, cannot retract already performed
+            effect. Staging mandatory if domain requires effect
+            only after acceptance.
+S5 identifies that every principal demonstration's external
+operation is already staged except the incorrect remote memory
+save and append that can be staged. It does not claim
+rewritten staged-only demos executed or complete. Optional
+journal remains plausible for synchronous call result recovery,
+especially external reads or legitimate pre-acceptance effects,
+if creator burden of extra continuations proves high.
+It imposes determinism, versioning, ordered-call and divergence
+constraints. The simple code path's hidden nondeterminism
+cost has shifted, not disappeared. S5 explicitly lists Q-01
+with Q-03 (shared services vs same root) and Q-05 (lane scope)
+coupled: more independent roots increase continuation cost;
+one root increases shared lane contention. Outcome registry
+O U1 found unnecessary in-App may still matter across roots
+beyond retained replies. S5 keeps Flow overlap open, rather
+than introducing an independent permanent operational truth
+by fiat. The strongest competing alternative within THIS
+lineage is strict ALT-E, not a selected architecture of
+the combined investigation.
+
+13.05. Necessity and placement: claims versus evidence
+-------------------------------------------------------
+S5 06.04 placement criterion is the lineage's: platform if
+atomic with commit/inbox/durability; enforces inter-author
+identity/authority; arbitrates across Apps; or defines boundary
+contract. Applied platform F01/F02/F04/F05/F06/F07/F09;
+F08 registry/enforcement platform, owner policies domain;
+F10 placement open; F11/F12 Host; holds provider contract;
+results store first-party library; activity/sim/prompt
+contracts and release gate domain. F13 some lifecycle needed;
+F14 integration needed, remote transaction experiment. F03
+optional. S5 06.05 lists smallest coherent sets by creator:
+  Dice/Weather manifest, F02 handler (other facilities omitted);
+  Inventory F01/F02 and F07 only if observing, F06 if remote;
+  Notification/LLM F06 declarations/F14 adapter;
+  Export F02/F04/F06 (F12 if egress policy);
+  extension author F07 or F08 with grants as applicable;
+  coordinator F02/F05/F06/F07/F08/F09 as needed;
+  assembler F01/F13; Host operator F11/F12.
+Many entries are implicit runtime dependency, not creator API.
+No universal requirement to publish topics/points or choose
+one scheduler. S4 14.04 permits blocking LLM, own file state
+with EC-A, closed Pack, one-Job battle, omission of optional
+journal. The creator need not adopt all advanced patterns.
+S4's minimum five rules still require every handler to use
+Jobs and mediated effects for guarantees, a meaningful
+restriction and runtime investment. S5's necessity labels
+are scoped to its preferred design / demonstrated needs,
+not evidence that equivalent facility necessarily must be
+implemented in internals. E.g. if existing shared transactions
+permit user-level state/cursor/outbox updates in same commit,
+the logical atomicity can be achievable in a reusable Pack
+with suitable primitive interfaces. The source's placement
+argument requires proof that proposed outside-platform code
+cannot obtain that primitive guarantee; it is not shown for
+every element. This is an evaluation against baseline 02.05,
+not a replacement component proposal.
+
+Further distinguish F01/F08 operational ownership/grants
+from adversarial isolation (not essential), F12 opt-in domain
+approval from blanket prohibition of direct output, F04 strict
+output contract from a requirement to durably persist every
+transient observation. The baseline authorizes legitimate
+blocking/native/unmanaged choices with explicit limitation.
+S5's seven creator problems are useful evidence; do not make
+their wording a second mandatory baseline. Real costs and
+choices left open: group-flush latency; cross-root migration;
+same-root concurrency/conflicts; transport and language
+adaptation; durable inbox, attempt and retained reply bounds;
+recovery after interruption; versioning and composition;
+who owns a reusable contract; cancellation behavior that
+actual engine offers. No quantitative result or executed
+Architectural Test establishes these.
+
+13.06. Further coverage and handoff
+------------------------------------
+Additional direct review at frozen snapshot 2422c1e4...:
+  S1 327-521.
+  S2 323-484.
+  S3 104-204;1260-1345;2720-2805;2896-2980;3065-3126.
+  S4 420-493;559-666;667-797;798-930;931-1174;
+     1175-1317;4477-4557.
+  S5 137-236;1380-1575;1576-1735;1800-1944.
+All five source blob IDs rechecked against earlier manifest,
+including full-source heading extraction for navigation (not
+full direct line audit). Original O retained prior reviewed
+ranges; this continuation did not inspect new O passages.
+The plan and baseline, canonical coordination routing and
+protocol were refreshed. No new operational workstream was
+created. No test/implementation/authoritative design work
+authorized or performed.
+
+The extraction is now substantially deeper in BOTH creator
+examples and platform contracts. The remaining direct-review
+gaps are chiefly detailed original scenarios, other constrained
+extension/stress code paths and the cost comparison tables
+rather than missing the central final facility definitions.
+Do not declare complete line-by-line validation. The assigned
+02.02 extraction exists and is self-contained with recorded
+coverage and material uncertainties. Further line review
+should target specific remaining uncertainties rather than
+expand indefinitely without a discriminating question.
+Only the existing extraction is updated; no other lineage
+or ContractComposition inspected, no cross-lineage synthesis,
+semantic normalization or architectural selection. The
+combined-design conversation retains subsequent investigation
+authority.
+
 END OF INDEPENDENT LINEAGE EXTRACTION
 ====================================
