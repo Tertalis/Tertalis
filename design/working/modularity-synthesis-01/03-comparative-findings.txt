@@ -511,3 +511,150 @@ This pass corroborates several extractor findings independently.
  (including A 05.02 truncation), E/F cross-lineage and lifecycle/
  adapter/trace/cost/alternatives. Preserve differing coverage.
  Both artifacts remain partial; no step 02.04 or selection.
+
+09. CROSS-CUTTING COMPARISON (PASS 7)
+===============================================================================
+Coverage: H 4188-4404,4871-5032; X 2603-2779,3315-3372;
+A 1403-1567; N 821-1070. Extraction evidence, not primary-source
+verification unless section 08 explicitly says so.
+
+CF-22 Reusable result production does not imply a platform cache.
+ H 15.05 versioned result identity and consumer accept sets; X 12.08
+ first-party result store, key and interests; A 05.05 producer broker;
+ N 07.01 immutable exact production slot and independent demand.
+ Strong B success: new Entity consumer via existing public agreement.
+ H 17.03 notes S4's broad claim every S2 extension needs owner change
+ conflicts with Entity example. Independent reuse already possible.
+ C: one selected producer per compatible active key, not one physical
+ execution forever. Source identity, method compatibility, actual
+ result revision and consumer acceptance differ. N's failure page50
+ versus A's page13 are different fixtures, not contradictory findings.
+ Empty successful page7 differs from unavailable; strict Summary may
+ block while Index accepts partial and selected translations progress.
+ Accepting versions {1,2} per page does not guarantee one version per
+ summary group. Equal output hashes do not establish equal provenance.
+ Optional broker/library can coordinate, without universal memoization.
+
+CF-23 Renewed demand during pending cancellation is a distinct lifecycle.
+ X E 12.08: A unwants last interest, cancel pending; B wants same key,
+ existing producing entry gains B; cancelled reply deletes entry without
+ notifying B or restarting. No current producer despite live interest.
+ Ready/failed fast path likewise doesn't record interest in shown code.
+ H E 15.05 analogous old cancellation may target new job if by page only.
+ N 07.01 explicit settle/register, consumer generation fence; actual
+ cancellation still depends on provider.
+ C: demand registration, work identity, physical cancellation, retained
+ result and consumer delivery need distinct semantics. Atomic own-state
+ changes and generic op keys don't define this protocol. A specific
+ producer library can own the rule. Verify X S4 11.02 code directly.
+
+CF-24 Snapshot approval vs currentness vs external outcome.
+ H 15.06 general gate accepts refs then renderer creates outbound body;
+ item hashes alone not proof of actual body approval, all-required
+ verdict logic missing from one-source sketch, freshness feed lag and
+ pending dispatch cutoff unresolved. X 12.08 privacy analyzes package,
+ actual notify render/recipient/route approval not explicit; F12 exact
+ match cannot supply freshness. A/N deliberately retain legacy
+ Notification (no status/dedup/undo), H/X propose stronger keyed
+ provider profile. A/N examples refuse automatic resend after unknown.
+ H proposed status queued/sent/bounced, X declared route-specific
+ guarantees: actual provider retention/capability prerequisite.
+ C: these designs support different guarantees, not one correct export
+ behavior. Frozen historical snapshot can be legitimate; latest at
+ actual entry needs real basis/fence. If source authority and send
+ authority independent, cannot promise atomic freshness+send from
+ check-before-dispatch. Actual human reading not established by relay.
+ Source changes must not silently overwrite approved evidence.
+ Preserve body/key/consent until actual obligation settled.
+
+CF-25 Legacy compatibility and optionality.
+ N 07.03 LegacyMemoryAdapter exposes strings and opaque save;
+ stronger local atomic feature refuses binding, weaker save-then-speak
+ permitted. A 05.05 unchanged Notification satisfies deliberate
+ compatibility assignment; X 12.09 legacy Wallet, H 11.06 same wallet
+ wrapper cannot promise valid holds or known outcomes after lost call.
+ C: unsupported stronger profile is not forbidden provider or creator
+ behavior. Mediation can record actual call, but cannot create missing
+ provider knowledge. Ordinary direct calls, volatile state, and manually
+ correlated owner code remain legitimate where no stronger guarantee
+ claimed. Distinguish configuration incompatibility from total
+ application failure. Baseline 01.07/08.
+
+CF-26 Composition and replacement (SI-19).
+ X 12.09 wallet.basic2.0 -> wallet.ledger2.1 requires actual migration
+ grant/namespace, preserves holds or explicitly releases; without
+ migration starts empty. H 11.06 state+key journal needed, unresolved
+ unseen old key/removed reconciliation owner. A/N scoped binding and
+ actual lifecycle, no universal hot swap.
+ C: separate interface/version compatibility, state schema migration,
+ actual logical relationship continuity, pending execution and cleanup,
+ obligation successor, accepted facts and observer cursor. Optional
+ Stats removal doesn't unaccept source; active Status removal can
+ change domain semantics, not silently cure; required Privacy absence
+ disables covered export feature, unrelated indexing continues.
+ Static binding or explicit quiescent reconfiguration are competing
+ mechanisms, no requirement for universal live replacement.
+
+CF-27 Language/transport and worker boundaries (SI-20).
+ H 17.02 native Audio handle and remote Go mail may share selected
+ request vocabulary yet differ in actual timing, idempotency, lifetime,
+ cancellation and retention. X 12.09 native device.enqueue followed by
+ lastSeq commit is not atomic; S5 C1/C2 correct location-based effect
+ classification. X proposes remote root-state protocol, experimental.
+ A F1 allows direct native ordinary call; N F07 and trusted remote
+ projection/patch, not arbitrary remote state enlistment.
+ C: natural language-specific calling is an essential objective, not
+ compulsory by-copy serialization. Explicitly distinguish X F05 message
+ payload copy from all calls. Native object identity/live mutation vs
+ copied view must preserve actual provider contract. Fresh bounded
+ callback ingress, transport ACK, actual entry and domain acceptance
+ distinct. Independent worker/control required for responsive input
+ while inference or lane-bound work runs; async syntax not evidence.
+ Cooperative mediation and accidental misuse checks justified by
+ guarantees; adversarial isolation not an owner objective.
+
+CF-28 Durability, evidence and urgent visibility (SI-21/22).
+ X F04 accepted state may precede flush, strict external output after
+ durable prefix, optional unsaved UI exception. H/A/N use actual
+ selected acceptance/durability eligibility but differ in scope.
+ C: atomic visibility, known acceptance, survival of particular failure,
+ and external release are different promises. A universal synchronous
+ flush per observation adds unnecessary cost; allowing accepted but
+ revertible state to escape may violate chosen continuity contract.
+ Compare actual crash semantics and what dependent participants see.
+ Urgent abort of already-released effect may need bypass of ordinary
+ durability gate, while recording outcome asynchronously; this remains
+ a contract question, not blanket permission for unrecorded new effects.
+ Trace sink reconstructs reported actions, not authority. Operational
+ query/result, retained domain data, and retrospective evidence can
+ reference same fact rather than require three authoritative ledgers.
+
+CF-29 Optional replay and burden relocation (SI-23).
+ X 13.04 S4 F03 synchronous per-Job journal, records external outcomes,
+ now/newId/random; ordered deterministic replay with digest mismatch
+ parks. S5 C1-C4 narrows effect classification and makes F03 optional/
+ experimental. Main examples already stage external ops; strict ALT-E
+ transaction+outbox+keys+commit log competing realization. Uncommitted
+ draw under strict release can redraw if no external observation;
+ durable committed draw need not replay; staged unknown foreign
+ effect needs actual admission/recognition, not general Job replay.
+ H rejects universal deterministic workflow foundation but retains
+ optional sequential library; A/N owner transitions likewise.
+ C: simpler linear creator syntax may move complexity to replay
+ versioning, ordered nondeterminism, retention, providers and recovery.
+ It may be worthwhile for selected uses, not demonstrated necessary.
+ Optional workflow graph/pipeline for bounded processing is not
+ general authority or execution substrate. Ordinary local aggregate,
+ direct calls, state machine/outbox and retained receipt recovery
+ remain serious alternatives without choosing one.
+
+10. PASS-7 CONTINUATION
+===============================================================================
+SI-01..23, CF-01..29. Both artifacts extended. Further reading remains;
+ do not infer exhaustive review from facility coverage. Next compare
+ original positions more systematically, detailed constrained and
+ stress cases, common source assumptions, dependency/necessity and
+ creator cost matrices, verify remaining decisive examples. Reconcile
+ exact coverage and source citations before claiming completion.
+ No platform inspection/reconciliation, ContractComposition, architecture
+ selection or tests.
