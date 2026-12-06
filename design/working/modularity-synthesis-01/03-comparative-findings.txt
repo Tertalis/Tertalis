@@ -915,3 +915,129 @@ map/F04 source contract verification, exact cumulative coverage ledger,
 systematic alternatives and unresolved requirements review. No architecture
 selection, no existing platform reconciliation, no tests. Step 02.03
 remains partial.
+
+15. FROZEN CONTRACT AND COUNTEREXAMPLE CHECK (PASS 10)
+===============================================================================
+Frozen ref 2422c1e4a8a1196eb534baf2259bfd518a078b42.
+Directly read common CAT introduction and sections 01-15, lines 1-557,
+design/working/modularity-exploration-02/01-existing-packs.txt,
+blob c5d93077293a1af413d3ac419015dc065b4438e4.
+Directly read SC introduction and SC01-06, lines 1-313,
+design/working/processing-orchestration-scenarios-01.txt,
+blob f31253e1157f599784ab14bac2913fa8b979d624.
+Additional X S4 source (blob in 08.01): 755-829,2038-2125,3812-3905.
+All are hypothetical contracts or illustrative proposed code, not
+implemented/tested behavior.
+
+CF-39 Common premises versus independent discovery.
+ CAT 01.01-08 explicitly preserves observable semantics but not syntax,
+ transport, language or scheduler; objects may be native/mediated/proxy.
+ 01.05 excludes implicit caller transaction, rollback, idempotency,
+ durable callbacks, replay, exactly-once and stable remote handles.
+ 02 driver receives fresh material, no own context/priority/model
+ switch/cancel/resume; 03 Audio terminal callback on valid finished
+ Speech specifically supplied, not universal; abort terminal with prior
+ sound irreversible; ASR session numeric speaker not human identity.
+ 04 Memory establishes successful save immediately, no ID/undo/dedup;
+ 05 Experience immutable ID, recent before index, no coverage watermark
+ or replay; 06 Mine owner controls moves/next and requests separate
+ status INFERENCE at terminal, not simply announcement.
+ 07 Time native cancel callable and no persistence; 08 Map mutable
+ membership, tail queue observable, no atomic move/CAS/cancel; 09
+ Inventory actual counts, immediate mutation, compensation new operation;
+ 10 Wallet individual whole bool effect, no transfer or undo; 11 Dice
+ consumes RNG without seed/replay; 12 UI valid late answer registration
+ and actual cancel/answer race, no history; 13 Notification error may
+ have delivered, no query/dedup/undo; 14 Document opaque page, extraction
+ result reuse explicitly allowed, no revision or cancellation guarantee,
+ no automatic shared cache.
+ C: many shared negative results follow from these COMMON premises.
+ The independent contribution is in the choice of practical protocols,
+ creator code and infrastructure, not rediscovery of stipulated absence.
+ Do not count changing supplied interfaces in C as runtime success.
+ CAT 15 explicitly says meaningful modularity not maximum Pack count.
+
+CF-40 Original SC requirement crosswalk and preservation.
+ SC01 separate experience and deliberate memory source, relevant material,
+ exact provenance where available, error not empty. Parallel branches
+ optional; new-input rebuild question open, not universal freshness rule.
+ SC02 working recall available for subsequent thinking, multiple recall
+ exclusion relationship domain choice; selected/rendered/submitted/
+ accepted distinction open. No automatic continuation mandate.
+ SC03 later veto must prevent memory becoming authoritative; catalog
+ explicitly says ordinary local staging already handles basic mutation,
+ optional index work separate. B opaque provider cannot preserve this
+ without moving boundary or changing provider. No callback needed for
+ simple staging; negative watch separately SI-13.
+ SC04 actual choose-and-perform composite; long thinking not long
+ transaction; completion owner-defined. No mandatory LLM for action.
+ SC05 offer/counter/abandon, actual agreement, stock/funds and outcome;
+ batch all-or-nothing vs partial open, not assumed distributed; full
+ negotiation and cross-App case not exhaustively demonstrated.
+ SC06 lines229-313 explicitly require NPC/GM choices BEFORE player
+ choice, private planning, actual jointly interacting 3/4+ actors,
+ emergent encounter. Candidate graph permits resolve required encounters
+ OR establish pending; whole-turn atomic publication vs coherent
+ substeps explicitly an open question, human wait also open. Thus
+ selected pending T+1 is not inherently violation; cannot claim it
+ demonstrates other visibility choices. Pure partition an alternative,
+ not required algorithm. Preserve assassin target coordinate example,
+ not universal movement-before-attack rule. X 08.04 phase omission
+ remains missing demonstration, not definite wrong runtime behavior.
+ C: original scenarios are not interchangeable with later fixtures.
+ Distinguish required domain behavior, illustrative graph and explicit
+ open design questions. This confirms CF-15..21 and H 17.04 gaps.
+
+15.01. CF-21/08.04 Map contract check CONFIRMED.
+ X S4 07.06 lines2038-2125: move returns {"status":"conflict","at":cur}
+ for stale expected position, {"status":"blocked"} for impassable,
+ {"status":"moved"} after actual relocate. Its travel() explicitly
+ checks returned status before encounter. S4 10.06 apply() ignores
+ returns (08.04). Therefore legal failure return does not force root
+ rollback; if actual basis changed during human wait, illustrated
+ apply may publish T+1 and summary despite movement not occurring.
+ An additional exclusive invariant or precondition could exclude
+ failure, but source code does not establish that here. This confirms
+ semantic countercase rather than condemning atomic publication itself.
+
+15.02. CF-23 shared result renewed-interest race CONFIRMED.
+ X S4 11.02 lines3812-3905: unwant removes interest, cancels op when
+ empty and producing/while-wanted; leaves producing record. want
+ adds new interested consumer to same record while cancel pending.
+ onProduced(cancelled) unconditionally deletes entry and returns;
+ no notification/restart. Legal cancellation timing leaves B interested
+ without active production. No generation/opId match shown at lookup.
+ Ready/failed fast path sends then returns before recording interest.
+ Source 11.03 also chooses Summary threshold95%, unlike strict
+ full100 fixtures in A/N. This is domain policy difference, not
+ improvement in reusable store. First-party library placement explicit.
+ C: real counterexample to shown lifecycle, not proof library placement
+ inadequate. Need test last-unwant -> new-want -> cancellation terminal.
+
+15.03. CF-12/28 durability-control scope check.
+ X S4 05.04 lines755-829: ACCEPTED at Job end, DURABLE at flush;
+ external EC-I/A/O, cross-App message, egress, Host UI after durable
+ prefix. Degraded internal accepted-only work continues, outputs wait
+ until deadline or recovered flush. Claims no external observation of
+ revertible state. S4 08.08 censor invokes EC-O abort (08.02); no
+ explicit urgent-control exemption in these sections. Thus under
+ ordinary EC-O rule abort can be delayed by storage degradation.
+ This is a contract tension requiring explicit precedence/exception,
+ not proof actual audio continues in a running implementation.
+ Need inspect S5 scope and alternative urgent-control profile.
+ Group-flush example30ms is assumption, not measured speech latency.
+ F05 explicitly by-copy messages, then categorical "Callables and native
+ objects never cross a Pack boundary." This is stronger than merely
+ copied message payload, potential constraint on natural local direct
+ calls relative to A/N. Need distinguish native object within provider,
+ mediated native sugar, and cross-Pack representation; do not silently
+ erase X wording. Baseline does not require uniform serialization.
+
+16. PASS-10 HANDOFF
+===============================================================================
+SI-01..23, CF-01..40. Common CAT and original SC01-06 checked directly;
+remaining SC conclusion lines314-359 and common assignment/task/stress
+contracts targeted checks. Verified X result-store and Map return,
+F04 output rule and original phase requirement. Full extraction review
+still incomplete; remaining ranges and alternatives need reconciliation.
+No original edits, no tests, no 02.04/ContractComposition/selection.
