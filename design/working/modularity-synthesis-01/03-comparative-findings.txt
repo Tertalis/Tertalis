@@ -796,3 +796,122 @@ contract and additional decisive source checks, complete explicit
 semantic dependency/guarantee crosswalk, remaining alternatives and
 coverage reconciliation. No claim of exhaustive reading.
 No architecture selection or step 02.04.
+
+13. STRESS-DERIVED DEPENDENCY FINDINGS (PASS 9)
+===============================================================================
+Direct extraction coverage added H 447-540,4738-4870; X 1062-1172,
+3128-3314. These include H cross-cutting S3 source account and X's
+facility-level extractor qualifications; the latter are not S5 analyzer
+corrections. See inventory 09 for conditional SI-01..23 dependencies.
+No source-level verification of these additional countercases yet.
+
+CF-33 Durable outgoing intent does not establish at-most-one attempt.
+ X E 13.03A: durable outbox, send succeeds, crash before release/outcome
+ record, restore pending outbox. Redelivery can duplicate; blanket
+ abandonment may omit work never attempted. Durable attempting record
+ BEFORE handover plus explicit no-repeat on unknown permits scoped
+ at-most-one attempt at cost of possible nonexecution. It does not
+ prove actual provider entry or effect. H N21 pre-call durable boundary
+ and unknown after effect/outcome recording failure; A/N similar strict
+ leg profiles. S5 optional F03 journal does not remove need for actual
+ release-attempt boundary when at-most-once claimed.
+ C: durable dispatch obligation and effect recognition partially overlap,
+ not identical. Separate logical identity, entry authorization, actual
+ entry, observed result and durable recording. Keyed repeatable provider
+ alternative conditional on effect+recognition atomicity and horizon.
+
+CF-34 Bounded ingress and synchronous callback progress.
+ H E 17.01: callback avoids run-lane lock, but N17/A19 durable enqueue
+ before return may require same storage lock held by registering unit.
+ Native provider waits callback -> store waits caller -> deadlock.
+ Separate ingress boundary, nonblocking handoff or provider cooperation
+ are alternatives; nonreentry is not independent progress.
+ Reserved completion queues N20 require actual admission to reserve
+ enough capacity for all outstanding terminal obligations; overflow
+ visible platform fault still violates a promised no-loss contract.
+ X S2-C8 one work item per outcome/subscriber exhausted lane; coalesced
+ wake plus retained cursor removes wake explosion, not source retention
+ cost. X E 13.03H durable inbox wake may refer to volatile lost stream.
+ C: control/terminal/data/wake obligations have distinct bounds and
+ overflow policy. Do not prescribe one buffer or require all chunks
+ durable. A guarantee of actual retained completion needs end-to-end
+ reservation, provider delivery and storage behavior.
+
+CF-35 Effect classification is relative to guarantee, not location.
+ X S5 C1/C2: colocated device output before lastSeq commit can escape
+ transaction; remote keyed memory still survives later local veto.
+ X E 13.03C EC-R can disclose prompt or incur physical resource/cost
+ despite no mutation of selected domain; accepted-before-durable read
+ release can violate strict output rule. Need precedence/scope of
+ egress/durability policy, not classify all reads as harmless.
+ H local commit failure only proves no local effect if definitive,
+ uncertain persistence itself may need recognition.
+ C: distinguish domain mutation, external disclosure, physical work,
+ observation, irreversibility and recoverability. Taxonomy may describe
+ independent attributes rather than one mandatory linear state enum.
+ Actual execution environment (native vs RPC) does not determine effect
+ class. S5 corrections are not evidence amended code executed.
+
+CF-36 Recovery subject and terminal scope.
+ X 05.01 separates Job discard, provider restart, ApplicationRun,
+ Host and transport interruption; retained state differs in each.
+ H N17 intermediate commits then unconsumed entry redelivered requires
+ creator resume, not replay UNKNOWN effect. Raised handler failure
+ not automatically retried; storage failure and unknown commit
+ different. X E 13.03B parked trigger retry may see changed root state,
+ unlike crash replay of same restored base; matching call sequence and
+ digest not sufficient to preserve domain meaning.
+ X E 13.03D/G distinct pending-message, provider-key, approval,
+ consent, timer-generation identities. Re-arm same key may encounter
+ old fired message; cancellation targets exact generation.
+ X E 13.03E terminal timeout not physical slot free; late evidence
+ distinct from first terminal notification; incarnation change not
+ actual stop. H S5 mandatory late effect reconciliation vs X optional
+ late delivery unresolved when surviving owner obligation exists.
+ C: define specific recovery/cancel subjects and retained facts; no
+ generic retry/terminal/cancel semantics across all these boundaries.
+
+CF-37 Participation and retained observation prerequisites.
+ X E 13.03F F08 remote writes excluded from root atomicity while F14
+ proposes remote-root protocol; compatible only if distinction actual
+ authority rather than all out-of-process. Remote timeout may leave
+ independent mutation; draft-only timeout requires fence against late
+ patch. Read-only must scope effects through calls as well as direct
+ namespace writes if guarantee needed. H no domain code reentry,
+ decision-point cycle guard does not prevent arbitrary deadlock.
+ X E 13.03I cursor+state atomicity prevents duplicate committed local
+ projection while identity/retention hold, not eventual progress of
+ parked subscriber, no overhead, or external-effect exactly-once.
+ Host feed and App cursor not automatically one atomic root.
+ C: selected participation and accepted observation are distinct roles;
+ atomicity is property of actual state protocol, not transport.
+ Reliability requires retention and recovery policy. Direct query,
+ owner response, optional observer library and retained feed differ.
+
+CF-38 Stress case semantic disagreement, not just guarantee strength.
+ H 4.2 known partial example withdraw15, take5, deliver3, return2
+ rejected, tax1 and refund5 successful; NEEDS_ATTENTION receipt may
+ credit Quest 3 known deliveries despite 2 stranded. N 03.01 known
+ unsettled receipt (different fixture) gives no PurchaseAccepted/Quest
+ credit. Neither is necessarily wrong: actual known delivery vs
+ fully settled qualifying purchase are different objective predicates.
+ Need specify Quest's vocabulary and whether obligation concerns goods
+ delivery or complete settlement; cannot normalize both to one event
+ meaning. Unknown withdrawal in both stops dependent effects and
+ grants no credit. Balance cannot establish receipt.
+ H N21 and X N23 preserve runtime health/other permitted work under
+ storage degradation, conditional on actual shared storage failure
+ scope. X stricter durability-before-output in C narrows choices.
+ C: preserve policy differences; do not score stronger or weaker
+ domain meaning as platform success without same requirement.
+
+14. PASS-9 HANDOFF
+===============================================================================
+SI-01..23 conditional dependency map, CF-01..38. Added H/X stress
+correction and cross-cutting contract evidence. Remaining reading is
+substantial in earlier detailed extraction sections; A 05.02 truncation
+still to recheck. Need frozen common CAT/SC check, X result-store and
+map/F04 source contract verification, exact cumulative coverage ledger,
+systematic alternatives and unresolved requirements review. No architecture
+selection, no existing platform reconciliation, no tests. Step 02.03
+remains partial.
