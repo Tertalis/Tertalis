@@ -1,0 +1,671 @@
+TERTALIS - COMBINED MODULARITY INVESTIGATION 01
+02.06 - ARCHITECTURAL-ALTERNATIVE-2
+02 - DOMAIN WALKTHROUGHS AND FAILURE BOUNDARIES
+===============================================================================
+Date: 2026-12-06. Designer: Architectural-Alternative-2.
+Non-authoritative; pseudocode and hypothetical traces only.
+See 01-architectural-comparison.txt for complete alternative definitions,
+matched P0-P6 guarantee profiles, evidence refs, costs and placement.
+The following examples compare A (persistent domain program),
+B (cooperative acceptance fabric), C (durable transition cells).
+Common algorithms are deliberately written once where architecture
+does not alter them. Avoid crediting a design for merely restating
+a provider contract or domain algorithm.
+
+01. TRADE, CRAFT, BATTLE, INDEPENDENT RULES
+===============================================================================
+01.01 Same local state fixture, different creator integration work
+P1 from comparison. Fix exact terms: buyer accepts UP_TO quantity 5,
+price 3 each plus fee floor(q/2); capacity4, balance20. A third writer
+removes 2 from initial5 stock before accepted purchase. Actual qty3,
+base9, fee1, total10, stock0, buyer goods+3, seller+9, treasury+1,
+buyer-10, same one-use consent consumed; receipt/fact/owed work atomic.
+If EXACT5 consent rather than UP_TO, reject; don't arbitrarily truncate.
+If fee changes after consent, reauthorize unless terms explicitly permit
+that fee change. All variants run same policy.
+
+Integration burden:
+A: independently authored Inventory/Wallet publish typed domain-store
+operations. Commerce owner exposes store/view/accept contracts. New
+Tavern uses same stock mutation, not its own private authoritative
+counter. Tax quotes within agreed terms; a Quest observer consumes
+settled fact. Crafting using the same store can reuse typed operations
+but may need separate recipe/skill seams. Moving another domain's
+state into this aggregate requires an actual cooperation agreement.
+B: Inventory/Wallet expose typed operations on selected common draft
+facets; the owner composes acceptance scopes and selected Tax. New
+Tavern joins compatible stock facet and uses own allowed operation;
+Crafting can enlist stock/skill in its own local acceptance if they
+are actually on same root. Framework supplies common receipt/due/facts.
+Domain terms remain explicit and actual combined invariant still owned.
+C: Inventory/Wallet provide event types/reducers and command helpers,
+all actual writers send to same commerce cell. Tavern posts RemoveStock
+and receives actual accepted receipt. Crafting can post Craft command
+into this cell or share pure decision/reducer modules; another cell's
+authoritative skill state is not atomically updated by event append.
+Domain can choose to include required skill state in cell or treat
+skill as eventual observer. A cross-cell command is not atomic join.
+
+Trace/fault table (same promised outcomes):
+- During computation, before actual acceptance: all changes staged/
+  proposed, no accepted charge/receipt or successor; recover old state.
+- Fault at durable publication: outcome may be unknown. Read actual
+  command receipt/current accepted generation (A), root receipt (B),
+  accepted event/command position (C). If unavailable, park. Do not
+  repeat charge under new command ID while consent/commit unresolved.
+- Durable acceptance before wake: A discovers pending receipt delivery
+  via reconcile; B durable due record dispatch; C durable outbox. State
+  and owed work survive, not necessarily actual delivery.
+- Quest down after acceptance: source unchanged. Observer catchup by
+  actual retained source fact and own cursor/state co-acceptance; explicit
+  gap/rebuild policy on retention expiry. Quest attribution uses accepted
+  historical buyer/party and actual settled time, not current party.
+- Install new Status rule: immediate required effect on next combat
+  turn cannot be handled by optional eventual observer. If owner wants
+  an immediate rule, use same acceptance or explicit prerequisite fence.
+  Required missing/faulty rule rejects affected transition.
+- Tax removes itself: required binding missing disables trade until
+  compatible selected policy exists; unrelated work continues. Old
+  accepted receipts remain, no silent reinterpretation.
+- Two different command IDs reuse same assent: all reject second
+  successful consumption. Command dedup is not consent.
+
+01.02 Independent actual settlement (P2), same program under A/B/C
+Separation of responsibilities, not a generic transaction:
+    def negotiate(offer, counter, accept):
+        # own terms policy, identities, exact signed/confirmed assent
+        return terms.freeze(offer, counter, accept)
+    def prepareSettlement(agreement):
+        persist(agreement, state="Preparing",
+                requested=[stockKey, capacityKey, fundsKey])
+        oweHold(stockKey, terms.seller, terms.quantity)
+        oweHold(capacityKey, terms.buyer, terms.quantity)
+        oweHold(fundsKey, terms.buyer, terms.total)
+    def onHoldObservation(agreement, key, observed):
+        recordActual(agreement,key,observed)
+        if allHoldsConfirmedValidForExactTerms(agreement):
+            # atomic in settlement owner's store, consumes assent,
+            # records irrevocable settlement decision + confirm duties
+            decideAndOweConfirm(agreement)
+        elif ownerAbandonsBeforeDecision(agreement):
+            # includes UNKNOWN and requested-but-unseen grants
+            decideAndOweReleaseAllRequested(agreement)
+    def onConfirmObservation(agreement, key, observed):
+        recordActual(agreement,key,observed)
+        if allRequiredActualConfirmations(agreement):
+            settleAndPublish(agreement)
+        elif cannotRecognizeWithinProviderHorizon(agreement):
+            markNeedsReconciliation(agreement)
+Hold profile fixed: valid confirmed hold must guarantee confirm
+or expose explicit violation; release by key prevents late grant.
+Request of funds hold does not charge yet. Before decision release
+all requested holds including unknown, after decision settle or
+reconcile, not silently compensate. Distinct attempts may query
+same provider key; request terms fixed. Expiring holds are a DIFFERENT
+profile: expiry before confirm invalidates claimed eventual settlement;
+would require extension/irrevocable decision cooperation or accepted
+partial outcomes. Do not assert liveness with permanent provider loss.
+
+A: ordinary settlement owner with durable desired states and optional
+runner; reconciling query on boot/changed holds.
+B: settlement owner's acceptance root co-writes each observed actual
+hold and successor intent; separate authorities still not enlisted.
+C: settlement cell consumes HoldObserved, produces SettlementDecided/
+ReleaseOwed or ConfirmOwed, dispatch outside cell; remote effects
+not event-sourced by caller. All must retain unresolved hold/consent
+owner across App/Pack removal, or explicitly hand off to compatible
+successor with actual state+keys+recognition horizon. No architecture
+turns the P2 protocol into instant atomic exchange.
+
+01.03 Opaque CAT provider negative control
+Example adapted from CF-08: withdraw17 succeeds, remove5 succeeds,
+deliver2, restore1 of undelivered3, pay seller6, tax1 fails, refund10.
+Actual net buyer debit7, known delivered2, 2 stranded, treasury due1;
+not complete successful purchase and not clean rollback. If withdrawal
+reply instead lost, current balance cannot identify this operation;
+do not blindly proceed or retry on unknown. Record known/unknown
+legs, user/domain reconciliation. Quest in this fixture credits full
+settled purchase only. A/B/C share limitation. Optional at-most-one
+attempt uses durable fence before each opaque leg, may omit never-
+entered work after crash; no caller-side journal grants actual
+provider idempotency. Provider-specific later evidence may resolve.
+This is the constrained contract, not architecture failure per se.
+
+01.04 Craft and battle
+P1 shared authority:
+    def craftRule(view, recipe, actor, count):
+        requireSkill(view,actor,recipe)
+        # actual quantities/capacity from same accepted basis
+        return proposeExactRecipeEffects(view,recipe,actor,count)
+    def applyTurn(view, action, selectedStatus, loggedDraw):
+        requireActorTurnAndLegalAction(view,action)
+        effective = selectedStatus.applyRules(view,action)
+        result = resolveDamageOrAid(view,effective,loggedDraw)
+        # all required actual costs, HP, effect ticks, cursor, successor
+        return actualChangesAndTurnReceipt(result)
+A calls these domain functions inside short shared-store change;
+B calls through selected participation/draft and validates aggregate
+invariants; C emits accepted event batch after candidate fold/validate.
+Use logged draw as exact retained input or deterministic keyed source
+with actual seed/range/version contract; don't rerun randomness for
+historical event replay. No transaction open across player wait.
+Fixed provider's immediate first-aid remove cannot participate without
+actual provider redesign. A known produce receipt after caller fault
+must not be retried merely because craft/plan.done absent. Separate
+known effect from unknown and caller completion (CF-48/49).
+Queue order Map/battle owner: if actual shared queue has CityNotice
+before battle request, do not emulate another queue and claim same
+observable order. Owner defines rules for successful evade, cost,
+shortage/turn consumption, Quest deadline, Skill threshold; compare
+same rules. Skill entitlement after fifth craft must be same accepted
+mutation or explicit gating if immediate; eventual observer valid
+only if eventual entitlement desired. New Bounty extension can observe
+capture and request reward; preventing specific lethal target requires
+a pre-action semantic seam. Registry cannot express rule unavailable
+in owner contract (CF-50/63).
+
+02. AI BUDDY - ORDINARY ASSEMBLY, DELIBERATE STATE, CONTINUING TASKS
+===============================================================================
+02.01 Fresh context, independent prompt contributor and required review
+No universal conversation turn/history object:
+    def prepare(undertaking, basis, selections):
+        items = [persona.read(basis.persona), clock.read()]
+        # independently selected third-party contribution
+        for c in selections.contributors:
+            result = c.contribute(undertaking, basis)
+            items.extend(ownerInterpret(result))  # absence != empty
+        # actual index coverage; paginate missing recent tail
+        ix = experience.search(basis, query=undertaking.query)
+        tail = experience.sinceAll(ix.coverage, basis.cutoff)
+        memory = deliberate.search(undertaking.query, exclude=recallUsed)
+        items += ownerSelect(ix,tail,memory,basis.budget)
+        frozen = freezeExact(render(items), options, route, policyVersion)
+        verdicts = [v.review(frozen) for v in selections.requiredValidators]
+        requireAllApplicableSafe(verdicts, frozen)
+        return frozen, verdicts
+    def dispatch(frozen, verdicts, decisionId, epoch):
+        # actual provider entry fence matches exact reviewed envelope
+        # includes renderer additions, options, route, policy/basis and
+        # validator coverage. If provider adds hidden template:
+        # only claim exact observed boundary actually available.
+        return governedInference.enter(frozen, verdicts, decisionId,epoch)
+Owner decides newest input U@5 after U@4 preparation: invalidate or
+explicitly retain compatible results and rebuild; cannot silently
+label U@4 contribution as U@5. Equal text different memory identities
+may matter. Two recalls requiring distinct memories: serial exclude
+or overfetch with actual coverage; dedup two top1 identical returns
+does not satisfy demand for two. Track selected, attached, rendered,
+submitted, observed accepted and domain-used separately when needed.
+No claim model attended or consumed every token. Error/gap distinct
+from successful empty, unavailable exact source cannot be substituted.
+
+A: ordinary function and selected contributor list; durable intent
+only for undertaking that must survive. Domain stores exact relevant
+prepared/observed artifacts and reconcile state. B: same function
+outside draft; generic participant enumeration can select contributions
+and required validator profiles, but owner controls order/combination.
+Only accepted domain transition/due uses common fabric. C: command
+StartUndertaking/PreparationObserved/GenerationObserved when durable
+progression chosen; prepare/dispatch in workers outside reducer.
+Cell accepts result if exact basis/epoch applicable, retains event
+and next work. C can keep transient prompt assembly ordinary, no
+event per item unless required retained evidence. None gets prompt
+rendering, retrieval coverage or validator truth from infrastructure.
+Independent new clock/persona Pack requires compatible seam, not
+whole pipeline editing. Mandatory validator refusal/failure/mismatch
+blocks governed release; optional contributor failure follows
+owner policy, not mandatory denial. No adversarial sandbox promised.
+
+02.02 Deliberate memory and actual completion
+SC03 simple local staging negative control:
+    with actualOwnerChange() as draft:
+        candidate = memory.stage(draft, "likes tea")
+        if laterOwnerVeto(): discard()
+        else: accept()
+A domain transaction; B nested promotion to root; C command handler
+proposes MemoryAdded event but veto emits no such accepted event.
+No external index yet, no required negative watch. If an external
+embedding worker already saw provisional candidate:
+- Allocate non-reused escaped ID bound to exact candidate revision/
+  material, not recycled display sequence; result remains tentative.
+- Index accepts only exact actual authoritative revision (may query
+  accepted data). If child staged X and later child replaces with Y,
+  root success does not prove X survived. If owner aborts, never
+  label X authoritative. Orphan speculative work may be retained
+  as explicit hint/cache under chosen policy.
+- If index independently requires notification of abort, register
+  outside discarded root/command, atomically register-or-query exact
+  subject disposition under retention; durable accept/reject/unknown
+  evidence. Query exact material survival separately. A owner receipt/
+  retained watch helper, B selected root+exact revision query, C
+  selected command disposition watch. A/C ordinary unaccepted native
+  work need not automatically produce universal discard record.
+- Better default for many Apps: co-accept memory and owed IndexIntent,
+  derive only on accepted fact. Avoid unnecessary speculative index.
+
+Opaque legacy memory.save succeeds now: later owner veto cannot
+undo it. Change actual provider boundary for guarantee, or define
+save-then-speak policy honestly. Movea (choose and perform):
+    candidate = choose(ownerState,modelResult)
+    actual = executeOrRequest(candidate)
+    if ownerCompletionPredicate(actual, acceptedState):
+        acceptUndertakingAndOweCurator(...)
+Ordinary clock can be direct call; action acceptance not inferred
+from model text. If owner asks for confirmed reminder then speech,
+persist actual reminder first, then release confirmation. If early
+speech already said "saved" before validation, moderation approval
+cannot establish factual success; choose separate confirmed speech
+phase or explicitly speculative language. If later speech aborts,
+previously accepted memory remains; whole undertaking completion
+may differ. Curator observes actual owner completion, not generic
+inference completed or TTS entered, and uses own accepted cursor/
+state and actual memory effect profile. No silent duplicate save
+or infer missing action from lack of trace (CF-17/51/52/62/67/71).
+
+02.03 Continuous native relationships and timer
+    def setReminder(text, when):
+        # domain accept desired occurrence and due, generation included
+        return reminders.acceptNew(id, generation, text, when)
+    def onOccurrence(id,generation,observedAt):
+        reminders.acceptIfApplicable(id,generation,
+            lambda s: (markFired(s), oweUndertaking(s)))
+A reconcile due desired occurrence on restore, B generic due/timer
+adapter, C durable ReminderDue message + FireAccepted transition.
+Actual timer occurrence and its accepted successor co-published
+where promised; mark FIRED in one commit then start in another
+without durable obligation loses work. Wall clock and owner
+simulation time separate. Cancel/rearm new generation; old callback
+cannot start current undertaking. Catch-up or missed policy explicit.
+Legacy native cancel callable volatile; no pretending it survived.
+ASR desired subscription can reattach only if actual provider supports
+logical relationship/replay; otherwise new incarnation, explicit
+gap, numeric speaker ID session-local. Fresh callback context and
+bounded ingress; callbacks can be concurrent with inference. A
+native event loop may stay alive with no due tasks; B/C executor
+can park; none requires idle computation. On crash old physical
+speech may remain unknown, host resolves independently before
+claiming one-speaker capacity. All share same provider limitations.
+
+03. STREAMING SPEECH WITH ASYNCHRONOUS MODERATION
+===============================================================================
+Common P5 contract: raw LLM stream retained for Buddy private state
+under explicit bound, public chunks held until actually reviewed
+coverage; TTS/UI release scope only, inference not cancelled on NSFW.
+Output policy stipulated for comparison, not platform-wide rule.
+Actual sink supports entry fence, asynchronous stop evidence; if not,
+weaker "attempted cancellation" only. Domain chooses grammar for
+unfinished tags at EOS, e.g. treat as literal private/candidate
+according to explicit policy. Raw offsets differ from public.
+
+Suggested reusable gate Pack (no universal processing abstraction):
+    parser = TagParser(responseId, grammar)
+    raw = PrivateSpool(maxBytes=1MiB, overflow="backpressure-or-gap")
+    gate = PublicGate(scope=(responseId,attemptId,sinkIncarnation),
+                      required=[classifier], epoch=0)
+    def onRawChunk(seq, bytes):
+        raw.append(seq,bytes)              # private actual coverage
+        for candidate in parser.feed(seq,bytes):
+            gate.offer(candidate.publicBytes,candidate.publicRange,
+                       candidate.rawMapping)
+            # asynchronous worker: exact canonical candidate and range
+            classify.submit(gate.checkRequest(candidate))
+    def onVerdict(verdict):
+        if not gate.matchesOutstanding(verdict): return lateEvidence()
+        if verdict.label == "nsfw":
+            gate.latchClosed()             # independent actual entry fence
+            sink.requestStop(gate.scope)   # do not wait for storage flush
+            ui.markCensored(gate.scope)
+            scheduleOwnerRecord(verdict)  # may be pending/unknown if store down
+        elif verdict.label == "safe":
+            gate.markCovered(verdict.exactPublicRange,verdict.digest,
+                             verdict.policy,verdict.checkId)
+            for segment in gate.contiguousApprovedSegments():
+                sink.enterUnderFence(segment, gate.scope, gate.epoch)
+                # sink reports actual admitted/played or unknown
+        else:
+            gate.withholdOrClose(ownerFailurePolicy)
+    def onEnd(providerObservation):
+        parser.finish()
+        retainPrivate(raw.coverage(),providerObservation)
+        # final verdict(s) and actual sink terminal distinct from EOS
+        # actual complete private result only if all bytes retained.
+Real implementation must not hold gate lock across native blocking
+sink call if urgent stop needs same lock. Entry linearization at
+actual sink receiver, not an earlier queued permit check. Receiver
+accepts one bounded frame/segment under scope+epoch+range/digest,
+then physical playback/stop may happen asynchronously. If remote,
+actual remote fence/ACK required for strong no-new-entry. Prior
+admitted audio/hardware buffer cannot be unplayed. Track queued,
+entered, observed output and unknown separately. Approved range
+advancement not physical release. For multiple classifiers require
+all required matching verdicts, not just last event.
+Raw65 may include only5 public chars: never mark public upTo65.
+Last4000-character review cannot justify entire longer prefix
+unless coverage contract establishes exactly all unreviewed content.
+Classifier timeout/failure/unknown cannot be called SAFE. Explicit
+backpressure and bounded queue; missing capacity for classifier
+while inference holds single nonpreemptive slot => choose withheld
+speech/queued post-inference/another actual capacity, not magic
+parallelism. Private inference may continue after public close.
+If spool overflow and producer cannot pause, record incomplete
+private coverage; cannot promise exact full text. Delayed receipt
+or trace storage failure not allowed to delay urgent stop.
+
+Architectural differences:
+A: gate is independently reusable native service, owner receives
+public state and final private result; durable domain save only at
+chosen acceptance, optional retained control evidence. Owner does
+not have to split raw chunks into transactions.
+B: same gate outside shared mutation root, actual final private
+material/delivery status accepted using common draft and owed work;
+an independent watcher may need actual gate disposition (not root).
+C: same gate outside cell, events for selected semantic lifecycle
+(e.g. ResponsePrivateRetained, SpeechCensoredObserved) and accepted
+final state; do not make high-rate data or urgent stop wait on
+durable cell inbox. A separate ingress/terminal slot reserved for
+control result, later cell records as available. Cell can accept
+actual observed outcome while state superseded without treating
+old speech as current. This is a cost of selected event-driven
+state: need dual live/durable paths with actual consistency policy.
+All: new public release requiring durable prior action waits;
+urgent prevention/stop of already active output can bypass that
+durability dependency. UI censored badge can be volatile if
+explicitly allowed, not authoritative durable fact until recorded.
+Actual cancellation of TTS does not imply actual UI withdrawal or
+human hearing. Retrospective trace correlates check request, raw
+mapping, approved basis, gate epoch, actual sink entry/terminal,
+private material coverage and separate durable owner acceptance.
+No proof from trace if record missing or provider reports unknown.
+
+04. TWO INDEPENDENT GAMES AND ACTIVITY SCOPE
+===============================================================================
+Fix same independent Minesweeper/Chess contracts: each owner
+determines valid moves, interpretation, status inference, next
+undertaking. Assistant chooses arbitration policy but need not
+contain each game's logic; provider shared resource claims actual.
+
+    class Mine:
+        def makeRequest(self, game):
+            return InferenceRequest(
+                owner=game.logicalId, epoch=game.epoch,
+                decision=game.nextDecisionId,
+                basis=game.boardRevision, prompt=renderBoard(game))
+        def onResult(self, game, response):
+            if not matchesCurrent(game,response): return obsolete()
+            actual = parseAndApplyLegalMove(game,response)
+            if actual.invalid:
+                return recordInvalidAndOweFreshDecision(game)
+            if actual.terminal:
+                return acceptMoveAndOweStatusInference(game,actual)
+            return acceptMoveAndOweNextInference(game,actual)
+Chess authors publish their own methods implementing same selected
+activity/request interface or independently request Host work.
+Assistant can expose route/budget and scheduling policy; a provider
+does not need to understand game rules. New game no hardcoded branch
+if it implements selected seam. Game stats observe actual MoveAccepted/
+GameEnded source receipts, not infer successful move from NextMove
+enqueue (converse not guaranteed), not treat stop/unknown as terminal.
+Status inference distinct from announce.
+
+A: each game reconciles accepted pending state, direct native move
+logic and optional runner; assistant selects pending requests.
+B: each game owns chosen authority, same common due handling and
+acceptance, selected activity registry optionally helps.
+C: each game one durable cell or several games in one actual owner
+cell if appropriate; input messages produce accepted move and
+successor outbox. Need not force every game into assistant's cell.
+All: new decision ID per invalid retry or resume even unchanged
+board, epoch increments on scope close/resume, attempt ID distinct.
+Queued old Next must be fenced at actual entry, not simply later
+result check. Logical scope close acknowledged only after actual
+entry arbiter fence if strong no-new-entry requested; current
+admitted inference may finish or stop under actual provider. Late
+physical result/effect reconciled independently even if obsolete for
+board. Close one game leaves other game, Buddy and shared engine.
+Crash after board acceptance before wake: discover next from state,
+due, or outbox; restart must not duplicate accepted move. Lost raw
+result may require fresh inference under policy; not identical replay.
+No mandatory global activity abstraction. Alternative host-owned
+per-session interpretation via selected adapter can simplify central
+arbitration but increases coupling; compare if new game authors
+can express interpretation/continuation without owner edits. Native
+providers may not offer exact accepted move/status receipt (legacy
+CAT); report unavailable rather than infer.
+
+05. PAUSED WORLD AND PRIVATE INTENTIONS
+===============================================================================
+Fix SC06 policy for comparison: world time T paused; NPC and GM
+choose before player is admitted; intention visibility limited to
+owner-projected scope; all planned members explicit (missing != idle);
+human question during resolution keeps authoritative world at T until
+required result, private candidate durable if continuity required.
+Other Apps and wall time continue. Alternate policy accepts T+1
+with explicit pending encounter and next-tick fence; legitimate but
+not same requirement. No threat-model security promise.
+
+    def openTurn(world):
+        basis = retain(world.exactRevision, rules.selectedVersions)
+        manifest = actualActorInstances(world,basis)
+        savePlanning(basis, manifest, phase="NPC_GM",
+                     owe=planRequests(manifest.npcAndGm,basis))
+    def submitIntent(actor,turn,planGeneration,deliveredView,choice):
+        requireActualActorAndPhase(actor,turn,planGeneration)
+        requireApplicableDeliveredBasis(deliveredView)
+        storeChoice(actor,choice) # explicitly idle or invalid/missing
+        if allRequiredNpcGmClosed(): closeNpcGmAndOwePlayer()
+        elif playerPhaseAndClosed(): closePlanningAndOweResolve()
+    def resolve(manifest, basis, choices):
+        # domain reference algorithm, not supplied by platform:
+        candidate = worldRules.resolveAll(basis,choices)
+        if candidate.unsupportedInteraction: return parkWithReason()
+        if candidate.requiresQuestion:
+            return retainPrivateCandidateAndOweQuestion(candidate,
+                questionId=freshId(), basis=candidate.digest)
+        return validateAndAcceptActual(candidate, basis)
+    def answer(question, generation, chosen):
+        requireApplicableQuestion(question,generation)
+        # co-accept answer + owed resolution, not "answered" then lost wake
+        return acceptAnswerAndOweResolve(question,chosen)
+    def acceptWorld(candidate,basis):
+        requireActualApplicableWorldBasis(basis)
+        actual = map.applyAllExact(candidate.moves)
+        requireAllExpectedActualOrRecompute(actual)
+        validateCostsDamageGroupAndEncounterRules(actual,candidate)
+        # one true local acceptance: world/map/clock and actual summary,
+        # required encounters resolved for chosen policy; owe next turn
+        return acceptAdvance(actual,candidate,T+1)
+
+Reference small fixture: Player at P0 chooses move P1; assassin
+targets *coordinate P0*, bandits move P2->P1. Under ordinary
+cost and legal movement, assassin misses and bandit encounter at
+P1. Weather rain cost2, player remaining points1, bandits2:
+Player remains P0, bandits reach P1, assassin coordinate hits if
+actual rules allow; no bandit/player colocated encounter. (Different
+fixtures may allocate points differently.) GM convoy all-or-none
+group failing one move may stop linked moves without stopping
+unrelated patrol; costs applied only actual accepted movement
+according to rules. Do not infer universal move-before-attack,
+general multiway rules or graph partition correctness. If Map.move
+returns Blocked/Conflict, require explicit result and no planned
+summary or T+1 publication pretending moved. If independent Map
+effects already visible, no local atomicity; use different P2
+cooperative protocol or weaker substep policy. For 3/4+ actors
+with nontransitive hostility, shared participants, overlapping
+groups and conditional encounters, need actual domain oracle.
+Until specified unsupported case park or owner-resolve; atomic
+commit cannot fill missing rule.
+
+A: durable planning state, ordinary owner functions, optional
+fan-in/barrier helper, owner reconcile desired pending phases.
+World aggregate owns actual map/clock for P1. Native game solver
+can run pure off-lane on retained basis.
+B: selected planning+world authority, typed actor contributors
+on immutable projected basis; common co-accepted phase+due,
+final root mutation enlists actual map/clock facets. Required
+actor/rule selection specified by world, not generic join.
+C: cell consumes PlanSubmitted/PhaseClosed/QuestionAnswered,
+events and outbox for phase advance; actual private candidate
+may be retained outside log via exact ref (required lifetime).
+Only WorldAdvanced accepted event publishes authoritative time.
+Read projection exposes T while private planning events retained;
+domain chooses access, not security. Effect workers/actors
+independent, final fold validates actual basis and all outcomes.
+If cell event history contains private candidate, access must
+respect domain interface and retention; not assume trace equals
+public projection. C naturally expresses phase progression but
+may add event/schema overhead per plan; compare to A explicit
+state and B due/authority at same policy. All hold no mutation
+transaction while waiting for human/model. Actor identity is
+instance, not Pack implementation. Reask same content/basis uses
+new request/generation; actual old display cancellation separate.
+No architecture decides what counts as an encounter or resolution.
+
+06. SHARED DOCUMENT PRODUCTION AND GOVERNED EXPORT
+===============================================================================
+Fix source revision D@7, extractor profile e1, pages1..100, actual
+independent demand sets Index all100, Summary all100, Translation
+{2,7,100}, later Entity {73}. First three demand203 page-results but
+union100 compatible slots. Page7 success empty, page13 failure.
+Index accepts known99+gap under selected policy; Translation completes
+three if those actual slots available; strict Summary remains blocked.
+Entity adds interest without owner editing (if agreed public seam).
+If Summary cancels page73 while Index/Entity still want, do not cancel
+production. Same source ID and page count at D@8 not equivalence;
+new slot unless actual source revision equivalence established.
+Source profile and retained exact page result identity distinct.
+
+Optional common broker, same in all alternatives:
+    key = (sourceIdentity, sourceRevision, page, extractionProfile)
+    def want(consumer, generation, key):
+        with slotOwner.shortChange(key) as s:
+            s.interests.add(consumer,generation)
+            if s.readyAndAvailable(): deliverOrOweExactResult(s,consumer)
+            elif s.phase == "Cancelling":
+                s.restartIfNeeded = True
+                # wait for real stop or compatible usable actual result
+            elif not s.hasActualOrOwedAttempt():
+                s.oweNewAttempt()
+    def unwant(consumer,generation,key):
+        with slotOwner.shortChange(key) as s:
+            s.interests.removeExact(consumer,generation)
+            if not s.interests and s.running:
+                s.phase = "Cancelling"
+                s.oweCancelExact(s.attempt)
+    def onTerminal(key,attempt,observation):
+        with slotOwner.shortChange(key) as s:
+            if attempt != s.attempt:
+                retainLateEvidence(observation); return
+            s.recordActual(observation)
+            if observation.usableExactResult:
+                s.retainResultAndOweInterestedDelivery()
+            elif observation.actualStopped and s.interests:
+                s.oweNewAttempt()
+            elif observation.actualStopped:
+                s.idleOrRetire()
+            else:
+                s.parkUnknownOccupancy()
+A slot-owner domain library with actual durable state only if
+interests/results must survive, B common acceptance root for broker
+if selected, C broker cell if persistent message-driven interests
+valuable. A/B/C may instead run identical volatile broker when no
+crash promise. Do not require every pure function cached or every
+document retained forever. Renewed want while last cancel pending
+cannot disappear on old terminal. Attempt identity + generation
+prevents old result overwrite, but actual physical claim remains
+until real terminal. Consumer owns acceptance and exact coverage:
+result may be retained even if original consumer cancels; no
+stale consumer delivery accepted. Distinguish no interest, empty
+success, failed, unavailable retained material. Summary group
+basis includes exact source/profile/expected page set/order/result
+or missing status; don't infer completeness from count; new
+accepted result revision on retry. One production slot per actual
+compatible active key not universal exactly-once physical work.
+
+Export:
+    exact = freezeEnvelope(render(acceptedSummary,selectedPages),
+                          recipient, route, options, policyVersion)
+    verdicts = requiredPrivacy.review(exact)  # not pre-render source only
+    requireAllMatch(exact,verdicts)
+    persistApprovalAndOweSend(exact,verdicts,logicalSendId)
+    notification.enterUnderExactApproval(exact,logicalSendId)
+Currentness policy explicitly frozen historical D@7 accepted,
+not newest-at-entry. If latest required, actual source/admission
+cooperation needed; check-before-remote-entry race not enough.
+Missing exact retained approved body blocks or reapprove newly
+rendered D@8; do not substitute. Legacy Notification failure
+may have delivered, no status/dedup/undo. P3 one-attempt fence and
+Unknown; any deliberate resend has explicit duplicate-risk new
+authorization, not automated same-key retry. Keyed provider would
+be stronger contract P2-style recognition, not architectural
+improvement. Trace actual reviewed basis, scope/policy, durable
+intent, actual provider report and known/unknown; not human reading.
+
+07. MULTIPLE APPS, HETEROGENEOUS PROVIDERS, PHYSICAL WORK
+===============================================================================
+Shared resource owner sees actual profile/topology:
+    requests = [analysisBatchD1, buddyInteractiveA1, batchD2]
+    selected = queuePolicy.pick(readyRequests, availableClaims)
+    claim = physicalOwner.admitExact(selected, providerIncarnation)
+    provider.runWithActualClaim(claim, selected)
+    # cancellation request alone does not release
+    physicalOwner.finishExact(claim, actualTerminalOrUnknown)
+Fix D1 running, A1 queued, D2 queued; single nonpreemptive slot.
+A1 can precede D2 on actual D1 return, cannot preempt just by
+priority. If provider p7 connection lost, capacity unknown; no
+admit on supposed free slot until physical fence/stop/readiness.
+p8 ready requires actual proof old occupancy doesn't conflict;
+old p7 reply cannot release p8's slot. Same logical request
+retry different attempt, no assumed identical inference. Fair
+admission policy e.g. bounded interactive burst then eligible
+batch, update count at actual admission; finite work assumption,
+no completion fairness guarantee if provider never returns.
+Separate classifier/synth slots only if actual capacity.
+llama.cpp process/model, audio.cpp device-aware multiple loads,
+vLLM different scheduling, direct library native integration
+are example provider topologies supplied by owner, not independently
+verified current upstream capability. Expose actual feasibility,
+no universal one-slot/process topology. App may run two Buddy
+instances with independent state and share weights; domain chooses
+overlap speech, synth sequential with playback overlap, turn-taking,
+exclusive speaker or disabled feature. Host coordinates actual
+resource conflicts, not decides which personality speaks.
+
+A app reconciles desired demand and normal native service, B
+acceptance scopes retain owed inference but actual admission
+external, C outbox dispatch queues resource request; same
+physical owner in all. App/Job/cell completion != physical
+quiescence. Close App, outstanding resource claim and late effect
+owner survive until actual outcome or explicit handoff. No
+unrelated provider replacement silently changes model semantics.
+Optional metadata observer reconstructs counts by logical request,
+attempt, actual admission/terminal, source App and incarnation;
+gaps explicit, not exact counts inferred from partial trace.
+
+08. TRACE EXAMPLE ACROSS CANDIDATES
+===============================================================================
+Trace schema suggestion (semantic boundaries only):
+    01 app=B logical=gameG epoch=8 decision=31 admitted attempt=a9
+    02 provider=llm/p7 physicalClaim=c4 entered exactInputRef=R
+    03 response observed material=R2 coverage=complete
+    04 decision proposed move=M source=R2 boardRev=22
+    05 acceptance committed durable receipt=Q boardRev=23 due=I32
+       A: domain store commit and receipt; B: actual root/facet
+       accepted changes; C: accepted event range and projection.
+    06 wake lost (if observed), restart incarnation=... recognizes Q
+    07 due I32 eligible, stale queued epoch7 rejected at actual entry
+    08 a10 queued/admitted under epoch8, physicalClaim=c5
+    09 independent Quest projects fact Q (own receipt/cursor)
+    10 provider loss, claim c5 quiescence Unknown, owner parks
+    11 later actual stop reported c5 and known release (if observed)
+Trace must link actual retained material/receipt and correlation
+identities; record precise boundary not generic "success". If
+05 lost in sink but domain receipt Q retained, operational recovery
+may still proceed; retrospective report that particular trace
+missing and Q establishes actual accepted state. If both unavailable,
+cannot infer acceptance from 04 or 06. C's accepted events do not
+prove physical entry, failed attempts or actual observer result.
+No globally maintained graph required; offline reader loads trace
+records, links references and causality, shows gap/retention
+coverage. Need real retention configuration and tooling.
+These examples are not executed tests or approved API definitions.
+===============================================================================
