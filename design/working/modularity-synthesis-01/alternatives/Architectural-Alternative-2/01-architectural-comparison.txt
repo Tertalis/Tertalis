@@ -1,0 +1,874 @@
+TERTALIS - COMBINED MODULARITY INVESTIGATION 01
+02.06 - ARCHITECTURAL-ALTERNATIVE-2
+01 - ARCHITECTURAL COMPARISON
+===============================================================================
+Date: 2026-12-06
+Designer: Architectural-Alternative-2
+Status: non-authoritative design investigation; no runtime implementation.
+Repository/ref: Tertalis/Tertalis integration.
+Evidence checkpoint observed: 47a276118239461be821b3641da08fc61c30b757.
+Frozen independent exploration: 2422c1e4a8a1196eb534baf2259bfd518a078b42.
+Current platform comparison evidence: ec58afbe9068dc05ca1df03342c64bab80787cf4.
+Companion documents: 02-domain-walkthroughs.txt, 03-tests-and-continuation.txt.
+All API spellings and traces below are proposed pseudocode, NOT existing
+Tertalis APIs or executed verification.
+
+00. THE QUESTION
+===============================================================================
+Instead of deciding what a unit of execution must be, decide what can
+be lost, who establishes an accepted fact, who is obligated to do
+something next, and who can establish that a physical effect stopped.
+
+The owner wants continuous applications, persistence first, language
+freedom, reusable cooperation, good creator experience and retrospective
+reconstructability. No requirement says that a function must be a Job,
+a Pack must be a state authority, a durable value must be an operation,
+a stream must be a sequence of durable commands, or a scheduler must
+understand a game's meaning.
+
+The essential architectural tradeoff is between:
+ A. persistent domain programs: state/continuity owned by domain programs,
+    platform supplies common lifecycle, persistence and resource mechanics;
+ B. cooperative acceptance fabric: selected shared authority and generic
+    participation make independently authored state changes composable;
+ C. durable transition cells: selected state authorities expose persistent
+    command/event boundaries and asynchronous progression, with accepted
+    event batches and replayable state as the organizing principle.
+
+These are deliberately competing defaults. They can coexist as selected
+facilities but that observation does not resolve the competition: choosing
+a primary storage/extension/continuation contract changes who must adapt,
+what is reusable, which failures can be diagnosed, and what the creator
+must write. An indiscriminate union would impose costs of all three.
+
+A is not "write everything yourself"; B is not "everything is a transaction";
+C is not "one actor per Pack", nor general replay of arbitrary code. All
+retain ordinary functions and actual provider-specific integrations.
+
+Evidence: baseline 01.01-08, 02.01-05; inventory SI-01..23 and G-A..M;
+comparative CF-01..07, 27..29, 32..47, 71; existing-platform analysis
+02,10-12; CC review 07-09. More detailed anchors appear below.
+
+01. NORMALIZE THE COMPARISON BEFORE CHANGING ARCHITECTURE
+===============================================================================
+01.01 Fixed workload/contract fixtures
+
+P0 Ordinary: a known version-compatible weather/read/arithmetic provider;
+no durable promise on each call, ordinary errors, natural native return.
+P1 Local coherent: Inventory, Wallet, consent, receipt, owed next work
+are in ONE actual participating durable store. All relevant writers use
+supported mutation paths. Stock/capacity/funds and exact consent are
+validated at acceptance. The promised successful state and successor
+are atomic and survive process restart. Required Tax participates;
+Quest is eventual and never rolls back the purchase. Quest credits fully
+settled purchases, not merely deliveries, for this fixture.
+P2 Independent keyed settlement: providers own separate actual stores.
+Stock, capacity and funds can be reserved by key; confirmed reservations
+remain valid until confirmed/released under a stipulated compatible
+nonexpiring-hold contract. Confirmation/recognition is durable within a
+declared horizon; release by key fences unseen late grants. Eventual
+settlement conditional on actual provider return, capacity and continued
+owner responsibility. This is NOT instantaneous atomic visibility.
+P3 Opaque legacy: CAT immediate mutation and uncertain outcome, no
+dedup/undo/status unless explicitly supplied. Stronger guarantee not
+available, regardless of architectural wrapping. If one-attempt safety
+selected, durable pre-entry fence and no blind retry; omission/unknown
+allowed. Ordinary weaker legacy mode also legitimate.
+P4 Retained coordination: accepted game move plus successor/status
+inference and durable identity; selected retained source feed with
+independent subscriber cursor, own state and gap behavior; exact
+independent discard watch only when requested. Scope closure must stop
+new covered entries, not just discard stale results.
+P5 Exact basis/live: review final outgoing envelope incl options/route;
+retained source revision and explicit availability; held-public-prefix
+speech policy with independent urgent control, separate private result;
+no classifier perfection or instantaneous cessation. Actual sink and
+worker capabilities fixed between alternatives. Export historical
+approved snapshot is allowed; latest-at-entry is a separate profile.
+P6 Multiple Apps: actual shared device/resource owner and profile-specific
+admission, known/unknown stop, no presumed release after timeout. Fair
+queue policy is separate from ability to preempt or finish.
+
+For P1/P4 use same process-crash durability target, recognition retention
+(e.g. while outstanding plus configured 7-day horizon; not a universal
+number), observer retention and same domain policies. For benchmarks fix
+actual store/filesystem, payload sizes, fault model and provider versions.
+For P2/P3 preserve each provider's actual capabilities. Do not compare
+A with opaque providers to B with staged or keyed providers and credit
+B's framework. For P5 hold prefix vs optimistic release vs wait for
+whole response are DIFFERENT policy fixtures. No architectural winner
+from switching policies. Power loss, disk corruption, multi-host failover
+and hostile writers are not assumed solved by any candidate.
+
+01.02 Shared semantic invariants, not a component list
+
+- Actual acceptance, durability, observed success, known commit, pending
+  future work, actual entry, effect recognition, physical quiescence and
+  human perception remain distinct. A child promotion is not accepted
+  state. Absence of trace is not proof of no action.
+- Any external new effect whose eligibility depends on accepted durable
+  state must wait for that state and its required intent/entry fence.
+  Urgent control of existing speech is not a new domain release; it must
+  be able to fence and request stop without waiting for unrelated storage.
+  If control cannot be made independently responsive, declare unsupported.
+- A logical work ID is not a physical attempt, business consent, exact
+  material revision, timer generation or provider incarnation. Repeated
+  command IDs do not authorize reuse of business consent. Never alias an
+  escaped ID to different accepted data.
+- Keep acceptance short when work can wait. No transaction open across
+  inference, human response, or independent effect. Revalidate exact
+  relevant basis before publication; choose appropriate owner policy if
+  stale. Do not equate root acceptance with survival of every contribution.
+- Durable work is owed, not necessarily running. A durable obligation
+  cannot promise progress from a permanently absent provider. Store and
+  terminal-delivery capacity are actual prerequisites, not infinite.
+- Exact material identity requires source revision/provenance, actual
+  retained representation and lifetime. Hash != availability/currentness.
+  Native local mutable objects are fine outside a claimed stable snapshot;
+  snapshot equivalence must be provided at the boundary, not presumed.
+- Cooperative boundaries cover participating code; bypass is unsupported
+  for that guarantee, not a hostile-code prevention mechanism.
+
+01.03 Shared foundation with intentionally small scope
+
+All three alternatives need some form of:
+ (i) Host/Application shell: durable logical App identity, runtime
+     incarnations, selected bindings, lifecycle and resource ownership;
+     actual worker/clock/wakeup and adapter contracts. Ordinary App can
+     run a loop, be idle, use native tasks or select a dispatcher.
+ (ii) Persistence machinery: actual durable accept, query/recognition,
+      storage and material reference tools, corruption/unknown handling.
+      Shape and ownership differ materially among A/B/C below.
+ (iii) Cross-App resource coordination at actual shared owner. Admission
+       and provider lifecycle distinct from app transactions.
+ (iv) Structured trace interface, correlation/retention, actual data
+      references, offline reconstruction. No universal operational log.
+These are responsibilities, not four mandatory services. A single
+implementation may combine them. Direct language-local computation
+does not require durable identity, a transaction or serialization.
+
+Shared optional reusable Packs/libraries in all candidates: selected
+contributor enumeration, exact-envelope approval/admission helper,
+bounded stream parser/gate, material demand broker, timers/relationship
+adapters, accepted-observation helpers, optional scoped replay or DAG
+for specific problems. Where they need actual host or store cooperation
+they use corresponding guarantees, not hidden authority. Domain owns
+prices, consent, prompt budget, model policy, movement/quest rules,
+retention/coverage, planning closure, fallback and what completion means.
+
+02. A - PERSISTENT DOMAIN PROGRAMS (OWNER-DRIVEN CONTINUITY)
+===============================================================================
+02.01 Idea and components
+
+Use a persistent Application shell and independently authored domain
+services with narrow public contracts. State belongs to an actual
+domain aggregate (not necessarily one Pack, one App or one process).
+The state service may use existing MVS or a transactional database;
+platform supplies or certifies actual persistence adapter semantics.
+Ordinary functions are ordinary. No generalized participant
+transaction or universal command envelope is needed. A domain can
+expose scoped shared transaction access for known semantic operations,
+but the aggregate owns invariant and commit; not a generic coordinator
+across arbitrary namespace owners.
+
+The unusual default: a program's continuation is usually a query over
+its authoritative desired/pending state, not a saved execution. A
+reusable obligation index/runner is available when it removes scanning,
+repeated timers, dispatch fencing and recovery code. A domain may
+co-store explicit due records rather than derive them. Scheduler wakes
+a domain, not necessarily one persisted function call. After recovery,
+it reconciles observed state with desired state. An ordinary volatile
+timer or native event loop is not forced into the durable runner.
+
+Runtime: lifecycle registration + native/remote binding, wake/time
+service, independent worker pool/control, resource claims. Durable
+store: short atomic state change and receipt; conditional revision or
+single writer; explicit due capacity/recognition. Optional runner:
+discover eligible due state on boot and wake, claim bounded attempt,
+record/query result. Domain callback chooses actual completion.
+An optional retained observation library works from domain receipts or
+co-written fact records, with subscriber-owned checkpoint.
+
+02.02 Ordinary creator
+    def cost(place, when):
+        return terrain.cost(weather.at(place, when))
+    # app has normal native code, no durable work object.
+
+    def start(app):
+        app.onWake(game.reconcile)     # selected continuous domain
+        app.onWake(reminders.reconcile)
+        app.onInput(buddy.receive)     # live bounded ingress
+        # can also use native asynchronous tasks and ordinary functions
+No Pack required to use start/onWake; app can use its own native loop
+under agreed lifecycle/cleanup. app.onWake is a proposed helper, not a
+claim that existing runtime can safely run arbitrary callbacks.
+
+02.03 P1 coherent purchase, independent providers
+
+Contract authored by actual commerce domain:
+    def purchase(consent, commandId):
+        with shop.change(commandId) as tx:  # actual durable atomic store
+            old = tx.receipt(commandId)
+            if old: return old.requireSameRequest(consent)
+            terms = tx.consent.requireUnused(consent)
+            quote = tax.selected().quote(tx.view(), terms)
+            q, total = checkTerms(terms, quote, stock.available(tx),
+                                 wallet.balance(tx), capacity.free(tx))
+            stock.moveExact(tx, terms.seller, terms.buyer, q)
+            wallet.transferExact(tx, terms.buyer, terms.seller,
+                                 quote.base(q))
+            wallet.transferExact(tx, terms.buyer, tax.account,
+                                 quote.fee(q))
+            tx.consent.consume(terms.id)
+            r = tx.recordPurchase(commandId, terms, q, total, quote.version)
+            tx.requireDue("purchase-receipt", r.id)
+            tx.publishFact("PurchaseSettled", r)
+        return r  # only after promised durable acceptance
+All writers including a third tavern use shop's actual state contract.
+Stock/Wallet authors can be independent and publish typed operations;
+they must agree to this aggregate/store contract. Tax is a required
+domain contributor, selected at configuration. Tax quote is a pure
+local result on stable view; if remote/slow, compute off-lane on
+pinned basis and validate before commit, including actual applicability.
+No nested independent store writes. Failure of exact transfer or due
+capacity rejects entire proposal; unknown commit -> query command ID,
+not auto-repeat. A quote is not consent; consent ID remains single-use
+across different command IDs. Quest can subscribe independently with
+retained cursor+own state; if needs synchronous unlock, integrate as
+required mutation/rule in actual aggregate, not observer.
+
+Creator of a new crafting mechanic writes semantic stock/recipe and
+shop operations; does not need generic participant object. A new
+invariant spanning unrelated domain stores requires explicit domain
+composition or P2. Risk: a "shop" aggregate becomes giant application
+owner and each domain introduces a different tx type. Provide reusable
+typed store adapter, receipt, due, observer and extension helpers rather
+than recode persistence/dispatch. But narrowing contracts may still
+require domain-specific integration.
+
+02.04 P4 game progression and P2 effects
+    def acceptMove(decision):
+        with game.change(decision.commandId) as tx:
+            tx.requireEpochAndBasis(decision)
+            result = board.applyLegal(tx, decision.move)
+            tx.set("pending", nextFor(result, tx.epoch))
+            tx.recordMove(result)       # durable exact result+next
+    def reconcile():
+        for pending in game.eligiblePending():
+            gameRunner.ensure(pending) # dedup durable logical obligation
+A deterministic next identity may be derivable from accepted move+epoch;
+if invalid move needs fresh inference, persist explicit decision number.
+Separate status inference on terminal move; not just announce.
+A runner may have volatile wake, but scans persisted due on restore and
+requires actual admit/fence at entry. No pending state required for
+ordinary pure utility call. If no runner can support an opaque effect,
+store a durable attempt/unknown and let domain reconcile; don't claim
+exactly once. P2 settlement is a domain program with requested-hold
+records and actual keyed confirmation, see companion 02. No generic
+distributed transaction.
+
+02.05 Lifecycle, failure, cost and reuse
+App is long-lived independent of outstanding operations. Durable state
+references desired timers/subscriptions/work, not Python tasks. Boot or
+wake rebinds providers, reattaches only supported logical relationships,
+recreates volatile handles with new incarnation, rechecks pending state.
+Idle releases unnecessary engine capacity but not unresolved physical
+claims or accepted obligations. Replacement may be quiescent; migrate
+state, receipts, outstanding keys, exact refs and cursors or explicitly
+disable affected feature. No blanket hot replacement promise.
+
+Strengths: natural local code; lowest conceptual cost for ordinary
+programs; domain APIs expose genuine invariants; no broad framework
+extension required; fits MVS data and current step executor semantics.
+Possible shortest path using current runtime, narrowed Jobs and optional
+durable runner. Can keep ordinary callbacks and scoped transactions.
+Weaknesses: new cross-domain invariants can require agreement/aggregate
+reorganization; domain adapters may proliferate; owner-pull scanning or
+derived obligation identity may be ambiguous. A shared due index must
+be atomically tied to state (or rebuildably derived), not best effort.
+Recovery state machine still creator effort. Off-lane work requires
+actual synchronization. If all Apps invent incompatible state,
+observation and reconciliation contracts, A fails ease/reuse objective.
+
+Cost: O(changes) commit on incremental store, or full-snapshot cost on
+existing implementation; optional due index avoids scanning all state.
+Local calls can be zero-copy if actual contract permits; no universal
+message overhead. State authority and due claim contention still real.
+Needs actual durable accept (current MVS root commit not automatically
+durable), independently responsive worker/ingress, selected effects,
+and trace retention. Can replace generalized ProcessingPipeline with
+reusable workload helper; Flow can supply optional obligation/recognition
+mechanics; do not pretend currently implemented as general durable flow.
+
+03. B - COOPERATIVE ACCEPTANCE FABRIC (SELECTED SHARED AUTHORITY)
+===============================================================================
+03.01 Idea and components
+
+Make multi-Pack state cooperation a standard optional facility rather
+than requiring a new shared domain store API for each integration.
+A selected acceptance authority owns actual common commit across
+enlisted state facets/receipts/owed work. A Pack owns semantic invariants
+and typed operations over its facet. Composition declares which facets
+and semantic seam are selected, who may decide what, and actual storage
+placement. Domains still own pricing, rule combination and completion.
+Membership is not one realm per App or Pack; same store can support
+several scopes if real conflict semantics allow.
+
+Provide a common typed draft/acceptance API, participant registry and
+binding lifetime, accepted fact/obligation helpers, independent
+disposition register only for needed negative watches, actual durable
+commit and separate dispatcher. Authority owner chooses accepted
+boundary; collaborators cannot finalize caller's root by accident.
+No global permission/security model, arbitrary remote root or
+universal execution graph. Normal direct calls remain valid. B's
+distinctive claim is reusable *multi-owner mutation and acceptance*
+rather than general code execution.
+
+A bounded transaction can execute local native operations under an
+actual read basis. If participant is remote, expensive or potentially
+blocking, use frozen projection and pure candidate/patch returned
+off-lane, then validate version, invariant and selected participant
+identity inside short commit. Remote actor's private state is not
+automatically enlisted. If independently mutable and actual joint
+acceptance requested, use P2 or change real placement. General facet
+membership does not decide the domain's combined rules.
+
+03.02 Ordinary creator
+    result = packs.use("weather@1").at(place, when)
+    return terrain.cost(result)
+No durable command or generalized draft unless selected. App startup
+selects binding/version and authority facet attachments only for
+features needing those guarantees.
+
+03.03 Same P1 fixture
+    authority = app.attachAuthority("commerce", store,
+                   facets=[Inventory.facet, Wallet.facet, Consent.facet])
+    tax = app.requireParticipant("commerce.tax@1")
+    def purchase(consent, commandId):
+        basis = authority.readBasis(relevantTo(consent))
+        quoted = tax.quote(basis, consent)  # pure; outside acceptance
+        def decide(draft):
+            terms = Consent.requireUnused(draft, consent)
+            requireApplicable(quoted, draft, terms)
+            q,total = checkTerms(terms, quoted, Inventory.available(draft),
+                                  Wallet.balance(draft), capacity.free(draft))
+            Inventory.moveExact(draft, terms.seller, terms.buyer,q)
+            Wallet.transferExact(draft, terms.buyer, terms.seller,quoted.base(q))
+            Wallet.transferExact(draft, terms.buyer, tax.account,quoted.fee(q))
+            Consent.consume(draft, terms.id)
+            r = draft.receipt("PurchaseSettled", commandId, terms,q,total)
+            draft.owe("purchase-receipt", r.id, basis=r.ref)
+            draft.fact("PurchaseSettled", r)
+            return r
+        return authority.accept(commandId, basis, decide,
+                                durability="process-crash")
+Common accept validates actual affected revisions, decision authority,
+facet invariants, command-ID binding and due capacity, atomically
+publishes all enlisted changes plus receipt/fact/obligation. Receipt
+lookup on lost commit, reject conflicting reuse, never rerun external
+effect in decide. Facet code must use actual draft (including nested
+writes); direct independent call cannot be enlisted by declaration.
+Tax/Inventory author need not know particular commerce owner, but
+must publish compatible typed semantics and actual facet contract.
+A new Status/Talent/Crafting participant can provide semantic
+contribution or draft mutation across multiple owners if the seam and
+authority support it. If a new invariant requires vocabulary not
+provided, domain must extend it. Not magic arbitrary injection.
+
+Quest uses selected retained observation:
+    @observe("PurchaseSettled")
+    def project(fact, ownDraft):
+        ownDraft.quest.credit(fact.receipt.qty)
+        # cursor advancement co-accepted by observation helper
+Source fact immutable within retention horizon; projection may fail,
+retry and park independently. External reward notification uses its
+own obligation/effect profile; cursor doesn't prove external exactly
+once. Where direct domain query is enough, no feed. For required
+Quest before purchase acceptance use required participant instead.
+
+03.04 P4 and independent negative disposition
+    def acceptMove(cmd):
+        return games.accept(cmd.id,cmd.basis,lambda d:
+            applyMoveAndOwe(d,cmd))  # owner code records actual result
+    # next/due dispatch is common, including recovery and admission
+    def onDue(item):
+        game.requestInferenceIfCurrent(item)
+A and B can obtain the same board/next behavior; B makes durable due,
+acceptance receipt and projection common instead of owner-specific.
+For independent Curator/Index watcher that must observe abort, register
+against actual root/subject outside discarded scope via registerOrRead
+retained disposition. Root accept/abort/unknown establishes terminal
+truth and exact material acceptance membership, not child promotion.
+If root process dies before terminal record, recovery must recognize
+actual durable acceptance or conservatively unknown; cannot invent
+"aborted" solely from missing trace. Simple staged memory only needs
+root transaction; no independent watch for every call.
+
+03.05 Lifecycle, failure, cost and reuse
+Same logical App shell and physical resource owner as A. Facet storage
+and actual root acceptance identity persist across runtime incarnation.
+Quiescent detach: block new bound entry, reconcile outstanding
+participant effects/claims, migrate facet state and interpretation,
+logical consent and receipt namespaces, binding generation, observers
+and durable owed work. Static selection sufficient by default.
+Potential generalized fabric metadata helps discover dependencies but
+does not make migration automatic. A late candidate from old
+participant generation cannot commit; late independent effects still
+belong to surviving reconciliation owner.
+
+Strengths: common acceptance primitives reduce domain integration and
+receipt/dispatch/cursor boilerplate; cross-domain local composition
+possible without each domain inventing store discipline. More natural
+fit for independent Pack authors reusing state capabilities across
+different AppPacks. Existing MVS nested staging, exact bindings,
+orchestration scopes useful starting point.
+Weaknesses: common store/facet contract, basis and participant
+adoption are substantive coupling; overly general draft API may leak
+storage model or create unreviewable cross-domain mutations. Nested
+root promotion, stale reads, independently surviving watches,
+typed adaptation and ownership checks are hard. Current first-touch
+conflict alone does not establish immutable snapshot; need actual
+basis isolation/validation and no partial read assumptions. A common
+acceptance mechanism risks becoming mandatory workflow through
+convenience; avoid coupling ordinary invocation, streaming, resource
+claim or native UI to draft. Long remote call in mutation lane is
+unacceptable if independent progress promised.
+
+Cost: common commit machinery validation proportional to touched
+state/participants, plus declared retention/receipt/due. Cross-language
+drafts may require serialized projections/patches; native local
+ordinary paths no compulsory copy. Conflict/retry and shared root
+contention may dominate. Requires more general infrastructure than A;
+only justified if independent compositions actually reuse it. Current
+MVS+Flow documented semantics can be revised toward this, not duplicate
+them by name. Jobs/Units are optional execution wrappers, not the
+source of authority. General PP stages optional domain library.
+
+04. C - DURABLE TRANSITION CELLS (MESSAGE-DRIVEN DOMAIN STATE)
+===============================================================================
+04.01 Idea and components
+
+An Application may own one or more durable cells (logical state
+authorities; not threads or Packs). Each selected cell consumes an
+accepted durable command from its bounded inbox, produces a batch
+of domain events, exact command receipt, future-work descriptors and
+accepted facts in one durable append, and publishes the resulting
+state projection. Versioned deterministic state reducers reconstruct
+the cell from a validated snapshot and retained accepted event suffix.
+Commands and pending obligations persist; an arbitrary call stack
+does not. Providers and ordinary native code remain outside reducers.
+This is event-sourced *selected domain state*, not event sourcing all
+Tertalis, not tracing as state, not one event per machine operation.
+Stateless utilities, streams, UI, inference, physical resources and
+ordinary nonpersistent work do not become cells.
+
+Motivation: durable inbox/outbox, retained accepted domain changes,
+stable progression and state reconstruction as a coherent primary
+programming model for continuing services (games, assistants,
+simulations, analysis). Cells replace ad-hoc owner reconciliation
+with host-managed consumption and reactivation. Compared to B, common
+atomic authority is owned by a cell, not a freely enlisted arbitrary
+facet transaction; other modules contribute typed commands/events/
+pure decision functions to its declared semantic state vocabulary.
+Several cells cooperate via actual durable messaging, no atomicity
+across cells by default. Local multi-owner invariant must be inside
+one cell's authority (P1) or real settlement (P2). A cell is allowed
+to call ordinary local pure logic; it does not dispatch a durable
+message to each helper.
+
+Components: cell registry and lifecycle, actual durable append/store,
+materialized state projection, inbox claim/dedup and expected version,
+transactional event batch+receipt+outbox/cursor; dispatcher with
+provider effect recognition; actual provider workers and live
+control separate. Retention/compaction holds accepted snapshots,
+receipt horizon and outstanding intent, preserves exact references
+required by consumers. Versioned event schemas/reducers; migration
+does not silently reinterpret accepted events using current rules.
+Domain-defined events are authoritative state records; trace observes
+failed/rejected attempts, scheduler/provider activity and causal links
+not in accepted log. Snapshot rebuild requires exact reducer
+semantics, not current nondeterministic domain algorithm.
+
+04.02 Ordinary creator
+    def cost(place,when):
+        return terrain.cost(weather.at(place,when))
+No cell involved. For selected durable work:
+    app.cell("game", GameState, reducers=game.events, handlers=game.commands)
+    game.post(StartGame(id, config))     # durable accepted ingress
+    # no busy work while idle; cell scheduler handles eligible command
+A durable post acknowledgment means message retained, not consumed
+or state transition accepted. One-shot request may await exact receipt
+or query it. Local native call can still be immediate if not durable
+message consumption contract. Different transport may implement post.
+
+04.03 Same P1 fixture
+    @shop.command(Purchase)
+    def decide(state, cmd, inputs):
+        requireUnusedConsent(state, cmd.consent)
+        quote = inputs.required("tax.quote", basis=state.relevantBasis(cmd))
+        q,total = checkTerms(cmd.consent,quote,stock.available(state),
+                             wallet.balance(state),capacity.free(state))
+        ev = [
+            Inventory.MovedExactly(cmd.seller,cmd.buyer,q),
+            Wallet.Transferred(cmd.buyer,cmd.seller,quote.base(q)),
+            Wallet.Transferred(cmd.buyer,tax.account,quote.fee(q)),
+            Consent.Used(cmd.consent.id),
+            PurchaseSettled(cmd.id,q,total,quote.version)
+        ]
+        candidate = foldAndValidate(state, ev) # actual all invariants
+        return Transition(events=ev, receipt=actualReceipt(candidate,cmd),
+                          owe=[ReceiptDelivery(cmd.id)],
+                          facts=[settledFact(candidate,cmd)])
+    # durable append verifies expected state version, command/digest,
+    # receipt and required outbox space; commits inbox disposition and
+    # event batch together. Only then publish materialized candidate.
+Tax quote may be fast native pure input or separate preflight request
+whose exact result and basis are retained before decision; when stale,
+request new quote or reject per policy, not do network I/O in reducer.
+Each provider author can publish event schemas, pure decision/reducer
+library and validation; independent third writer posts typed command to
+same authority. Public state cannot be directly mutated by provider
+outside accepted log if P1 claimed. Event is not a wish: events encode
+actual accepted semantic changes, and fold validates constraints
+before append. Receipt reflects actual accepted changes, not planned
+move. Do not rerun historical decision (tax, random, clock) on restore;
+apply recorded accepted events only. Same command ID + different
+payload conflict; same consent in different command rejected.
+Quest can observe committed facts after acceptance; its cell processes
+fact ID as command and co-accepts own cursor/state. Required participation
+must be within same transition.
+
+04.04 P4 game, ongoing inference and recovery
+    @game.command(MoveResult)
+    def onMove(state,cmd):
+        requireApplicable(state,cmd.epoch,cmd.decisionId,cmd.basis)
+        actual = board.resolve(state,cmd.proposal)
+        if not actual.legal:
+            return Transition([DecisionRejected(cmd.decisionId)],
+                              owe=[NewInference(nextDecision(state),state.epoch)])
+        return Transition([MoveAccepted(actual)],
+                          owe=[nextFor(actual,state.epoch)])
+    @game.command(Stop)
+    def stop(state,cmd):
+        return Transition([EpochClosed(state.epoch)], owe=[CancelScope(...)])
+Stop's actual admission fence must be activated at the governed
+provider admission boundary. If command awaits unrelated busy cell
+or store, urgent live control still has independent channel. For
+strong durable no-entry-after-close, serialize closure and actual
+admission eligibility using actual scope arbiter; stop acknowledges
+fence, not merely queued command. Crash between logical closure and
+provider cleanup leaves persisted stop obligation; no resource release
+until actual stop. Do not claim queued cancel command is urgent.
+Restore snapshot/event suffix, reconcile inbox consumed markers,
+pending/outbox and observed receipts. Never run old commands again
+if already accepted; redeliver unaccepted pure commands under actual
+policy. Stale effects still need reconciliation, not merely stale
+message discard. Lost reply to external opaque effect stays unknown.
+
+04.05 Lifecycle, cost and reuse
+Cells quiesce with no eligible messages; App remains logically present.
+One scheduler can serve many, without actor process per cell. Multiple
+cells can progress independently where actual storage/worker scheduling
+permits. Cross-cell message delivery, durable post, acceptance and
+physical effect distinct. Non-durable direct code and independent
+stream/control workers share Host resources. Rebuild accepted projection
+with pinned event version or explicit migration; do not rerun random
+draw, remote call, model or arbitrary old creator program. A cell
+may snapshot + compact once observation/material/receipt requirements
+satisfied. Log retention is not infinite; never delete necessary
+outstanding obligations or event material merely due to age.
+Removal/replace requires migration of projection, event schemas/reducers,
+inbox/outbox, recognition/receipts, scope and resource obligations, or
+quiesce and create new identity. No promise of arbitrary live code replay.
+
+Strengths: progression and failure boundaries explicit; accepted
+history naturally rebuildable; message ingress and co-consumption
+reduce repeated recovery glue; independent asynchronous cells attractive
+for continuously ongoing work and multi-App ownership. Audit of accepted
+changes easier than snapshot-only A/B where same retention absent.
+Weaknesses: event schema design, migration, projection/fact retention,
+queue pressure and pure reducer discipline cost creator effort; local
+synchronous cross-domain cooperation may be less natural. Splitting
+by Pack causes unnecessary distributed settlement; grouping into a
+cell can reintroduce A's aggregate coupling. Actual synchronous callback
+must not wait for cell log lock held by caller. Need admission reservation
+and independent control. If user needs ordinary mutable native objects
+or imperative long-lived program, forcing event types makes C worse;
+ordinary code must remain first class. Debug history does not prove
+external effect; accepted event log cannot replace Tracing.
+
+Cost: per selected command durable inbox/append/receipt overhead;
+projection and snapshot/rebuild and migration; outbox/ack and
+retention. Incremental event append may avoid existing full SaveBundle
+serialization, but A/B can use same incremental storage, so this is
+not an intrinsic C advantage. Compare fixed retention, same store,
+same durability and payload: event replay vs latest state materialization
+and optional receipt/fact history. C may be worth its constraints only
+for domains where messages/accepted transitions are natural.
+Reuse current capability registry, App identity/executor/wake, resources,
+Tracing, material refs. MVS can support projection/material access but
+not silently be a second authoritative event store; choose log authority
+for cell and atomic durable append implementation. Flow's desired
+logical messaging/durable admission pressure is relevant. No evidence
+current Flow implements this. Would be most substantial new storage/
+continuation layer; not a reason to migrate all existing state.
+
+05. COMPARISON AT EQUAL GUARANTEES
+===============================================================================
+Dimension                    A: domain programs     B: shared acceptance    C: transition cells
+--------------------------   ---------------------  ----------------------  ---------------------
+P0 direct utility            normal function        normal function         normal function
+P1 common state authority    domain aggregate       selected facet root     one cell state/log
+P1 independent new writer    domain store contract  compatible facet        typed command/event
+P1 required contribution     explicit owner call    selected participant    cell handler input
+P1 durable receipt+due       store+owner/runner     common accept/dispatch   event batch+outbox
+P2 independent stores        domain protocol        same domain protocol     same domain protocol
+P3 opaque loss               same Unknown/limits    same Unknown/limits      same Unknown/limits
+P4 accepted progress         query desired state    common due record        durable consumption
+P4 independent observer      receipt/feed helper    optional common feed     accepted fact/outbox
+P4 discard watch             separate selected      optional root watch      command disposition;
+                              register/query         (not every root)        pre-append watch explicit
+P5 final envelope/stream     reusable gate/broker   reusable gate/broker    outside reducers/cells
+P6 resources                 actual host claim      actual host claim       actual host claim
+Authoritative restoration    state+receipts+due     shared revisions+due    snapshot+event suffix
+Ordinary creator overhead    low                    low if optional          low if optional
+Advanced creator burden      owner protocols        facet/draft contract     command/event schemas
+Main architecture risk       repeated glue,         generalized coupling,    queue/log/reducer
+                              aggregate expansion    long roots              discipline everywhere
+Main failure of claimed      missing discoverable   fabricated authority/   wrong projection or
+guarantee                    obligation/fence       stale participant       ignored external result
+
+No numeric scores. A/B differ chiefly in whether actual state/commit
+cooperation is domain-owned/narrow or generic selectable multi-owner
+fabric. B/C differ in what is primary: conditional accepted mutations
+over current values vs durable command/accepted event progression and
+projection. A/C both have aggregate boundary, but A's ordinary program
+queries desired state with optional runner; C's inbox consumption and
+event history are primary. A can use explicit durable due, C can
+optimize local calls; equivalence for some workloads is a finding,
+not reason to erase the remaining choices.
+
+Equal-strength conclusion: under P1 all three can achieve same actual
+coherent state + consent + receipt + successor GIVEN actual store,
+writer participation, durable admission/recovery. Under P2 all require
+same independent hold/confirmation recognition and domain protocol.
+Under P3 all cannot promise stronger result. Under P5 all require real
+provider and sink fences, private data/coverage, approval and urgent
+control. Under P6 all need same actual resource facts. None of the
+candidate execution styles manufactures these guarantees. Their real
+value is reducing recurring creator machinery, supporting reuse and
+providing sensible defaults.
+
+Countercase to A: independently developed Status/Tax/Skill/Quest
+need actual new cross-owner invariant, independent reuse over two
+AppPacks, and three writers; if A produces separate domain adapter
+for each pairing, common fabric may materially reduce effort.
+Countercase to B: stable domain aggregate plus two ordinary functions
+and explicit due record already suffices; facets, root ownership and
+participant registry add no observable benefit; remote contributor
+can cause excessive conflict/lane cost.
+Countercase to C: a native high-rate streaming parser, game calculation
+or document extraction working set is not naturally a durable event
+program; forcing it creates throughput and migration burden.
+Countercase against treating A as generally simpler: long-running
+assistant/game/world with many obligations, reliable ingress and
+independent accepted consumers may end up reinventing durable cell
+or fabric machinery. C may be cleaner if the domain already thinks
+in messages and accepted events. B may be cleaner when modules
+want shared state rather than a single owner-mediated command vocabulary.
+
+06. SHARED CONTINUITY AND PHYSICAL WORK - EXPLICIT DESIGN SEAMS
+===============================================================================
+06.01 Logical existence, quiescence and restoration
+Persist App logical identity, config/binding choices required to
+reconstruct, authoritative domain state, exact retained material
+needed by obligations, outstanding due/effect recognition and desired
+relationships. Runtime incarnation, tasks, native pointers, volatile
+stream buffers and claims are not automatically persistent. On crash:
+  1 identify accepted durable state/receipt and detect unavailable or
+    corrupt material, never use an orphan as accepted without recognition;
+  2 rebind compatible provider and reconstruct logical owner/desired
+    state; determine actual still-running external effects/occupancy;
+  3 reconstruct due work (A), dispatch common owed work (B), or
+    consume durable inbox/outbox and rebuild projection (C);
+  4 reconcile unknown prior attempts, register fresh bounded ingress
+    and reattach only where actual provider recognizes relationship;
+  5 wake eligible work, park unresolved owner obligations; unrelated
+    Apps/profiles continue when actual shared failure scope permits.
+Quiescent App is not a completed Job or new App; can release resource
+residency when permitted, keep cheap timer/notification sources or
+suspend native state with explicit semantics. Intentional termination
+may preserve or disposition obligations under domain policy, not
+erase outstanding holds/claims. Restore is not arbitrary stack replay.
+Ordinary in-memory App behavior may be chosen explicitly where no
+durable claim; persistence-first platform should make covered state
+and restart easy rather than silently claim all ordinary memory durable.
+
+06.02 Effect entry and cancellation
+A shared selected effect runner can implement a small protocol, not
+universal operation ontology:
+    due = owner.durableEligible(id, generation)
+    claim = scopeAndResource.admit(due, actualProvider)
+    if due.requiresOpaqueAtMostOneAttempt:
+        store.durableMarkAttempt(due.id, claim.attempt, exactArgs)
+        # if uncertain mark: no entry until recognition resolves
+    # actual entry arbiter validates scope, claim, exact reviewed basis
+    result = provider.enter(claim, exactArgs)
+    owner.observeActualOutcome(due,claim,result)
+For keyed retry actual provider atomically recognizes effect/key within
+horizon; retry same logical request, distinct physical attempt, never
+changed payload under same key. MarkAttempt may lead to no execution
+if crash before entry; if reply lost after entry outcome Unknown, no
+repeat absent actual recognition. Pure nondeterministic inference may
+be recomputed if owner permits different output, not called identical
+replay. A scope close must fence at the actual entry owner; distributed
+remote fence needs provider cooperation or weaker "ignore result" claim.
+A local scheduler check cannot prevent delayed remote entry. Cancel
+request != stop != released resource. Late effect reports are retained
+for owner even if original activity stale. Unresolved owner survives
+App close or explicit successor assumes responsibility.
+
+06.03 Native/cross-language cooperation
+Common contracts specify semantic data/type/version, lifetime, whether
+native view stable/mutable, error/unavailability, basis and effects.
+Python-to-Python direct calls/objects; JavaScript browser UI selected
+bridge; possible Rust/C# native binding, Go RPC using typed
+projection/patch or messages. Not all available currently. A and B
+can have zero-copy native agreed scope; C ordinary non-cell calls too.
+Remote returned patch cannot include arbitrary foreign writes in local
+root. Remote cell command maps to logical identity and durable ingress;
+not portable native pointer. Large data reference with explicit
+materialization/retention, not compulsory full serialization. Adapter
+authors own actual type/lifetime/transport semantics. Preserve natural
+idioms (Python async/generator, JS Promise/stream, native callbacks)
+without pretending same spelling => same guarantees. A foreign callback
+that waits synchronously cannot acquire caller-held mutation/store
+lock; trampoline bounded nonblocking ingress or actual independent
+reservation/store; reject/decline admission if capacity unsupported.
+Terminal obligations reserved against actual number outstanding,
+not infinite queue. High-volume data may have backpressure, explicit
+gap, spool or unavailable policy; control separate.
+
+06.04 Resources
+Host coordinates actual shared resource scope (device, model residency,
+engine session, slot, playback channel), not all logical work. Engines
+publish concrete feasible profiles: current llama.cpp arrangement may
+have one model/process, audio.cpp multiple loads with device placement
+constraints, vLLM other model scheduling, native library direct
+in-process. These are owner-provided examples, not current upstream
+verification. Host/provider allocate capacity, record owner/attempt
+and incarnation, retain until actual completion/confirmed stop or
+verified physical fence. Unknown occupancy remains held or unavailable.
+Priority affects queue, not actual preemption; fairness of admission
+conditional on finite work and policy. App chooses concurrent speech,
+interleave, turn-taking, disable feature etc based on actual capacity.
+Do not collapse simultaneous audible playback and simultaneous synth.
+Provider-specific engine management and actual stop contracts remain
+with provider, reusable launcher/residency helpers optional.
+
+07. RECONSTRUCTION AND MATERIAL - DO NOT CONFUSE TRUTH WITH EVIDENCE
+===============================================================================
+Use existing structured Tracing as starting substrate: correlation
+App/logical activity/attempt/incarnation, binding and actual entry,
+basis/selected participants, outcome and its scope, durable acceptance
+or unknown, queued/entered/stop-request/stop-observed, material reference,
+causal parent/links, relevant time/sequence and gap markers. Ordinary
+local utility trace at chosen semantic boundary; not per instruction.
+A records domain accept receipt, due derivation and attempts; B adds
+selected facet participation/actual root/accepted contributions; C
+links command consumption/accepted event range/derived projection.
+All record rejected work and provider facts outside accepted state.
+Record actual observation, not invented effect/acceptance; do not log
+same body at every stage if exact retained material ref can serve.
+Operational decision reads authoritative receipt/material or live
+control/notice, not an optional diagnostic sink. Retain required
+receipt/recognition/material independently of audit if correctness
+depends on them. Audit retention policy should establish which
+records/defs and causal links actually survive, report gaps/expiry,
+not imply all emissions persisted. Offline viewer reconstructs
+partial causal graph when needed; no always-materialized global graph.
+A/B may retain accepted domain facts/receipts as needed; C's accepted
+events are not by themselves a trace of failed or foreign work.
+Native/local material and retained source can be separate: source ID,
+revision, representation profile, exact bytes/digest when required,
+availability (known absent vs unavailable), equivalence and lease.
+Existing MVS inline/chunk refs useful but latest revision snapshot is
+not general history, pin service or remote source identity. Reusable
+material retention optional; actual promise must cover relevant owner.
+
+08. WHAT TO REUSE, REVISE, RELOCATE OR DROP (NON-BINDING)
+===============================================================================
+Existing-platform analysis 02.01-07 and 10: selected exact capability
+binding, Python native invocation, fresh context, activation cleanup;
+MVS semantic addresses, staged nested promotion, first-touch conflict,
+committed snapshot and managed save publication; App step/wake/executor,
+multiple AppRuns, explicit physical resource admission/Unknown; exact
+provider request evidence, live observation/browser channel; structured
+Tracing. These are material evidence, not proof of proposed semantics.
+
+Keep/reuse across A/B/C: actual selected binding/lifecycle and
+native calls, resource ownership/admission, trace schema and sink
+substrate, App identity/wakeup, material identity/representation and
+actual save validation. Revise durability: current memory root commit
+does not automatically establish durable acceptance+due; managed IO
+and MVS not one atomic durable store. Choose incremental durable
+commit or appropriate snapshot/recovery contract; do not force
+full snapshot per transient record. No claimed current general
+durable dispatcher/negative watch or remote language contract.
+A: typed domain wrappers over MVS or supported store; owner
+step/desired state, optional due library. Narrow Job/Unit mutation
+coupling and allow natural work. Existing Flow ideas can supply
+optional runner; avoid separate authoritative store.
+B: generalize MVS selected common authority only with actual facet
+participation, immutable basis/validation, durable receipt+due,
+bounded observation and actual root dispositions. Retain nested
+promotion semantics where useful, not every execution as transaction.
+C: use append+snapshot as selected cell authority, existing MVS
+for material or projection (not duplicate truth), new durable
+inbox/outbox and event-version machinery; preserve ordinary current
+execution outside cells. Flow direction relevant, implementation
+gap significant. Existing save generation can checkpoint projection
+if backed by actual authoritative event position and validation.
+For all: PP fixed LLM flow can be an optional reusable processing
+Pack/helper, rather than architecture. Keep exact request evidence
+and provider capability-specific pieces. Existing inline observers
+are not mandatory validators or independent urgent control; separate
+live gate. Existing tracing publisher retention/synchronous sink
+cost requires validation. Do not delete current contracts or change
+runtime before explicit owner decision. "Security" permissions only
+as actual cooperative routing/lifetime/integrity requires.
+
+09. PROVISIONAL DIRECTION AND DISCONFIRMATION
+===============================================================================
+Provisionally investigate A as a simple default plus B as a selected
+shared-authority alternative and C as a selected durable continuation
+architecture. This is a hypothesis, NOT a binding layered architecture.
+Do not implement all B/C features just because A can use optional
+facilities. Compare whether a small common durable accept/receipt/
+due/admission seam can let domain programs use B or C selectively,
+without duplicating authoritative state. Strong evidence against
+A would be repeated creator implementations of identical invariant,
+due recovery, projection and cross-Pack coordination in genuinely
+independent Apps. Strong evidence against B would be high adaptation
+cost for independent providers or insufficient common semantics
+without domain-specific work; against C, high schema/replay burden,
+poor responsiveness, no actual reduction in continuing-program code.
+A difficult local purchase is not enough to force any universal model.
+A strong continuing game/cell benchmark alone is not enough to force
+every utility or physical provider into cells.
+
+Important residual alternative: optional deterministic workflow replay
+or DAG for explicitly selected bounded workflows. Do not confuse C's
+replay of accepted state events with rerun of creator code or provider
+effects. A workflow library might reduce imperative long procedure
+split cost; must record nondeterministic observations, code/version/
+order and actual recognized effect identities, park divergence/unknown.
+No evidence to make it foundational; compare on same P4 obligations
+if creator demand emerges. A pure fan-in graph can be optional inside
+any candidate, not define authority.
+
+Next: companion walkthroughs cover same domain cases and concrete
+failure windows; tests register supplies discriminators and source/
+continuation. No candidate verified or operative. All earlier material
+and specifications are unchanged.
+===============================================================================
