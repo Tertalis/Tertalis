@@ -120,7 +120,7 @@ CAT Experience search may lag, Memory search returns strings only.
 Above coverage, pagination and stable exclusion IDs are explicit enhanced
 contracts, not supplied by CAT. Under fixed CAT:
     exp = experience.search(topic)
-    recent = experience.recent(availableLimit)
+    recent = experience.getRecent(availableLimit)
     items = distinctSources(exp, recent, memory.search(topic))
     coverage = UnknownUnlessProviderProvesComplete()
     # equal strings are not identity, no fabricated provenance.
@@ -159,11 +159,14 @@ Pseudocode shared owner contract:
 
     def receiveAsr(chunk, subscriptionIncarnation):
         if not relationships.current(subscriptionIncarnation): return
-        speaker = identities.lookup(subscriptionIncarnation, chunk.speaker)
+        speaker = identities.lookup(subscriptionIncarnation, chunk.who)
+        # owner live policy: a relevant recognized chunk interrupts speech.
+        # This control is not contingent on accepting/persisting experience.
+        scope = liveBuddy.currentSpeechScopeIfInterruptible(chunk)
+        if scope: control.closeAtSinkAndAbortSpeech(scope)
         accepted = buddy.acceptInput(chunk, speaker or Unknown)
-        # owner policy: interrupt public output, prioritize input
-        control.closeAndAbortSpeech(accepted.supersededSpeechScope)
-        host.wake(buddy.id)
+        if accepted.durable: host.wake(buddy.id)
+        else: recordOrExposeInputAcceptanceUnknown(accepted)
 
     def chooseMovea(undertaking, modelResult):
         action = interpret(modelResult)
@@ -202,7 +205,7 @@ candidate ID and independent watch or do not expose until accepted.
     else: index.parkUnknown()
 Watch retention and subscriber cursor/update atomicity required if W.
 Registering within aborting draft loses obligation. Trace-only not enough.
-The frozen save.memory immediately writes, no undo/dedup/identity; if lost
+Under CAT, abort applied to an ongoing Speech stops that operation; the\nuncertainty is whether abort reached it before completion and what actually\nplayed. No exact playback position, durable callback or old handle.\nThe frozen save.memory immediately writes, no undo/dedup/identity; if lost
 response, equal string in search does not establish save. O profile:
 durable preclaim then enter at real fence; Unknown on lost effect response;
 do not retry blindly, or claim rollback after later rejection. Curator
