@@ -1,0 +1,294 @@
+TERTALIS - 02.07 CREATOR EXPERIENCE: MATERIAL, RESOURCES, ADAPTERS
+==================================================================
+Working investigation, 2026-12-06. All pseudocode hypothetical.
+Source b603d805c0f5317ce10240dd738940a2d1d4b2f9; frozen 2422c1e4.
+CORE E,F; EXT E,F; STRESS E,F,08. CF-13/14/22-28/33/34/59/68.
+D1 04-05; D2 01-03; EP 10-12; CC 07-09.
+
+01. SHARED DOCUMENT PRODUCTION IS SELECTED COOPERATION
+------------------------------------------------------
+Independent Extraction author need know nothing about consumers.
+Actual enhanced input contract: source identity + immutable source
+revision + page locator + extraction profile/version, retained material
+or explicit unavailable. Exact material reference can be a file region,
+native buffer lease, disk/cloud blob, or value. Identity != placement.
+CAT documentId/page number alone does not establish immutable revision;
+use actual observation/material snapshot if available, otherwise no
+cross-restart reuse guarantee. A changed doc with same page count is
+not the same basis. Do not invent Page hash/version. Adopt explicit
+snapshot contract or recompute/quarantine when identity unknown.
+
+    class Extraction:
+        def extract(self, pageMaterial, profile, terminal):
+            return actualProviderJob(pageMaterial, profile, terminal)
+
+    # Common broker authored once, selected where useful.
+    def want(consumer, generation, key):
+        with slots.change(key) as s:
+            s.interests.add(consumer,generation)
+            if s.retainedExactAvailable(): s.oweDelivery(consumer)
+            elif s.phase == "CancelPending": s.replacementNeeded = True
+            elif not s.activeOrOwedAttempt(): s.oweAttempt()
+    def unwant(consumer,generation,key):
+        with slots.change(key) as s:
+            s.interests.removeExact(consumer,generation)
+            if not s.interests and s.running:
+                s.phase = "CancelPending"
+                s.oweStop(s.attempt)
+    def terminal(key,attempt,observation):
+        with slots.change(key) as s:
+            if attempt != s.attempt:
+                retainLateEvidenceAndReconcileClaim(attempt,observation)
+                return
+            s.recordActual(observation)
+            if observation.usableExactResult:
+                s.retainMaterialAndOweInterestedDelivery(observation)
+            elif observation.knownTerminal and s.interests:
+                s.oweReplacementWithNewAttempt()
+            elif observation.knownTerminal:
+                s.retireIfNoRetentionOrDemand()
+            else: s.parkUnknownOccupancy()
+    def restore():
+        for slot in slots.outstanding():
+            queryActualProviderWhereSupported(slot.attempt)
+            reconcilePhysicalClaim(slot.attempt)
+            discoverOwedOrPark(slot)
+
+All state transitions above use actual slot authority; durable if demand
+survival selected, otherwise ordinary in-memory synchronized service.
+Dispatch actual producer only after claim, with terminal ingress reserved
+or provider retained query. Cancel a wait is not cancel provider Job.
+Provider may finish after owner closes; actual producing owner/broker
+must outlive individual consumer if interests/obligations survive.
+Result retained even if original requester gone where policy permits.
+
+Independent consumers:
+    def index(docBasis):
+        for page in docBasis.expectedPages:
+            broker.want(indexId,indexGen,key(docBasis,page))
+    def acceptIndexPage(result):
+        require(result.exactBasis == indexExpected(result.page))
+        indexStore.acceptPageOrExplicitGap(result)
+    def translate(docBasis,pages=[2,7,100]):
+        for page in pages: broker.want(translationId,gen,key(docBasis,page))
+    def onTranslationInput(r):
+        if r.success: oweTranslation(r.exactRef)
+        else: recordUnavailable(r.page)
+    def summary(docBasis):
+        for page in docBasis.expectedPages: broker.want(summaryId,gen,key(docBasis,page))
+    def maybeSummarize():
+        basis = summaryStore.completeExactExpectedPageSet()
+        if basis: oweSummary(basis)   # exact ordered pages and profile
+    # new independent Entity Pack, no change to extraction/summary:
+    def entities(docBasis,page=73):
+        broker.want(entityId,gen,key(docBasis,page))
+    def onEntityInput(r):
+        if r.success: acceptEntities(extractCandidates(r.material),r.exactRef)
+
+100+100+3=203 demands, union 100 compatible extraction keys in ordinary
+case; Entity adds one demand, still union 100. Actual physical attempts
+may exceed 100 due to retries/stop or missing material; never claim
+exactly-once. Page7 success with empty text valid; page13 failed:
+Index 99 known + gap, Translation complete if 2/7/100 available, strict
+Summary blocked. Completeness is actual expected identity set and basis,
+not count alone. Consumers have own acceptance/retention. Stale consumer
+generation cannot accept late result. Compatible new consumer can reuse
+retained exact material; incompatible profile or unavailable material
+explicitly recompute or park according to owner policy.
+
+Race: summary unwants page73 while index/entity interested, no stop.
+Last wants disappear, stop owed/in-flight, then new Entity demand before
+terminal. Retain new demand; if old result valid/available, reuse; if
+actual known stop, new attempt; if unknown occupancy, park/other actual
+capacity only. Old terminal must not delete new demand or release new
+claim. Restart after 65 extracted: discover actual retained exact pages
+and compatibility for new provider; same docId/page count at revision D8
+does not authorize D7 reuse; report missing source basis under CAT.
+ 
+OWNER: ordinary reusable broker owns actual slot state and continuation.
+FABRIC: selected store with durable receipt/due if required; consumers
+need not join slot authority. HISTORY: accepted demand/production facts
+and derived current slot view, useful only if history desired. CELL:
+durable Demand/Unwant/Terminal commands and dispatch if I/D required;
+no need to event-source every OCR byte. All share same algorithm,
+authority and physical contract; sharing is independent facility, not
+evidence for a universal execution abstraction. Compare volatile and
+durable demand profiles separately.
+
+02. GOVERNED EXPORT AND RETAINED EXACT MATERIAL
+------------------------------------------------
+    def prepareExport(acceptedResults,recipient,route):
+        material = freezeExact(render(acceptedResults),recipient,route,options)
+        verdicts = await requiredPrivacy.review(material,policyVersion)
+        if not allApplicableApproved(verdicts,material): return Denied
+        return exportStore.acceptApprovalAndOweSend(material,verdicts)
+    def send(owed):
+        exact = materialStore.resolveExact(owed.ref)
+        if exact.unavailable: return parkOrReprepareAndReview()
+        return notification.enterGoverned(exact,owed.verdicts,owed.scope)
+Privacy author reviews actual final representation incl destination,
+options, policy, selected source basis. Ordinary index need not run
+review. Provider adoption: actual entry must be same reviewed material;
+if provider internally adds data that reviewer must cover, expose it
+or unsupported. CAT Notification opaque, no receipt query/dedup; after
+lost response O Unknown, no automatic resend. A pre-entry durable
+claim that cannot be recorded prevents new release; an observed
+delivery whose receipt persist fails remains actual observation but
+restored knowledge may be Unknown. A UI notice can say uncertain.
+D7 approved immutable historical export valid even if D8 current under
+historical policy; latest-at-entry is different and requires actual
+source and receiver fence, not check-before-queue. No substitution of
+D8 material under D7 approval. Late policy cannot retract delivery.
+Owner chooses route, coverage, material lifetime and risk. Shared
+exact-basis admission mechanics may serve prompt, speech and export;
+their control requirements differ. No omniscient privacy detection.
+
+03. SHARED PHYSICAL WORK AND HETEROGENEOUS PROVIDERS
+---------------------------------------------------
+    # Analysis and Buddy know only selected inference capability.
+    def summarize(pageRefs):
+        return host.request(llm, exactPrompt(pageRefs), classHint="batch",
+                            scope=analysisScope)
+    def converse(input):
+        return host.request(llm, exactPrompt(input), classHint="interactive",
+                            scope=buddyScope)
+    # Host/operator owns admissible class policy, actual resource owners:
+    def dispatch():
+        compatible = actualResourceOwner.admissiblePending()
+        request = policy.choose(compatible)
+        claim = actualResourceOwner.claimIfStillCompatible(request)
+        if claim: provider.enter(claim,request,terminalIngress)
+    def terminal(claim,observation):
+        actualResourceOwner.reconcileExactClaim(claim,observation)
+        deliverToActualOwnerIfApplicable(claim,observation)
+        # obsolete domain result does not erase physical evidence
+
+Provider contract: enumerate actual resource scope/device/model residency/
+slots and compatibility, actual entry, actual stop/quiescence/unknown,
+incarnation, result routing and bounded terminal evidence. A native
+library can be an ordinary in-process provider, no server fiction.
+Current owner-provided examples (not measured): llama.cpp separate model
+processes in current server arrangement, audio.cpp device-aware multiple
+models with CPU/GPU process-placement constraints, vLLM other scheduling
+and residency options, direct native provider. Topology varies; common
+resource authority must coordinate actual shared capacity (e.g. GPU
+memory, model execution slots, audio playback channel) not invent one
+global slot. Provider supplies actual feasibility/concurrency; App
+selects simultaneous speaking, turn-taking, mix or unavailable.
+Concurrent synthesis != concurrent playback.
+
+D1 batch already running; A1 interactive and D2 batch pending. Single
+nonpreemptible slot: no A1 entry until D1 actual release or verified
+compatible spare capacity. Policy choose interactive except every
+fourth actual eligible admission opportunity gives batch if available.
+No guarantee of completion under provider stall; no preemption from
+priority. Changing policy affects future eligible admission only unless
+actual provider supports preemption. Local cancel stops waiting or
+requests provider stop according to contract, never frees actual claim.
+p7 connection lost: occupancy Unknown; p8 new incarnation is not proof
+old stopped. Third App may use unrelated capacity; conflicting admission
+parked until actual fence/stop. Old callback cannot release p8 claim.
+If provider replacement same API but incompatible outstanding handle/
+model/recognition, transfer or retain old cleanup owner and mark feature
+unavailable. No token-level continuation under CAT.
+
+Observer provider:
+    def usage(observation):
+        counters.add(observation.appId, observation.attempt,
+                     observation.kind) # admitted/terminal/unknown separate
+    # no prompt/response, selected metadata only.
+Observer failure/absence not inference failure. Counts conditional on
+retention/coverage, no invented missing observations. App policy for
+conversational/game priority is not Host resource policy. Resource
+admission/terminal can be direct ordinary shared service in all four;
+L acceptance and I queue may owe requests but cannot declare GPU free.
+EP executionResources/provider composition and actual stop UNKNOWN
+are relevant existing evidence; do not duplicate them without a gap.
+
+04. NATIVE MATERIAL, ADAPTERS AND CALLBACKS
+-------------------------------------------
+Same semantic capability, different actual boundaries:
+    # local native provider, ordinary Python array/struct
+    def evaluate(view):
+        with view.readLease(): return nativeRules.evaluate(view.array)
+    # independently authored JS/browser consumer via selected adapter
+    const receipt = await service.submit({basis: revisionRef, command: cmd})
+    if (receipt.kind === "RetainedIngress") {
+        showPending(receipt.logicalId)
+        const result = await service.queryAccepted(receipt.logicalId)
+    }
+A language-local pure call need not marshal arrays or allocate semantic
+identities. If borrowed native data, contract says lifetime/read-write/
+exclusive use; mutable working object not immutable snapshot. Where exact
+material promised, freeze or lease with verified lifetime. Remote adapter
+uses actual portable representation or versioned ref and materialization,
+not native pointer/callable. Digest alone cannot prove source identity,
+retention or availability. Temporary unavailable != absent or empty.
+Restore logical ref if retained; native pointer/Request/Speech callable
+not restorable unless provider actually offers logical reattachment.
+
+Second example: synchronous audio onFinish may invoke during registration
+while caller holds domain lane. Direct callback waiting on that same lane
+deadlocks. A reusable Host ingress adapter:
+    def register(owner, scope, provider):
+        slot = ingress.reserveTerminalCapacity(owner,scope)
+        if not slot: return DeclinedBeforeEntry
+        def callback(observation):
+            slot.copyOrRetainBoundedObservation(observation)
+            ingress.signalWorker()
+            return   # never wait on caller's held lane
+        handle = provider.onFinish(callback)
+        return VolatileRegistration(handle,owner.incarnation,scope)
+    def worker():
+        for item in ingress.ready():
+            with freshInvocationContext(item.owner):
+                item.owner.observeActualOutcome(item)
+Terminal capacity bound to admitted outstanding work; cannot reserve
+infinite terminal events. If no capacity, refuse/defer or use actual
+provider retained outcome query. Overflow of ordinary data must follow
+advertised backpressure/gap policy. Urgent control separately admitted;
+normal full queue not blocker. Reentrant callback may have independent
+effect before failure: report actual known/unknown, no caller rollback.
+Native handle closure exact registration; replacement receives fresh
+incarnation and actual callback, not old pointer. Remote transport
+duplicate/lost/delayed message: stable logical request and attempt
+identity, transport ACK != actual accepted outcome, retry only recognized
+contract; obsolete callback cannot mutate new state. Remote participant
+can prepare immutable proposal with applicable basis; it cannot supply
+a patch that retroactively enlists its own already committed state.
+
+Platform boundary need not mandate all language adapters support all
+profiles. Real adapter test on actual other language/process required;
+native Python and browser current subprofiles not proof of arbitrary
+foreign language support. Validate compatible selection and explicit
+feature unavailability; cooperative misuse/lifetime checks, not hostile
+code containment. Restore and cleanup owned by actual lifetime.
+
+05. FACILITIES AND BURDEN: WHY THEY MIGHT EARN THEIR PLACE
+---------------------------------------------------------
+Broker: repeated actual demand/cancel/retain race across App consumers;
+creator writes result meaning/coverage, provider exposes exact source/
+attempt/stop, assembler picks common producer/profile and lifetime,
+maintainer supplies slot state machine, atomic transitions, recovery
+and terminal observation. Ordinary unrelated function not brokered.
+Gate: repeated exact final material/approval/entry need, selected by
+domain, actual sink/provider adoption. Urgent path independent of
+authority. Do not mandate every call reviewed.
+Resource authority: genuinely shared Host capacity; individual App cannot
+safely arbitrate all clients; platform should manage actual admission,
+cleanup, identity, unknown and shared service lifetimes. Policy and
+provider-specific stop/readiness remain separate. Existing facility
+important starting point.
+Material references: independently useful for persistence, exact review,
+reuse and native/remote adaptation; support selected representation and
+actual retention rather than compulsory serialization. Provider and
+assembler must choose compatibility and availability contract.
+Ingress: actual synchronous callback hazard and terminal obligations
+recur across audio, alarms, foreign adapters; shared helper with bounded
+capacity and lifetime may remove repeated infrastructure. Test actual
+independence and overload, not require a separate worker per Pack.
+
+None of these establishes OWNER/FABRIC/HISTORY/CELL superiority.
+Measure their integration with chosen authority, ordinary negative
+controls and actual total authoring and runtime cost. Domain and provider
+responsibilities do not vanish inside a reusable facade. See tests.
