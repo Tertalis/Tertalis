@@ -1376,3 +1376,145 @@ lineage ranges remain outstanding. Need correct any unverified
 artifact metadata, reconcile historical and current coverage and
 coordination state before closure. No tests, original edits, selection,
 or existing platform reconciliation.
+
+23. DETAILED H WORLD, DOCUMENT AND RESOURCE EVIDENCE (PASS 14)
+===============================================================================
+Direct extraction ranges H 2928-4187 and 4405-4641 reviewed in this
+pass. Earlier CF-20/21,22-24,14/36 supplemented below. The underlying
+code remains extractor-reported unless explicitly verified in sec.08/15.
+No tests.
+
+CF-56 Planning snapshots, phase closure and actual actor identity.
+ H 14.02 B explicitly NPC/GM then player phases; all NPC views
+ enqueued before any submissions, yet companion trace sees subsequently
+ submitted GM storm. Dynamic public/party view recomputation in S3
+ rejects an actually delivered earlier view when later intentions change
+ it. Need distinguish delivered admissible snapshot from current view,
+ and choose freshness/replan policy. Not proof planner used digest.
+ Required received actor may have every intent rejected; distinguish
+ deliberate empty, invalid, missing and incomplete group. Actor identity
+ by caller Pack insufficient for multiple actor instances or shared
+ implementation. Explicit NoAction versus missing useful; NoAction
+ defined do nothing cannot itself imply conditional trade availability.
+ C: phase closure, identity, projection, applicability and domain
+ completeness are owner decisions, not one generic join count.
+ H C request keys need world/run/plan revision where applicable;
+ no universal request schema.
+
+CF-57 Whole-world resolution and independent mutation tradeoffs.
+ H 14.03-.07 phased S0->S1 global resolver avoids partition commits
+ but no proof arbitrary multiway conflict. Duplicate move per unit,
+ overlapping all-or-none groups, conflicting GM events and swap
+ encounters require actual domain rules. R3 attack result occupancy
+ not implementation of all damage effects.
+ Weather movement cost checked but not deducted; group hold must not
+ consume cost unless domain defines otherwise. Hint versus actual
+ rule basis, precedence and remote observation distinct. C F1 forbids
+ cross-domain synchronous calls within unit; remote pure weather
+ needs precollected/revalidated basis or different protocol.
+ S3 external caravan sees earlier visible player move and moves;
+ read-then-mutate not CAS. Recompute hostile colocations only, not
+ attacks/trades/swap/activities/group effects. Shared bandit in two
+ encounters requires resolution order/validity; pair dedup insufficient.
+ Substituting shared external Map mutation for partitioned resolver
+ stress is explicit, does not test partition algorithm.
+ C relocates geographic authority and restricts independent writers
+ to actor submissions; improves coherent local publication under
+ actual participation, changes domain cooperation. Other Apps may
+ still act independently where genuinely different authority.
+ H waits for pending encounter before advancing time; C prose
+ whole-turn one unit overstates actual separate pending phases.
+ X example T+1 pending with next-turn fence legitimate alternative
+ under SC06; neither proves all visibility/settlement alternatives.
+ C: decided plan, actual applied state and accepted advance different.
+ Preserve ordinary global reducer as alternative to specialized
+ partition machinery; no scale evidence.
+
+CF-58 Durable decision and advancement conditions.
+ H 14.06 ANSWERED commit precedes world.decisionMade, redelivery
+ skips already answered; accepted answer not accepted domain action.
+ New question epoch fences answer use but not old question display;
+ provider actual cancellation/history prerequisite. C same decision
+ key with changed epoch/offers may dedup wrong question. H S3 advance
+ plus new-turn intent correction useful, but restore condition
+ not ADVANCED and all encounters ended vacuously true for planning
+ empty encounter list unless phase/apply/required effects checked.
+ C: co-publication of next step cannot substitute for correct
+ semantic prerequisites. No held transaction across human wait.
+
+CF-59 Material demand and derived result acceptance detail.
+ H 15.02 doc.app requests on behalf of three consumers although
+ producer records caller as consumer; need delegation or actual
+ consumer registration. Producer RUNNING checkpoint before extraction
+ and jobRef after may orphan active work; reset on restart before
+ old queued completion loses reusable result; reused attempt count
+ not unique attempt identity. Pure recomputation not free, not
+ guaranteed same output or same source.
+ Translation onDone only page key: old completion can overwrite
+ result associated with newer sourceBasis; refused retry may leave
+ waiting forever. Summary group/final callbacks not shown, group
+ recompute after retry not actually implemented, basis omits failed
+ page state, expected set/order/profile; final guard !=DONE permits
+ duplicate final while running. Ten pages per group not input bound.
+ H S1/2 extraction count100+1 retry=101, source also says102;
+ don't count one result per consumer as one physical job.
+ H 15.03 entity retry does not clear gap, failure may retain old
+ candidate; result publication needs immutable revision. S3 STALE
+ prose lacks per-page events and getPages refresh, same PageKey may
+ overwrite old refs. Equal text sha not provenance. Cancel consumer
+ requires guard queued wakes/inflight model results; CP cannot stop
+ actual extraction. Compatible extractor profile not incarnation.
+ C: owner-specific production, acceptance and invalidation library
+ meaningful; no universal dependency invalidation or global cache
+ established. Required exact basis depends on source/profile,
+ output identity, missing coverage and actual accepted consumer
+ revision. A/N same semantic slot alternatives, X race verified.
+ H S1 summary tolerates <=3 failures, X95%, A/N stricter selected
+ examples; differing completeness policy not architecture score.
+
+CF-60 Approval lifetime and evidence of external effect.
+ H 15.03 privacy findings cached by sha+policy, valid for deliberately
+ content-only policy; context/recipient/analyzer/version if relevant
+ must be bound. Rendered body not necessarily approved item refs;
+ address-keyed findings can collapse distinct revisions. S3 pins
+ approved material, requires actual pin acquisition/availability and
+ retention through UNKNOWN; resend exact retained body or reapprove,
+ not mutable renderer. S4 adds freshness requirement (policy change).
+ PUBLISHING before call is not actual dispatch, exact approval does
+ not establish provider outcome. Explicit duplicate-risk resend new
+ effect. Same reasoning CF-24/33; no general export exactly-once.
+
+CF-61 Resource fairness, gate authority and metadata evidence.
+ H 16.02 aging BACKGROUND to NORMAL below INTERACTIVE cannot ensure
+ admission under sustained demand; hold300ms for followup code blocks
+ pump while trace admits same-run I2. Policy needs actual exception
+ and timer wake; token cap not time bound. H 16.03 batch every4
+ improves conditional admission fairness only; update streak at
+ actual successful admission, not merely choice. Validate selected
+ pending request again under actual slot authority, policy hang
+ not exception fallback. Gate metadata observer expects app on all
+ events while some only id; retained correlation needed; count logical
+ requests/attempts/admissions/completions distinctly, GAP not exact.
+ H 16.04 provider loss with gate alive retains queue, not proof Host
+ crash persistence. Old incarnation reply cannot release new slot;
+ duplicate current callback also needs actual attempt recognition.
+ Unknown compute state not capacity free; verified physical fence.
+ Optional observer removal easier than provider/obligation owner
+ removal; activation barrier scopes required features, not universal
+ hot replacement. C: shared admission justified by shared resource,
+ scheduling policy/metadata observer independently authored; no
+ fixed priority/fairness/preemption universal contract.
+
+24. PASS-14 COVERAGE CHECKPOINT
+===============================================================================
+H detailed task-family bodies now reviewed across passes12-14 and
+earlier reads: A 848-1406, B 1416-2319, C 2320-2927, D/E 2928-4404,
+F 4405-4735, crosscut 4738-5032. Remaining small headings/overview/
+ledger intervals (and H 161-179,709-759,831-847) to reconcile before
+claim of complete extraction. Note earlier combined response cap;
+coverage ledger must distinguish fetched from actually visible.
+Other lineages still have substantive unread ranges. Next prioritize
+X original/B and A truncated B/supplement, N supplement. Verify
+CF-48/49/52 primary anchors where useful, exact metadata and
+coordination checkpoint. SI-01..23, CF-01..61. No original edits,
+tests, architecture selection or 02.04.
