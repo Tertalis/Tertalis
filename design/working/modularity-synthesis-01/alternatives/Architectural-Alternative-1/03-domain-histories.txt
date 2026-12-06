@@ -1,0 +1,424 @@
+ALTERNATIVE C - AUTHORITATIVE DOMAIN HISTORIES
+=============================================
+Designer: Architectural-Alternative-1
+Status: proposed, independent, non-binding
+Read 00-comparison-basis.txt for fixed guarantees and provenance.
+
+01. Architectural arrangement
+------------------------------
+
+01.01. When a domain needs history for restoration, independent
+observers, exact basis and retrospective explanation, its durable
+accepted history can be the authority, rather than mutable latest
+values supplemented by a generic durable inbox/outbox. C considers
+that arrangement for selected domains. An accepted domain batch
+describes what actually changed and what the owner decided. Current
+state and pending obligations can be derived from that history
+with versioned reducers and explicit retained decisions.
+
+    Host: App lifetimes, bindings, adapters, trace, resources
+       ordinary programs and domain command handlers
+                         |
+             actual domain acceptance authority
+             retained accepted batches + indexes
+               |             |              |
+          current view   owed-work view   historical readers
+          snapshots      wake/admission   own projections
+                         |
+                   actual providers
+
+01.02. This is selective event sourcing. It is not a new Tracing
+format, not mandatory event sourcing of every value and not a
+claim that a replayed event proves an unobserved external effect.
+Events have semantic meaning and actual domain authority. Trace
+records are observational and may be discarded, duplicated,
+sampled or retained under separate policies. An accepted domain
+history must meet the chosen P1 durability and coherence promise;
+a diagnostic trace need not. Native mutable data, local utilities,
+ephemeral streams and conventional stores may coexist in C.
+In particular, one-value staged memory need not be history-based
+if a conventional local authority meets its requirement.
+
+01.03. Facility responsibilities:
+- Shared Host as in the comparison basis.
+- Optional maintained accepted-history service for selected
+  authorities: durable compare-and-append batch, exact command
+  recognition, ordered versioned domain facts, snapshot/index and
+  projection support, declared material and retention horizons.
+- Owner-defined command handlers, deterministic projections over
+  accepted facts (not over live external effects), decisions about
+  progression and applicability.
+- Owed work views and recovery scanning, optionally reusable.
+  Persist actual effect intent/attempt and observed outcome when
+  necessary; no universal durable message for every derived action.
+- Native workers and independently progressing control, actual
+  provider/physical authority and external effect helpers.
+- Domain-specific broker, moderation and other reusable facilities
+  as in A/B, selected where useful.
+
+The domain authority may be one shared service used by multiple
+Apps. State history belongs to that authority, not every consumer.
+Do not infer any globally ordered stream across unrelated authorities.
+
+01.04. Distinction from A: selected history, not mutable latest
+state, is authoritative; receipt, semantic events, projection and
+derived obligations have a common durable append/query interface.
+Distinction from B: principal continuation is an interpreted
+condition over accepted facts and retained decisions, not a
+standardized explicit durable inbox/outbox. Both can store history
+and receipts, but the normal authority and source of due work
+differ. A B island could use C as a storage backend; that hybrid
+is a legitimate outcome, not proof the two creator models are
+equivalent. Compare pure forms before choosing combinations.
+
+02. Ordinary creator experience
+-------------------------------
+
+02.01. Native computation remains exactly the same:
+    reading = weather.at(location, timeBasis)
+    return terrain.cost(reading, traveler)
+No event is needed unless the domain later commits the reading
+as a necessary basis or actual decision. Ordinary App uses Host
+lifecycle and direct callbacks; no persisted handler stack.
+
+02.02. Example selected domain:
+    ledger = app.bindHistory("commerce", schema=commerceSchema)
+    ledger.commands.register("buy@1", decidePurchase)
+    ledger.views.register("stock", inventory.reduce)
+    ledger.views.register("balance", wallet.reduce)
+    ledger.views.register("consent", commerce.reduceConsent)
+
+A Pack can supply a typed command or reducer function in its
+language; composition validates actual versions. Independently
+authored participants need domain event vocabulary and invariants,
+not the same storage schema for all Apps. Ordinary local calls
+use actual native representation. A remote participant can
+prepare proposed facts against an immutable projection, not
+independently publish into the selected authority without its
+actual agreement. Reducers apply accepted facts; they do not
+send email, call inference or choose random outcomes.
+
+03. Durable acceptance at equal P1
+----------------------------------
+
+03.01. Commerce example:
+    def decidePurchase(view, cmd):
+        consent = view.consent(cmd.consentId)
+        requireUnusedAndApplicable(consent, cmd, view)
+        require(tax.version == consent.taxVersion)
+        q = allowedQuantity(consent, view.stock, view.capacity)
+        charge = agreedCharge(consent, q)
+        items = inventory.proposeTransfer(view, consent, q)
+        funds = wallet.proposePayment(view, consent, charge)
+        require(actualProposedDelivery(items) == q)
+        r = PurchaseReceipt(cmd.id, consent.id, q, charge,
+                            historicalParty(view))
+        return Batch(items + funds + [
+            ConsentConsumed(consent.id),
+            PurchaseAccepted(r),
+        ] + requiredNotificationDecisions(r), receipt=r)
+
+    def purchase(cmd):
+        return ledger.accept(cmd.id, cmd.exactRequest,
+                             decidePurchase)
+
+Acceptance service loads a coherent view and either serializes
+decide+append or performs version/predicate validation before
+append. For independently prepared proposals, revalidate exact
+applicable basis. All writers of covered state use this authority.
+Append publishes one batch atomically and durably, including
+command recognition and actual receipt; no individual event of
+a provisional batch is externally accepted. No second accepted
+batch consuming same consent. Durable receipt query recovers
+unknown response; same key/different request rejected. A known
+append is not proof every subscriber projection has caught up.
+If store may expose partial batch, P1 cannot be advertised.
+
+03.02. Reducers define current view of accepted facts.
+    def reduceStock(stock, fact):
+        if fact.type == "ItemsTransferred":
+            return stock.transfer(fact.from, fact.to,
+                                  fact.item, fact.quantity)
+        return stock
+
+The fact asserts actual accepted transfer within this authority,
+not attempted movement of independent external Inventory. An
+authority may validate a whole batch by applying pure reductions
+to a candidate view and checking all resulting invariants.
+Required participant failure rejects the proposed batch.
+Reducers should be deterministic for the retained semantics,
+with explicit versions; do not make all other App code replayable.
+A change to reduction meaning requires a migration or preserved
+old implementation, not interpreting historical facts differently
+without acknowledgement. No replay of effectful code.
+
+03.03. Query current authoritative state from retained batch
+sequence at specified revision, or from a snapshot verified
+as corresponding to it plus subsequent accepted batches.
+A projection with watermark 71 cannot claim current at 72.
+An acceptance-time projection must be caught up to the exact
+basis used or the commit must reject/re-evaluate; a stale
+asynchronous convenience projection is not a validation oracle.
+If event material is unavailable, explicit inability to
+reconstruct/accept affected state. Not absent or empty.
+
+03.04. Independently authored Quest subscribes to accepted
+semantic facts:
+    def questProjection(view, batch):
+        for fact in batch:
+            if fact.type == "PurchaseAccepted" and qualifies(fact):
+                view.credit(fact.receipt)
+        return view
+
+If purely derived and replayable, projector can rebuild from
+retained history; if projection is separately durable with own
+effects, it needs local cursor+state atomicity and real effect
+recognition. Retention gaps require snapshot with necessary
+semantic information or explicit unresolved state; snapshot of
+current stock alone cannot reconstruct historical qualifying
+purchases. Required immediate status must be included in same
+accepted batch or actual dependency checked before next action.
+No generic event bus infers qualifying domain fact from a
+provider callback.
+
+04. Continuation as an accepted-state property
+----------------------------------------------
+
+04.01. Game example:
+    def onModelReply(view, reply):
+        require(applicable(view.game, reply.request))
+        if not legal(reply, view.game):
+            return Batch([MoveRejected(reply.request.id),
+                          RetryAuthorized(view.retryNo + 1,
+                                          exactNewRequest(view))])
+        new = applyMoveAndCheckTerminal(view.game, reply)
+        return Batch([MoveAccepted(reply.request.id, new)] +
+                     nextDecisionFacts(new))
+
+    def pending(view):
+        if view.game.playing and view.currentRequestUnresolved:
+            return view.currentRequest
+        if view.game.terminal and view.statusStillRequired:
+            return view.statusRequest
+        return None
+
+The accepted batch must retain enough to derive exact request,
+generation, purpose, basis, eligibility, and identity. If
+deterministically reconstructible from accepted state and
+retained schema, a redundant request body is unnecessary.
+If owner chose arbitrary dynamic data, retain that decision
+or exact reference in the same batch. Replay derives owed
+work, does not call the model. Wake only optimization.
+Independent runner scans indexed pending view on restore,
+validates actual scope at admission, calls provider outside
+append boundary, then feeds result to command authority.
+A response not accepted cannot count as a move. Accepted
+terminal state plus unresolved status requirement survives
+crash; a status inference is its own actual request.
+
+04.02. Recognition and external handoff remain real problems.
+If the derived action is a local command, stable key recognized
+by recipient at acceptance may suffice; sender can query
+recognized receipt to derive fulfilled state, or append its
+actual observation. If a distinct authority cannot infer its
+obligation, durable accepted transfer decision plus dispatch
+and recipient recognition are needed. C may use a maintained
+delivery helper for that selected case. Deriving an obligation
+does not itself establish delivery, at-most-one entry, or
+physical execution. Compaction cannot erase outstanding
+obligation or its exact material.
+
+04.03. P2 external attempt requires durable pre-entry claim
+under actual fenced authority. C can append AttemptClaimed
+with exact effect identity and request only after checking
+the recognized pending view, and retain actual EffectObserved
+after call; alternatively use the common external effect
+helper under its own authority. Claim alone cannot prove
+entry. On replay, the reducer derives unknown outstanding
+attempt, not a provider invocation. No automatic resend
+unless P3 actual provider recognition supports it. A known
+but unrecorded result may become unknown on restore.
+A closure fact stops affected new entry at actual receiver
+fence; late observations still reach surviving reconciliation
+owner. This is not a universal event replay side-effect
+mechanism.
+
+04.04. Timer/human wait:
+    batch = [ReminderDesired(id, generation, dueAt, policy)]
+A native timer wakes eligible owner. A firing observation and
+required next action must be accepted in one batch or next
+obligation derivable from actual accepted occurrence. Persisted
+time does not preserve native callback. Human question is a
+retained decision, answer fact tied to exact question occurrence
+and basis, reask new identity. No transaction spans human wait.
+World domain clock can remain T while planning events are
+accepted as private plan state; private facts are not published
+as actual world changes. Final whole-turn world changes are
+one accepted batch under primary comparison. Domain visibility
+boundary must explicitly separate accepted private planning
+state from authoritative public world state.
+
+05. Lifecycle, language and coordination
+----------------------------------------
+
+05.01. Create selected history authority and initial batch before
+affected App ready. Restore same logical App/new run incarnation,
+load compatible snapshot and replay subsequent accepted batches
+into projections; rebuild due indexes and reconcile outstanding
+effect claims. If history or reducer version unavailable, park
+affected feature; unrelated programs may progress. Do not
+silently rebuild using changed semantics. Quiescent owner has
+no active model claim and can wait for input/wake; read projection
+need not keep full history resident. Shared history/projection
+service can persist beyond App runtime if other consumers or
+obligations survive. Retirement explicitly settles/transfers
+obligations and actual provider claims; record closure with
+actual scope fence. App stop does not delete history required
+by independent observers or reconciliation.
+
+05.02. Append serialization is per actual authority, not per
+Pack or Host. Independent authorities can progress separately.
+Pure reducers/queries may be concurrent from immutable basis;
+domain commit validates before publication. Remote/native
+providers can prepare ordinary code; no held write lock while
+awaiting provider, human, stream, or callback. Fresh ingress
+and independent control as in common basis. No requirement
+that all languages run identical reducers; actual versioned
+semantic equality of accepted projection must be established
+where multiple representations are supported. A single
+authoritative reducer implementation behind a language-specific
+adapter is also legitimate. Native handles and mutable working
+values need not be event payloads. Browser JS uses normal
+Promise; provider may use native stream in its own process.
+Only actual semantic boundary needs conversion.
+
+05.03. Replacement: preserve accepted history, reducer semantics
+or an explicit migrated snapshot with a declared reconstruction
+horizon, receipts and outstanding obligations. Old provider
+incarnation may retain cleanup responsibility. Removing
+an optional observer does not rewrite source history; removal
+of active status provider needs domain decision on retained
+effects and rules. Unknown historical provider identity may
+prevent reconstruction beyond what facts actually retained.
+Hot replacement not essential; static compatibility and
+quiescent migration sufficient when promised.
+
+06. Material, tracing and resources
+-----------------------------------
+
+06.01. Accepted events can retain references to exact immutable
+material rather than inline a large document, prompt, tensor or
+raw stream. Reference retention/lifetime must cover actual
+required replay/projection/review. Publish durable material
+first or coordinate actual atomic commit; no reference to
+unavailable material advertised as durable accessible value.
+Compaction has independent policies: retained domain history,
+receipt recognition, due obligations, subscriber lag, exact
+basis material and diagnostic traces need different horizons.
+GC only when actual dependency contracts permit. A snapshot
+with latest state can reduce reconstruction cost but not
+replace exact historical receipt if consumer needs it.
+
+06.02. C's domain history makes accepted transitions particularly
+explainable, but it is NOT complete retrospective tracing:
+failed commands, rejected proposals, selected provider,
+timing, physical entry/stop, and unavailable observations may
+not be accepted domain events. Common retained structured
+trace with relevant correlation and loss remains necessary.
+Trace may reference accepted batch, exact receipt and retained
+material. Domain facts may reference actual provider evidence.
+Projection lag and trace sink failure reported independently.
+Never reconstruct exact external bytes or effects from a
+domain intent alone. A durable effect claim is not delivery.
+
+06.03. Actual physical resource authority remains Host/provider
+responsibility; accepted "inference owed" event cannot reserve
+GPU occupancy. Real claim/admission, readiness, stop, unknown
+capacity and provider incarnations as in common cases.
+A reusable production broker can use a retained demand/history
+view if it needs cross-run continuity, but transient demand
+can be ordinary shared native state. Same with live gate:
+an append lock or failed store cannot prevent independently
+progressing urgent stop of already entered effect. Don't force
+every token/audio sample into history. Resource fairness and
+application feature fallback remain policies, not event model.
+
+07. Reuse, costs, and evidence against
+--------------------------------------
+
+07.01. Reuse existing Host, registration/bindings, scoped lifetime,
+resources, source observation and Tracing; preserve useful
+MemoryValueSystem semantic material/revision/availability
+distinctions. Existing MVS committed latest layer and SaveBundle
+could store a small history as ordinary data in a prototype,
+but repeated snapshot/copy/hash and latest-only semantics
+may make that implementation a poor scalable history store.
+Introduce an actual durable append backend only for selected
+authorities if justified; snapshots/indexes materialized
+views, not competing authoritative state. Existing MVS
+remains for ordinary domains; avoid two authoritative stores
+for same invariant. Flow durable attempt/relationship semantics
+still relevant to selected external cooperation. Do not force
+Flow to become every domain's event log. Fixed LLM pipeline
+can be optional domain facility. Current Job not history
+boundary; execution outside, accept actual result explicitly.
+
+07.02. Cost: ordinary path same direct calls. Advanced append
+may be efficient for small changes and shared history readers,
+but requires durable write/index and actual coherent view
+validation. Snapshot/index maintenance, replay time, reducer
+compatibility, compaction, retention of old material, event
+schema evolution and historical semantics are substantial.
+Authoring semantic fact vocabulary can benefit independent
+readers but burden simple domain mutations. Multiple remote
+readers might replay same material; shared projections or
+snapshot queries can reduce this without making their
+accepted local state identical. C may need explicit delivery
+and attempt helpers in addition to history, not eliminate
+their costs. P1 can be satisfied by mutable state+receipt
+(A/B) without full historical event retention; compare at
+same minimum guarantee and separate any extra historical
+value. No measured claim of storage or speed advantage.
+
+07.03. Evidence for C: CF-43/50/53/67 distinguish actual accepted
+facts and exact contribution fate from callback/root success;
+CF-05 reconstructible continuation; CF-59 exact retained
+material; SI-06/08/22 independent observations and basis.
+CC 07.01 allows reconstruction from actual durable state,
+rather than mandatory explicit intent for every successor.
+C gives a coherent stronger selected realization when
+history is itself needed. It can provide more stable
+independent observer seams than custom mutable-state logs.
+
+07.04. Evidence against C: CF-17 simple veto requires only
+staging, CF-29 warns about replay machinery, CF-32 total
+burden and no measured cost. Most Tertalis Apps need not
+reconstruct all past values, and owner's trace objective
+does not require domain event sourcing. C introduces
+versioned reducer discipline precisely where chosen, not
+universally. Retention of full accepted history is costly
+and sometimes undesirable; compaction can destroy exact
+historical promises if not designed. A domain fact cannot
+invent unknown external effect, physical stop or model
+result; event sourcing does not repair opaque provider
+contract. Derived pending views can be as subtle as
+manually authored due predicates, especially across
+independent authorities. B's explicit owed records may
+be simpler for arbitrary communication. If independent
+creator needs only a local durable record and one next
+action, A's state store or B's transaction+outbox may be
+easier to reason about.
+
+07.05. Falsifier: compare same commerce and world P1 batch,
+game continuation and independent Quest under same retention
+and recognition horizon. Measure append vs ordinary transaction
+and outbox, projection lag, restart/rebuild, code migration
+and storage. Give C no credit for extra historical query
+unless it is specifically required and A/B are compared at
+that stronger requirement. If history users routinely need
+every event payload and old reducer forever, test storage
+and migration burden. If reconstructible due views require
+a parallel full workflow journal, C's stated simplification
+does not hold. If exact history/observer requirements can
+be met with materially less repeated creator infrastructure
+and acceptable overhead, selective C is justified.
