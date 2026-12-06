@@ -1,0 +1,357 @@
+TERTALIS - ARCHITECTURAL ALTERNATIVES 01
+========================================
+Designer: Architectural-Alternative-1
+Task: combined investigation 02.06
+Status: independent working design; no binding decisions
+Repository: Tertalis/Tertalis, integration
+Input snapshot: 0b5d10175950ded1de643cc8e131398d7b23fa7c
+
+01. Scope and evidence
+----------------------
+
+01.01. The question is not what execution abstraction can express every
+scenario. It is what cooperation Tertalis can make reliably convenient,
+while leaving creators free to write actual programs. Continuous
+Applications are the normal case. A waiting Application is alive even
+if no inference, Job, transaction, or model reservation is active.
+
+01.02. Inputs, in design/working/modularity-synthesis-01/ at the snapshot:
+
+00-investigation-plan.txt
+  fe45c0949c8a09c7c4fd0cece2220d8cb124c7b6
+01-evaluation-baseline.txt
+  ff2eaca9eae3dae4d1a931833d55069b20b44b9a
+02-semantic-inventory.txt
+  03c74ad0d86e5a5b406f99cdb04367d7f843411c
+03-comparative-findings.txt
+  68f5e798f3fa99ffb63a5cfa89257ff38e73afa7
+04-existing-platform-analysis.txt
+  edce878726616755cc52fa2ca255b9500d1cb5ff
+05-contract-composition-review.txt
+  66ccec41fa59440b9d14b6ad37cf6e0a7e8a0337
+
+References below: BL = baseline; SI = semantic inventory; CF = comparative
+findings; EP = existing platform analysis; CC = frozen proposal review
+(not the proposal itself). EP inspected implementation at
+ec58afbe9068dc05ca1df03342c64bab80787cf4. Original exploration frozen at
+2422c1e4a8a1196eb534baf2259bfd518a078b42. CC and CF include targeted
+primary-source checks; their results are attributed here, not newly
+executed verification. The original cases and independent findings are
+used via those detailed investigations. No other step-02.06 designer
+submissions were consulted. No runtime implementation, source changes,
+benchmark or test execution. All new code below and in companion files
+is illustrative, not an assertion of an existing API or proof of behavior.
+
+01.03. BL 01.01-08 is the owner objective, not a component specification.
+In particular, persistence-first means designing around surviving
+meaning and obligations, not persisting all computation. Determinism
+is useful where needed, but a weather lookup, model sample, device
+event or private mood need not be deterministically replayable.
+Language independence means cooperating via supported semantic
+interfaces, not forcing Python, JavaScript and C# to use identical
+syntax, object representation, or scheduling. Modularity is the
+ability to reuse or independently author a coherent contribution;
+one process or one store per Pack is not a measure of modularity.
+
+02. Three arrangements worth comparing
+--------------------------------------
+
+02.01. A: owner programs on a cooperative Host. Domain state authority
+and continuation are owned by ordinary creator programs. Tertalis
+provides lifecycle, bindings, material and shared resources; maintained
+optional facilities remove common persistence, delivery, and effect
+bookkeeping. Neither generic state participation nor durable messaging
+is the default foundation of progression.
+
+02.02. B: selected transactional cooperation islands. A reusable state
+and durable delivery substrate owns acceptance of a selected invariant
+boundary, associated receipts, owed work, and observer progress.
+Independent Packs participate through a narrow agreed draft interface.
+Ordinary code outside the island remains ordinary. Island boundaries
+are selected by the invariant, not by Pack, language, or Application.
+
+02.03. C: authoritative domain histories with derived obligations.
+For domains needing exact history and independent retrospective
+interpretation, accepted domain batches are authority; projections
+and owed work are derived from facts and explicit owner decisions.
+This is event sourcing for selected domains, not treating every
+runtime action as an event or making Tracing authoritative.
+Ordinary mutable domain stores and programs may coexist.
+The locus of reuse is versioned domain facts, projection and
+recognition rather than a universal persistent work abstraction.
+
+02.04. A fourth, narrower challenger: a restartable-procedure library
+can be attractive for linear durable tasks with well-defined effect
+boundaries. It is investigated alongside the three, not presented
+as a complete alternative Host. It can coexist with any of them.
+The three full candidates share some machinery deliberately:
+differences concern which authority owns state, how continuation
+is represented, how generic cooperation is, and what creators
+need to adopt. They are not three names for one architecture.
+
+03. Equal promises before comparison
+------------------------------------
+
+03.01. Comparison fixtures are selectable promises, not compulsory
+operation classes or a ladder of maturity. An Application may use
+different combinations concurrently. All candidates must support the
+same baseline in a comparison. The following failure boundary is
+process/Host interruption with surviving, readable durable store
+under its stated crash contract. Disk loss, corrupted remote store,
+provider loss, network partitions and unavailable material require
+explicit handling; none is silently converted to nonentry.
+
+P0: ordinary native invocation, value or error. No durable invocation
+    identity or per-call persistent writes; useful trace when crossing
+    a meaningful cooperative boundary.
+P1: coherent local acceptance. One actual authority validates the
+    agreed invariant and one-use consent, publishes all covered
+    changes together, retains the actual receipt and survives the
+    stated interruption. If a successor is owed, it is either
+    co-accepted or unambiguously reconstructible from durable state.
+    No observer sees a provisional change as accepted. A success
+    reply is issued only after required durable publication.
+P2: opaque external effect, conservative at-most-one entry attempt
+    per authorized effect identity, conditional on one fenced
+    admission authority and reliable durable pre-entry claim.
+    A crash after claim but before actual entry can omit the effect.
+    Unknown is an allowed terminal knowledge state requiring owner
+    reconciliation; no automatic retry or guaranteed settlement.
+P3: recognized external operation with actual provider-side atomic
+    key/effect recognition, exact request equality and retained
+    outcome within a declared horizon. Same request can be queried
+    or retransmitted safely only under that contract. No generic
+    promise of exactly-once effect after expiry or provider loss.
+P4: governed live public release. Exact judged public material and
+    all mandatory approvals bound to actual sink entry; close
+    prevents new entry for that generation after the actual fence.
+    Independently progressing urgent stop, physical buffered residue
+    allowed and reported as known/unknown; private continuation
+    conditional on genuine producer capacity/retention. No proof
+    of human hearing or instantaneous physical stop.
+P5: shared physical admission. No conflicting claims admitted beyond
+    actual supported capacity; unknown occupancy is not free capacity.
+    Cancellation request, delivery withdrawal, physical quiescence
+    and claim retirement differ. Fairness is a separately chosen
+    policy conditional on eligible work and provider progress.
+
+03.02. P1 uses a redesigned cooperating provider contract: all writers
+respect one actual authority, including independent provider Packs
+and a third writer. With original opaque Wallet/Inventory/Map, no
+candidate supplies P1 for the external state. In the fixed-contract
+run all candidates report actual partial/uncertain outcomes instead.
+P3 likewise requires a changed provider if original has no recognition.
+P4 requires a stream and actual sink fence/control capability; no
+framework wrapper manufactures gapless speech or retracts audio.
+P5 assumes a real provider readiness/stop observation, not an ID
+change. Compare weaker original and stronger redesigned scenarios
+separately. Do not award the framework credit for improved providers.
+
+03.03. Domain policies held constant:
+- Agreed partial purchase within explicit quantity/charge terms,
+  tax version frozen, consent single-use even across new command IDs.
+  Quest counts fully settled qualifying purchases, not known partial
+  deliveries; accepted historical craft facts have their own rules.
+- Strict Summary requires all 100 pages from one compatible source
+  revision/profile. Index may expose explicit coverage, selected
+  Translation may progress independently. Empty page is valid.
+- Private world plan has NPC/GM decisions before player choice,
+  explicit missing/idle distinction, actual world result; for the
+  primary comparison T remains until final turn acceptance.
+  A pending-encounter T+1 policy is an explicit variant, not an
+  improvement measured against the same whole-turn promise.
+- Confirmed speech cannot claim success of an action not accepted.
+  Inference may continue privately after censoring. No speculative
+  confirmation silently substituted to improve latency.
+- Game invalid response retry is genuinely new request, retransmission
+  is not. Status inference distinct from status announcement where
+  supplied Mine requires it.
+- Shared scheduling example: prefer interactive work with a bounded
+  opportunity for eligible batch admissions, not promise time-bounded
+  completion absent provider progress.
+
+03.04. All candidates distinguish actual domain result, accepted state,
+required durability, execution result, observed effect, obligation
+and trace. A Job error is not proof of no accepted state. A child
+success is not proof of root acceptance or of the exact contribution
+surviving the final root. A queue wake is not the obligation itself.
+A digest is not a policy judgment or evidence of source availability.
+Unknown is neither failed nor successful. These distinctions follow
+SI-02/04/05/08/13/21/22 and CF-33/35/62/67.
+
+04. Common Host responsibilities and optional facilities
+---------------------------------------------------------
+
+04.01. Shared internal responsibilities are justified when authority
+must span Apps or runtime lifetimes, or when platform implementation
+would otherwise leak into ordinary creators. Proposed minimum:
+- stable Application identity, selected Packs, run incarnation,
+  dependency activation and exact registration withdrawal;
+- owned lifetimes, restoration hooks, wake/sleep and worker admission
+  where the Host actually schedules work; no mandatory worker per Pack;
+- binding and adaptation at actual language/runtime boundaries;
+- actual shared resource admission and cleanup supervision where
+  ownership spans Apps; provider retains device-specific truth;
+- structured Tracing definitions, correlation, destinations and
+  an actual retained history configuration;
+- persistence/material services with explicitly selected guarantees,
+  no assumption that all durable data belongs to one App snapshot.
+
+This is a responsibility boundary, not a required count of objects.
+The Host does not determine game moves, prompt content, personal
+memory policy, negotiations, moderation categories or export policy.
+
+04.02. Reusable facilities may be Packs, libraries or internal services
+behind a Pack-facing interface. A shared receipt/attempt helper, timer
+and durable dispatch, contributor enumeration, material production
+broker, bounded stream/egress gate, projection library, or procedure
+journal should be optional when its guarantee is irrelevant.
+If it coordinates a real shared authority, its state and lifetime
+must be owned at that authority, not copied per importing library.
+Installing a Pack need not create an actor, durable mailbox or
+namespace. Independent authors still need an agreed semantic seam.
+No extension system can express a bounty target restriction if the
+owner exposes only an action-kind allow list (CF-63). Improve the
+domain interface rather than intercept all functions.
+
+04.03. Provider and assembler describe actual capabilities: exact
+request representation, optional cancellation, readiness/occupancy,
+recognition and expiry, concurrency and resource requirements,
+material retention, and supported adapter/lifetime. Assembler chooses
+compatible profiles per feature, including explicitly weaker behavior.
+No need for universal negotiation of ordinary local utility functions.
+A required unavailable contributor prevents the particular governed
+feature; unrelated features may still run. Adult creators can use
+native IO or their own provider outside managed guarantees. Such use
+does not acquire Tertalis-managed persistence or resource coordination.
+Cooperative contract failures are handled honestly, not presented as
+malicious-code containment. Browser environment protections remain
+the browser's separate concern.
+
+05. Common state, material and trace semantics
+---------------------------------------------
+
+05.01. State is accepted by the actual authority. Durable acceptance
+uses real atomic publication of the covered mutation plus required
+receipt/obligation, with recognition of unknown commit result.
+A successful RAM mutation followed by a failed save does not satisfy
+P1. Initial candidates may retain the existing MemoryValueSystem
+semantic distinctions, even if representation/storage is revised.
+No candidate assumes existing SaveBundle already meets every P1 case.
+
+05.02. Material has logical identity, revision or exact accepted basis,
+representation and availability. Content identity may aid equivalence
+but cannot alone establish semantic revision or actual retention.
+A local native array, file segment, device handle or memory object
+can be used directly if its lifetime/consistency contract suffices.
+A durable reference to exact material requires retained storage or
+a provider that can resolve that revision within its declared horizon.
+Placement may be local, shared or remote; unavailable is not absent
+or empty. If a native buffer is mutable, exact review needs a frozen
+snapshot, immutable lifetime contract, or appropriate owned lease.
+A digest of mutable data at an earlier time cannot stand in for
+the actual dispatched bytes. Store exact large material once where
+possible; domain facts and traces may link it. Expired references
+are explicit. Never persist raw native pointers as resumable handles.
+
+05.03. Evidence separation:
+(a) authority answers actual accepted receipt, state and obligations;
+(b) operational interface supplies results and observations at the
+    latency needed for cooperation, including stop or lost knowledge;
+(c) Tracing reconstructs what happened within retained evidence.
+A diagnostic failure is not automatically a domain rollback.
+If particular evidence is a prerequisite for admission, its actual
+availability/acknowledgement is part of that admission contract,
+not ordinary best-effort Tracing. Existing trace discard sink
+and live terminal output are not sufficient for retained history.
+
+05.04. Proposed shared trace conventions (not mandatory extra domain IDs):
+Trace producer identifies App, run, Pack/implementation, time or
+local sequence, operation/attempt if relevant, scope and causality.
+Emit meaningful records for binding changes, activation/restoration,
+owner decisions, basis references, accept/reject/unknown publication,
+due selection, actual entry, observed result, cancellation/stop,
+resource claim and transfer, trace loss and unavailable evidence.
+Native calls need not become durable operations to emit a span.
+Cross-language/transport propagates relevant correlation; clock
+order is not causality. Exact material and outcome evidence retained
+under appropriate separate contract; trace links, not blind duplicate.
+Use versioned definitions with retained records, segmented sink and
+retention bounds, declared coverage and recoverable gap accounting
+where possible. On crash with lost buffered trace report unknown
+interval rather than fabricate completeness. Reconstruction can use
+offline joins/indexes over IDs and referenced material; no live graph
+required. Do not promise proof of absence from missing traces.
+For critical acceptance/attempt evidence, the source durable receipt
+is independently queryable; if trace references it after commit,
+loss of that trace cannot erase the obligation.
+
+05.05. Common identity discipline: domain consent, logical request,
+transmission, actual attempt, revision/basis, provider incarnation,
+native relationship and trace ID are separate where they differ in
+meaning. Do not generate all for a local calculation. Keep exact
+recognition within declared expiry, and reject conflicting reuse.
+Uncertain external obligations retain a responsible owner when the
+requester's App or Pack disappears. A late reply may be stale for
+mutation but necessary to settle the actual effect or release a claim.
+
+06. Continuous existence and language adaptation
+------------------------------------------------
+
+06.01. On creation, selected dependencies and initial durable state
+are established before advertised readiness. Restore same logical
+Application, new run incarnation; validate/migrate domain state
+and outstanding obligations, establish supported fresh relationships,
+report unavailable features and reconcile unknown claims. Start
+ordinary programs, selected workers, and event/timer registrations.
+Quiescent: no busy loop, no transaction held across waits, no engine
+claim merely because App is alive. New input wakes interested
+owners; acceptance and due work survive wake loss as promised.
+Pause a scope, suspend App, stop runtime, remove Pack and retire
+logical App are not synonyms. Deliberate stop fences new admission,
+records/transfers outstanding required obligations, attempts actual
+cleanup, leaves unknown occupancy owned until resolved. A fresh run
+does not resurrect a native callback handle. If provider recognition
+does not survive, do not claim continuity of the external operation.
+Hot replacement is optional; quiescent migration with explicit
+compatibility and receipt/hold retention may suffice.
+
+06.02. Native execution is the default when suitable. Example:
+    weather = weatherPack.at(location, timeBasis)
+    cost = terrain.cost(weather, unit)
+A Python implementation may call a native library in-process;
+another language adapter may translate the declared request and
+result, while retaining native objects internal to that provider.
+A browser JS client naturally uses a Promise for remote action;
+transport acceptance is not domain receipt:
+    const result = await game.move({session, basis, action});
+A C# provider may return a typed result or stream through a native
+async interface. These are illustrative, not implemented C# support.
+Language adaptation must preserve material identity, error/unknown,
+lifetime, order and actual effect contracts. Serialization only
+where boundary requires; no claim that Python object references
+can be directly consumed by a remote process. Callback ingress
+uses fresh context, no implicit transaction inheritance across
+threads. Synchronous provider callback must be able to return
+without waiting for a held lane/storage lock. Terminal capacity
+needs reservation bounded by admitted outstanding work if no loss
+is promised. Control, state acceptance and bulky data paths can
+have different scheduling and failure properties.
+
+07. What must be established, not inferred
+------------------------------------------
+
+07.01. All candidates rely on tested actual durable authority,
+fenced admission for P2/P4/P5, provider-specific contracts, real
+availability and fair enough progress for liveness claims.
+Choice of syntax, storage engine, transaction count, component
+labels or number of APIs establishes none of these alone.
+Concurrency is not proof of progress; transactional state is not
+proof of physical stop. Comparative examples and prospective tests
+in subsequent artifacts give falsifiable outcomes and cost questions.
+
+07.02. Design decisions made solely for comparison: strict whole-turn
+visibility, strict Summary, qualifying fully settled Quest, concrete
+scheduling rule, and declared interruption boundary above. These
+are held constant, not newly selected owner policies. No canonical
+design or runtime code changed.
