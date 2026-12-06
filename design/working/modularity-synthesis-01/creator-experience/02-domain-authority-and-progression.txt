@@ -1,0 +1,525 @@
+TERTALIS - 02.07 CREATOR EXPERIENCE: DOMAIN AUTHORITY AND PROGRESSION
+====================================================================
+Working investigation, 2026-12-06. Pseudocode, not operative APIs.
+Source b603d805c0f5317ce10240dd738940a2d1d4b2f9; frozen 2422c1e4.
+See 00 for normalized profiles and 01 for generic recovery/control.
+SC05-06; CORE A,C,D; EXT A,C,D; STRESS A,C,D. CF-04/05/08/09/18-21/
+33/35/43/48/50/53/54/55/57/58/62/63/67/70. D1 01-05; D2 01-03.
+
+01. TRADE: ONE ACTUAL AUTHORITY VS INDEPENDENT EFFECTS
+-----------------------------------------------------
+Domain public agreement includes offered goods, unit price, tax rule
+version and amount rule, buyer/seller, maximum amount/quantity and
+EXACT or UP_TO, expiry, consent ID, party/time basis. Negotiation:
+    def propose(buyer, merchant, requested):
+        terms = merchant.quote(requested, selectedTax.quoteRule())
+        return showTermsAndAsk(buyer, terms)
+    def acceptOffer(offer, counterOrConsent):
+        if counterOrConsent.isCounter: return proposeAgain(counterOrConsent)
+        return retainConsentOnce(offer, counterOrConsent)
+
+Offer does not reserve stock. Consent to tax is before purchase.
+Frozen tax ceil(0.10 * actual base) disclosed before agreement; numerical
+D1/D2 examples are separately tested. If accepted terms permit partial,
+quantity is actual affordable/carryable stock; EXACT shortage rejects.
+Provider authors under enhanced L contract agree to actual common store:
+    # Inventory author, knows only shared stock/capacity semantics
+    def stageDelivery(view, buyer, seller, item, qty):
+        require(view.stock(seller,item) >= qty)
+        require(view.capacity(buyer,item) >= qty)
+        view.remove(seller,item,qty)
+        view.add(buyer,item,qty)
+        return qty
+    # Wallet author
+    def stagePayment(view, payer, receiver, amount):
+        require(view.balance(payer) >= amount)
+        view.debit(payer,amount); view.credit(receiver,amount)
+    # Tax author
+    def fee(terms, actualQty):
+        return ceil(terms.unitPrice * actualQty / 10)
+    # Independent tavern author MUST also adopt actual same authority.
+    def consumeBeer(character, cmd):
+        return stockAuthority.accept(cmd, lambda v:
+            consumeAndRecordActualBeer(v, character))
+
+One domain decision, used at equivalent L:
+    def decidePurchase(v, cmd):
+        prior = v.receipt(cmd.id)
+        if prior: return verifyExactRequest(prior, cmd)
+        consent = v.unspentConsent(cmd.consentId)
+        require(applicable(consent, cmd, v, selectedTax.version))
+        qty = choosePermittedQuantity(consent, v.stockAndCapacity(),
+                                     v.balance(), selectedTax.fee)
+        require(qty > 0 and withinAgreedTerms(qty, consent))
+        actual = inventory.stageDelivery(v, cmd.buyer, cmd.seller,
+                                         cmd.item, qty)
+        require(actual == qty)
+        net = consent.unitPrice * actual
+        fee = selectedTax.fee(consent, actual)
+        wallet.stagePayment(v, cmd.buyer, cmd.seller, net)
+        wallet.stagePayment(v, cmd.buyer, treasury, fee)
+        v.spendConsent(consent.id)
+        receipt = PurchaseAccepted(cmd.id, actual, net, fee,
+                                   consent, v.historicalParty(), v.time)
+        v.recordReceiptAndFact(receipt)
+        v.oweIfRequired("merchantNotice", exactNotice(receipt))
+        return receipt
+
+OWNER assembly: store selected by actual domain authority; providers
+publish typed stage methods with same store/transaction contract. Creator
+uses transaction runner with actual durable commit + receipt:
+    def buy(cmd):
+        return store.commitRecognized(cmd.id, cmd.exact, decidePurchase)
+    def restore():
+        for due in store.discoverOwed(): runner.offer(due)
+If common runner cannot join store atomically, write real domain adapter
+or cannot advertise L/Q. New independently authored Inventory implementation
+must adopt this domain store contract; same public method name not enough.
+
+FABRIC assembly: Inventory, Wallet register compatible typed facets for
+selected commerce authority; independent Tax read/decision participant;
+actual store enlistment, selection requiredness, mutation permissions as
+cooperative contract, no implicit arbitrary external operations.
+    commerce = acceptance.bind(authorityId, [inventoryFacet, walletFacet,
+                                              consentFacet, receiptFacet])
+    @commerce.command("buy", required=[inventory, wallet, tax])
+    def buy(draft, cmd): return decidePurchase(draft, cmd)
+Common facility finalizes once, records receipt+due and owns dispatch/
+restore. Independent tavern joins same stock authority, not a local
+Trading lock. Domain owner still defines invariant and compatible facets.
+
+HISTORY assembly: actual authority owns accepted batches; provider offers
+pure proposal and reducer, not stage side effect.
+    def proposePurchase(projection, cmd):
+        plan = decideOnPrivateDraft(projection, cmd)
+        return [StockTransferred(plan.actual), PaymentTransferred(plan.net),
+                TaxCollected(plan.fee), ConsentSpent(plan.consent),
+                PurchaseFact(plan.receipt), NoticeOwedIfRequired(plan)]
+    history.appendRecognizedIf(basis, cmd.id, cmd.exact, proposePurchase)
+    def restore():
+        rebuildFromVersionedAcceptedFacts()
+        dispatchApplicableOwed(projection)
+Validate same invariant before append and retain exact batch/receipt;
+reducer never reruns price, Dice or provider calls. No shadow authoritative
+current state. New independent writer needs event schema/reducer/command
+contract or a stable domain interface accepting its decision.
+
+CELL assembly:
+    @commerceCell.handle("Purchase")
+    def purchase(state, msg):
+        facts = proposePurchase(state, msg)
+        return Transition(facts, receipt=actualReceipt(facts),
+                          owe=notices(facts))
+    ingress.post(cmd)  # retained input acknowledgement, not purchase
+Actual consume/disposition and accepted batch/receipt/outbox atomic;
+managed scheduler dispatches and restores. Direct native queries allowed.
+Same local commit semantics, extra ingress guarantee only if selected.
+Don't compare a durable post+consume with a direct call by pretending
+their acknowledgement guarantees identical.
+
+Independent Quest author (eventual after actual accepted fact):
+    def onPurchase(r):
+        if not qualifyingSettledPurchase(r): return
+        with questStore.change() as tx:
+            if tx.seen(r.id): return
+            tx.credit(r.historicalParty, r.actualQuantity)
+            if completed(tx): tx.owe("reward", exactReward(r))
+            tx.recordSeenAndAdvanceCursor(r.id)
+Subscriber progress and its own mutation must co-accept for durable
+catch-up. Receipt identity/actual party/time, not current party. Quest
+observer failure cannot invalidate purchase. Late joiner needs retained
+history/cursor contract; absence not a proof of no purchase. Optional
+reward external effect separate. Required Tax absent -> affected purchase
+unavailable, no automatic zero tax.
+
+Interleaving: both buyers observe stock 5; independent tavern removes 2;
+under selected D1 terms/capacity actual transfer 2, debit 7, seller 6,
+treasury 1; D2 terms capacity4 actual 3/10/9/1. Exact 5 rejected. Concurrent
+balance/capacity revalidated. Reusing same consent with new command ID
+rejects; repeating same exact command queries accepted receipt. Crash
+before publication -> no partial accepted outcome; crash after actual
+publication before wake -> same receipt and owed work. Unknown commit
+-> query actual owner or park, no blind debit.
+
+Fixed CAT immediate operations: separate Inventory.add/remove, Wallet
+withdraw/deposit; no transaction/reservation/recognition. A separate
+Trading lock cannot fence other consumers. All architectures can record
+actual returned amounts, discrepancies and reconcile, not L. Example
+from D1/D2 and CF: withdraw17, remove5, deliver2, restore1 of3,
+pay seller6, tax1 fails, refund10; debit7, 2 stranded, treasury1 due.
+Do not report settled success or pretend compensation erased effects.
+If withdraw response lost, another identical withdrawal may have occurred;
+current balance cannot identify operation. O: durable preclaim at actual
+entry fence before invoking opaque effect, possible omission; retain
+Unknown on lost response. No retry unless new explicit authorized risk
+or provider K. If preclaim fails, do not enter; if receipt persist fails
+after effect, do not claim no effect. All arrangements same boundary.
+
+For genuinely independent S, provider contract changes explicitly:
+    def settle(consent):
+        requests = stockHold, capacityHold, fundsHold
+        rememberRequestedKeysBeforeSending(consent, requests)
+        for h in requests: oweHold(h)
+    def onHoldsObserved(s):
+        if allActualRecognizedValid(s):
+            acceptSettlementDecisionAndOweConfirmAll(s)
+        elif rejectedOrExpiredBeforeDecision(s):
+            acceptAbortAndOweReleaseAllRequestedKeys(s)
+    def recover(s):
+        for h in s.unresolved:
+            queryRecognizedOrPark(h)
+            # actual provider fences late grant on release by key
+        dispatchApplicableConfirmOrRelease(s)
+A provider must retain actual hold/confirm/release outcomes for specified
+horizon and honor release fence even for unseen grants. Holds after
+decision must remain confirmable despite ordinary expiry, else a
+different compensation/partial outcome profile. No instantaneous global
+atomic visibility, no liveness if participant stays unavailable. Transfer
+unresolved obligations before owner retirement. OWNER writes settlement
+state transitions using maintained O/K/D helper; FABRIC/CELL dispatch
+co-accepted intents, HISTORY derives from accepted facts; none supplies
+provider protocol. Compensation is new actual effect, not rollback.
+
+02. CRAFTING, BATTLE, INDEPENDENT EXTENSIONS
+--------------------------------------------
+Characters identified independently of Map Unit; character -> party ->
+unit mapping owner maintained. Four player characters, six bandits;
+stats initially 0..20; HP not clamped after damage.
+    def craft(draft, character, recipe, count):
+        require(availableRecipe(character, recipe, draft))
+        require(draft.hasMaterials(character, recipe.inputs * count))
+        require(draft.canProduce(character, recipe.outputs * count))
+        actual = inventory.stageRecipe(draft, character, recipe, count)
+        r = CraftAccepted(actual, character, draft.party, draft.time)
+        draft.fact(r)
+        for rule in requiredCraftParticipants: rule.apply(draft,r)
+        return r
+Two linen -> first aid. Four linen bought, two successful crafts consume
+four; fifth actual kit earns fifth skill point unlock one-linen recipe
+(original still available). Independent Skill either required same L
+participant when unlock must be immediate, or eventual observation and
+recipe availability gate; do not silently make immediate effect eventual.
+Quest separately consumes accepted fact. New recipe source:
+    def recipes(character, basis):
+        if skill.points(character,basis) >= 5:
+            return [Recipe("efficientAid", linen=1, firstAid=1)]
+        return []
+Assembler selects recipe and actual skill authority, not quest dependency.
+CAT remove2 then output add rejected (capacity) after another takes linen:
+record actual consumption, production 0, no skill/quest credit. Crash
+between effects -> partial/unknown, not rejected plan. Enhanced L
+requires real same authority. Reversal uses provider actual capacity.
+
+Map fixed contract: Unit.battle(otherUnit) appends UnitBattle tail to
+actual Map queue. Register public handler for UnitBattle (or compatible
+bridge if supplied dispatch cannot bind). Owner keeps domain unit lookup:
+    def move(unit, destination):
+        current.units.remove(unit)
+        destination.units.add(unit)  # fixed contract, not atomic
+        for other in encounterCandidates(destination,unit):
+            unit.battle(other)      # NOT direct battle
+    def unitBattle(event):
+        pair = canonicalPair(event.unit,event.other)
+        if not presentAndHostileNow(pair): return Stale
+        if knownActiveEncounter(pair, currentBasis()): return Existing
+        return startBattle(pair)
+CityNotice already queued, then UnitBattle: CityNotice executes first
+on that actual queue, not a global order of all other App work.
+Crash between remove/add can expose absent unit; cannot claim atomic map.
+Actual Map supplies no stable encounter ID; pair/current encounter guard
+dedups only known concurrent active domain encounter, not all repeats
+or crash ambiguity. Enhanced authoritative Map must stage moves/receipts
+and durable encounter identity explicitly.
+
+    def effective(character,basis):
+        return combineBaseAndSelectedEffects(character.base,basis)
+    def initiative(characters):
+        return descendingEffectiveSpeedWithLoggedTieDice(characters)
+    def allowed(actor,target,action,basis):
+        return baseLegal(actor,target,action,basis) and all(
+            rule.permits(actor,target,action,basis) for rule in actionRules)
+    def turn(draft,battle,cmd,draws):
+        actor = battle.nextActiveFixedOrder(draft)
+        require(actor == cmd.actor and allowed(actor,cmd.target,cmd.action,draft))
+        a,t = effective(actor,draft), effective(cmd.target,draft)
+        if cmd.action == "Aid":
+            require(draft.firstAid(actor) >= 1)
+            draft.consumeAid(actor,1); draft.healEligible(cmd.target,4)
+            draft.clearEffect(cmd.target,"Bleeding")
+        elif cmd.action == "Evade": draft.prepareEvade(actor)
+        else:
+            d = 0 if a.attack < t.defence else (
+                draws.attack - draws.defend + ceil((a.attack-t.defence)/2)
+                if draws.attack > draws.defend else 0)
+            if draft.evadePrepared(cmd.target):
+                success = t.speed*(t.blocking/3)+draws.evade > a.speed+draws.pursuit
+                # illustrative: floor half reflected, remainder target;
+                # failure floor half to target, ties fail
+                if success: draft.damage(actor, d//2); d -= d//2
+                else: d //= 2
+            draft.damage(cmd.target,d)
+        for rule in selectedPostTurn: rule.apply(draft,actor)
+        battle.advanceFixedCursorSkippingInactive(draft)
+        concludeIfTerminal(draft,battle)
+        draft.recordActualTurnAndOweNextIfRequired(cmd,draws)
+
+Declared aid eligibility nondead, capped at initial max; evade lasts
+until next own turn; no self-attack, allies eligible; HP>0 active,
+0..-5 incapacitated, <=-6 dead. On both sides exhausted no winner,
+no capture (chosen policy). On victory losing incapacitated HP->1,
+captured by winner; winners' incapacitated recover, dead unchanged.
+Player death invokes Game.EndOfGame logical scope; close queued future
+game turns/moves, not unrelated doc extraction. Capture and sale are
+actual ownership facts and normal trade rules, not HP <=0 alone.
+Illustrative trace: two equal-speed actors roll tie once, initiative
+fixed. Attack equal stats draws5,3 ->2; advantage2 ->3. Aid heals4
+and clears Bleeding; Evade uses current effective speed, no attack
+this turn. A final attack brings last opposing active HP to -2,
+winner captures if no other active foe. Terminal transition atomically
+owns actual state/receipt and applicable next work under L.
+
+Independent Status author:
+    def modify(base, effects, hp):
+        if active("Drunkenness"): base = base.delta(defence=-2,speed=-3)
+        if active("Adrenaline") and 1<=hp<=5: base = base.delta(attack=3)
+        return clampEffective(base,0,20)
+    def permits(actor,target,action,basis):
+        return not (activeOn(actor,"Exhaustion") and action=="Attack")
+    def afterTurn(draft,actor):
+        if bleeding(actor): draft.damage(actor,2); tickBleedingMax3(actor)
+        tickDrunkennessMax2OwnTurns(actor)
+    def onAcceptedWorldAdvance(draft,worldTime):
+        for c in poisonedCharacters(draft): draft.damage(c,1)
+    def onActualBeerConsumption(draft,r): draft.addDrunkenness(r.character)
+Effect composition owns combination/order, base preserved; no automatic
+initiative reorder when stats change. Immediate Drunk must be actual
+required state participant or gate initiative until accepted. Poison
+world-time not alarm/combat turn. Bounty provider may forbid lethal
+attack on specified target ONLY if seam includes target and applicable
+basis; hook exposing action kinds alone insufficient. New observer may
+join without editing combat if adequate published fact seam. New semantic
+constraint requires owner to expose/change contract. Optional Status
+absent -> base and normal actions; mandatory effect absent -> relevant
+feature unavailable, not bypass.
+
+Dice fixed provider cannot replay RNG. For a required exact turn decision
+retain actual draws with command/basis before applying; loss before
+retention -> unknown original draw, choose explicit new attempt if allowed
+or park; no exact replay claim. Damage+turn+required Bleeding/next
+co-accepted under L; if response lost query receipt. Opaque external
+Inventory/Dice effects not included merely by wrapping. Quest failure
+after accepted turn not rollback. Same arrangement choices as trade:
+OWNER typed methods and store; FABRIC compatible participants and actual
+authority; HISTORY exact actual outcomes (not rerolling reducers); CELL
+consumed command + actual events/owed. For short deterministic combat,
+compare simpler same-store direct L vs command/event machinery at
+equivalent guarantees, including new Status author burden. For unrelated
+long-running combat queues, I/D compare separately.
+
+03. INDEPENDENT PERSISTENT GAMES AND UNRELATED ACTIVITIES
+--------------------------------------------------------
+Public enhanced game activity seam:
+    class Game:
+        commands: set
+        def startOrResume(self, user, scope): ...
+        def prepare(self, session, generation, purpose): ...
+        def interpret(self, session, basis, response, purpose): ...
+        def accept(self, expectedBasis, result): ...
+        def stop(self, session, generation): ...
+    def routeInput(message):
+        route = commandBindings.match(message)
+        if route: return route.startOrStop(message)
+        return buddy.receiveConversation(message)
+    def dispatchGame(owed):
+        prepared = games[owed.game].prepare(owed.session,owed.gen,owed.purpose)
+        claim = host.admitIfApplicable(owed.scope,owed.gen,owed.decision)
+        if not claim: return
+        llm.submit(prepared, lambda r: terminalIngress(claim,owed,r))
+    def acceptResult(owed,r):
+        g = games[owed.game]
+        if not g.current(owed.session,owed.gen,owed.board,owed.purpose):
+            reconcilePhysicalOutcome(owed,r); return Obsolete
+        outcome = g.interpret(owed.session,owed.board,r,owed.purpose)
+        return g.accept(owed.exactBasis, outcome)
+Identity includes game/session/generation/board revision/purpose/decision
+number; invalid reply -> fresh decision number even unchanged board;
+attempt/transmission IDs separate. Status inference actual independent
+request, no extra move. Game owner legal move, acceptance and next.
+Assistant selects conversational priority over games with declared fairness;
+Host chooses actual resource admission across Apps, not game meaning.
+Minesweeper author supplies only visible board/rules; Chess separate
+legal e2-e4 example. Adding Chess via existing seam only assembly and
+new Pack, no edits to Minesweeper or driver. Game Statistics subscribes
+to actual MoveAccepted/Won/Lost/Stopped; native legacy without exact
+accepted fact cannot infer accepted move from queued successor or LLM
+result; need adapter only if actual provider can expose outcome, or
+change provider. CAT Minesweeper saved board/queue not atomic, arbitrary
+concurrent sessions/revision APIs not supplied; safe narrower one session
+per game and no duplicate-free restart promise absent enhanced contract.
+
+Four realizations of legal move:
+ OWNER:
+    def move(tx, decision):
+        r = legalAndApply(tx,decision); tx.receipt(r)
+        tx.setBoardAndNextBasis(r.board,r.nextDecision,r.purpose)
+    def restore(): runner.offerAll(gameStore.queryDue())
+ FABRIC:
+    @game.command("move")
+    def move(draft,decision):
+        r = legalAndApply(draft,decision); draft.fact(r)
+        draft.owe(exactNext(r)); return r
+ HISTORY:
+    history.appendRecognizedIf(basis, decision, [
+        MoveAccepted(actualMove, newBoardRev), NextSelected(nextBasis)])
+    # derived pending until matching actual terminal result
+ CELL:
+    @gameCell.handle("MoveResult")
+    def move(state,msg):
+        r = validateActualMove(state,msg)
+        return Transition([MoveAccepted(r)], owe=[nextOrStatus(r)])
+For each if terminal or stop, owner accepts actual terminal fact and
+owes distinct status inference where required; status result accepted
+does not owe next move. Receipt and successor same durable accept or
+derivable exact state. After crash before wake, recover exact successor;
+after actual invocation before accepted result, recognize or new explicit
+decision/park depending provider; no duplicate applied move.
+
+Trace: /minesweeper, accept move1, pending M2; /chess start, pending C1;
+user asks unrelated question; schedule conversation response separately;
+C1 e2-e4, M2 legal move. /stop chess closes C1 generation; late queued
+Chess entry denied at actual fence, already entered physical result
+reconciled not applied. Minesweeper still progresses. /minesweeper
+after stop restores unfinished saved board with new generation; old
+status/next callback not current. Stop does not unload shared engine.
+Current CAT may not guarantee queued entry fence: stale result suppression
+is narrower, explicitly label. This scenario discriminates owner Q
+vs managed continuation burden, not historical authority by itself.
+
+04. INDEPENDENT ACTORS AND WORLD RESOLUTION
+-------------------------------------------
+SC06 strict fixture: T frozen until all required resolution including
+encounter decision accepted; alternative pending encounter T+1 allowed
+only as separate policy, with explicit outstanding resolution and no
+inappropriate next tick. Actors provide ordinary plans:
+    class Planner:
+        def propose(self, view, request): ...
+    bandits.propose = lambda v,r: Move(v.bandit, toward(v.lastSeenPlayer))
+    government.propose = lambda v,r: GroupMove(v.convoy, allOrNone=True)
+    merchant.propose = lambda v,r: TradeIfApproached(v.offer)
+    assassin.propose = lambda v,r: AttackCoordinate("P0")
+    companion.propose = lambda v,r: interpretPlan(llm(v.visibleOnly))
+    gm.propose = lambda v,r: WorldEvent("bridgeClosed")
+    player.propose = lambda v,r: ui.ask(v.playerVisibleOnly,r.question)
+Actor instance, not Pack identity. Actual basis and view selection,
+explicit idle/missing/invalid. Owner retains private actor plans:
+    def beginTurn(world):
+        basis = retainApplicableSnapshot(world,T)
+        actors = selectedActualInstances(world)
+        return acceptPlanningManifestAndOweNpcGm(basis,actors)
+    def onIntent(turn, actor, basis, intent):
+        require(turn.accepts(actor,basis))
+        storePrivateActualIntent(turn,actor,intent)
+        if allRequiredOrAuthorizedFallback(turn):
+            acceptBarrierAndOwePlayer(turn)
+    def onPlayer(turn,questionId,answer):
+        require(currentExactQuestion(turn,questionId))
+        acceptPlayerIntentAndOweResolution(turn,answer)
+Player request not admitted before actual NPC/GM choices or explicitly
+authorized GM fallback; no hidden plan in player view. Missing actor
+default idle only with explicit GM decision recorded, no timeout-as-idle.
+Late arrivals ignored as obsolete for state; actual provider effects
+still reconcile. Planning can last hours; no open write transaction.
+
+    def resolve(turn):
+        basis = turn.exactRetainedBasis
+        proposed = collectMovementAndInteractions(turn.intents,basis)
+        actualMoves = movementRules.resolve(proposed,basis)
+        # Rebuild connected interactions from actual candidate outcomes.
+        groups = connectedInteractions(actualMoves,turn.intents,basis)
+        candidate = resolveWholeGroups(groups, actualMoves, basis)
+        if candidate.needsHuman:
+            return acceptPrivateCandidateAndOweQuestion(candidate.exactBasis)
+        return acceptWorldIfCurrent(basis,candidate)
+
+Independent Weather at(x,y,T), movement rule storm prohibits, rain cost2,
+clear cost1. Insufficient points stays. Weather alone changes no movement.
+Rules selected with explicit precedence; re-evaluate actual resulting
+interactions, not planned moves. Clear fixture: player P0->P1, bandits
+P2->P1, coordinate attack P0 misses, encounter at P1. Additional fixture:
+government convoy requires two units move together, one bridge blocked
+by GM; convoy stays, merchant isolated trade intent remains conditional.
+Weather storm at P1 prevents bandit approach, player may stay, assassin
+now attacks occupied P0 if movement prevented. Independent scout moves
+into P1 when clear; interacts with both parties (three-way); use domain
+oracle below, not arbitrary pairwise callback order.
+Oracle for explicit test policy: calculate all eligible destination
+candidates from frozen basis; apply all-or-none convoy constraints to
+fixed point; recompute occupants and connected hostility graph from
+actual admitted candidate moves. One encounter per connected hostile
+component, all its participants, no pairwise sequential resolution.
+Resolve coordinate attacks after movement, then component decisions.
+This is one chosen illustrative rule, not a general world algorithm;
+other policy requires own oracle. New overlapping group that emerges
+from resolution invalidates affected candidate and recomputes before
+acceptance, no repeat of already committed external effects.
+
+    def acceptWorldIfCurrent(basis,candidate):
+        with actualWorldAuthority.change(basis) as draft:
+            require(draft.stillApplicable(basis))
+            draft.applyAllValidated(candidate.actualMoves,
+                                    candidate.outcomes)
+            for effect in selectedWorldTimeRules: effect.apply(draft,T+1)
+            draft.setTime(T+1); draft.recordActualWorldReceipt()
+            draft.oweRequiredFollowingWork()
+        return receipt
+Under strict L enhanced actual world authority, Map joins same boundary
+and cannot publish partial external mutation. CAT Map separate collection
+remove/add and UnitBattle queue: cannot claim whole-turn rollback.
+Fixed variant move via actual collection calls, explicitly record partial
+outcomes; use Unit.battle tail queue for encounters; world time policy
+waits until actual combat outcome or accepts pending encounter and blocks
+next tick under declared policy. CityNotice ahead of UnitBattle remains
+ahead. Strict atomic visible state not available with these CAT effects.
+Do not solve by changing queue invisibly. For enhanced strict L, actual
+combat candidates can be private accepted planning facts until final
+world acceptance; provider must support this semantics.
+
+Question generation/closure: retain exact private candidate basis and
+question ID before asking; answer/cancel competes at actual decision
+authority; restart with no old Request handle -> reask with new generation
+if applicable, late answer to old question obsolete. Preserve T and
+private basis or report unavailable. If world basis changed, replan and
+re-ask, not apply old consent. Optional Quest/notification can fail after
+accepted world advance, cannot unadvance; required time effect before
+acceptance either participates or blocks.
+
+OWNER owner-managed manifest and barrier, actual durable state+due
+runner; FABRIC selected actor contributions/read-only, common authority
+for world commit and durable barrier state, not generic participant
+deciding missing actor policy; HISTORY accepted private planning and
+public world facts distinct projection/visibility, replay exact basis;
+CELL durable actor replies + phase consume/outbox, no blocking a cell
+for human wait; actual owner acceptance and public world projection.
+Compare independently authored new planner/weather rule with existing
+seam; no architecture solves domain interaction algorithm. Shared
+barrier helper may earn reuse where actual participant manifest,
+requiredness and expiry contract recur; never replace domain decisions.
+
+05. BURDEN AND DISCRIMINATION
+------------------------------
+Functionality author: all four retain negotiation, consent, recipe,
+combat, status, game and simulation meaning. OWNER writes/maintains
+state transition and due discovery integration; FABRIC declares compatible
+authority and selected participants; HISTORY supplies event semantics and
+versioned projection; CELL supplies commands, transitions and selected
+durable ingress/outbox meanings. Provider: same actual participation
+or independent hold/recognition regardless of framework; narrower domain
+method, generic facet, event/reducer contract differ in adoption work.
+Assembler: choose actual same authority, versions, requiredness, policies
+and lifecycle; replacing a provider with matching signature but no
+outstanding state/recognition is not continuity. Platform: actual store,
+receipt/obligation and ingress/dispatch or projection lifecycle, no
+pretend guarantee. Measure total authored code, edits and recovery
+effort across two Apps, not call-site length. A helper must integrate
+durably and actually restore or OWNER has merely transferred the work.
+No empirical preference. See architectural-tests for concrete histories.
