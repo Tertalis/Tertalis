@@ -1,636 +1,974 @@
 ===============================================================================
-TERTALIS - APPLICATION-FIRST PLATFORM VISION
+TERTALIS - PLATFORM VISION
 ===============================================================================
 
 Status: Working vision record for owner review.
-Materialized: 2026-12-10.
+First materialized: 2026-12-10.
+Revised following the owner's fidelity review and clarifications.
 Scope: Purpose, motivations, priorities, creator freedom, intended evolution.
 Not an operative specification, implementation assignment, release promise,
 or a claim that the capabilities described here are already implemented.
 
-01. PURPOSE AND CONTEXT
+READING THIS DOCUMENT
+---------------------
 
-Tertalis exists to make it practical to create continuing Applications that
-combine ordinary programming, AI, state, independent activities, and
-functionality developed by different creators. It is not an exercise in
-architectural purity, nor is it an attempt to impose one model of how programs
-must be written.
+This record preserves the owner's vision following the combined modularity
+investigation, including the subsequent review of the first draft. It is not
+a verbatim transcript, and implicit intentions may still emerge.
 
-The vision is that a creator can begin with a concrete Application, implement
-the functionality they actually need, and subsequently extend, reuse, replace,
-specialize and redistribute that functionality in ways that the original
-creator and even the platform designer did not anticipate. The platform should
-help at each stage without requiring that the first implementation already
-embody the final stage.
+The principal text describes the owner's intentions and the agreed working
+understanding. Examples are examples, not required Application features or
+prescribed implementation arrangements. Where a passage discusses earlier
+investigation findings, engineering implications or possible solutions, it
+identifies them as such. The owner accepted the fidelity review subject to
+the clarifications incorporated here; that is not blanket acceptance of
+every architecture suggested in the investigation.
 
-The owner described this vision during the discussion following the combined
-modularity investigation. The investigation has concluded at the level of
-design research, not a fully selected architecture. Its findings remain
-evidence. This document captures the richer intent against which subsequent
-architectural choices should be evaluated. It intentionally retains examples
-and qualifications rather than reducing the discussion to a short list of
-axioms.
+This record does not change the authority of existing specifications. Those
+can be deliberately revised as design progresses. Neither their existing
+mechanisms nor recommendations arising from the investigation are to be
+mistaken for immutable parts of the vision.
 
-The owner has agreed to materialize the vision. This record is a synthesis, not
-a verbatim transcript or an assertion that all illustrative mechanisms are
-approved. Implicit expectations will still emerge as we examine concrete
-creator experience. Existing operative specifications are not silently
-superseded by this document.
+===============================================================================
+01. PURPOSE AND FOUNDATIONAL INTENT
+===============================================================================
 
-02. THE APPLICATIONS THAT MOTIVATE TERTALIS
+01.01. Why Tertalis exists
+
+The primary motivation is AI Buddy: an AI assistant that can become a
+continuously existing conversational partner. Other intended Applications
+have substantial needs in common with it, but are not necessarily similar
+in their internal organization. Tertalis should make creating these
+Applications practical, and accommodate additional Applications and
+functionality that we have not anticipated.
+
+Tertalis is local-first, not local-only. It is persistence-first: the
+continuity of Applications, their state and obligations, and the possibility
+of interruption and restoration should be considered from the beginning
+of the design, rather than treated as additions to an execution-first
+system. It is a continuing environment in which multiple Applications can
+run concurrently, have independent lifecycles, and cooperate in the use
+of shared resources. Continuous existence does not imply continuous
+computation. An Application may wait or be quiescent and still exist.
+
+Creators should be able to program in different languages. Tertalis itself
+should not be identified with the implementation language of its present
+runtime. Ordinary language-native programming is legitimate; Tertalis
+provides assistance where appropriate rather than prescribing the whole
+structure of an Application.
+
+Ease of use includes Tertalis managing the flow of work and cooperation
+for creators. Here "flow" describes a purpose, not a requirement to retain
+the existing Flow subsystem or use one prescribed execution model.
+Meaningful Tracing should make it possible to reconstruct what was
+happening. Modularity and useful opportunities for extension and reuse
+are central. The creator is an adult; Tertalis is not their parent.
+
+These objectives continue the owner's essential objectives in the
+evaluation baseline of the combined modularity investigation. The newer
+discussion explains their motivation and broadens the picture of what
+creators should be able to do.
+
+01.02. The limits of anticipation
+
+The designer of Tertalis cannot know all the Applications people may
+create. An Application creator cannot know all the extensions somebody
+may want. A Pack creator cannot know all its future uses, and the initial
+runtime designer cannot know all its future execution environments.
+
+Creators should be able to solve concrete problems without anticipating
+every future use of the solution. Other creators should be able to build
+upon, extend, selectively reuse, replace, optimize or connect existing
+functionality when they find a reason to do so. Some of those arrangements
+will be deliberately supported; others will require knowledgeable
+integration and may not work.
+
+This is an opportunity for ordinary software development and independent
+creative activity, not a prescribed process by which every Pack, Application
+or implementation must evolve. Reusable libraries and specialized
+implementations are natural possible outcomes of development, not the
+objective of every individual piece of code.
+
+01.03. Priorities and explicit non-goals
+
+The owner describes an ideal extent of extensibility. It is understood
+that such a broad capability space cannot necessarily be implemented
+optimally. Some arrangements may be slow, blocking, not seamless or not
+concurrent. The possibility of doing something does not promise that
+every implementation supports it, or that arbitrary combinations work
+efficiently.
+
+Tertalis is not speed/efficiency first. Performance matters, and creators
+may choose highly optimized implementations. Tertalis will not compete
+with a dedicated compiled C solution at its own task, but should not
+disallow using that solution. Meaningful overhead and engineering
+tradeoffs can be acceptable for the functionality that they enable.
+
+Tertalis is not a security platform. It is intended to help Applications
+preserve state and cooperate, not to protect a creator from deliberate
+modification of their own code. This does not abolish operational
+ownership, supported coordination contracts, or protection against
+accidental state loss and unintended misuse. Security imposed separately
+by an environment, such as a browser sandbox, is not a general Tertalis
+security guarantee.
+
+Tertalis is not a 3D game engine. Applications and Packs developed on
+Tertalis may provide intelligence, rules or simulation functionality used
+by a game, or an entire tabletop-like game experience. The platform need
+not implement rendering, physics or game-domain abstractions. This is a
+scope distinction, not a prohibition on game-related Packs.
+
+Distribution across machines and Internet locations is a distant
+possibility, perhaps never implemented. It is a desired direction of
+possible evolution, not a present implementation priority.
+
+===============================================================================
+02. APPLICATIONS THAT MOTIVATE TERTALIS
+===============================================================================
 
 02.01. AI Buddy
 
-The principal motivation is an AI assistant that can become an AI partner. The
-goal is more than a useful conversational tool. It should have a personality, a
-long-lasting shared history with its user, autonomous ongoing existence,
-independent thinking, and the capacity to initiate or participate in
-conversation. It should not be confined to answering a user turn and then
-ceasing to exist until another prompt arrives.
+The main purpose is an AI assistant, but with personality unleashed to
+make it more of an AI partner: one with whom the user has a long-lasting
+history, which runs autonomously, can think for itself, and is a
+conversational partner rather than merely a useful tool.
 
-An AI Buddy may listen, speak, see, interpret material and act through tools.
-Speech recognition, speaker-related processing, speech synthesis, vision, OCR,
-and multiple independent Buddies belong within this Application direction. Such
-functionality may later become useful elsewhere, but does not constitute a
-separate category of platform motivation.
+It should be possible for it to exist and do work independently of user
+messages, including initiating conversation rather than merely responding
+to it. The capabilities we can implement today should not define all
+that such an Application may ever become. We should leave room for future
+abilities and ways of orchestrating them.
 
-The implementation should not be defined by what present-day models or engines
-can achieve. The possibility of adding future abilities and different
-orchestration patterns matters. The platform should not prematurely limit how
-an assistant can think, remember, decide, communicate or interact.
+Speech recognition, OCR, vision, speech synthesis, speaker-related
+processing, and multiple AI Buddies belong within this Application
+direction. They do not constitute additional principal Application
+categories. Other functionality, such as memory, tools, communication and
+interaction with the environment, can contribute to the same direction.
+Multiple Buddies can have independent histories and activities even if they
+share engines or other physical resources.
 
-Continuity is central: an Application may be quiescent and still exist, with
-memories, responsibilities and relationships that remain meaningful. Multiple
-instances may have distinct histories, state, personalities, decisions, and
-interaction policies, even if they share underlying engines or hardware.
+The detailed behavior, personality, memory and interaction policies belong
+to the creator of AI Buddy. These motivating intentions are not a detailed
+AI Buddy implementation specification.
 
-02.02. Completion
+02.02. Completion and Experiment Runner
 
-Completion is intended to extend well beyond completing lines of code. It
-should support orchestrated cooperation among different agents working across a
-codebase. The shape of that cooperation is not yet a fixed design requirement.
+Completion is intended to be more than code completion. It should enable
+more orchestrated cooperation of various agents across a codebase. There
+are not yet fixed design requirements for that cooperation.
 
-It should be possible to use local models and other engines, independently
-authored tools, and arrangements that are more flexible than those offered by
-existing desktop AI products. Tertalis should help the creator organize the
-cooperation without making a particular agent topology or workflow
-representation the universal model for every Application.
+Experiment Runner should allow a creator to run one or multiple selected
+engines on request, feed data into them, and save results or artifacts.
+It should allow locally the kinds of flexible use that the desktop
+products of AI companies generally do not give the owner. Its usefulness
+is not confined to experiments for Completion.
 
-02.03. Experiment Runner
+The owner expects that there will likely be substantial common code. The
+two may merge, become closely interchangeable, or use a shared library
+with separate Applications or tools. The executable or entry point used
+may define which functionality is exposed. As an analogy, llama.cpp has
+a CLI and server as well as quantization, tests and other tools; they can
+all be parts of the same whole.
 
-Experiment Runner should allow a creator to run different engines on request,
-feed data into them, and collect, preserve and inspect results or produced
-artifacts. It should make experiments and model orchestration practical
-locally.
+We do not know yet how Completion and Experiment Runner will be divided.
+The expectation of substantial overlap is a reason for sharing
+functionality when developing them, not a selected organizational or
+deployment model. They remain two motivating directions even if they
+eventually become tools or parts of one Application.
 
-Experiment Runner may remain an independent Application or become part of
-Completion. This relationship is intentionally unresolved. Its functionality is
-a practical motivation for reusable processing and orchestration, not a reason
-to require all Tertalis functionality to be an experiment or a pipeline.
+02.03. AI GM and AI players
 
-02.04. AI GM and AI players
+Another intended direction is a tabletop-like game engine. A game built
+on Tertalis could provide both the GM and the players using AI, allowing a
+singleplayer experience that resembles a tabletop game with multiple
+participants.
 
-A tabletop-like game engine is the other major direction. Tertalis should be
-capable of providing both the GM and AI players, making a singleplayer
-experience possible even where the original concept resembles a multiplayer
-tabletop game. A human might join the game or take over an existing AI player.
+The creator might combine LLM-driven and deterministic programming to
+generate or progress a story, quests, events, actions and a persistent
+world; enforce rules, including a combat system; and enable interaction.
+The human can write what they want to do, or select from offered options.
+Narration concerning the GM and AI players may provide immersion.
+Deterministic and AI-driven functionality need not have a fixed division
+of domain responsibilities. Different games may use them differently.
 
-The Application may combine LLM-driven story development, independent decisions
-and generated content with deterministic program logic. It may generate events
-and quests, take actions that update a persistent world, enforce game rules and
-combat mechanics, and provide interactive choices. A human may write what they
-intend to do or select from offered options. Narration can convey the GM's and
-players' actions and the evolving story to create immersion.
+The Application should be able to involve complex programming, multiple
+inferences, UI, different languages, and connections to a separate 3D game
+engine. It could provide only part of the functionality of a larger game,
+rather than execute the entire 3D game.
 
-This should accommodate complex programming, multiple inferences, persistent
-world simulation, specialized UIs, and multiple programming languages. Tertalis
-might implement the whole tabletop experience, or provide only an intelligence
-or simulation component used by a separate 3D game engine. Tertalis is not
-itself intended to be a 3D rendering, physics or game engine replacement.
+A human could join, or connect to a host and take over an existing AI
+player, if the creator wants that behavior. An AI could also simulate a
+human player. Both directions of substitution are conceivable. The
+continuity and presence of a participant need not be tied to who or what
+currently controls that participant.
 
-A remote human joining a locally hosted game is the closest concrete use case
-for the much more distant distributed vision. The game itself need not wait for
-general distributed infrastructure.
+This is an illustration of creator-defined game functionality. Tertalis
+is not required to provide AIPlayer, HumanPlayer or AbstractPlayer types,
+a standard notion of player identity, or a mechanism for converting one
+type of player into another. The game creator may define such types and
+behaviors. It may be us who create those types when developing our own
+game; we would then be acting as game creators, not implementing a
+mandatory Tertalis concept.
 
-02.05. Evil Birthday Analysis and external applications
+A creator might allow the connected user to be the host's player, a
+friend's player, or another participant. They might require a certain
+position in the group to be controlled only by a human, or provide only
+AI players because human participation was not anticipated. Another game
+may make the controllers fully interchangeable.
 
-Evil Birthday Analysis is an actual Application using and providing
-functionality. It is not a fifth principal direction that independently
-dictates the platform architecture. The capabilities required by AI Buddy,
-Completion, Experiment Runner and the GM engine should already cover much of
-what is needed for research and analysis. Application-specific work may reveal
-additional capabilities worth adding or functionality worth sharing.
+Tertalis should enable these possibilities through its relevant general
+functionality, including a connection to a host if the game supports that
+arrangement. It does not choose the game-domain meaning of a connection
+or impose a supported player model on all games.
 
-Cooperation with non-Tertalis Applications is naturally part of the vision.
-Other Applications may provide APIs and protocols intended for assistants or
-agents. Tertalis should be able to interact with them through suitable
-functionality rather than expecting the outside world to become Tertalis.
+A remote human joining a locally hosted game is the closest motivating
+example of the much more distant distributed vision. The game need not
+wait for a general distributed computing implementation.
 
-These Application directions are motivations, not a complete feature backlog, a
-claim of existing implementation, or an instruction to build all of them
-simultaneously. The detailed requirements of each Application remain its own
-concern.
+02.04. Evil Birthday Analysis
 
-03. APPLICATION FIRST; REUSE AS AN OUTCOME
+Evil Birthday Analysis, the Application used for the owner's research
+paper, should fit into the capabilities required by AI Buddy, Completion,
+Experiment Runner and the GM engine. It is an Application that reuses
+functionality and provides its own code, rather than a fifth principal
+category driving the platform architecture.
 
-03.01. The primary reason to create a Pack
+Developing it may reveal functionality missing from Tertalis, or
+Application-specific functionality worth making shareable. That is
+ordinary Application development and a legitimate source of further
+platform needs. It does not change the intended relationship of this
+Application to the four motivating directions.
 
-A Pack is created because functionality is useful to an Application. It may
-exist to organize code, implement a particular feature, or support independent
-development of part of that Application. It can belong to that Application's
-development and distribution. Its original author need not make it an
-independently useful product, define a portable interface, or predict another
-Application's needs.
+02.05. Cooperation with non-Tertalis Applications
 
-Where functionality is obviously intended to be reusable, creators can
-deliberately design it for reuse from the beginning. But this is a choice, not
-a condition of being a Pack. Requiring every Pack to be generalized, abstracted
-or prepared for all potential consumers would put the costs of hypothetical
-reuse ahead of the actual Application.
+Tertalis should allow cooperation with other Applications, which may
+provide APIs and protocols intended for assistants or agents. Such
+Applications need not implement Tertalis. Creators may supply the
+functionality necessary to integrate them.
 
-03.02. Natural progression
+The four directions above describe motivations rather than a complete
+feature backlog, selected number of deployable products, or instruction
+to implement all of them at the same time. The platform is AI-oriented,
+but ordinary non-AI functionality is legitimate.
 
-A possible progression is:
+===============================================================================
+03. APPLICATION-FIRST DEVELOPMENT AND ORDINARY REUSE
+===============================================================================
 
-    Application-specific functionality
-      -> functionality recognized as useful elsewhere
-      -> intentionally reusable Pack
-      -> libraries of reusable functionality
-      -> specialized implementations or further platform evolution
+03.01. Functionality for a concrete purpose
 
-Libraries can be combinations of reusable functionality upon which Applications
-are built. Reusable Packs and libraries are a natural realization of what
-begins as Application development. They are valuable outcomes, not
-prerequisites. There is no mandatory promotion procedure, no required journey
-through every stage, and no implication that every shared Pack must ultimately
-move into platform internals.
+Functionality is Application-first: a Pack may be made for a concrete
+Application and belong to that Application. Its creator need not
+immediately design it for shareability unless it is obviously intended
+to be shared. A creator may think about extension, but should also be
+able to rely on Tertalis providing opportunities for extension which
+the creator did not anticipate in detail.
 
-Another creator may simply select an existing Application-specific Pack and use
-it in a different Application, without the original Pack first being
-generalized or formally promoted. If the necessary surrounding functionality is
-understood and supplied, the arrangement may be useful. The original owner is
-not required to guarantee that it will work elsewhere.
+Creators are free to deliberately design reusable functionality when it
+makes sense. They are equally free to write Application-specific code,
+use already shared libraries, make a standalone Pack, or discover after
+development that some of their code can be reused.
 
-The distinction between intentionally shared and selectively reused
-functionality is about the provided contracts and the expectations of its
-authors, not a hard linking restriction. Repository ownership, distribution,
-runtime selection, actual state ownership and reusability are different
-matters.
+A Pack being recognized as shareable and a Pack actually being used by
+another Application are different matters. Another creator may selectively
+pick up a Pack belonging to an Application without the original Pack
+becoming a separately maintained reusable product. They are responsible
+for making their chosen arrangement work.
 
-03.03. Specialization and performance
+Shareability is not a hard linking or classification restriction.
+Technical reuse need not rely on a reuse declaration or an extension
+point provided by the original creator. Other dependencies, compatibility
+and domain assumptions still matter.
 
-Reusable functionality may eventually acquire a specialized implementation. A
-Python implementation might be replaced in a particular composition by native
-compiled code for speed. The original implementation can remain useful because
-it is understandable, flexible or easier to modify.
+03.02. Owner's example: normal independent development
 
-Tertalis does not aim to outperform a specialized compiled C solution at its
-own task. It should not, however, prevent using such a solution. The language
-and optimization choices belong to the creators and to the actual guarantees
-required by the composition.
+Consider the following illustrative development of games and mods.
 
-This progression also applies to the platform's own facilities: recurring needs
-may justify a shared implementation, but an Application should not be forced
-into that implementation merely because it exists.
+A creator makes game1, finds that something is implemented repeatedly,
+makes it shareable, and uses it when creating another game.
 
-04. CREATOR AUTONOMY: CREATORS ARE ADULTS
+A modder develops quality-of-life mods for game1:
+    qol1 works only with game1.
+    qol2 works only with game1.
+    The modder discovers common code and extracts it into a separate Pack.
 
-This principle has positive meaning beyond the absence of a security sandbox.
+When game2 is made, the modder sees a use for a new qol3 mod, reuses the
+shared Pack, and discovers that qol3 can also be used in game1.
 
-A creator who wants predictable reuse can design and document reusable
-contracts. A creator who wants to modify an existing Application can do so. A
-creator who wants to replace a Pack can make that choice. Someone who wants to
-reuse an Application-specific Pack may accept the responsibility of integrating
-it. A creator who needs a native or remote implementation can choose one and
-handle the additional constraints.
+An unrelated creator notices a game1 Pack whose extension could provide
+richer immersion. They create their own extensible immpack, which
+replaces that original game1 Pack. It uses the shared quality-of-life
+Pack because that Pack provides what they need.
 
-Tertalis should support these possibilities, not demand that creators prove
-every decision is wise before they can proceed. It can help them discover
-dependencies, diagnose conflicts, identify unsupported assumptions, understand
-actual behavior and avoid accidental loss of state.
+A fourth creator finds a way to use immpack in game2 as a completely
+separate Pack, not as the replacement of the original game1 Pack.
 
-A supported contract is not the same as permission to attempt an arrangement.
-Declared interface compatibility is useful when relied upon. A deliberate
-substitution outside that compatibility is also a legitimate activity for a
-knowledgeable creator. The latter must not be reported as satisfying guarantees
-which have not been established.
+A fifth creator writes a Pack that extends immpack for game1. If someone
+tries to use that extension with game2, it might do nothing or crash,
+because that extension was made for game1.
 
-Creator freedom does not abolish cooperation contracts. Where functionality
-advertises a particular guarantee, the implementation must actually provide it.
-Where a modification changes that guarantee, the modified composition must not
-silently inherit claims that no longer hold. The platform should protect and
-communicate its own actual commitments rather than act as a parent.
+This example is not a requirement for specific Pack categories, a global
+development sequence, a promise that the composition will succeed, or
+a preference for a crash. It illustrates the ordinary consequences of
+independently authored software and the choices of its users.
 
-Tertalis is not a security platform. It is not intended to prevent determined
-creators from changing their own code or runtime. In an ordinary Python
-environment a creator may already edit source files, monkey-patch a library, or
-write a different implementation. Providing a managed alternative can make
-changes more discoverable, composable and understandable. This is not a promise
-of adversarial isolation, safe execution of unknown code, or immunity from
-deliberate corruption.
+There is no implication that game1's creator must modify their code,
+promote their original Pack, maintain immpack, or anticipate game2. No
+central owner must plan the eventual network of reuse. The various
+creators are solving different problems and reusing functionality as
+they discover it.
 
-Cooperative integrity, meaningful recovery and protection against accidental
-state loss remain important. Autonomy is not an argument for silently losing
-accepted state, misrepresenting an operation's outcome, or making other
-good-faith Applications unable to rely on promised guarantees.
+03.03. Why sharing occurs
 
-05. MODULARITY AND FIRST-CLASS COMPOSITION
+Someone makes something. They make it reusable because repeated code
+is harder to maintain and sharing can make development easier and less
+buggy. They find a use for it in another project. Someone else sees a
+good idea and writes an optimized version. Other people use the
+functionality because they do not have to implement it themselves.
+Alternatively, someone implements the same functionality independently
+because they did not look for an existing implementation.
 
-05.01. The modding experience
+Libraries and shared Packs are a natural realization of such activity.
+Libraries may combine reusable functionality on which other Applications
+build. This is an observation about normal development, not an
+architectural requirement or dogma, a maturity hierarchy, or a prescribed
+progression for any given creator.
 
-The intended composition resembles experiences with modding RimWorld, Skyrim,
-Fallout 3 and 4, and Kerbal Space Program, as well as conventional libraries,
-imports, APIs and ABIs. The original Application may never have expected a
-particular Pack or combination of Packs when it was written.
+The owner also expects that reusable functionality can acquire specialized
+implementations. A native compiled implementation may be useful for speed.
+The original implementation does not have to change or cease to exist.
+Different solutions can remain useful for different creators and
+compositions.
 
-Actual dependency graphs are highly variable because users and creators select
-additional functionality, providers and replacements. They are not necessarily
-predictable in the manner of an originally statically linked Application.
+===============================================================================
+04. CREATOR AUTONOMY AND RESPONSIBILITY
+===============================================================================
 
-Tertalis needs Pack discovery, loading and a dependency system (PackManager).
-The dependency graph is a first-class concept. The platform should know the
-actual selected composition, rather than discard it after finding a loading
-order.
+04.01. What "creators are adults" means
 
-The creator should preferably express requirements through manifests and use
-functionality in natural code. Routine discovery, version resolution, loading
-and binding should be managed by Tertalis. Creators should not have to navigate
-the graph or implement the infrastructure for each import.
+A creator who wants predictable reuse can make functionality predictable,
+including deliberately designing it for reuse and offering suitable
+contracts. A creator who wants to replace a Pack can make a replacement.
+A creator who understands an Application-specific Pack can attempt to use
+it elsewhere. A creator who only needs a subset of Tertalis can implement
+that subset, and may obtain other needed functionality by connecting to
+an existing implementation.
 
-Distinguish declared requirements, the resolved composition and what has
-actually been loaded and activated. They need not be identical in all
-circumstances. Useful diagnosis and reconstruction depend on the distinction.
+The principle applies equally to someone writing an Application, someone
+extending it, someone writing a shared library, and someone implementing
+Tertalis itself.
 
-The graph of dependencies is not automatically an execution graph, a
-transaction graph, a physical-resource allocation, a graph of runtime
-instances, or an exhaustive description of all participation relationships.
-These relationships can be connected without being identified with each other.
+The creator or user assembling a composition takes responsibility for
+deliberate choices beyond the guarantees supplied by its component
+authors. They should be able to make those choices without being required
+to prove to Tertalis that they are a good idea. Tertalis can provide useful
+dependency resolution, integration mechanisms, diagnosis and evidence.
 
-05.02. Concrete Pack dependencies and API interfaces
+This includes substituting an existing Application Pack with an arbitrary
+other Pack, where the creator knows what they are doing. A replacement
+may implement an explicitly compatible Pack interface, or it may use
+Tertalis-provided extension and replacement mechanisms even where the
+original creator did not design for substitution. A Pack may be able to
+declare that it can replace a particular existing Pack.
 
-A creator may depend directly on a particular Pack by author, name and version
-requirement. The Adapter or other suitable language integration should make its
-exports accessible according to the conventions of the relevant language.
-Ordinary libraries and native functionality remain legitimate.
+The aim is the ability to establish an arrangement, not a guarantee of
+successful composition merely because the creator wants it. They may
+need to supply other dependencies, adjust configuration, adapt interfaces
+or modify related functionality. It is legitimate to attempt an
+arrangement without a supported compatibility guarantee.
 
-A creator may instead depend on an API interface whose implementation can be
-selected from compatible producers. Both forms of dependency are wanted. An
-interface can have independent identity and version, and need not be inherently
-bound to the producer which first implements it.
+04.02. Guarantees and non-guaranteed arrangements
 
-A conceptual arrangement is:
+A compatibility contract provides a basis on which consumers can rely.
+It is not the exclusive permission mechanism for deliberate substitution.
+Conversely, an assertion of replacement is not by itself proof that the
+replacement provides the original semantics.
 
-    Application
-      -> consumer Pack
-      -> API/interface
-      -> producer Pack
+A modification may change or invalidate guarantees. The creator may
+accept that consequence. Tertalis should not misrepresent the resulting
+composition as providing a guarantee it does not actually establish.
 
-The interface definition does not necessarily execute anything. It might be
-delivered with a Pack, separately, or through another representation. It can be
-independently authored. The precise artifact type, contract representation,
-compatibility rules and binding mechanism are unresolved.
+This is different from requiring a platform security authority to prevent
+the creator from doing something. In an ordinary Python environment a
+creator may already modify library source or replace a binding. Managed
+extension can make the modification more convenient, visible and
+understandable, rather than attempting to make direct modification
+impossible.
 
-A producer can offer multiple interfaces. A consumer might require a specific
-feature interface and not other functionality that the same producer offers.
-There is no requirement that all interface implementations inherit the same
-generic provider type.
+The platform's purpose includes cooperative integrity and useful recovery.
+It should help avoid accidental loss of state and support actual
+guarantees owed to cooperative participants. These goals are not a
+general obligation to defend against intentionally malicious code.
+The mechanisms and their limits should follow the actual coordination
+needs rather than an invented hostile-participant model.
 
-For example, current LLM-oriented abstractions encounter pressure when adding
-audio.cpp and other non-LLM engines. This does not by itself establish the need
-for an even more generic inference interface. Text generation, speech
-synthesis, recognition and model or resource management may have different
-contracts, with genuine common responsibilities shared where useful. A provider
-need not emulate capabilities it cannot supply.
+===============================================================================
+05. MODULARITY, PACK COMPOSITION AND IDENTIFICATION
+===============================================================================
 
-Selection can be recursive. Replacing a producer may bring a different
-dependency subtree. Selection of the same Pack release does not establish that
-its consumers share a runtime instance, state, server, model or physical
-resource. Per-consumer selection and convenient broader defaults are
-candidates, not fixed resolution policies.
+This section preserves the working direction of the composition discussion
+immediately preceding the vision discussion. Its requirements are distinct
+from the unresolved details of their implementation.
 
-Native imports and portable interfaces are both valuable. No universal IDL,
-transport or serialization is required merely because the platform supports
-different languages.
+05.01. PackManager and the dependency graph
 
-05.03. Addresses and actual identities
+The motivating experience includes modding games such as RimWorld,
+Skyrim, Fallout 3 and 4, and Kerbal Space Program, as well as conventional
+libraries, imports, APIs and ABIs.
 
-The owner proposed compact addresses combining author, name, version and an
-internal path. A structured representation remains possible:
+The composition of a modular Application is highly variable. Independent
+creators may add functionality, choose different providers, replace Packs,
+or otherwise establish a composition the original author did not predict.
 
+Pack discovery, loading and a dependency system, including PackManager,
+are wanted. The dependency graph is a first-class concept. Tertalis should
+manage the actual composition, preferably with declarations in manifests,
+rather than expecting an ordinary functionality creator to manage the
+graph manually.
+
+A creator should normally be able to use the chosen functionality in
+natural language-specific code. An advanced creator may inspect or
+deliberately manipulate the graph. That does not make graph navigation a
+normal prerequisite for invoking functionality.
+
+Discussion distinction: declared dependencies, resolution, and actual
+loading/activation are not necessarily the same. Recording which
+composition was actually activated is important to reconstruction.
+A dependency graph does not automatically determine an execution graph,
+runtime instance identity, state authority, resource sharing or all
+participation relationships. The design may relate those concepts without
+identifying them with one another.
+
+05.02. Concrete Pack dependencies and independent interfaces
+
+Both of the following forms of dependency are wanted.
+
+A consumer can depend directly on a concrete Pack by author, name and
+version requirement. The Adapter or other suitable integration should
+make the Pack's exports available naturally in the relevant language.
+Ordinary language-native libraries and functionality are legitimate.
+
+A consumer can instead depend on an API interface, for which a suitable
+producer Pack can be selected. An interface need not be owned by or
+inherently bound to its first consumer or implementation. Independent
+creators may define an interface and compatible producers may implement
+it. Interfaces may have independent identities and versions. One producer
+can implement multiple interfaces.
+
+Conceptually:
+    Application -> consumer Pack -> API/interface -> producer Pack
+
+This illustrates a dependency relationship, not a compulsory runtime
+invocation chain. The interface definition need not be an executable
+Pack. The format, packaging, version compatibility and binding semantics
+of definitions and exports remain open.
+
+There is no reason to infer that all functionality needs to implement
+the same generic interface just because multiple implementations can be
+selected. For example, the current LLM-oriented abstractions do not
+naturally cover all of audio.cpp's behavior. Different engine and model
+management contracts may be appropriate. Actual reusable common
+responsibilities should be recognized from their needs.
+
+Discussion candidates, not selected policies: per-consumer dependency
+aliases, different selected providers for different consumers of one
+interface, broader Application defaults, recursive dependency resolution,
+and provider lifetime or instance sharing independent of release
+selection. These were raised to explore composition. The exact policy
+and mechanisms have not been accepted.
+
+Language-native exports and portable contracts are both useful directions.
+Whether any particular cross-language boundary needs an IDL, transport,
+copying or serialization is an architectural question. The language
+independence objective does not establish a universal requirement or
+universal prohibition on such mechanisms.
+
+05.03. Addresses: requirements and actual identities
+
+An agreed working direction is a structured address that can be expressed
+compactly by author, hierarchical Pack name, version or version constraint,
+and an optional internal path.
+
+A structured representation may be possible, for example:
     { "name": "magicka", "author": "tertalis", "version": "^1.2.0" }
 
-The agreed working direction allows a compact form such as:
-
+A compact form:
     tertalis/magicka@^1.2.0
 
-A richer internal address could identify functionality or a definition within a
-hierarchical Pack name:
-
+A richer address identifying a requirement and internal target:
     tertalis/spells/magicka@>=1.2.0 <2.0.0/heal/definition
 
-Tertalis can resolve the requirement against the actual composition and use the
-exact selected version, for example:
-
+An exact address after resolution, for example:
     tertalis/spells/magicka@1.5.7/heal/definition
 
-This is useful for dependency resolution, internal identification, exports,
-extension targets, diagnostics and Tracing. Such details need not appear in
-ordinary user-facing interfaces. Requested and actual resolved addresses carry
-different information. Version ranges are requirements, whereas a resolved
-version identifies a selected release.
+The requested address and exact resolved address are different information.
+A version constraint is not an exact resolved version. Tertalis should be
+able to identify the version actually existing and activated in the
+relevant composition, not simply a compatible version that might have
+been selected. The actual binding should be available to the platform
+and useful for Tracing. Such details need not appear in ordinary user
+interfaces.
 
-The address is not sufficient to identify a specific activation, runtime
-instance or invocation. Locally modified artifacts may require additional build
-or content identity for exact reconstruction. Structured address semantics,
-grammar, normalization, omitted versions, version-constraint syntax and actual
-identity requirements still need design. The notation above records the owner's
-intended use, not a parser specification.
+A Pack release address does not on its own establish a particular
+activation, runtime instance or invocation. Locally modified artifacts
+may require additional content or build identification if exact
+reconstruction requires it. These are discussion considerations, not
+selected syntax or runtime identifiers.
 
-06. EXTENDING FUNCTIONALITY THAT DID NOT EXPECT EXTENSION
+The examples do not specify a parser, version range grammar, omitted
+version semantics, subpath ownership rules, or all addressing
+requirements. Those remain to be designed.
 
-06.01. Explicit cooperation
+===============================================================================
+06. PARTICIPATION WITHOUT PRIOR ANTICIPATION
+===============================================================================
 
-A creator may deliberately offer extension points and suitable contracts.
-Existing pipeline stages and hooks represent one form of this: an independently
-installed Pack registers participation at a defined stage, receives appropriate
-state, performs its work and allows the procedure to continue. With no
-registered hooks, the original behavior can remain unchanged.
+06.01. The objective
 
-This is useful when the creator can provide meaningful domain semantics,
-required participation, validation, ordering or acceptance guarantees. An
-interface can also support multiple independently selected contributors if the
-consuming functionality is designed for their cooperation. Selecting several
-implementations does not itself specify how to combine their behavior.
+Independently authored functionality should be able to participate in an
+Application's execution and behavior even when its original creator did
+not anticipate that particular participation.
 
-Explicit extension points remain legitimate. The vision is not to eliminate
-them, or to make a staged processing pipeline the obligatory way to expose
-them.
+The owner previously described this as an important motivation for
+ProcessingPipeline stages and hooks: a Pack can register a hook, receive
+the current state, perform its work, and allow the procedure to continue.
+Without the additional hook the original behavior can remain unchanged.
+Such deliberately defined extension points are useful, but are limited
+to the stages or other interfaces the original creator defined.
 
-06.02. Extensibility without original creator cooperation
+The vision goes further. New functionality might want to add behavior
+where no explicit extension point exists. The intent is not limited to
+altering a result of an existing function; an extension may introduce
+its own work, state and participation in the larger Application.
 
-The owner additionally proposed a first-party modification capability inspired
-by BepInEx and Harmony in the C# modding ecosystem. A Pack should have ways to
-extend an Application, or another Pack, even when the original author did not
-anticipate that particular extension.
+For example, an AI Buddy extension could introduce emotional analysis
+into conversation processing, make its own inferences, and contribute
+context or behavior that the original creator did not plan for. This is
+an illustration of the general objective, not a required AI Buddy feature.
 
-A useful example is an ordinary damage-calculation function. Another Pack may
-want to inspect or modify its inputs, adjust the result, run additional
-behavior before or after it, suppress or replace it, or introduce a new
-extension point. The original creator should not necessarily have to redesign
-the function into an explicitly staged procedure for this to be possible.
+06.02. Explicit contracts and first-party managed modification
 
-An illustrative extension might target a resolved address such as:
+Explicit extension points remain legitimate. They can provide meaningful
+domain semantics and predictable cooperation. Multiple selected
+participants can be combined according to a contract where appropriate.
+This does not mean all ordinary functionality must be a staged procedure.
 
+The owner additionally proposed a first-party modification facility
+inspired by BepInEx and Harmony in the C# modding ecosystem. It would
+enable extension without the original creator first having to expose a
+particular hook or substitution interface. Function interception and
+replacement are possible ways to enable this, rather than the purpose
+of the platform in themselves.
+
+For instance, an independently authored Pack might inspect or change
+inputs to an ordinary function, do additional work before or after it,
+adjust the result, replace it, or introduce a further extension point.
+The creator of that ordinary function should not necessarily have to
+redesign it as a pipeline in anticipation of such use.
+
+An illustrative requested target:
     tertalis/spells/magicka@^1.5.0/heal/perform
 
-The proposed facility could help identify targets, declare compatible versions,
-compose multiple modifications, specify ordering, record effective behavior and
-manage activation or removal where supported. It might support different
-degrees of interception or transformation. It might also allow a Pack to
-declare that it can replace a particular Pack, even without an interface
-deliberately designed for substitution.
+A possible exact target in an activated composition:
+    tertalis/spells/magicka@1.5.7/heal/perform
 
-The analogy to Harmony is inspiration, not a requirement to implement all of
-Harmony's capabilities, adopt its terminology, or support interception at
-arbitrary instruction boundaries. Likewise, a mod's declaration of replacement
-is not proof of semantic compatibility.
+This is an example of using addressing for modification targets. It is
+not an assertion that the above function exists or a selected patch
+manifest format.
 
-06.03. Real limits and alternatives
+The owner raised managed modification and replacement as desired
+opportunities. The analogy does not establish that Tertalis must
+reproduce every Harmony capability.
 
-Language-specific mechanisms differ. Python wrapping, replacing a binding, or
-transforming code is not identical to patching a .NET method. A binding
-captured earlier may not be affected by a later replacement. Compiled code may
-be inlined or inaccessible. A locally controlled call to a remote service can
-be intercepted without being able to modify the service's internal behavior.
+06.03. Design considerations, not additional vision requirements
 
-The platform may support only certain targets, environments and scopes at
-first. It should not pretend every invocation can be intercepted, every
-modification can be removed dynamically, or every patch can be isolated to a
-particular Application. These are questions of actual implementation.
+Possible design concerns include identification of actual targets,
+compatible versions, interaction and ordering of multiple modifications,
+scope, activation, removal and Tracing of effective behavior. Explicit
+hooks, interface substitution, selected contributors, interception and
+implementation replacement express different intentions. They may coexist.
 
-Making modifications visible as part of composition is useful. If several Packs
-change the same functionality, it is preferable to have a way to reason about
-their interaction and order rather than depend entirely on invisible
-modifications to installed code. Tracing should help explain effective behavior
-and distinguish actual modifications from mere declarations.
+Implementations may differ substantially by language and environment.
+Python wrapping or binding replacement is not identical to patching a
+.NET method. Earlier captured bindings may be unaffected by later
+replacement; compiled code may be inlined or inaccessible. Intercepting
+a local remote-service call need not modify the remote implementation.
 
-If an Application-specific modification would affect a shared in-process module
-used by other Applications, the real scope must be understood. Where a
-requested scope cannot be provided, the limitation must be clear. A
-modification may invalidate an otherwise valid contract; it cannot manufacture
-rollback of an independent effect or stronger guarantees by changing a function
-signature.
+If an intended Application-specific modification would affect a shared
+in-process module, its actual scope matters. Not every modification can
+be isolated, removed while running, or safely composed with every other
+one. The platform should not claim support or preserved guarantees
+beyond what the implementation can establish.
 
-Explicit extension contracts and managed modification can coexist. Interface
-substitution, selected contributions, interception and replacement express
-different intentions. The desired flexibility does not commit Tertalis to one
-universal interception facility or mandatory wrappers on all native calls. Its
-implementation and placement remain open.
+These are reasons to investigate concrete implementation arrangements
+and limits, not to narrow the owner's broader objective to existing
+hooks or make every call use a mandatory interceptor. The actual
+mechanism, costs, support by language and platform placement remain
+open. The earlier generalized pipeline and hook design must not be
+mistaken for proof that its full implementation already exists.
 
-07. WHAT TERTALIS DOES FOR THE CREATOR
+===============================================================================
+07. MEMORYVALUESYSTEM, LOCAL VALUES AND AUTHORITY
+===============================================================================
 
-07.01. Ordinary code and useful managed behavior
+07.01. Fundamental responsibility, replaceable realization
 
-Tertalis should make the creator's work easier. An ordinary function should be
-able to remain ordinary. A call may need no durable execution record,
-transaction or pipeline. As the creator needs more assistance, the platform
-should provide useful relationships and guarantees around that functionality.
+The owner explicitly identifies MemoryValueSystem, including local/RAM
+value handling, as fundamental to Tertalis, even when discussing a partial
+runtime. Other facilities may be absent from a runtime that has no use
+for them. A particular concrete storage engine implementation is not
+required to be the same in all runtimes or to be physically colocated
+with the functionality using it.
 
-For example, a weather announcement can be written as ordinary code that
-obtains weather information and speaks it. A creator can subsequently require a
-daily invocation, remembered state, recovery of missed work, additional
-independently authored contributors, shared speech resources, cancellation,
-validation or shared material. These are different reasons for platform
-assistance. They should not automatically require rewriting the entire
-Application into one prescribed execution model.
+Local value handling is not the same as owning authoritative state.
+An implementation can be part of the MemoryValueSystem contract system
+without ever storing an authoritative version of a value. Even a very
+limited terminal can hold local or ephemeral values, obtain values
+from an authority, and request changes.
 
-Creators will likely want declarative, imperative and compositional ways to
-establish meaningful managed relationships. A manifest, language-native
-registration or reusable Pack can offer different experiences over compatible
-semantics. The exact design has not been chosen.
+The following example, supplied by the owner during review, is important
+because it makes this distinction concrete. It is an extreme but
+legitimate arrangement, not a selected remote MemoryValueSystem
+implementation.
 
-The platform's simplicity must not be achieved by transferring repetitive
-scheduling, durable recovery, resource accounting or integration plumbing to
-every creator. Managed behavior must supply real assistance, not just a
-convenient facade for work the creator still has to implement.
+07.02. Owner's example: a minimal UI terminal and a remote server
 
-07.02. Continuity and persistence
+There is a UI terminal and a server somewhere on the Internet. In its
+simplest form the UI only displays values. The terminal may implement
+very little of Tertalis; the server may implement a full Tertalis
+runtime. The authoritative value resides at the server.
 
-Tertalis is persistence-first and supports continuously existing Applications.
-Logical existence, reason to perform work, actual execution and authoritative
-consequences are related but distinct. An Application can be idle and still
-exist. Accepted state can entail work that has not started yet. Execution can
-finish without accepting a change.
+Reading:
+    The user requests a MemoryValue.
+    The terminal sends a request to the server.
+    The server returns the value.
+    The UI displays it.
 
-The completed investigation supports separating domain authority and
-acceptance, storage and physical durability, recoverable obligations,
-communication and effect recognition, scheduling and resources, and
-retrospective evidence. These distinctions help avoid requiring universal
-execution objects or conflating cancellation with rollback.
+The terminal does not thereby become an authority for the value. It may
+have no authoritative values of its own.
 
-MemoryValueSystem is a fundamental platform responsibility for semantic values
-and storage access. The owner expressly does not envision simply eliminating
-that facility from the runtime model; local/RAM storage remains fundamental.
-However, the concrete storage engine need not be the current Python
-implementation or be physically colocated with all functionality. An
-implementation may connect to storage provided elsewhere, while still providing
-the local semantic/value responsibilities actually needed.
+Creating:
+    The user enters an identifier, illustrated as "newValue".
+    The local runtime creates a RAM-only value with an inline Ref.
+    The user presses save.
+    The terminal submits the value to the server.
 
-This does not require making arbitrary transient native objects into persistent
-values, or storing every observation. Details of the mandatory minimum, local
-versus remote authority, material representations, acceptance, retention and
-recovery need to be established through design and actual evidence.
+If the submitted value gets lost in transit, recovery should be
+triggered under the applicable contract. The terminal may eventually
+report that it was unable to save the value.
+If it reaches the server and is authoritatively saved, the server sends
+an acknowledgement. On successful acknowledgement the local Ref can be
+replaced by the actual authoritative Ref pointing to that server.
 
-07.03. Tracing
+The local inline value is not authoritative merely because the creator
+has constructed it or intends to save it. If the value was only in RAM,
+it may be lost without ever reaching an authority that saves it.
 
-A fundamental objective is to be able to reconstruct what was happening. The
-selected Packs and versions, actual bindings, modifications, invocations and
-relevant material, outcomes and causal relationships are useful evidence.
+Updating:
+    The user obtains and changes a local representation of a value.
+    The user presses save and the terminal submits a change request.
+    The server processes the request under the relevant contract.
+    The terminal receives an acknowledgement if the change is accepted.
 
-Tracing should not become an alternative authoritative value system or require
-every detail to be duplicated in a universal ledger. An operational guarantee
-must depend on real authoritative or operational information where necessary,
-not on the hope that a diagnostic record was retained. Missing evidence and
-unknown outcome must be distinguishable from established absence or failure.
+Before successful acknowledgement the terminal must not treat its
+requested modification as an accepted authoritative update. Even after
+successful acknowledgement the authority remains at the server. The
+terminal has the server's acknowledgement of what was accepted, not a
+guarantee that the value is still current when the acknowledgement
+arrives. Someone else might already have changed the value again.
 
-The scope of reconstructability and actual retention must be supported. The
-purpose is retrospective understanding, diagnosis and evidence, not mandatory
-tracing at every instruction or a claim that all executions can be reproduced
-exactly.
+The acknowledgement informs the terminal about acceptance; the server's
+acceptance, not arrival of the acknowledgement, establishes authoritative
+state there. If acknowledgement is lost, the terminal may not know
+whether the server accepted the request. This last distinction follows
+from the example and earlier investigation of uncertain outcomes. The
+actual recognition and recovery contract remains to be designed.
 
-07.04. Resource cooperation and implementation diversity
+07.03. Different contracts, deliberately partial implementations
 
-Multiple Applications should be able to use shared resources where actual
-capacity and provider behavior allow. An engine, device, model, server process,
-connection and resource claim are not interchangeable. The platform should help
-coordinate the resources that are genuinely shared while permitting providers
-to implement their functionality in different ways.
+The terminal can choose to implement only a basic read contract: request
+a value and receive a response. It may also support a basic change
+request. The terminal's creator may never implement a stronger
+read-and-lock contract.
 
-Different engines may have very different concurrency, residency, cancellation
-and topology capabilities. Priority does not imply preemption. A cancellation
-request does not prove that physical work has ceased. The design must not infer
-guarantees simply because an abstraction has a convenient name.
+The server might offer a contract under which the terminal requests a
+value and it is locked until explicitly released. A held representation
+could then be treated as an authoritative copy within the meaning and
+lifetime of that contract. This is not a transfer of the general
+authority away from the server, or a promise that a lock by itself gives
+any particular guarantee without a defined contract. A poorly chosen
+locking arrangement may gridlock the participants.
 
-No requirement for a particular engine topology, implementation language or
-universal provider interface should be inferred merely from wanting shared
-resource coordination.
+Supporting such a contract can require more complex flow handling. A
+creator may decide it is unnecessary for their UI terminal. Under the
+basic contract the terminal might never learn that someone else changed
+the value, and could submit a change without knowledge of the intervening
+update. This could be quite inappropriate for a bank terminal. It is
+still an interaction or transaction under a contract; it is not the
+right contract for that particular domain and its correctness needs.
 
-08. THE VISION APPLIES TO TERTALIS ITSELF
+The creator chooses the contracts needed by their Application. The
+server's support for a stronger contract does not impose an obligation
+on every connected terminal to implement it. A simpler terminal must
+not claim guarantees of the stronger contract it did not use. Tertalis
+does not choose the bank's domain correctness requirements or make
+every terminal use a bank-appropriate contract.
 
-08.01. Independent and partial runtimes
+An authoritative value usually has one main authoritative place or
+owner. Other participants may connect to that authority and hold
+representations or copies under particular contracts. This does not
+select the physical topology of that authority. A participant may never
+possess an authoritative version. Authority and the physical location of
+an available representation must remain distinguishable.
 
-Language independence is not limited to writing Packs in different languages.
-Tertalis itself should be understood as platform concepts and contracts capable
-of independent implementation. The current Python runtime is an implementation
-of Tertalis, not the definition of Tertalis.
+07.04. Local persistence of pending changes
 
-An independent implementation may support only the parts of Tertalis it
-actually uses. It need not contain an LLM engine integration, every Adapter,
-every optional Pack, or every future facility. An Application's actual
-dependencies and the runtime's provided contracts determine what can work
-together. Partial implementation is not permission to claim an unsupported
-capability is available.
+Instead of keeping a pending value only in RAM, the creator of the
+terminal could save it locally and arrange repeated attempts to deliver
+a creation or change request to the server until it succeeds.
 
-A possible arrangement might use a C++ host, a Python desktop implementation,
-and an Android implementation written in a language appropriate to Android. The
-Android runtime could act as an extension to a desktop or privately hosted
-Application, while retaining local functionality of its own. It need not be
-only a display frontend.
+The creator might choose to do this to avoid losing the proposed change.
+They would not thereby regard that proposed change as the authoritative
+value. Its local persistence is not the same thing as its acceptance
+by the server.
 
-Different implementations may have different degrees of specialization and
-efficiency. The exact minimum common runtime responsibilities, facility
-compatibility, discovery and interoperability contracts are not yet selected.
-MemoryValueSystem/local value handling is explicitly a fundamental
-responsibility in the owner's vision; its concrete engine and placement are
-separable.
+This is a possible creator choice, not a mandatory offline synchronization
+system for Tertalis terminals. The actual retry, acknowledgement,
+recognition, duplication and conflict handling guarantees would depend
+on the selected contracts. The illustration does not decide them.
 
-08.02. Bridge and host functionality
+07.05. Relationship to the earlier value investigation
 
-An Application might need LLM inference without having a local engine. A
-connection Bridge Pack could provide the relevant local interface and
-communicate with a counterpart Host Pack on another runtime. The host can
-provide actual inference, storage or other functionality.
+The earlier evaluation baseline distinguishes semantic value identity and
+revision from physical material representation, placement, availability,
+persistence and language-specific adaptation. Those remain relevant
+design considerations. A value may have an inline representation or
+refer to separately retained material. Equivalent representations may
+stand for the same semantic value and revision under an appropriate
+contract. A value may exist while its material is temporarily unavailable.
 
-For storage, conceptually:
+Local storage of material is not necessarily authoritative commitment.
+An authoritative value is not rendered nonexistent merely because a
+particular participant cannot obtain it. A change request, staged change,
+accepted change, acknowledgement and locally retained copy need not
+represent the same fact.
 
-    local Application
-      -> local MemoryValueSystem semantics/access
-      -> Connection Bridge Pack
+The remote terminal example demonstrates why the fundamental local
+MemoryValueSystem responsibility and the implementation or location of
+authoritative storage should not be conflated. The exact minimum
+MemoryValueSystem implementation, Ref representations, authority
+arrangements, accepted-state transitions and persistence contracts
+remain architectural work. The example does not require every native
+temporary object to be converted to a persistent MemoryValue.
+
+===============================================================================
+08. INDEPENDENT RUNTIMES AND DISTANT DISTRIBUTION
+===============================================================================
+
+08.01. Language independence of Tertalis itself
+
+The owner wants Tertalis to allow independent implementations of its
+runtime, not merely Packs implemented in different languages inside one
+central Python runtime.
+
+An implementation can provide the parts of Tertalis it actually uses.
+It need not implement all functionality, all interfaces or all
+available contracts of another runtime. It can omit LLM functionality,
+for instance, and if needed obtain inference from another machine.
+MemoryValueSystem/local value handling remains the explicitly identified
+fundamental responsibility; the previous section illustrates how limited
+that responsibility can be in a particular arrangement.
+
+A C++ private host, a Python desktop implementation and an Android
+implementation in a suitable language are conceivable. AI Buddy and
+desktop or mobile functionality might connect to a private host. An
+Android runtime could act as an extension to a desktop Application
+while providing its own local functionality. It need not be only a
+frontend. Nor must every partial runtime be subordinate to a full
+runtime somewhere else. A runtime may simply implement all of the
+functionality it needs locally.
+
+A native library, an Adapter, a remote provider, a frontend and an
+independent implementation of Tertalis are different possibilities.
+The current Python implementation is one implementation of the platform,
+not the definition of all Tertalis. Implementation diversity is part of
+the vision even independently of Internet distribution.
+
+The required common semantics and exact minimum runtime implementation
+are not a selected formal interoperability or conformance specification.
+Partial implementations cannot claim functionality and contracts they
+do not provide. Their appropriate composition follows from what their
+Applications and cooperation actually need.
+
+08.02. Bridge and host Packs
+
+The owner suggested that two Packs could provide a connection:
+one acts as a connection bridge and one as the host Pack.
+
+For example:
+    local functionality
+      -> local connection Bridge Pack
       -> communication
       -> Connection Host Pack
-      -> actual storage engine
+      -> actual implementation
 
-An equivalent arrangement could be used for other functions where appropriate.
-These are possible arrangements, not a requirement for every facility to expose
-a remote protocol or to route native calls through a bridge. A local
-implementation can remain local.
+This can be relevant to LLM inference or access to a concrete storage
+engine, among other functionality. The terminal example in section 07
+shows why this need not imply local authoritative state or implementation
+of every remote contract. A local implementation is also legitimate.
 
-The relationship of bridge and host may itself become reusable functionality as
-experience accumulates. There is no necessity to introduce a universal
-distributed runtime mode merely to support one remote provider. Communication
-may be implemented internally or by shared Packs, depending on actual needs.
+Communication could be handled by Tertalis internally or by shared
+Packs. Repeated connection functionality may naturally become reusable.
+The owner has not chosen a protocol, a mandatory transport abstraction,
+or whether all kinds of remote cooperation would use the same pair of
+Packs. The bridge/host relationship is a possible arrangement, not a
+universal topology.
 
-A remote implementation introduces latency, availability, representation and
-failure conditions that may differ from local execution. It must meet the
-chosen contract or make limitations explicit. A network connection does not
-automatically provide distributed transaction semantics, reliable cancellation,
-shared authority or recoverability.
+Design considerations: latency, availability, representation and
+failure conditions may differ from local execution. A remote
+implementation should satisfy the actual chosen contract or make its
+limitations clear. A network connection does not by itself establish
+distributed atomicity, current values, cancellation, or recovery. These
+are problems to solve when the relevant functionality needs them.
 
 08.03. Distant distributed deployment
 
-Distribution across machines and Internet locations is a very distant
-possibility. It may never be utilized. It is not a current implementation
-priority or reason to introduce distributed computing infrastructure now.
+Distribution across machines and locations on the Internet is very,
+very distant functionality. It may never be utilized. The closest
+concrete motivating case is another user connecting to the host's game
+and taking over an AI player where the game supports that behavior.
 
-The nearest motivating case is another user joining a hosted GM game and
-replacing an AI player. If a later need exists, the host game engine could be
-moved to a separate machine and users could connect to it. Databases might
-reside on other machines. Packs might run locally or on a host according to
-their responsibilities. AI Buddy might connect to a private host from desktop
-and Android.
+The positive aspiration is that if the need or will later exists, it
+should not be hard to take the host engine and move it to a separate
+machine to which users connect. A database may reside on a different
+machine or multiple machines. Packs may execute locally or at the host
+according to their functionality. Tertalis or shared Packs may handle
+the necessary communication.
 
-The owner wants the platform to leave room for such evolution without
-unnecessarily making it impossible or requiring a wholly different platform
-concept. This is not a guarantee that future distribution will be easy,
-invisible or free of adaptation work. No distributed failure model, database
-topology, network protocol or cross-runtime compatibility specification has
-been decided.
+This is more than avoiding a categorical prohibition on remote
+execution. The architecture should leave room for distribution to be a
+reasonably natural evolution of existing functionality if it is later
+wanted. Independent runtimes and replaceable implementations are part
+of that broader picture.
 
-09. PRIORITIES, DELIBERATE LIMITS AND NON-GOALS
+At the same time, this is not a present implementation requirement,
+a promise that arbitrary code can be moved transparently, or a reason
+to build a general distributed infrastructure now. The cost and actual
+ease of distribution will depend on the design and the functionality
+being moved. Some arrangements may require adaptation and new contracts.
 
-The desired extensibility is an ideal capability space, not a claim that the
-whole space is simultaneously or efficiently implementable. The owner
-explicitly recognizes that certain arrangements may not operate seamlessly,
-concurrently or non-blockingly, and can impose significant overhead. Some may
-be slow. We can support them selectively or not yet support them.
+===============================================================================
+09. WHAT TERTALIS SHOULD DO FOR CREATORS
+===============================================================================
 
-Tertalis is not speed/efficiency first. Performance remains meaningful to
-users, especially in live interaction, resource-heavy work and ordinary
-programming. We should avoid needless cost and enable efficient native or
-specialized implementations. But we need not give up continuity, expressive
-functionality or creator freedom in pursuit of the speed of a dedicated
-compiled solution. More expensive arrangements should not inherently impose
-their cost on unrelated ordinary paths.
+This section relates the vision to the preceding modularity discussion
+and investigation. The objectives restate the owner's intentions; the
+specific architectural distinctions and examples are working
+considerations, not new mandatory mechanisms.
 
-Tertalis is not a security platform, a 3D engine, or a present distributed
-computing platform. It does not seek to replace programming languages, external
-Applications or specialized providers. It does not require every Pack to be a
-general-purpose library. It is AI-oriented without requiring all functionality
-to be AI functionality.
+09.01. Natural code and managed cooperation
 
-The ideal composition may be heterogeneous. Different interfaces, languages,
-storage representations, deployment locations and runtime subsets may be
-combined deliberately. Supporting the possibility does not promise transparent
-substitution of arbitrary implementations.
+Make ordinary development easy. Tertalis should manage the flow of work
+and cooperation when creators need that assistance, rather than make
+every creator reimplement common infrastructure.
 
-Useful assistance, persistence, modularity, creator freedom, language freedom,
-meaningful tracing and continuing Applications are more important than forcing
-all implementations into a single coherent-looking pattern.
+Consider an ordinary function that obtains weather information and speaks
+it. A creator may later want scheduled execution, remembered state,
+recovery of missed work, independently developed contributors, use of a
+shared speech resource, interruption, approval or reusable intermediate
+material. Each is a concrete reason for assistance. We can investigate
+which relationships and guarantees are needed, instead of assuming
+that all calls must belong to a predefined execution object.
 
-10. IMPLICATIONS FOR SUBSEQUENT ARCHITECTURAL WORK
+The prior discussion favors supporting declarative, imperative and
+compositional creator experiences over appropriate common semantics,
+without settling the exact syntax or API. A creator should not have to
+manage an internal dependency graph simply to call functionality. The
+platform should make meaningful shared responsibilities easier to use.
 
-The following distinctions summarize the intent, not new operative rules:
+Engineering implication: simplifying the platform by moving repetitive
+scheduling, persistence, recovery or resource accounting work into
+every creator's code may fail the ease-of-use objective. Equally, a
+mandatory universal abstraction may restrict ordinary functionality
+without providing useful assistance. Which arrangements achieve the
+objective needs concrete evaluation.
 
+09.02. Continuity and persistence
+
+Continuity is a priority from the beginning of design. Different
+Applications can exist, execute, wait, resume and cooperate independently.
+The accepted state and responsibilities of an Application must be
+understood according to the contracts it actually relies on. Persistence
+does not mean all transient working state must be durably recorded.
+
+The investigation distinguishes logical Application existence, reasons
+to do work, actual execution, and authoritative consequences. It also
+distinguishes acceptance from physical durability, recoverable obligations,
+communication and effect recognition, scheduling and resources, and
+retrospective evidence. These distinctions provide useful evidence for
+later design. They are not a decision to implement each responsibility
+as a separate subsystem, nor an obligation to retain all of the
+historical execution machinery.
+
+09.03. Tracing
+
+The owner wants Tracing sufficient to reconstruct what was happening.
+The relevant composition, actual bindings, modifications, invocations,
+outcomes, causal relationships and referenced material may all
+contribute to that reconstruction.
+
+Earlier investigation considerations: meaningful retrospective evidence,
+authoritative domain state and operational information used to continue
+work have different purposes. Information may serve several purposes,
+but it need not be duplicated into three authoritative ledgers. A trace
+can reference retained material, and missing evidence cannot establish
+a result which the provider did not establish.
+
+The required retention, reconstruction detail and cost need to be
+designed and evaluated. The objective is not an instruction to trace
+every machine instruction, maintain a universal online execution graph,
+or promise exact replay of all work.
+
+09.04. Resource cooperation and diverse implementations
+
+Multiple independently existing Applications should be able to cooperate
+through Tertalis to share resources. Different engines, models,
+processes, devices and connections can have very different behaviors.
+AI Buddies may share a model engine even while maintaining distinct
+state and activity.
+
+The earlier investigation found that actual resource ownership, provider
+capabilities, concurrency, admission, cancellation and application
+policy need to be considered separately. For instance, different
+engine topologies may offer different model residency and concurrency
+behavior. A cancellation request need not prove physical cessation, and
+priority need not imply preemption. These are design considerations
+grounded in actual provider behavior, not a selected common topology or
+universal engine interface.
+
+09.05. Engineering tradeoffs
+
+The owner accepts that extensive flexibility may carry substantial
+overhead or prevent seamless and concurrent execution in some
+arrangements. The goal is to enable useful functionality, not to
+disqualify it because it cannot be as efficient as specialized native
+code.
+
+It is desirable to investigate needless costs and provide efficient
+paths where worthwhile. A direct native call, additional indirection,
+a managed operation or a remote call may have different costs. Avoiding
+unrelated overhead is an engineering preference, not a new
+architectural constraint that every ordinary path must be cost-free
+or that useful extension functionality is forbidden if it adds cost.
+
+===============================================================================
+10. CONTINUING ARCHITECTURAL DESIGN
+===============================================================================
+
+The vision establishes desired possibilities and priorities; it does not
+select the implementation of those possibilities.
+
+Several distinctions help preserve the intentions during design:
     Possibility is not obligation.
     Flexibility is not guaranteed transparency.
     Compatibility is not permission.
@@ -638,49 +976,82 @@ The following distinctions summarize the intent, not new operative rules:
     Platform assistance is not platform control.
     Future potential is not a present implementation requirement.
 
-Start from actual Application functionality and creator intentions. Identify
-where ordinary code needs help, what guarantee is required, and which recurring
-responsibility the platform or a reusable Pack can usefully provide. Do not
-select a generalized facility merely because it could express a distant ideal.
+These are summaries of the agreed discussion, not standalone
+specification rules which override a concrete Application's needs.
 
-Treat the Pack composition model as first-class. Investigate how discovery,
-manifests, concrete and interface dependencies, independent definitions,
-natural imports/exports, replacement and modification can support both
-predictable composition and deliberate experimentation. Keep dependency
-resolution distinct from actual runtime activation, state ownership, execution
-and shared resources.
+Start with functionality and the creator's actual needs. Consider what
+the creator can naturally express and what meaningful cooperation,
+continuity, resource, extension or other assistance they require.
+Evaluate mechanisms for the guarantees they actually provide and the
+costs they entail, not just for how general or uniform they appear.
 
-The current working design discussion was interrupted during exploration of
-Pack exports, independent interface definitions and managed modification. The
-vision is intended to inform resuming that discussion. No exact manifest
-schema, export system, interface format, resolution policy, patch semantics,
-adapter ABI, or runtime minimum has yet been settled.
+The current working discussion concerns Pack composition, discovery,
+exports, independent interfaces, natural language-specific integration,
+replacement and participation beyond anticipated extension points.
+PackManager and a first-class dependency graph are an agreed direction.
+Exact manifest schemas, export representations, interface packaging,
+binding policy, addressing grammar, modification mechanisms, Adapter
+boundaries and the precise minimum runtime requirements remain open.
+This last question does not reopen the owner's identification of local
+MemoryValueSystem handling as fundamental.
 
-Continue to use the completed modularity investigation as evidence, including
-its recommendations and prospective Architectural Tests. Its recommendations
-are not automatically accepted as a package. The owner wants individual
-architectural decisions and targeted experiments where needed, rather than
-another broad investigation without a concrete reason.
+The earlier investigation provides evidence and prospective Architectural
+Tests, including recommendations concerning durable acceptance,
+recoverable obligations, external effect uncertainty, scheduling,
+resource control, language integration and Tracing. Its conclusions
+are not adopted as a package by the vision. Existing mechanisms and
+doctrine may be deliberately reconsidered without silently weakening
+guarantees. Targeted further investigation or tests can be selected
+when they serve concrete questions.
 
-The purpose of this record is to preserve why we are designing Tertalis this
-way. It is not a substitute for future precise contracts, implementation
-evidence or creator-facing examples. When implicit expectations emerge, clarify
-them with the owner rather than treating this record as an exhaustive formal
-specification.
+The vision of independent implementation, distant distribution and
+extensibility is not a requirement to design for the final possible
+ecosystem in every decision. Nor is it enough to say that such an
+ecosystem might theoretically be possible after a complete rewrite.
+The relevant aspirations and their actual costs should remain visible
+when choosing how Tertalis is designed.
 
-11. PROVENANCE AND CONTINUATION
+===============================================================================
+11. PROVENANCE, REVIEW AND CONTINUATION
+===============================================================================
 
-Primary source: owner discussion following the completed combined modularity
-investigation, including the later reconstruction of the owner's lost draft
-ideas. The four principal Application directions, application-first reuse,
-deliberate replacement, distant distribution, partial independent runtimes,
-bridge/host example, non-goals and acknowledgment of overhead are the owner's
-stated intentions. Examples and organizing distinctions in this record
-synthesize the discussion; they do not represent additional accepted
-implementation mechanisms.
+Primary source: owner discussion following the completed combined
+modularity investigation, including the reconstruction of the owner's
+lost draft ideas. The first materialization was reviewed for coverage,
+ambiguity, drift in meaning and separation of vision from architecture.
 
-Repository evidence at preparation:
+During that review the owner clarified in particular:
+
+    - Reuse is normal development, not a prescribed progression or
+      dogma. The game1/game2, qol1/qol2/qol3 and immpack example
+      illustrates independent creation, reuse, substitution and failure.
+
+    - Completion and Experiment Runner are expected to overlap
+      substantially and may become tools of the same whole. Their
+      ultimate organization is not designed.
+
+    - AI/human player substitution belongs to the game creator. It
+      is not a Tertalis-provided player abstraction. The platform
+      enables the arrangement where the creator chooses it.
+
+    - A partial Tertalis implementation may handle local values and
+      remote requests without owning any authoritative value. The
+      terminal/server example distinguishes local RAM values, pending
+      changes, authoritative acceptance, acknowledgement, optional
+      locking contracts and optional local retention for retries.
+
+The owner agreed with the remainder of the review. This revision
+incorporates those clarifications and the agreed corrections concerning
+persistence-first and local-first identity, creator autonomy,
+unanticipated participation, actual activated Pack identity, independent
+runtimes, desired ease of future distribution, performance priorities,
+and the separation of owner intentions from design considerations.
+
+First vision version:
     Tertalis/Tertalis integration
+    b9af5ffd27e13b7adc58380338f81815b268b9a7
+
+Completed investigation checkpoint:
     1a944e100a778ef4b04cf3a8f0babd10a13305c7
 
 Related preserved material:
@@ -691,16 +1062,16 @@ Related preserved material:
     design/index.txt
     design/foundation/ (earlier vision and interoperability explorations)
 
-Existing platform design and implementation authority remain at their recorded
-locations. Earlier vision documents and all investigation material remain
-unchanged. This record does not resolve any conflict with an operative
-specification; an explicit design revision is required when one is selected.
+Existing design and implementation authority remain at their recorded
+locations. Earlier working versions are preserved in Git history. This
+record does not resolve a conflict with an operative specification; an
+explicit design revision is required when one is selected.
 
-Next: owner review of this record and continuation of focused creator-facing
-architecture discussion, especially composition, exports, interface definitions
-and extension/modification. No runtime work, experiment, migration, adoption or
-implementation assignment is authorized by this record.
+Continuation: review this corrected vision record as needed, and resume
+the focused creator-facing architecture discussion. No runtime work,
+experiment, migration, platform adoption or implementation assignment
+is authorized by this document.
 
 ===============================================================================
-END OF TERTALIS APPLICATION-FIRST PLATFORM VISION
+END OF TERTALIS PLATFORM VISION
 ===============================================================================
