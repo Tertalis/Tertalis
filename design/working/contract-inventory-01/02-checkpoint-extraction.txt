@@ -1,25 +1,30 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
-Revision: 5. Stage 01 PARTIAL; 01.B increment 3, audit pending.
-Non-operative. Extracted source slice: MemoryValueSystem/Flow Checkpoint
-#11 sections 1-38 (lines 39-1026), with opening status, section 96
-historical acceptance summary items 1-46, and controlling corrections in
-sections 141-156 consulted. No new architecture is accepted by this
-extraction. The remaining sections and other three primary checkpoints
-require full extraction and review before Stage 01 can be completed.
+Revision: 6. 01.B investigator submission complete; coordinator review pending.
+Non-operative working extraction, NOT Stage 01 completion. Full frozen
+MemoryValueSystem/Flow Checkpoint #11 (5310 split lines) extracted and
+second-pass audited. 86 stable findings, including original CI-001..023
+with independent dispositions in 07.01, 08.03, 09.04 and 10.02.
+Sections 01-06 preserve the initial R2 reasoning; their earlier partial
+scope, continuation and proposed terminology statements are historical.
+Sections 07-09 preserve intermediate increments; section 10 is the final
+audit, coverage and disposition. No new architecture accepted. Other
+primary checkpoints and final Stage 01 review remain pending.
 
-Glossary baseline: 00-terminology.txt Revision 3. Plan baseline:
-01-investigation-plan.txt Revision 3. Both are published in the same commit
-as this extraction revision; their exact Git identities are available from
-that commit. Original extraction baseline: both Revision 2 at
-b4adcb3b23891a688399c251483e6ec6e1c18437. Frozen source ref:
+Glossary baseline: 00-terminology.txt Revision 3, blob
+21cf6977cb571a51db02b1eee0708a206061f57b. Authorized assignment R1,
+blob 811c1455b8ead413fb2dee4b3a36f319ee49ba10, and plan R4, blob
+70bf191a09aadd0233db6c41f04bc07863cb7a7d, issued at
+42aa8f3870da72a7864ec3a0c92bd4a2d519d3c2. Current plan R8 changes
+progress only. Initial extraction R2 and plan R3 at
+700e67a1582575a9a16cd49771606ae0f005433d; R2 original earlier baseline
+history preserved. Frozen source ref:
 7926b71eb8e729b013f9f1d500f980339351f2f0. Source path:
 design/working/memory-value-system-flow-checkpoint-11.txt. Source blob:
 eff2ed6ac5574d9e9bec4cfc5c6bad714e259cc5. All numbered source references
-below refer to that pinned file, not to this extraction. The same
-checkpoint contains duplicate section numbers later; line ranges
-disambiguate them.
+refer to the pinned file unless specified; repeated section numbers
+disambiguated by exact line ranges. No source or glossary edits.
 
 01. METHOD AND STATUS
 =====================
@@ -2893,4 +2898,566 @@ Next: full second-pass audit at frozen source line 1, all findings
 and cross-cutting corrections, materialize final 01.B submission only.
 No 01.C or Stage 02; no tests or authoritative-source modifications.
 
-END OF PARTIAL CHECKPOINT EXTRACTION
+
+10. FINAL INDEPENDENT SECOND-PASS AUDIT AND SUBMISSION (01.B)
+============================================================
+
+10.01. Scope, evidence and coverage
+----------------------------------
+
+Second pass: independently reopened the pinned source as a full file and
+in ordered contiguous ranges; checked source identity, actual headings,
+line positions, transitional material, historical lists, later corrections
+and semantic coverage against all 86 entries and the prior CI-001..023
+audit. Focused re-reading of early type/authority/transaction sections,
+communication/identity and later controlling Flow sections exposed the
+qualifications in 10.02 below. This is a document/provenance/semantic
+coverage audit, not a second independent investigator or runtime test.
+
+Source full-file retrieval verified blob
+eff2ed6ac5574d9e9bec4cfc5c6bad714e259cc5 and 5310 split lines, including
+the final empty line. Range retrieval strips the terminal empty line;
+whole file confirmed it. Source headings identified by numbered title
+plus underline: 156 heading occurrences. Source numbering is NOT a
+continuous unique sequence: after 75, first 92-95, then 88-95, then
+88-95, then 96. Numbers 76-87 are absent; 88-95 repeat. Summary-only
+identity/context/routing decisions (96 items 110-116) preserved in
+CI-061 without inventing their missing original detailed discussion.
+No source lines unreviewed. Earlier limited primary citations are
+narrow body ranges; following exact section coverage includes headings,
+blank separators and all intervening material. Historical summaries
+are not redundant new requirements. A number in the right column is a
+CI identifier suffix unless explicitly marked as an extraction section.
+
+Coverage map (exact inclusive source line intervals):
+Section   Lines       Finding IDs / disposition
+Opening   1-38       Method/status; 01,07,09,10; no contract
+  1       39-79       001,013
+  2       80-97       001,013
+  3       98-162      001-005,011-016; PT-01/02
+  4       163-183     002-003
+  5       184-239     003-005,007
+  6       240-262     004-005,053; PT-02
+  7       263-282     004-005,053; PT-02
+  8       283-322     005-006,053-054
+  9       323-361     006,024-025,061,067
+ 10       362-389     007,024,064,085
+ 11       390-416     008,010,068,079
+ 12       417-448     008-009,068
+ 13       449-478     008-009,068
+ 14       479-509     011-012,015,052
+ 15       510-539     011-012,015,052
+ 16       540-566     012,070
+ 17       567-581     012,070
+ 18       582-612     013,014,018-020
+ 19       613-633     013,014,018-020
+ 20       634-651     013,014,018-020
+ 21       652-690     014-015
+ 22       691-719     015,017
+ 23       720-752     015,017
+ 24       753-767     015-016,057
+ 25       768-786     015-016,057
+ 26       787-798     011-012,015-017,070
+ 27       799-826     011-012,015-017,070
+ 28       827-845     011-012,015-017,070
+ 29       846-856     015,018-019
+ 30       857-869     015,018-019
+ 31       870-881     015,018-019
+ 32       882-905     019
+ 33       906-926     020,013,022
+ 34       927-956     020,013,022
+ 35       957-980     021,067
+ 36       981-996     022-023,021,070
+ 37       997-1011    022-023,021,070
+ 38       1012-1030   022-023,021,070
+ 39       1031-1071   024,063-064
+ 40       1072-1118   025,061,067
+ 41       1119-1175   026,024,061,071,081
+ 42       1176-1206   025,028-029,071
+ 43       1207-1272   028,071,079
+ 44       1273-1301   026-027,071,081
+ 45       1302-1326   029,030
+ 46       1327-1351   030,077
+ 47       1352-1417   030,034-035,041,048,062,070,072,073
+ 48       1418-1458   027,080,082
+ 49       1459-1507   031,050,080
+ 50       1508-1541   032,045,069
+ 51       1542-1578   033,074,081
+ 52       1579-1644   034,040
+ 53       1645-1701   035,038,041
+ 54       1702-1742   036,065,081
+ 55       1743-1787   036,065,081
+ 56       1788-1834   037,066,070
+ 57       1835-1877   038,035
+ 58       1878-1916   039,027,070,081
+ 59       1917-1947   039,027,070,081
+ 60       1948-1994   040,034,073,075-076
+ 61       1995-2022   040,034,073,075-076
+ 62       2023-2072   041,035,070,082
+ 63       2073-2096   042,076,080,082
+ 64       2097-2149   043,002,050,079
+ 65       2150-2182   044,066
+ 66       2183-2242   045,032,047,065,076,081
+ 67       2243-2285   045,032,047,065,076,081
+ 68       2286-2324   046,063-065,069,072
+ 69       2325-2351   046,063-065,069,072
+ 70       2352-2385   048,030,038,041
+ 71       2386-2421   048,030,038,041
+ 72       2422-2448   047,065,073,078
+ 73       2449-2469   049
+ 74       2470-2488   050,078,086
+ 75       2489-2547   050,060,086; doc impact
+ 92       2548-2572   051
+ 93       2573-2591   051,054-055
+ 94       2592-2613   052,011
+ 95       2614-2633   052,059
+ 88       2634-2656   052,055
+ 89       2657-2673   004,053,055
+ 90       2674-2699   053,004
+ 91       2700-2715   005,053-054
+ 92       2716-2736   054,005-006,067
+ 93       2737-2763   010,054,084
+ 94       2764-2785   055,052-053
+ 95       2786-2815   055,051,080
+ 88       2816-2836   055,056
+ 89       2837-2853   056,015-017
+ 90       2854-2874   056,051-052
+ 91       2875-2890   056,016
+ 92       2891-2913   057,012,016
+ 93       2914-2931   058,055-056
+ 94       2932-2947   059,052,084
+ 95       2948-2966   060,086
+ 96       2967-3121   01-09; items audit below
+ 97       3122-3503   09.01/09.03/10.03; historical questions
+ 98       3504-3589   050,060,086; 09.01
+ 99       3590-3695   026-048,062,09.01
+100       3696-3754   01-09; historical handoff only
+          3755-3757   Old END marker/blank; historical, not actual end
+101       3758-3779   063,09.01/09.04; precedence
+102       3780-3803   062
+103       3804-3837   028,046,063,072,077
+104       3838-3865   041,070,072-073
+105       3866-3883   027,080,082
+106       3884-3922   036,039-042,065,074-076,081
+107       3923-3970   045-046,061,063-065,069
+108       3971-4001   044,066,073
+109       4002-4037   036,047,064-065,076,078
+110       4038-4064   067,063,078
+111       4065-4095   068,008-010
+112       4096-4118   069,083
+113       4119-4148   076,085; unexecuted recommendation
+114       4149-4173   063-067,069,076,080; repeated
+115       4174-4198   09.03; historical open list
+116       4199-4237   09.01/09.04; earlier drift review
+117       4238-4250   060,086; old handoff not governing
+118       4251-4294   063,070-071
+119       4295-4327   061,071,080; superseded exception
+120       4328-4353   028,070-072,079
+121       4354-4384   079
+122       4385-4413   073,077-078
+123       4414-4438   078; hardened by 138
+124       4439-4463   067,068,078
+125       4464-4506   008,068,079,082; co-commit P
+126       4507-4545   069,074-075; corrected by 132-134
+127       4546-4597   09.03/09.04,085; historical
+128       4598-4619   085,086; historical handoff
+          4620-4625   #10 unnumbered controlling transition; 09.04
+129       4626-4638   070-071
+130       4639-4651   025,067,070
+131       4652-4663   072-073
+132       4664-4680   074
+133       4681-4693   045,076
+134       4694-4723   075
+135       4724-4739   027,071,080
+136       4740-4750   028,079
+137       4751-4765   077
+138       4766-4782   078,073
+139       4783-4794   082,078
+140       4795-4840   09.03/09.04,085; corrections/test P
+          4841-4852   #11 unnumbered controlling transition; 09.04
+141       4853-4876   086,050,060
+142       4877-4900   063,077,079,075
+143       4901-4937   010,054,069,080,084
+144       4938-4969   027,080,082
+145       4970-4995   026,036,061,076,081
+146       4996-5020   040,042,075,076,081-082
+147       5021-5042   028,070-071,079,077
+148       5043-5065   069,083
+149       5066-5106   010,054,080,084
+150       5107-5134   063,080,083-085
+151       5135-5180   085
+152       5181-5195   085; proposal not mandate
+153       5196-5236   09.04,10.02; controlling corrections
+154       5237-5280   09.03,10.03; controlling open list
+155       5281-5294   085; recommended method
+156       5295-5308   086; handoff/status, not assignment
+          5309-5310   Actual END marker/terminal empty line; no contract
+
+96 historical acceptance summary cross-check (all 124 numbered items):
+1-5 CI-001-003,007; 6-9 CI-004,053; 10-11 CI-005,054; 12-15
+CI-010,054-055; 16-20 CI-008-009; 21-25 CI-011-012,052;
+26-29 CI-015-017; 30-35 CI-013-014; 36-39 CI-018-019;
+40-46 CI-020-023; 47-49 CI-024-025; 50-53 CI-026-027;
+54-58 CI-028,079; 59-61 CI-031,050; 62-64 CI-032,045,069;
+65-70 CI-029-030,048,070; 71-75 CI-034,040; 76-78 CI-035,038;
+79-81 CI-048; 82-84 CI-036; 85-88 CI-037; 89 CI-038;
+90-92 CI-039-040; 93-97 CI-041-042; 98-99 CI-043;
+100 CI-044,066; 101-107 CI-045; 108-109 CI-047,073,076;
+110-116 CI-061,067,081; 117-119 CI-050,060,086;
+120-124 CI-051-053. The summary records historical acceptance; it
+does not approve new design. The summary includes open and candidate
+items (e.g. 35/39/45/88) whose exact claims retain those qualifications.
+
+Historical 97 A-BA (3122-3503) complete follow-up inventory cross-check:
+A/B numeric/key domains CI-013/014; C references CI-004/014,PT-01/02;
+D/E records/type compatibility CI-013/014; F constraints CI-018/019;
+G/H facets/profiles CI-011/012; I simple declaration CI-001/017;
+J validation/coercion CI-013/018; K/L default/resolved outcome CI-015-017,
+057; M deletion CI-056-058; N/O interfaces/dynamic dispatch CI-020-023;
+P/Q Invocation/provider lifecycle CI-021,026,061,071,081.
+R/S composition/message roles CI-025,070-071 (semantic composition
+settled, shape open); T Invocation flow CI-026-028,045,073,079,080;
+U/V multipart/streaming minimal semantics settled CI-062;
+W/X acknowledgement/order/gaps CI-028,034-035,071,079;
+Y/Z recovery and pending obligation CI-041-042,069,082;
+AA/AB continuation/shutdown CI-045,047,065,076;
+AC/AD/AE context/routing CI-033,061,074,081;
+AF deadlines CI-072; AG overload CI-048; AH dedup CI-027,080-082;
+AI/AJ/AK/AL establishment/sides/liveness/tracks CI-036-041,046,065,
+074-076; AM orchestration CI-044,066; AN concrete communication
+CI-024-025,063-064,085; AO/AP codec/Bridge CI-006,013,049,061;
+AQ/AR/AS concurrency/classification/latest CI-002-003,008-009,068;
+AT/AU links/retention CI-051-052,055-056; AV/AW storage/I/O CI-053-054;
+AX durability CI-010,054,080,084; AY erasure CI-058; AZ window/recovery
+CI-051,054-055,068; BA reduced capability CI-059,084. The detailed
+implementation questions remain open where not superseded; these
+mappings do not settle them. Section 99 items 1-27 repeat historical
+corrections in CI-026..048; 28-37 distinguish still-open representations
+and policies from minimal semantics settled in CI-062,070-071. 100
+handoff restates earlier items, not independent design decisions.
+114 items 1-10 are accepted cross-cutting consequences of 101-113,
+mapped in coverage table. 115-117 and 127-128 historical open/review
+handoff; 140/153 supersede older priorities and conflicting wording.
+No substantive section intentionally omitted.
+
+10.02. Final finding and vocabulary dispositions
+-------------------------------------------------
+
+All CI-001..023 retained, not merely carried forward: read original R2
+verbatim and re-evaluated in 07.01; final qualifications in 08.03,
+09.04 and below. Programmatically checked original contiguous entry
+and R2 reconciliation text preserved byte-for-byte; R2 stored in Git.
+No original ID withdrawn; their earlier language remains evidence of
+prior reasoning, not an unconditional live conclusion. CI-024..086
+added (63 distinct new IDs). Review of 001-086 checks meaning, evidence,
+authority/scope, status, selection, failure and realization; where no
+separate default is supported the defined semantic scope is implicit,
+and exact configuration/profile precedence is Open rather than
+invented. For optional mechanisms, applicability is explicit selection
+or resolved contract, not optional conformance. Entry dependencies
+are analytical associations, not an accepted dependency graph.
+
+Status fidelity: H means Accepted/Declared/Normative/Non-operative/
+Historical for the specific historical decision, not a blanket claim
+for all wording in an entry. Definitions and documented relationships
+are also Descriptive; hypothetical mechanism/examples Illustrative.
+Where a source declares a rule but does not independently record
+agreement on that precise rule, classify that part Undecided/Declared/
+Normative/Non-operative/Historical; do not infer acceptance from
+imperative wording alone. Derived and inferred consequences are not
+source agreement. Explicitly correct earlier overbroad H markings:
+
+- CI-006, 323-361: bridge translation boundary declared normatively;
+  #96 47-48 corroborates realization freedom, not a separate explicit
+  adoption of all bridge rules. Retain historical meaning; for details
+  without independently recorded agreement use Undecided/Declared/
+  Normative/Historical/Non-operative. 07.01's retention of H based on
+  "must not require" alone was too strong.
+- CI-007, 362-389: general semantic equivalence accepted through 107
+  and 150; precise read-equivalence conditions directly declared in
+  10, not individually enumerated in 96. Distinguish those claims;
+  rule retained as historical normative statement. Cache invalidation
+  and freshness guarantees remain open per context.
+- CI-017: 96 items 26-29 establish resolution/presence distinctions;
+  26's contradictory-declaration rejection is directly declared,
+  precise acceptance in 96 not separately established. 130 establishes
+  accepted refusal of incompatible mandatory communication terms,
+  not proof that one universal constructor/solver is adopted.
+- CI-033: 51 contextual applicability directly declared; 145-146
+  explicitly control scoped identity and unsafe late admission. Exact
+  older generic staleness rule not independently enumerated in 96;
+  separate historical declared scope from accepted later prohibition.
+- CI-046: 68-69 directly declared, 101-114 substantiate the accepted
+  distinction; no global boolean or universally durable flow state.
+- CI-049: representation integrity directly declared at 73 and
+  retained in 100; no distinct acceptance item in 96. Undecided/
+  Declared/Normative/Historical/Non-operative for specific requirement;
+  mechanism examples Illustrative, no new requirement.
+- CI-056: semantic removal before physical cleanup accepted 96 item
+  15; old universal ABSENT revision explicitly superseded (2849).
+  Override/missing distinction and no meaningless default-only
+  deletion history directly declared, exact true-deletion semantics
+  Undecided/Open; no independent approval of deletion revision/link.
+- CI-057: configuration chain and SaveCurrentResolvedValue directly
+  declared as working direction, not independent recorded agreement
+  on final profile/API. Undecided/Declared/Descriptive or Normative
+  within stated historical scope/Non-operative/Historical.
+- CI-058: stronger erasure is Open/Proposed, negative constraints
+  directly declared within possible erasure contract; not accepted
+  actual operation.
+- CI-059: reduced capabilities directly declared as permissible at
+  2932-2947; truthfulness accepted in 149/150, exact reduced profiles
+  not selected, vision does not imply each omitted capability always
+  permissible under every contract.
+- CI-060: source 95 documentation history rule Declared/Normative/
+  Historical/Non-operative, separate agreement not shown in 96;
+  historical editorial direction, not runtime guarantee.
+- CI-061: #96 110-116 explicitly historical acceptance summary;
+  no new authority or universal UUIDv7 syntax. 145 controls actual
+  scope/recognition; Uuid7Id-specific rule conditional on chosen type.
+- CI-068: non-discardable staged recovery historical working model
+  111 and 125; 154 leaves concrete recovery/concurrency open. Distinct
+  from accepted hard no-blind-reexecution and durable admission rules;
+  historical overlay/promotion directions are not necessary realization
+  of every transaction.
+- CI-070/071: accepted behavioral composition versus open classes,
+  step taxonomy, particular profiles and Milestone objects.
+- CI-079: H only for distinction/optional confirmation and required
+  evidence where promised; proposed same-root co-commit P, explicitly
+  not mandated by 153/154. No general distributed atomicity promise.
+- CI-085: accepted test recommendations and semantic priority distinct
+  from executed tests, proposed first implementation scenario and
+  implementation mechanism; all unexecuted. CI-086 mapping is D,
+  not owner-approved trace specification change.
+
+Additional precision and cross-cutting coherence checks:
+CI-001/002/003: source 80-98 explicitly stable creator-provided
+MemoryValue identity across adapters/runtimes/processes/applications/
+machines; scoped sameness remains distinct from identifier spelling,
+no assertion of universal global ID format. RuntimeResidency = whether
+relevant runtime/material representation currently resident;
+AuthoritativeState = accepted semantic state formed from authoritative
+relationships (source 98-162). A missing value at a layer not a
+second current revision; actual authoritative relationship one current
+revision. A value may be local only under vision, not automatically
+authoritative. Authority and material durability not equivalent.
+CI-004/005/010/053-055: material identity vs reconstruction descriptor
+vs revision vs logical value; material may be shared or relocated,
+storage placement not authority. Creation uncertainty cannot be
+published; collection uncertainty cannot be physically deleted.
+A valid independently established later reference may reuse complete
+orphan material, not infer old authority from bytes. CI-010 title
+does not make authoritative durability optional: 2740-2753 hard
+dependency-before-authority ordering. CI-084's Result forwarding
+exception concerns separate promised retention/communication, not
+advertising undurable authority. Later storage failure not retroactive
+invalidity of previously correctly established commit (2761).
+CI-008/009/068/079: local mutation need not create revision; durable
+staged context not root authority. No arbitrary child root bypass;
+non-discardable real fact not unconditional accepted write; conflict
+and recovery closure open. Separate semantic transaction validity
+from provider realization. No co-commit as a platform default.
+CI-011-019/056-057: resolved contract as inspectable/materializable
+data (17,567-581), sparse input and deterministic versioned defaults;
+source local "inheritance" includes default chain, glossary keeps
+inheritance and default distinct. Optional<T> type not ordinary
+validation facet, nullable T per explicit type, concrete null blocks
+fallback, legal Missing after absence plus exhausted fallback;
+storage corruption/unavailability Error not Missing (27). Default
+can be null where type permits. Config resolution not accepted
+concrete state until explicit materialization and authority.
+CI-020-025/061/063-067: actual loaded behavior and value authority
+different. Native callable implementation and independent interface
+possible; advertised metadata informative not proof of binding or
+permission, strictness only when applicable. Optional fallback does
+not imply arbitrary dynamic dispatch. Placement transparency is
+historical desired semantics, not promise that arbitrary code moves
+without adapting; owner vision distinguishes possibility from
+guaranteed transparency. No mandatory universal middleware.
+CI-026-032/071/079-080/081-082: source section 43 Result is
+"successful completion result of a correlated Invocation where that
+flow defines Result." Later 136 and 147 distinguish ordinary callback
+outcome (value/null/error), available Result, and required domain
+confirmation. Do NOT rename every callback error as Result;
+DomainError may be a completed Invocation outcome and acknowledge
+earlier recognition without Result or successful domain processing.
+When contract defines a valid null Result, it is not missing
+completion. The R3 CI-028 expression "correlated return/completion
+information" must be read with this narrower distinction. Accepted
+(ongoing work responsibility) not glossary Accepted (decision status).
+Ack scope recognition only; later causal progress may acknowledge,
+not establish unrelated higher authority. No blind callback rerun
+after persisted admission/interrupted completion; source 135 range
+4724-4739 (R3's 4720-4738 overlapped previous termination lines).
+Source 130 range 4639-4651, body 4641-4650. Safe material retry
+CI-055 not new permission to repeat effectful work. New authorized
+Job may duplicate unresolved effect; disclose risk. Causal result
+retrieval not Replay; restored state not performed action.
+CI-033-043/048-049/062: stale applicability scope, receipt vs
+application, order/partition, supersession/gaps/terminal and
+recoverability are independently selectable; payload shape not a
+selection source. Required semantic information may be reconstructed
+rather than retain every physical unit. Weak streaming inactivity
+not source success/termination. Representation integrity alone
+not semantic validity or authority. Keep absence and unknown
+observation distinct from actual failure of promised condition.
+CI-036/039/040/044-047/064-066/074-076/081: established relationship,
+current usability, independent Job, realization, owner, termination
+protocol progression and actual settled obligations distinct.
+Acceptance handoff from I17 to J42 transfers continuation anchor,
+not automatically authority or ownership. Quiescence intentional
+temporary protocol; absence without recognized intent only observed
+after detection limit. "No intention to return" describes intended
+termination, not authority to assume protocol completion after
+permanent disappearance. Admission closure in CI-075 scoped to
+terminating relationship/operation, not all independent work.
+Known terminal fact may be owed after source stops, independent
+per-listener contracts. A source may knowingly end participation,
+not fabricate bilateral finalization. A reported indeterminate
+outcome may settle obligations only if reliability required by
+contract achieved. S18 new relationship after established S17
+termination; no implied complete history. Shared resource lifetime
+must account for surviving users, not one Flow.
+CI-050/060/077-078/082-086: error presentation, scope of trace span,
+operational evidence and authoritative commit independent. Tracing
+outcome categories mapped, not used as new global outcome enum.
+Unknown historical record not proof of no action. Reconcile
+asymmetric but valid participant evidence, diagnose genuine
+contradiction without arbitrary winner. Caller-facing error never
+ends unfinished Tertalis duties; means reasonable best effort
+within authority/contract, not guarantee all cleanup eventually
+succeeds, no required perpetual live socket/polling. Degradation
+may affect one promise while another remains satisfied; proactively
+observable capability loss does not require universal broadcast.
+
+Classification alternatives remain open, particularly whether a given
+rule is intrinsic semantic meaning, a reusable contract/facet, a
+cross-cutting invariant, evidence condition or capability/policy.
+No claim that 86 entries imply 86 separate contracts. Examples in
+entries are explanatory, not additional mandates. Exact defaults
+and capability compositions are unresolved wherever not explicitly
+stated. For documentation/test/provenance entries the runtime
+participants/selection/recovery fields are N/A except as cited:
+these are design-method/authority or evidence categories, not
+runtime service contracts.
+
+Terminology issue register (coordinator review, not glossary edit):
+PT-01 logical-value reference retained as provisional scoped reference
+to logical value, possibly resolves current/visible state under
+applicable contract; need not itself promise current read. PT-02
+concrete-value reference retained as provisional scoped reference
+to one concrete value under agreed retrieval/reconstruction; does
+not necessarily identify a specific revision. A revision identifier,
+reference to logical value, reference to concrete value and complete
+material reconstruction descriptor may be distinct or jointly
+represented. Example: two revisions contain equal bytes and share
+ValueRef; their distinct revision IDs still designate different
+semantic statements; the logical reference selects one value in its
+context. Affected CI-001-005,007,010,053,055,061,081. Historical
+ValueRef is more specific than general Reference; no new API/type.
+No additional provisional shared term necessary; source-local terms
+in 02,07.02 and later entries (SubscriptionTrack, Occurrence, Flow
+step, Milestone, recovery closure, Quiescence, Unexpected Unavailability,
+Termination, NotFound) preserve their source scopes. The glossary
+distinguishes cancellation achieved from request, acknowledgement
+and acceptance; source uses "cancel" loosely for request/abort in
+places, interpret scope rather than invent a generic cancellation
+status. Source-local "Failed" for unmet flow contract not the trace
+failed span category. Trace mapping CI-086 requires later conforming
+design update; do not edit tracing now.
+
+10.03. Open issues and disagreements routed to coordinator
+-----------------------------------------------------------
+
+These are investigation questions/classification pressure, not
+requested architecture decisions by investigator:
+- Whether historical one-authority, staged-overlay, managed-I/O
+  gateway and LinkRegistry/RetentionCollector boundaries are the
+  right abstractions for partial runtimes and replaceable Packs.
+  Preserve actual semantic guarantees; no automatic adoption of
+  centralized physical realization. CI-003,008,051-055,063-065.
+- Which guarantees are intrinsic semantics or independently
+  composable contracts; in particular scoped identity/recognition,
+  availability, persistence, callback admission, Result retention,
+  domain confirmation, cleanup obligations and timing/horizons.
+  No universal class/DSL/ledger/co-commit prescribed. CI-026-042,
+  061-085; 154 actual open questions in 09.03.
+- Explicit vs implicit/default/inherited selection of type/contract/
+  validation and simple inline use; exact profile precedence,
+  deletion/fallback suppression and retention responsibility
+  remain open. CI-011-019,052,056-059,070.
+- Source records Uuid7Id type direction in summary without detailed
+  section text, later 145 leaves ID format open. Preserve conditional
+  historical typing semantics rather than treating as new universal
+  format. Scope of modern addressing and PT-01/PT-02 awaits review.
+- Historical trace outcome vocabulary and Error/Failure/cancellation
+  differ in scope; coordinator/owner to resolve any later conforming
+  update. CI-086. No runtime conformance claim.
+- Distinguish historical acceptance from actual new design adoption,
+  including precise directly declared rules without recorded separate
+  agreement as qualified in 10.02. Indexed operative specs unchanged.
+No independent alternative chosen by this investigator. No unresolved
+contradiction is hidden by a claimed new acceptance. Existing
+uncertainties, not-open distinctions and source precedence recorded
+in 09.03/09.04. Stage 02 consolidation/classification not begun.
+
+10.04. Verification, provenance and handoff
+-------------------------------------------
+
+Assignment R1 and plan R4 published at
+42aa8f3870da72a7864ec3a0c92bd4a2d519d3c2; glossary R3, assignment
+and source blobs recorded in 07 unchanged. Input extraction R2 and
+plan R3 at 700e67a1582575a9a16cd49771606ae0f005433d.
+Reviewed revised working vision at assignment ref, blob
+168fc2a60eb87da8a5ec35979a4d3ca354deb5a8, and relevant indexed
+context (design/index.txt on assignment ref, frozen area docs
+memory-value-system.txt/flow.txt and tracing-records.txt blobs in
+07 and CI-086). Scope limited to relevant context; no extraction
+of the other three checkpoints, no implementation behavior observed.
+Coordination: AGENTS, README, SETUP, design index, ai-workflow index
+and protocol, relevant board and mailbox listings at start; live
+head, design-only assignment ownership, intake/integration inbox
+rechecked before final publication. No conflicting assigned
+investigator or relevant new mail found; unrelated implementation
+mail not acted on. No new workstream or branch.
+
+Intermediate verified commits (parent chain):
+R3 25a76f8415e6beb1229c563aada8c8346f98cc40
+   parent 42aa8f3870da72a7864ec3a0c92bd4a2d519d3c2
+   extraction blob af33456085cbf8f37d5b74d9c8fcb59b58d7220a
+   plan R5 blob 510273caf32bd55f06027565524cb54b7939cfd1
+R4 e1e62516acc368c12fae332ecd24f104c7857e00
+   parent 25a76f8415e6beb1229c563aada8c8346f98cc40
+   extraction blob 2e2e69dc734b7d1112a59df912db11fc236ae025
+   plan R6 blob 435bb15c89ebdca2c298b8af683d9b551ea67f0d
+R5 9f25da5e62b130a65af0af1a6fba5db4c87374f3
+   parent e1e62516acc368c12fae332ecd24f104c7857e00
+   extraction blob e448845e7788c7b6d9933d1f686580006e0d6905
+   plan R7 blob 9749cf2f1b21be1e58f71cdbaf40813d1c41e8fd
+All three intermediate commits checked against GitHub commit metadata:
+only extraction, plan progress/handoff, and board projection modified.
+Head checked after each fast-forward. R6 final parent R5 commit above.
+R6 committed set intended same three authorized paths; actual commit
+SHA/blob and final head/file-set verification reported via owner to
+coordinator, not self-referentially inserted into this Git blob.
+
+Verification before submission: full source blob and line count,
+actual heading count/ranges and every substantive section coverage,
+96 all 124 items and historical open inventory, controlling correction
+ledger, original 23 disposition and 86 unique stable entry IDs,
+unchanged original entry block and glossary/assignment identities,
+ASCII-79 investigation documents. Board's unrelated pre-existing
+formatting not reflowed. Prior entries' narrow body references
+qualified by exact section map and corrections. No runtime tests,
+implementation experiments or accepted architecture changes; no
+claims about actual execution. Repository connector reads/writes,
+not local checkout/test execution.
+
+Submission: 01.B investigator extraction and independent audit
+complete; entire frozen source accounted for, no next source line.
+Remaining action is coordinator's independent review and any owner
+terminology/authority decisions. This is NOT Stage 01 completion,
+nor architecture approval. 01.C, 01.D, 01.E and 01.F remain pending
+and 01.C has not been initiated. Do not start it automatically.
+
+END OF CHECKPOINT #11 EXTRACTION - 01.B SUBMISSION
