@@ -1,7 +1,7 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
-Revision: 1. Stage 01 PARTIAL working checkpoint; NOT stage completion.
+Revision: 2. Stage 01 PARTIAL working checkpoint; NOT stage completion.
 Non-operative. Extracted source slice: MemoryValueSystem/Flow Checkpoint
 #11 sections 1-38 (lines 39-1026), with opening status, section 96
 historical acceptance summary items 1-46, and controlling corrections in
@@ -9,8 +9,10 @@ sections 141-156 consulted. No new architecture is accepted by this
 extraction. The remaining sections and other three primary checkpoints
 require full extraction and review before Stage 01 can be completed.
 
-Glossary baseline: 00-terminology.txt Revision 2. Plan baseline:
-01-investigation-plan.txt Revision 2. Both at
+Glossary baseline: 00-terminology.txt Revision 3. Plan baseline:
+01-investigation-plan.txt Revision 3. Both are published in the same commit
+as this extraction revision; their exact Git identities are available from
+that commit. Original extraction baseline: both Revision 2 at
 b4adcb3b23891a688399c251483e6ec6e1c18437. Frozen source ref:
 7926b71eb8e729b013f9f1d500f980339351f2f0. Source path:
 design/working/memory-value-system-flow-checkpoint-11.txt. Source blob:
@@ -27,12 +29,23 @@ superseding specification. Its recorded historical acceptance is evidence
 of previous design, not new acceptance. For entries marked H below:
 decision status Accepted historically as recorded in section 96 or direct
 source wording; evidentiary basis Declared; purpose Normative for that
-historical scope unless otherwise noted; applicability Historical and
-Non-operative as a new investigation decision. Where exact previous
-acceptance cannot be established, use Undecided. Candidate classifications
-and architectural placement implications are investigator Inferred,
-Proposed or Open, not historical facts unless specified. These
-abbreviations only shorten this document's entry metadata.
+historical scope unless otherwise noted; temporal classification Historical;
+governing applicability Non-operative as a new investigation decision.
+Where exact previous acceptance cannot be established, use Undecided.
+Candidate classifications and architectural placement implications have
+Inferred evidentiary basis or Proposed decision status; Open marks
+unresolved determinations independently. These abbreviations only shorten
+this document's entry metadata.
+
+Revision 3 terminology applies to the present findings; preserve the
+historical source meanings. Identity concerns distinctness and continued
+sameness. Identifiers designate an entity in scope; references may
+identify, locate or provide access to it. Equal strings do not prove
+sameness across contexts. Acknowledgement establishes scoped recognition,
+not automatically acceptance or commitment. Failure is relative to an
+objective or required condition, not an actual outcome category.
+Cancellation request and achieved cancellation remain distinct; detailed
+historical cancellation contracts are not yet extracted.
 
 Each entry distinguishes semantic obligations, possible realizations,
 applicability and evidence from one another. Evidence/failure examples and
@@ -91,6 +104,8 @@ entries.
 PT-01 PROPOSED provisional term: logical-value reference. Information
 identifying a logical semantic value within an applicable
 authority/resolution context, without necessarily selecting one revision.
+The reference may contain an identifier; the logical value's identity is
+its continued sameness according to the applicable rules.
 Motivation: distinguish the recent 'game/chars/attacker' reference-string
 read from Checkpoint #11's ValueRef. Example: two reads of the same logical
 reference may return different current revisions after a legitimate update.
@@ -107,7 +122,9 @@ remains reconstructable although it is no longer current. Consequences:
 CI-004, CI-007, CI-010 and later material transfer. Historical ValueRef is
 a more specific immutable reconstruction-descriptor concept. Do not equate
 every generic reference or every reference to a revision with that
-implementation model.
+implementation model. Identifiers can designate a concrete value without
+being its identity; equal concrete material need not imply the same
+logical MemoryValue or revision identity.
 
 Both provisional terms specialize the accepted general Reference
 definition. They may coexist or be represented jointly; neither selects a
@@ -128,8 +145,11 @@ Classification/status: H; intrinsic semantics / invariant / architectural
 requirement.
 
 Meaning, participants and authority: A creator-provided MemoryValue
-identity refers to one logical value independently of language
-representation and runtime residency. Not every variable, native object or
+identifier designates one logical value within its identification scope.
+The value's identity is independent of language representation and runtime
+residency. Different identifiers can designate the same logical value;
+continued sameness depends on the applicable semantic rules. Not every
+variable, native object or
 temporary becomes a managed value. The creator/platform establishes
 meaning; Adapters and bridges preserve it across boundaries.
 
@@ -141,7 +161,9 @@ Composes with CI-003, CI-004 and CI-013.
 
 Evidence, violation/failure and example: An integer reconstructed by JS and
 Python can be the same semantic value despite different native
-representations. A RAM object disappearing need not imply deletion of the
+representations. Equal integers alone do not prove that two logical
+MemoryValues are identical. A RAM object disappearing need not imply
+deletion of the
 logical value. Misidentification or silently converting arbitrary native
 temporaries to managed values violates the intended distinction.
 
@@ -198,7 +220,8 @@ transactional visibility, material retrieval and durability.
 
 Evidence, violation/failure and example: An older cache may reconstruct
 exact prior material without establishing current authority. Local edits
-and remote acknowledgements are not independent authority. Concurrent
+do not confer authority, and remote acknowledgements establish only their
+contractually scoped recognition, not independent authority. Concurrent
 conflicting current-authority claims must not be silently treated as benign
 replicas.
 
@@ -219,8 +242,9 @@ Meaning, participants and authority: A ValueRef reconstructs one concrete
 semantic value, not a runtime object and not independently current
 authority. It is immutable, may embed material or depend on one/multiple
 immutable storage objects. Revisions containing the same value may share
-material; different representations may be equivalent without universal
-canonical serialization.
+material without thereby sharing revision identity. Different
+representations may be equivalent without universal canonical
+serialization.
 
 Scope, applicability, dependencies and composition: Implicit when using
 historical ValueRef; selection of descriptor form is realization. Depends
@@ -278,7 +302,8 @@ Meaning, participants and authority: A Bridge Pack can translate an
 existing external interface without requiring the external system to adopt
 Tertalis's transport, messaging or representation. The bridge owns
 translation knowledge but does not confer authority through translation.
-External identities and failures remain external unless explicitly mapped.
+External identities, identifiers and failures remain external unless
+explicitly mapped.
 
 Scope, applicability, dependencies and composition: Implicit for the
 historical bridge arrangement. Requires mapping preserving selected
@@ -468,7 +493,8 @@ semantics must be inspectable/materializable even from sparse declaration.
 
 Scope, applicability, dependencies and composition: Implicit by defined
 resolution; not exclusive of explicit profile choice or inheritance.
-Depends on reproducible profile/definition identity and selection rules.
+Depends on reproducible profile/definition identity and revision selection
+rules; identifiers must designate the intended definitions/versions.
 Exact precedence chain, group/Pack layers remain open. Composes with
 CI-011/014/017.
 
@@ -493,8 +519,9 @@ default; exact built-ins Proposed/Open.
 
 Meaning, participants and authority: A type has semantic meaning
 independent of host-language primitive or codec. Named types have stable
-identity and are nominal by historical default; same structure need not
-mean same type. Different declaration syntax is valid when mapped and
+identity and are nominal by historical default; named identifiers designate
+types, but same structure or identifier spelling alone need not mean same
+type across scopes. Different declaration syntax is valid when mapped and
 checked against the same meaning.
 
 Scope, applicability, dependencies and composition: Applies to selected
@@ -560,8 +587,9 @@ record absent.
 Scope, applicability, dependencies and composition: Explicit type
 constructor choice, implicit enforcement once selected. Requires
 representation capable of preserving presence distinctions and CI-013.
-Composes with CI-016/017/018. Optional here is source-local presence, not
-merely optional contract adoption.
+Composes with CI-016/017/018. Optional type is the scoped presence concept
+mapped in glossary Revision 3 section 12. Selecting optional<T> does not
+make conformance to the type optional.
 
 Evidence, violation/failure and example: A record with absent HP differs
 from HP=null. A storage failure is not proof of legal missing state. Errors
@@ -583,7 +611,8 @@ Meaning, participants and authority: A value default is consulted only when
 applicable concrete state is absent. Concrete null wins over fallback if
 permitted. Resolution of a default is not an authoritative concrete write
 or new revision. Later default changes affect unresolved reads unless
-concrete value exists. Optional plus default remains meaningful.
+concrete value exists. An optional type plus a value default remains
+meaningful.
 
 Scope, applicability, dependencies and composition: Applies implicitly
 under historical value resolution when a default exists; selection of
@@ -592,7 +621,7 @@ determination; separate from contract facet default chain CI-012.
 
 Evidence, violation/failure and example: If default HP=20 and no override,
 return 20 without claiming a committed revision. Concrete null blocks
-fallback; optional T with no default can legally yield Missing. A present
+fallback; optional<T> with no default can legally yield Missing. A present
 invalid value is not absence.
 
 Placement, alternatives and open questions: Open: explicit deletion
@@ -611,8 +640,9 @@ undeclared creation rules Open.
 Meaning, participants and authority: Incompatible declarations on one
 semantic dimension fail construction unless an explicitly defined
 composition resolves them. Resolution can return concrete or fallback
-result, legal Missing or Error. Non-optional absence after fallback
-exhaustion is an error. Storage corruption/unavailability is not Missing. A
+result, legal Missing or Error. Absence after fallback exhaustion is an
+error when the applicable type requires presence. Storage
+corruption/unavailability is not Missing. A
 value may be used without elaborate explicit definition but still has
 applicable semantics.
 
@@ -624,8 +654,10 @@ undeclared values. Composes with CI-019/022.
 Evidence, violation/failure and example: A type allowing absence and
 another requiring presence need explicit combined semantics rather than
 imaginative inference. A failed read cannot return Missing as proof of
-absence. Missing declaration, missing concrete state and missing identity
-differ.
+absence. Missing declaration, missing concrete state, an unavailable or
+unresolved identifier, and absence of the entity itself differ. The source
+term 'absence of MemoryValue identity' refers to lack of the logical value,
+not simply absence of a particular identifier.
 
 Placement, alternatives and open questions: Open: undeclared creation,
 detection stage, error vocabulary, resolution hierarchy, possible contract
@@ -804,7 +836,8 @@ a contract if promised. Does not confer new authority.
 Evidence, violation/failure and example: An unrecognized operation can be
 rejected without meaning the transport failed; fallback may produce valid
 result if applicable. Cannot silently substitute unrelated operation in
-violation of strict identity or behavior.
+violation of the agreed target identity or behavior; a fallback must not
+silently treat an unrelated operation identifier as the intended target.
 
 Placement, alternatives and open questions: Open: unknown-operation policy,
 error distinctions, fallback composition, target-specific support and call
@@ -853,12 +886,105 @@ mandatory future architecture.
 
 Terminology register: PT-01 and PT-02 are provisional proposals;
 source-local glossary above also identifies transaction visibility, delta,
-type and interface terms. General 'Optional' versus optional<T> and general
-'Default' versus value default are scoped distinctly. Future source
-mappings: Flow-specific Invocation, Message, Result, acknowledgement, trace
-categories and differing outcome semantics. No changes to shared glossary.
+type and interface terms. General Optional versus Optional type and
+Default versus value default are scoped distinctly in glossary Revision 3.
+Future source mappings: Flow-specific Invocation, Message, Result,
+acknowledgement, cancellation and trace outcome categories. General
+acknowledgement and cancellation definitions do not replace their detailed
+source-local contracts. No further shared glossary changes are proposed
+by this extraction revision.
 Future reconciliation record retains historical area docs and tracing
 conforming update; no modifications authorized.
+
+05. TERMINOLOGY REVISION 3 RECONCILIATION
+=========================================
+
+Revision 1 is preserved at 1bdeab7ff5812f2e955f30781d8d6dc150160998. Blob:
+447bd0d94ba1926ffc380f7c846d0d5404339227. Revision 2 changes terminology
+and related analysis wording only. No new source findings, no altered
+source references, no accepted PT-01/02 definitions, no changed historical
+acceptance dispositions and no completed Stage 01 claim. Review against all
+CI-001..023, with record by entry below.
+
+CI-001: Correct creator-provided identifier versus semantic identity; equal
+material is not proof of same managed value.
+
+CI-002: Revision existence and authority remain distinct; creation order is
+not authority or identity. No finding change.
+
+CI-003: Clarify acknowledgement recognition scope; authority is not
+acquired by message receipt.
+
+CI-004: Shared material need not share revision identity. PT-02 remains
+provisional.
+
+CI-005: Placement changes neither semantic identity nor authority by
+themselves. No finding change.
+
+CI-006: Distinguish external identity and identifier; support and actual
+conformance remain separate.
+
+CI-007: Cache equivalence requires same logical value identity and
+applicable read semantics; identifier equality alone is insufficient. No
+finding change.
+
+CI-008: Child promotion, parent abort and prior effects stay distinct; do
+not infer cancellation from a request. No finding change.
+
+CI-009: Conflict and independent acceptance remain scoped; no new identity
+or cancellation requirement. No finding change.
+
+CI-010: Durability, visibility and result availability remain distinct;
+failure of retention is not necessarily failure of the intended operation.
+No finding change.
+
+CI-011: Sparse facets and retained state remain distinct; optional
+selection does not permit violation after acceptance. No finding change.
+
+CI-012: Clarify reproducible definition/profile identity and revision
+selection.
+
+CI-013: Distinguish named type identity from identifying information and
+equal structure.
+
+CI-014: Structural equality of a type does not imply object identity. No
+finding change.
+
+CI-015: Map optional type versus general Optional; conformance is not
+optional.
+
+CI-016: Use optional type wording for absence/default resolution.
+
+CI-017: Clarify absence of required presence, unresolved identifier and
+absent entity; failed retrieval is not legal Missing.
+
+CI-018: Narrowing an admissible domain is not inherently strengthening;
+mixed changes remain possible. No finding change.
+
+CI-019: Optional capability, documented constraints and actual conformance
+remain distinct. No finding change.
+
+CI-020: Data type, interface and provider identities remain distinct;
+metadata does not prove interoperability. No finding change.
+
+CI-021: Provider and value authority remain separate; authorization is
+distinct. No finding change.
+
+CI-022: Strictness and support do not by themselves prove conformance. No
+finding change.
+
+CI-023: Clarify agreed target identity versus operation identifier in
+dynamic dispatch.
+
+PT-01 and PT-02 remain provisional; clarified what their references
+designate without conflating identifier, semantic identity, revision and
+concrete material. Review found no occurrence that conflates a cancellation
+request with achieved cancellation in the existing source slice; preserve
+distinction in future extraction. Existing source headings, entry
+identifiers and source coverage are preserved.
+
+06. CONTINUATION
+================
 
 Next exact action: continue Checkpoint #11 at section 39, line 1031,
 through remaining baseline sections and controlling later sections.

@@ -1,10 +1,10 @@
 TERTALIS CONTRACT INVENTORY 01 - INVESTIGATION PLAN
 ===================================================
 
-Revision: 2
-Glossary baseline: 00-terminology.txt, Revision 2.
+Revision: 3
+Glossary baseline: 00-terminology.txt, Revision 3.
 
-Status: Stage 01 authorized; working investigation, non-operative.
+Status: Stage 01 partial; working investigation, non-operative.
 Owner: principal architecture/design conversation under the design owner's
 direction. Repository: Tertalis/Tertalis. Branch: integration.
 
@@ -19,6 +19,7 @@ completed modularity investigation and revised working vision, not a repeat
 of that investigation. The owner accepted the terminology and the
 investigation direction and authorized materializing the glossary and plan.
 The owner authorized Revision 2 and the start of Stage 01 with "Begin".
+The owner subsequently authorized terminology Revision 3 and a final check.
 Later stages await separate direction. No agents have been dispatched.
 
 01. AUTHORITY, SCOPE AND BASELINE
@@ -50,12 +51,14 @@ be internal. No closed catalogue of contracts or universal capability set
 for all Adapters/runtimes. Reduced implementations may implement only
 necessary contracts and facilities. Explicitly identify unsupported
 contracts and incompatible arrangements rather than falsely promising
-unavailable guarantees. Support, conformance and compatibility differ.
+unavailable guarantees. Support, conformance, compatibility and
+interoperability differ.
 
 Protocol semantics must be independent of programming language and physical
 realization. Allow native calls, proxy-mediated cross-runtime calls,
-external integrations and independent runtimes. Reference identity,
-material availability, authority and placement are distinct. Transferring a
+external integrations and independent runtimes. Identity of a referenced
+entity, its identifiers/references, material availability, authority and
+placement are distinct. Transferring a
 reference alone or with material is a realization choice, provided
 applicable contracts remain satisfied. An optimizer Pack might pre-supply
 material for predictable remote reads; that must not silently weaken
@@ -107,7 +110,8 @@ evidence rather than treating synthesis as independent proof.
 Use independent extractions as navigation/evidence where relevant, not as
 sole authority for the original source. Trace claims to exact path, pinned
 ref and section/line range. Distinguish decision status,
-evidentiary basis, purpose and applicability/authority independently.
+evidentiary basis, purpose, governing applicability and temporal
+classification independently; mark unresolved determinations Open.
 Record contradictions with both sources, their status, scope and
 controlling correction if any.
 
@@ -137,8 +141,9 @@ entry may have more than one classification. Do not invent a class, API or
 mandatory service for each finding.
 
 For each entry record: identifier and descriptive name; definition/meaning;
-classification and alternatives; independent finding classifications and
-scope of authority; provenance;
+classification and alternatives; decision status, evidentiary basis,
+purpose, governing applicability and temporal classification; scope of
+authority; Open markers where further determination is needed; provenance;
 purpose and concrete motivating case; participants, roles and authorities;
 applicable scope and conditions; obligations and guarantees;
 explicit or implicit applicability; default/inheritance/other selection
@@ -251,10 +256,10 @@ Output: 05-composition-analysis.txt.
 Use the inventory to study contracts introduced independently by caller,
 provider, Application, Pack and platform. Examine scopes, implicit
 applicability, defaults, bindings, precedence, compatible obligations,
-strengthening, weakening, narrowing and widening from identified
-participant perspectives, impossible combinations, required capabilities
-and different authorities. Distinguish
-composition from merely collecting labels.
+strengthening, weakening, mixed contractual changes, narrowing and widening
+from identified participant perspectives, incomparable arrangements,
+impossible combinations, required capabilities and different authorities.
+Distinguish composition from merely collecting labels.
 
 Use concrete traces showing what happens when an observation satisfies
 multiple obligations, when one remains pending, when required capabilities
@@ -266,9 +271,9 @@ jointly fulfill requirements.
 Example pressure: native versus remote invocation; read with exact revision
 versus current authority; persistent admission versus volatile result;
 transaction versus irreversible effect; ordering/supersession/retention;
-cancellation versus completed work; shared result and independent
-listeners. Test the analysis against reduced runtimes and independently
-extended Packs.
+cancellation request, acceptance and achieved cancellation versus
+completed work; shared result and independent listeners. Test the analysis
+against reduced runtimes and independently extended Packs.
 
 Identify possible reusable semantics, profiles and composition
 relationships without prescribing a DSL, classes, hook order, graph
@@ -312,6 +317,14 @@ Completion criterion: evidence-linked architectural implications,
 alternatives and next design questions; a clear account of what remains
 undecided.
 
+For each composition distinguish whether participants are compatible,
+actually support the required capability, conform to the contract and
+interoperate for the particular interaction. Preserve identity across
+changes of identifier or realization only where the established semantic
+rules permit. Do not infer achieved cancellation from a request,
+acknowledgement or acceptance. Distinguish optional contract adoption from
+the presence semantics of a selected optional type.
+
 09. EXECUTION AND REVIEW RULES
 ==============================
 
@@ -352,10 +365,20 @@ source-local mappings, independent finding dimensions and provisional
 terminology. Initial source evidence ref remains unchanged. No operative
 specifications or runtime source changed.
 
-Stage 01: authorized by the owner; begin checkpoint extraction using
-glossary Revision 2 and plan Revision 2. Completion requires full source
-coverage and review; no completed extraction is claimed by this preparation
-revision. Stages 02-05 not started. No background work or analyzer
+Stage 00: Revision 3 glossary and plan incorporate the second
+owner-supplied terminology review. Revision 2 remains in Git history at
+b4adcb3b23891a688399c251483e6ec6e1c18437. Frozen source baseline unchanged.
+The owner authorized modification and final check; no new architecture or
+runtime scope follows.
+
+Stage 01: partial. Extraction Revision 1 at
+1bdeab7ff5812f2e955f30781d8d6dc150160998 contains CI-001..023 for
+Checkpoint #11 sections 1-38 and provisional PT-01/02. Its Revision 2
+reconciles all existing entries with glossary Revision 3 and this plan. No
+additional source coverage. Continue at section 39, line 1031, after the
+terminology check. Remaining Checkpoint #11 sections and the other three
+primary checkpoints require extraction and review before Stage 01
+completion. Stages 02-05 not started. No background work or analyzer
 assignment implied.
 
 Verification scope: document content, definition fidelity, ASCII-79

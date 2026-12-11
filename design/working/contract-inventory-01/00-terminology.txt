@@ -1,7 +1,7 @@
 TERTALIS CONTRACT INVENTORY 01 - WORKING TERMINOLOGY
 ====================================================
 
-Revision: 2
+Revision: 3
 
 Status: ACCEPTED WORKING TERMINOLOGY for this investigation only.
 Non-operative as a platform specification. The design owner agreed to the
@@ -144,6 +144,10 @@ Weakening
   A change that removes or reduces an applicable obligation or guarantee,
   permitting behavior previously excluded within the compared scope.
 
+Mixed contractual change
+  A change that strengthens some applicable obligations or guarantees while
+  weakening others within an identified comparison scope.
+
 Narrowing
   A restriction that reduces the set of acceptable values, states, actions
   or arrangements.
@@ -154,7 +158,7 @@ Widening
 
 Renegotiation
   Establishing modified contractual semantics through the applicable
-  process for changing an existing agreement.
+  process for changing an existing contract.
 
 A reduced runtime can conform to supported read contracts without
 supporting authoritative storage. Support alone is not proof of
@@ -164,6 +168,21 @@ can narrow outputs while strengthening a guarantee. Identify whose
 obligations, conditions and guarantees are compared. Composition can
 introduce conflict, change applicability or require renegotiation; it is
 not inherently strengthening.
+
+Compatibility concerns whether elements can coexist or cooperate without
+conflicting requirements. Interoperability concerns actual cooperation
+through mutually understood semantics and available interaction mechanisms.
+Two Adapters can be compatible within one installation while not supporting
+interchange of a particular native object; their interoperability for that
+object is not established.
+
+A mixed contractual change must not be classified as an overall
+strengthening merely because it adds guarantees, or as an overall weakening
+without qualifying the strengthened dimensions. Compare participant, scope
+and applicable conditions. Arrangements may be incomparable when no
+directional comparison can be established.
+
+Acknowledgement is defined in section 06.
 
 A delivery contract might have ordering, acknowledgement, supersession and
 recovery horizon facets. Ordering could instead be defined as an
@@ -303,13 +322,16 @@ Attempt
   A particular effort to perform an operation or satisfy an obligation.
 
 Identity
-  Information distinguishing a particular entity from other entities within
-  a defined scope, according to established rules determining its continued
-  sameness.
+  The distinctness and continued sameness of an entity according to
+  established semantic rules within a defined scope.
+
+Identifier
+  Information used to distinguish or designate an entity within an
+  applicable identification scope.
 
 Reference
   Information through which a particular entity, value or functionality can
-  be identified or located within an applicable context.
+  be identified, located or accessed within an applicable context.
 
 Material
   Data or other representation through which semantic information can be
@@ -327,19 +349,37 @@ Irreversible effect
   capabilities within the applicable scope.
 
 Cancellation
-  The requested or established discontinuation of an operation or
-  obligation, according to applicable contractual semantics.
+  The discontinuation or prevention of an operation, or discharge of an
+  obligation, under applicable cancellation semantics.
+
+Cancellation request
+  Communication expressing an intention that cancellation be performed
+  within a specified scope.
 
 Authorization
   Established permission to perform a particular action or make a
   particular decision within a defined scope.
 
+Different identifiers can designate the same entity. Changing an identifier
+need not change identity; reusing an identifier does not establish
+continued sameness. An identifier names or designates identity, but the
+applicable semantic rules determine sameness. A reference may contain an
+identifier or other information sufficient to identify, locate or access
+its target. For example, game/chars/attacker and character-0042 can
+designate the same Character if the applicable rules establish that they
+do. Neither reference text equality nor equality of material alone
+establishes entity identity.
+
 A reference does not necessarily contain its material; possession of either
 does not necessarily confer authority. Compensation for an effect need not
 reverse it. Irreversibility is relative to available capabilities and
-scope. Cancellation request, acceptance, actual cessation and remaining
-effects or obligations must be distinguished. Authorization is not
-identical to authority.
+scope. Cancellation can prevent work before entry or stop work already
+underway. Distinguish cancellation request, acknowledgement, acceptance,
+achieved cancellation and remaining effects or obligations. A cancellation
+request expresses intention rather than asserting a fact; it is not
+inherently a Claim. Acceptance of a request does not establish
+cancellation. Cancellation does not itself reverse previous effects.
+Authorization is not identical to authority.
 
 An operation can have multiple attempts without becoming multiple logical
 operations. A participant can have several roles, and the same
@@ -365,6 +405,15 @@ Claim
 Evidence
   Information that supports establishing whether a particular statement or
   condition is true.
+
+Acknowledgement
+  Communication or other evidence establishing recognition of specified
+  information, an occurrence or an interaction at a defined level and
+  scope.
+
+Acknowledgement does not inherently establish acceptance, execution,
+successful processing or authoritative commitment. The applicable contract
+determines the recognition level and which evidence is sufficient.
 
 Confirmation
   An establishment, from the perspective of an identified participant or
@@ -400,8 +449,8 @@ Violation
   obligation or guarantee.
 
 Failure
-  The non-achievement of a specified intended or required outcome. Its
-  meaning must be scoped to what failed.
+  The non-achievement of a specified objective or required condition. Its
+  meaning must be scoped to what was not achieved.
 
 Degradation
   A reduction in an available capability or achieved level of behavior
@@ -419,6 +468,11 @@ Reconciliation
   The process of establishing how separately held information, state or
   knowledge relates to the relevant facts and resolving differences where
   possible.
+
+Outcome describes what actually resulted. Failure relates that outcome, or
+the absence of a required achievement, to a specified objective or required
+condition. Uncertainty about whether the objective was achieved does not by
+itself establish failure of that objective.
 
 A communication failure does not necessarily mean execution failed. A
 contract violation does not necessarily mean the intended domain operation
@@ -518,8 +572,8 @@ Illustrative
   Intended to demonstrate or explain a possibility without establishing a
   requirement.
 
-09.04. Applicability and authority
-==================================
+09.04. Governing applicability
+==============================
 
 Operative
   Currently applicable as a governing requirement within an identified
@@ -529,18 +583,39 @@ Non-operative
   Not currently applicable as a governing requirement within the identified
   scope.
 
+09.05. Temporal classification
+==============================
+
 Historical
   Relating to a previous design, decision, implementation or state.
 
+Current
+  Relating to the presently applicable or established state within an
+  identified scope and time.
+
+Historical provenance and current applicability are independent. A
+historically accepted decision can remain current and operative; historical
+provenance alone does not establish supersession.
+
+09.06. Unresolved determination
+===============================
+
 Open
   Identified as requiring further determination.
+
+Open is an independent marker applicable to a question, classification,
+definition or finding, not a decision status or a governing applicability
+value. Undecided identifies the absence of an established design decision;
+Open identifies a need for further determination. They may coexist, but
+neither necessarily implies the other.
 
 Historical does not necessarily mean superseded. Accepted does not
 necessarily mean operative. An investigator must not silently promote a
 proposal, derivation, inference, stipulation or observation into an
 accepted design decision. State the actual decision scope and evidence. A
 source may label a design accepted historically without thereby
-establishing a new acceptance for this investigation.
+establishing a new acceptance for this investigation. Record historical
+acceptance and present applicability separately.
 
 10. TERMINOLOGY MAINTENANCE
 ===========================
@@ -589,8 +664,8 @@ existing concepts.
 ==================================
 
 Document identity
-  An identifier distinguishing a particular document independently of its
-  content and revisions.
+  The distinctness and continued sameness of a particular document
+  independently of its content and revisions.
 
 Document revision
   An intentionally established state of a document, identified by an
@@ -599,6 +674,12 @@ Document revision
 Revision history
   A record identifying established document revisions and the changes
   introduced by them.
+
+A document path or other document identifier designates a document; its
+revision number identifies a particular deliberately established revision
+within that document. A content hash identifies exact bytes, not
+necessarily logical document identity. Do not equate document identity,
+identifier and revision.
 
 Document revisions are local to the document, starting at 1. Increment on
 deliberately published revisions. Record the document identity and revision
@@ -618,7 +699,18 @@ does not itself change operative status for existing implementation work.
 Tracing terminology is to receive a future conforming update; no tracing
 behavior is changed here.
 
-Source ref: 77710c474e96c65b74981c794a56fca95701c372.
+Frozen evidence ref: 7926b71eb8e729b013f9f1d500f980339351f2f0. Cross-check
+ref: 77710c474e96c65b74981c794a56fca95701c372. Revision 3 also verified
+these three files at pre-revision head
+1bdeab7ff5812f2e955f30781d8d6dc150160998. All three refs have identical
+blobs for each mapped file:
+
+  design/area/tracing-records.txt
+  Blob: 7948ca27ae68bf863d05ca249e7a268379250e20
+  design/area/memory-value-system.txt
+  Blob: 3820cfdd8da93e0896088c54da1af94dfbadfcf3
+  design/area/flow.txt
+  Blob: 4758fbbf79eb40576f355be858c91dfec9257ecf
 
 design/area/tracing-records.txt, section 14:
 Trace span outcome: the terminal semantic category recorded for a trace
@@ -636,6 +728,23 @@ not every default is a value default. MemoryValueContract (03.01):
 historical MemoryValue-specific application of resolved contractual
 semantics. Its future architectural representation remains open.
 
+Optional type
+  A type whose presence semantics permit the absence of a concrete value.
+
+In memory-value-system.txt 03.06 and Checkpoint #11 sections 22-25,
+optional<T> permits absence; nullable<T> permits a concrete null. The
+general Optional definition concerns whether a requirement or selection is
+mandatory. Selecting an optional type does not make conformance to it
+optional. A storage error is not legal absence.
+
+Checkpoint #11 also uses identity for both logical sameness and
+creator-provided identifying information. Preserve its source meaning while
+distinguishing Identity, Identifier and Reference. A creator-provided
+reference string can designate a logical MemoryValue without fixing a
+revision. Historical ValueRef describes one concrete value; it need not
+identify the current logical value. Provisional distinctions PT-01/02 in
+the extraction remain proposals, not accepted shared types.
+
 design/area/flow.txt:
 Preserve historical Flow-specific meanings of Invocation, Message, Result
 and acknowledgement, as scoped by their source. A source-local Result is
@@ -647,7 +756,8 @@ old Flow object shapes mandatory.
 ==============================================
 
 Decision source: principal architecture/design conversation with the
-Tertalis design owner, during the 2026-12-10/11 discussion (Europe/Rome).
+Tertalis design owner, during the 2026-12-10/11 discussion (UTC+01:00
+where timestamps were supplied). No owner location is inferred.
 Conversation excerpts below are direct owner statements; surrounding
 explanation is the coordinator's record, not a full conversation
 transcript. Exact message identifiers and independent timestamp metadata
@@ -665,6 +775,25 @@ explanations and maintenance rules following "Do it". Those editorial
 additions were not separately approved word for word. Original commit:
 77710c474e96c65b74981c794a56fca95701c372. Original blob:
 ac761f9948818f5b668334728c3bb851135671ba.
+
+Scope of the historical-evidence decision: Claude's supplied review
+referred to design/area/tracing-records.txt and
+design/area/memory-value-system.txt. The coordinator then read and
+explicitly linked design/area/memory-value-system.txt and
+design/area/flow.txt in the reply to the owner, identifying both as
+evolving, condensed checkpoint-derived design. The preceding coordinator
+proposal was:
+
+"I would propose treating both as historical design evidence under active
+reconsideration for this investigation, rather than allowing them to
+constrain our findings."
+
+In that same reply the coordinator separately agreed that tracing documents
+would eventually need a conforming update and proposed keeping all three
+unchanged for now. Thus the two area documents were the explicit referents
+of 'those files' in the owner's next message. This records the actual
+surrounding context rather than extending the owner's quote to unspecified
+files.
 
 Owner after cross-check of historical design documents: "Agreed that those
 files are historical design evidence, not constraints."
@@ -693,5 +822,42 @@ terminology, source-specific meaning, and the listed smaller wording
 issues. No claim is made that future terminology is complete. A subsequent
 conforming tracing update remains deferred; no historical source was
 edited.
+
+14. REVISION 3 REVIEW AND DISPOSITION
+=====================================
+
+Revision 2 publication: b4adcb3b23891a688399c251483e6ec6e1c18437. Glossary
+blob: 3effa4d8f75ad3f5ccb0bb920c32c404f208f899. Owner supplied a second
+Claude review of Revision 2 after initial extraction. The coordinator
+proposed the revisions explicitly and stated no repository changes had yet
+been made. Owner then instructed: "Do the modification. Make a final check
+then." This authorizes the proposed Revision 3 terminology changes, related
+reconciliation and verification; it is not adoption of any new
+architectural mechanism.
+
+Review dispositions: distinguish achieved cancellation from cancellation
+request (05); distinguish identity, identifier and reference (05); map
+Optional type and source-local presence semantics (12); identify the two
+explicitly presented historical area documents and separate tracing
+treatment (13); separate temporal classification and Open from governing
+applicability (09); clarify compatibility versus interoperability, mixed
+changes and renegotiation (02); define acknowledgement and distinguish its
+evidence scope (06); clarify failure versus actual outcome (07); record
+frozen and cross-check refs with verified equal blob identities (12); use
+supplied UTC offset rather than inferred location (13).
+
+Additional editorial consequence of the accepted identity correction:
+Document identity now describes continued sameness rather than an
+identifier (11); reference to a document path, revision number or hash is
+separately explained. Other previously accepted definitions are preserved
+except the explicitly revised definitions above. Optional type is a scoped
+terminology mapping, not a new mandatory Tertalis type implementation.
+
+The 23 existing findings and both provisional terms are reconciled in
+02-checkpoint-extraction.txt Revision 2 against this glossary. No
+extraction beyond the existing source slice is undertaken. The shared
+glossary remains extensible; this review is not a proof of exhaustive
+vocabulary or final architecture. Historical source and tracing
+reconciliation remain deferred.
 
 END OF WORKING TERMINOLOGY
