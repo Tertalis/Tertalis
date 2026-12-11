@@ -1,7 +1,10 @@
 TERTALIS CONTRACT INVENTORY 01 - INVESTIGATION PLAN
 ===================================================
 
-Status: authorized preparation; working investigation, non-operative.
+Revision: 2
+Glossary baseline: 00-terminology.txt, Revision 2.
+
+Status: Stage 01 authorized; working investigation, non-operative.
 Owner: principal architecture/design conversation under the design owner's
 direction. Repository: Tertalis/Tertalis. Branch: integration.
 
@@ -15,17 +18,23 @@ This is a continuation of the focused architecture discussion after the
 completed modularity investigation and revised working vision, not a repeat
 of that investigation. The owner accepted the terminology and the
 investigation direction and authorized materializing the glossary and plan.
-Extraction and later stages await separate direction. No agents have been
-dispatched.
+The owner authorized Revision 2 and the start of Stage 01 with "Begin".
+Later stages await separate direction. No agents have been dispatched.
 
 01. AUTHORITY, SCOPE AND BASELINE
 =================================
 
 Read 00-terminology.txt before classifying anything. Use its definitions
-and statuses. The accepted glossary is authoritative for this
-investigation's vocabulary only. The indexed operative design retains its
-existing authority; working checkpoints, examples, investigation
-recommendations and current implementation must not be conflated.
+and independent finding dimensions. The glossary governs this
+investigation's vocabulary only. Previous design is evidence, not a
+constraint on architectural conclusions. Preserve previous authority,
+reasoning, scope and status, without treating earlier decisions as
+automatically adopted new design. Specifically
+design/area/memory-value-system.txt and design/area/flow.txt are historical
+evidence under reconsideration. Existing implementation/specification
+authority is not silently changed. Tracing terminology requires a later
+conforming update; record discrepancies and do not edit the tracing
+documents here.
 
 Honor the design owner's vision in design/working/tertalis-vision-01.txt.
 Ordinary programming remains ordinary. Implicit/default contracts and
@@ -39,8 +48,9 @@ functionality can be modular, shareable and replaceable Packs, including
 foundational functionality where possible. Keep internal only what needs to
 be internal. No closed catalogue of contracts or universal capability set
 for all Adapters/runtimes. Reduced implementations may implement only
-necessary contracts and facilities, with explicit incompatibility rather
-than falsely promising unavailable guarantees.
+necessary contracts and facilities. Explicitly identify unsupported
+contracts and incompatible arrangements rather than falsely promising
+unavailable guarantees. Support, conformance and compatibility differ.
 
 Protocol semantics must be independent of programming language and physical
 realization. Allow native calls, proxy-mediated cross-runtime calls,
@@ -79,9 +89,11 @@ design/working/application-execution-checkpoint-01.txt
 design/working/browser-frontend-checkpoint-01.txt
 
 Read the revised working vision, design/index.txt and relevant indexed
-design areas. The checkpoint's sections 141-156 control interpretation of
-inherited earlier sections. Preserve disagreements with operative
-specifications rather than resolving them by date alone.
+design areas as historical design evidence and existing authority context.
+Checkpoint #11 sections 141-156 control interpretation of its inherited
+earlier sections. This determines source meaning, not mandatory new
+architecture. Record disagreement with historical and operative
+specifications and do not resolve it merely by date or index inclusion.
 
 Scenario sources: design/working/processing-orchestration-scenarios-01.txt;
 design/working/modularity-exploration-02/ assignments and submissions,
@@ -94,9 +106,9 @@ evidence rather than treating synthesis as independent proof.
 
 Use independent extractions as navigation/evidence where relevant, not as
 sole authority for the original source. Trace claims to exact path, pinned
-ref and section/line range. Distinguish accepted owner decisions, logical
-derivations, proposals, open items, illustrative cases and superseded
-material. Record contradictions with both sources, their status, scope and
+ref and section/line range. Distinguish decision status,
+evidentiary basis, purpose and applicability/authority independently.
+Record contradictions with both sources, their status, scope and
 controlling correction if any.
 
 Recent design discussion is additional evidence: concrete
@@ -125,10 +137,12 @@ entry may have more than one classification. Do not invent a class, API or
 mandatory service for each finding.
 
 For each entry record: identifier and descriptive name; definition/meaning;
-classification and alternatives; status and authority scope; provenance;
+classification and alternatives; independent finding classifications and
+scope of authority; provenance;
 purpose and concrete motivating case; participants, roles and authorities;
 applicable scope and conditions; obligations and guarantees;
-implicit/default/explicit applicability and any unresolved precedence;
+explicit or implicit applicability; default/inheritance/other selection
+sources and unresolved precedence (not exclusive categories);
 required capabilities and dependencies; composition relationships and
 incompatibilities; sufficient evidence and who can establish it; violation,
 failure, uncertainty and permitted fallback/recovery; possible
@@ -142,16 +156,21 @@ requirements. Separate current availability, observed evidence and
 authoritative fact.
 
 Record each source examined, the sections covered, omissions, unresolved
-references, glossary revision and coverage limitations. Include
+references, document and glossary revision, Git source identities and coverage
+limitations. Include
 cross-references between source findings and consolidated entries so
 nothing is silently lost. Preserve separate statuses for claims with
 different authority; do not aggregate a proposal into an accepted
 requirement.
 
-Maintain a terminology issue register within deliverables; introduce
-necessary definitions before use, identify proposed changes to the accepted
-glossary and affected entries, and route them to the owner. Do not silently
-change 00-terminology.txt.
+Maintain a terminology issue register within deliverables. If accepted
+terminology does not fit, propose a term with definition, motivation,
+distinctions, example and affected findings. Define it before provisional
+use. Investigators may use provisional vocabulary without waiting for owner
+approval; proposed revisions, splits, combinations and renames are also
+allowed. Shared glossary changes require owner agreement. Map source-local
+meanings and record future reconciliation needs; do not silently change
+00-terminology.txt.
 
 04. STAGE 01 - CHECKPOINT EXTRACTION
 ====================================
@@ -232,8 +251,9 @@ Output: 05-composition-analysis.txt.
 Use the inventory to study contracts introduced independently by caller,
 provider, Application, Pack and platform. Examine scopes, implicit
 applicability, defaults, bindings, precedence, compatible obligations,
-requirements that narrow rather than weaken guarantees, impossible
-combinations, required capabilities and different authorities. Distinguish
+strengthening, weakening, narrowing and widening from identified
+participant perspectives, impossible combinations, required capabilities
+and different authorities. Distinguish
 composition from merely collecting labels.
 
 Use concrete traces showing what happens when an observation satisfies
@@ -303,11 +323,13 @@ is preferred over four competing architecture proposals; no independent
 analyzer cohort is assigned.
 
 Each stage reads the accepted glossary and plan, relevant frozen sources
-and preceding completed outputs. Record exact refs, source coverage,
-status, limitations and next action. Review for fidelity, unambiguous
+and preceding completed outputs. Record document revisions, glossary
+revision, exact Git refs, source coverage, finding classifications,
+limitations and next action. Review for fidelity, unambiguous
 meaning, unsupported inference and missing contrary evidence before
-materializing. Never overwrite source checkpoints or prior investigation
-documents.
+materializing. Never overwrite source checkpoints or silently revise
+prior investigation findings; preserve approved document revisions in
+Git history.
 
 Follow canonical ai-workflow coordination, branch and ownership rules. Keep
 this plan as the working state/handoff for the existing principal design
@@ -323,17 +345,21 @@ revisions remain with the design owner.
 10. CURRENT STATE AND HANDOFF
 =============================
 
-Stage 00: glossary accepted by owner and preparation materialized in this
-directory. Initial source ref is pinned in section 02. Preparation includes
-terminology, this plan, and a board projection update only; no source or
-operative design changes.
+Stage 00: completed. Revision 1 of both documents was committed at
+77710c474e96c65b74981c794a56fca95701c372. Revision 2 incorporates the
+owner-supplied Claude review and the subsequent owner decisions, including
+source-local mappings, independent finding dimensions and provisional
+terminology. Initial source evidence ref remains unchanged. No operative
+specifications or runtime source changed.
 
-Stages 01-05: not started. Next: owner initiates Stage 01, checkpoint
-extraction, using 00-terminology.txt and this plan. No background work or
-analyzer assignment implied.
+Stage 01: authorized by the owner; begin checkpoint extraction using
+glossary Revision 2 and plan Revision 2. Completion requires full source
+coverage and review; no completed extraction is claimed by this preparation
+revision. Stages 02-05 not started. No background work or analyzer
+assignment implied.
 
-Verification scope: document content, agreed definition fidelity, ASCII-79
-formatting, referenced paths, and exact committed file set. Runtime tests
-and experiments are not part of this documentation-only preparation.
+Verification scope: document content, definition fidelity, ASCII-79
+formatting, referenced paths and committed file set. Runtime tests and
+experiments are not part of this investigation.
 
 END OF INVESTIGATION PLAN

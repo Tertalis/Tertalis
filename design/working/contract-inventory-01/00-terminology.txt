@@ -1,6 +1,8 @@
 TERTALIS CONTRACT INVENTORY 01 - WORKING TERMINOLOGY
 ====================================================
 
+Revision: 2
+
 Status: ACCEPTED WORKING TERMINOLOGY for this investigation only.
 Non-operative as a platform specification. The design owner agreed to the
 proposed definitions in the principal design discussion preceding this
@@ -50,12 +52,27 @@ Constraint
   A restriction on what values, states, actions or arrangements are
   considered acceptable.
 
+Mandatory
+  Required to be satisfied whenever the applicable conditions hold.
+
+Optional
+  Permitted but not required within the applicable context.
+
+Optional does not mean that a participant may violate a requirement after
+explicitly accepting it.
+
 An obligation and a guarantee can express the same contractual relationship
 from different perspectives. The storage provider's obligation to preserve
 accepted material across process restart gives its consumer a durability
 guarantee. Not every requirement is a contract: an architectural
 requirement can govern Tertalis implementation without establishing a
 particular runtime interaction.
+
+Requirement identifies what must be satisfied; Rule defines required,
+permitted or prohibited behavior; Constraint restricts acceptable
+possibilities; Obligation assigns required behavior or maintenance to a
+participant under a contract. These classifications can overlap; they are
+not a strict inheritance hierarchy.
 
 02. CONTRACT STRUCTURE AND COMPOSITION
 ======================================
@@ -77,24 +94,25 @@ Binding
   value applies in a particular context.
 
 Profile
-  A named, predefined arrangement of contracts, facets and parameter values
-  intended to serve a particular class of use.
+  A named, predefined arrangement of contracts, facet selections, bindings
+  and parameter values intended to serve a particular class of use.
 
 Composition
   The establishment of combined semantics from multiple contracts or
   contractual elements that apply together.
 
 Resolved contract
-  The complete applicable contractual semantics after determining bindings,
-  defaults, explicit declarations and composition.
+  The complete contractual semantics applicable within a specified context
+  after resolving declarations, inheritance, defaults, bindings,
+  precedence, overrides and composition.
 
 Applicability
   Whether a particular definition, rule or contract governs a given
   situation.
 
 Compatibility
-  The ability of specified elements to coexist while satisfying their
-  respective applicable requirements.
+  The ability of specified elements to coexist or cooperate while
+  satisfying their respective applicable requirements.
 
 Dependency
   A relationship in which satisfying or using one element requires the
@@ -103,6 +121,49 @@ Dependency
 Conflict
   A situation in which applicable requirements cannot all be satisfied
   within the same arrangement.
+
+Conformance
+  The satisfaction of the applicable requirements of a specified
+  definition, contract, protocol or specification by an implementation or
+  behavior.
+
+Support
+  The provision of capabilities necessary to realize specified semantics
+  under identified conditions.
+
+Interoperability
+  The ability of different implementations or participants to cooperate
+  through mutually understood semantics and compatible means of
+  interaction.
+
+Strengthening
+  A change that increases applicable obligations or guarantees without
+  removing previously applicable requirements within the compared scope.
+
+Weakening
+  A change that removes or reduces an applicable obligation or guarantee,
+  permitting behavior previously excluded within the compared scope.
+
+Narrowing
+  A restriction that reduces the set of acceptable values, states, actions
+  or arrangements.
+
+Widening
+  A change that increases the set of acceptable values, states, actions or
+  arrangements.
+
+Renegotiation
+  Establishing modified contractual semantics through the applicable
+  process for changing an existing agreement.
+
+A reduced runtime can conform to supported read contracts without
+supporting authoritative storage. Support alone is not proof of
+conformance. Restricting accepted input may narrow the input domain while
+weakening the provider's promise; restricting outputs to validated values
+can narrow outputs while strengthening a guarantee. Identify whose
+obligations, conditions and guarantees are compared. Composition can
+introduce conflict, change applicability or require renegotiation; it is
+not inherently strengthening.
 
 A delivery contract might have ordering, acknowledgement, supersession and
 recovery horizon facets. Ordering could instead be defined as an
@@ -133,13 +194,19 @@ Precedence
   priority when alternatives compete.
 
 Override
-  An authorized replacement of an otherwise applicable declaration or
-  binding.
+  A replacement of an otherwise applicable declaration or binding,
+  permitted by the rules governing that declaration or binding.
 
 Implicit and default are not synonyms. An intrinsic rule may apply
 implicitly and be non-overridable. A default is selected in the absence of
 another permitted selection. Unspecified does not necessarily mean
 undefined.
+
+Explicit and implicit describe how something becomes applicable within a
+particular context. Default and inheritance describe how applicable
+selections are obtained. These are not mutually exclusive categories. A
+profile explicitly selected by a creator may introduce implicit
+requirements whose parameters resolve by defaults or inheritance.
 
 04. BEHAVIOR AND IMPLEMENTATION
 ===============================
@@ -173,6 +240,15 @@ Configuration
 Optimization
   A change intended to improve one or more characteristics of a realization
   while preserving its applicable semantic requirements.
+
+A policy determines how choices are made among alternatives; a strategy
+describes how an objective is pursued. A strategy may use several policies,
+and a policy may select between strategies. Either may become contractually
+required.
+
+In the following illustrative example, invocation means a request to
+execute identified functionality and obtain its contracted outcome; it does
+not prescribe a managed invocation object.
 
 A contract may require that an invocation remain recognizable across a
 communication interruption. A policy may choose three reconciliation
@@ -217,13 +293,53 @@ Relationship
   an individual interaction.
 
 Interaction
-  Semantic cooperation involving one or more participants.
+  Semantic cooperation involving participants in distinct roles, which may
+  be fulfilled by the same or different entities.
 
 Operation
   A defined unit of intended behavior.
 
 Attempt
   A particular effort to perform an operation or satisfy an obligation.
+
+Identity
+  Information distinguishing a particular entity from other entities within
+  a defined scope, according to established rules determining its continued
+  sameness.
+
+Reference
+  Information through which a particular entity, value or functionality can
+  be identified or located within an applicable context.
+
+Material
+  Data or other representation through which semantic information can be
+  obtained, reconstructed or used.
+
+Placement
+  The location or execution environment in which material, functionality or
+  state resides.
+
+Effect
+  A change resulting from an action or operation.
+
+Irreversible effect
+  An effect whose previous state cannot be restored through the available
+  capabilities within the applicable scope.
+
+Cancellation
+  The requested or established discontinuation of an operation or
+  obligation, according to applicable contractual semantics.
+
+Authorization
+  Established permission to perform a particular action or make a
+  particular decision within a defined scope.
+
+A reference does not necessarily contain its material; possession of either
+does not necessarily confer authority. Compensation for an effect need not
+reverse it. Irreversibility is relative to available capabilities and
+scope. Cancellation request, acceptance, actual cessation and remaining
+effects or obligations must be distinguished. Authorization is not
+identical to authority.
 
 An operation can have multiple attempts without becoming multiple logical
 operations. A participant can have several roles, and the same
@@ -234,8 +350,8 @@ contracts.
 =================================
 
 State
-  The condition of an entity or arrangement at a particular point in its
-  existence.
+  The properties and relationships characterizing an entity or arrangement
+  at a particular point in its existence.
 
 Fact
   Something that is actually true within the relevant scope.
@@ -251,12 +367,14 @@ Evidence
   condition is true.
 
 Confirmation
-  An establishment, through applicable evidence, that a specified condition
-  has been satisfied.
+  An establishment, from the perspective of an identified participant or
+  authority, that a specified condition has been satisfied, based on
+  evidence sufficient under the applicable requirements.
 
 Uncertainty
-  The absence of sufficient reliable information to determine a particular
-  fact or outcome.
+  The absence, from an identified participant's perspective, of sufficient
+  reliable information to determine a particular fact or outcome under the
+  applicable requirements.
 
 Outcome
   What resulted from an operation or attempt, independently of whether that
@@ -340,33 +458,89 @@ Provenance
   Information identifying the origin and relevant history of a statement,
   definition or requirement.
 
-09. FINDING STATUS
-==================
+09. FINDING CLASSIFICATION
+==========================
+
+Record independent dimensions. The same statement can be observed in an
+implementation, rejected as desired design, and still operative in a
+specification not yet superseded. Do not equate origin, evidence, decision
+and authority. If more than one classification applies, record the
+distinctions and scope. Unknown classification remains open.
+
+09.01. Decision status
+======================
 
 Accepted
-  Explicitly agreed upon in an identified design source.
-
-Derived
-  A logical consequence of identified accepted statements.
+  Explicitly agreed upon in an identified source recording the decision.
 
 Proposed
   Suggested but not yet accepted.
 
-Open
-  Identified as requiring further determination.
-
-Illustrative
-  Used to demonstrate a possibility without establishing a requirement.
+Rejected
+  Explicitly determined not to be adopted within an identified scope.
 
 Superseded
   Replaced by a subsequently established decision.
 
-An analyzer must not silently promote Proposed or Derived findings to
-Accepted. Record the scope of acceptance. Acceptance of working terminology
-does not make the entire working design authoritative. Preserve superseded
-statements as historical evidence, not current requirements. Status and
-classification are separate: a proposed policy and an accepted policy are
-both policies.
+Undecided
+  No applicable design decision has yet been established.
+
+09.02. Evidentiary basis
+========================
+
+Declared
+  Directly stated by an identified source.
+
+Stipulated
+  Established as a condition or requirement of a particular scenario or
+  investigation.
+
+Observed
+  Obtained through observation of actual behavior or state.
+
+Derived
+  Established as a logical consequence of identified statements.
+
+Inferred
+  Concluded from available information without establishing a necessary
+  logical consequence.
+
+09.03. Purpose
+==============
+
+Normative
+  Intended to establish required, permitted or prohibited behavior.
+
+Descriptive
+  Intended to describe meaning, behavior, state or relationships.
+
+Illustrative
+  Intended to demonstrate or explain a possibility without establishing a
+  requirement.
+
+09.04. Applicability and authority
+==================================
+
+Operative
+  Currently applicable as a governing requirement within an identified
+  scope.
+
+Non-operative
+  Not currently applicable as a governing requirement within the identified
+  scope.
+
+Historical
+  Relating to a previous design, decision, implementation or state.
+
+Open
+  Identified as requiring further determination.
+
+Historical does not necessarily mean superseded. Accepted does not
+necessarily mean operative. An investigator must not silently promote a
+proposal, derivation, inference, stipulation or observation into an
+accepted design decision. State the actual decision scope and evidence. A
+source may label a design accepted historically without thereby
+establishing a new acceptance for this investigation.
 
 10. TERMINOLOGY MAINTENANCE
 ===========================
@@ -393,22 +567,131 @@ agreement. Until then retain the accepted definition; mark affected
 findings with the unresolved issue. Record the exact glossary revision used
 in each deliverable and revisit affected findings after approved changes.
 
-New working definitions may be proposed and explained in an extraction or
-terminology issue register without silently extending the accepted
-glossary. Distinguish the meaning needed to understand a source from
-terminology proposed for general use.
+Provisional term
+  A defined term proposed for use during investigation whose inclusion in
+  the accepted shared terminology has not yet been established.
+
+When existing terminology does not fit, propose a new term, split,
+combination, rename or definition revision. State its intended meaning
+before using it, its motivation, distinctions from related terms, concrete
+example, and consequences for existing definitions or findings. Use it
+provisionally throughout the investigation without waiting for approval.
+Shared glossary changes still require design owner agreement. Do not
+silently substitute a proposed meaning for an accepted one; distinguish
+source-local terms and provisional vocabulary.
 
 Source-local terms such as MemoryValue, ValueRef, Flow, Adapter, Pack,
 Invocation and Subscription must be defined or referenced precisely when
 used in findings. The inventory is not an implicit redefinition of these
 existing concepts.
 
-Provenance: the owner's acceptance of the glossary and investigation
-direction in the ongoing principal architecture conversation; supporting
-design context is in design/working/tertalis-vision-01.txt and the
-checkpoint and modularity corpus identified in 01-investigation-plan.txt.
-The definitions above are the agreed working definitions, with editorial
-formatting and explanatory maintenance rules. They do not supersede
-operative specifications.
+11. DOCUMENT IDENTITY AND REVISION
+==================================
+
+Document identity
+  An identifier distinguishing a particular document independently of its
+  content and revisions.
+
+Document revision
+  An intentionally established state of a document, identified by an
+  incrementing integer within that document's identity.
+
+Revision history
+  A record identifying established document revisions and the changes
+  introduced by them.
+
+Document revisions are local to the document, starting at 1. Increment on
+deliberately published revisions. Record the document identity and revision
+used, and where available the exact Git commit and blob identities. These
+supplement rather than replace document revisions; a document cannot
+contain its own content hash. Revision 1 predates the explicit integer
+field and is identified retrospectively by the original committed content.
+
+12. SOURCE TERMINOLOGY MAPPING
+==============================
+
+These mappings preserve source-local meanings, not new implementation names
+or requirements. The design owner agreed that the Flow and
+MemoryValueSystem area documents are historical design evidence under
+reconsideration, not constraints on the outcome of this investigation. This
+does not itself change operative status for existing implementation work.
+Tracing terminology is to receive a future conforming update; no tracing
+behavior is changed here.
+
+Source ref: 77710c474e96c65b74981c794a56fca95701c372.
+
+design/area/tracing-records.txt, section 14:
+Trace span outcome: the terminal semantic category recorded for a trace
+span. Failed and errored are distinct categories in that classification; a
+handled error need not determine the final span outcome. The general
+definitions of Outcome and Failure do not collapse these categories.
+TraceSpanOutcome is a descriptive term for mapping, not a required type.
+
+design/area/memory-value-system.txt, section 03:
+Value domain (03.04): the set of values accepted by a type or definition,
+distinct from Domain in the problem-space sense. Value default (03.07): a
+value supplied according to resolution rules when applicable concrete state
+is absent; the general Default definition encompasses such selection, but
+not every default is a value default. MemoryValueContract (03.01):
+historical MemoryValue-specific application of resolved contractual
+semantics. Its future architectural representation remains open.
+
+design/area/flow.txt:
+Preserve historical Flow-specific meanings of Invocation, Message, Result
+and acknowledgement, as scoped by their source. A source-local Result is
+not proof of domain success; general Result has a broader meaning. Other
+source terms must be mapped during extraction. The inventory does not make
+old Flow object shapes mandatory.
+
+13. ACCEPTANCE PROVENANCE AND REVISION HISTORY
+==============================================
+
+Decision source: principal architecture/design conversation with the
+Tertalis design owner, during the 2026-12-10/11 discussion (Europe/Rome).
+Conversation excerpts below are direct owner statements; surrounding
+explanation is the coordinator's record, not a full conversation
+transcript. Exact message identifiers and independent timestamp metadata
+are not available in this repository record.
+
+Owner on glossary scope: "Define what facet, policy and other means first
+though. Any term used should be defined so we have unambiguous meaning we
+can agree on no matter when or who will read it."
+
+Owner on the original proposed definitions: "Yes, we can set these."
+
+Revision 1: the 73 proposed definitions were accepted as working
+terminology. The coordinator materialized them with editorial wrapping,
+explanations and maintenance rules following "Do it". Those editorial
+additions were not separately approved word for word. Original commit:
+77710c474e96c65b74981c794a56fca95701c372. Original blob:
+ac761f9948818f5b668334728c3bb851135671ba.
+
+Owner after cross-check of historical design documents: "Agreed that those
+files are historical design evidence, not constraints."
+
+Owner: "We might also instruct the investigators that if they cannot find
+the correct term which would fit, they should propose their own addition."
+
+Owner raised the Git self-reference issue and the established incremental
+integer practice, then answered "Agreed" to the proposed integer revision
+convention.
+
+Revision 2: the coordinator presented the explicit replacement and
+additional definitions, independent finding dimensions, mappings and
+proposed procedures. The owner answered "Begin" after the proposal stated
+acceptance was required before publishing and initiating Stage 01. This is
+taken as authorization to materialize the presented revision and begin that
+stage, not as separate word-for-word approval of every editorial
+explanation or new architecture. The accepted wording is retained in
+meaning, with procedural and source-local clarifications explicitly
+identified.
+
+Review source: owner-supplied Claude review of Revision 1. Addressed
+revision identification, acceptance provenance, classification,
+compatibility/conformance/support, implicit/default/inheritance, missing
+terminology, source-specific meaning, and the listed smaller wording
+issues. No claim is made that future terminology is complete. A subsequent
+conforming tracing update remains deferred; no historical source was
+edited.
 
 END OF WORKING TERMINOLOGY
