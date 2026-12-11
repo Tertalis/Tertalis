@@ -1,0 +1,370 @@
+CONTRACT INVENTORY 01 - ASSIGNMENT 01.D
+=======================================
+
+Revision: 1. Issued: 2026-12-11. Status: owner-authorized assignment,
+awaiting investigator start. Working design investigation, non-operative as
+a platform specification. No implementation or runtime tests assigned.
+
+Repository: Tertalis/Tertalis. Branch: integration. Design coordinator and
+independent reviewer: principal architecture/design conversation.
+Investigator: separate owner-designated conversation, preferably continuing
+the same investigation if context permits. No particular session presumed
+active. Scope: complete the Application Execution checkpoint extraction
+only, not Stage 01 completion, consolidation or architectural design.
+
+01. START BARRIER AND INPUTS
+============================
+
+Follow AGENTS.md, README.md, SETUP.md, design/index.txt,
+ai-workflow/index.txt and ai-workflow/coordination-protocol.txt and
+applicable start/resume requirements. Verify current integration head,
+scoped coordination records/mail, assignment and ownership. No concurrent
+editor of the extraction should be active. This remains an existing
+design-only activity, not a new implementation workstream. Confirm
+intervening changes before writing.
+
+Read the authorized glossary, plan, prior extraction and both coordinator
+reviews in their entirety or establish their full previously read context
+in the continuing investigator session. A fresh investigator must obtain
+sufficient context from the durable records. Interpret prior findings
+together with their final qualifications, not merely their initial wording.
+
+  Directory: design/working/contract-inventory-01/
+  00-terminology.txt                         R3
+  01-investigation-plan.txt                  R14 (issued with assignment)
+  02-checkpoint-extraction.txt               R8
+  reviews/01B-coordinator-review.txt         R1
+  reviews/01C-coordinator-review.txt         R1
+
+Verified pre-assignment ref: ea877a299499cec6f080f9e760acee2f0630fa75.
+Glossary R3 blob 21cf6977cb571a51db02b1eee0708a206061f57b; plan R13 blob
+879967678c40ff2124f8a248cbcd3223b5534b82; extraction R8 blob
+10c323d1621f615b52d249613be1fffa6444a97b; 01.B review R1 blob
+db4f9196e9be3da466889784342668a175c5aa40; 01.C review R1 blob
+5fc1c7f125edb8a88f9e9c797e19ee2968147001. Record actual published
+assignment and plan ref/blob on start. Plan R14 changes assignment/progress
+procedure only.
+
+Frozen primary source ref: 7926b71eb8e729b013f9f1d500f980339351f2f0. Read
+the entire pinned file:
+
+  design/working/application-execution-checkpoint-01.txt
+
+Source blob: 40e6a40586c4ae3727bc6b2121561fd820ee1c4d. Source contains 435
+split lines including terminal empty line, sixteen numbered main sections
+(1-13, 15-17; no section 14), subordinate headings including 4.04a and
+7.03a, and opening scope/provenance. Header identifies checkpoint #1
+revision 3 dated 2026-11-27. Sections 12 and 15 record accepted review
+dispositions R1-R12 and clarifications; section 16 specifies the revised
+termination contract. Section 17 remains open. Use the review dispositions
+and aligned text to resolve earlier statements in this source. Record
+precise scope of historical acceptance, not blanket approval of all prose
+or mechanisms.
+
+Read revised working vision and relevant indexed design context per plan.
+Consult other pinned sources as necessary for provenance, contradictions or
+scope, including the checkpoint's cited architecture, DA-18/19/20, review
+mail, implementation-plan and pressure records if a claim depends on them.
+Cite exact source identities and distinguish actual inspection from mere
+citation in the checkpoint. Do not treat referenced implementation plans as
+work instructions or extract Browser Frontend in this assignment.
+
+02. INVESTIGATION PRINCIPLES
+============================
+
+Extract actual semantic requirements, intrinsic semantics, obligations,
+guarantees, conditions, constraints, policies, capabilities, evidence and
+mechanisms, including implicit/default behavior not called a contract.
+Preserve distinct participants and authority scopes. Historical design is
+evidence, not a constraint on the new architecture; record historical
+acceptance separately from existing operative specification authority. A
+historical choice can be important evidence without becoming a required
+component of the new design.
+
+Use glossary R3 independent decision status, evidentiary basis, purpose,
+governing applicability and temporal classification; Open is independent.
+Distinguish recorded owner decisions, accepted review dispositions,
+proposed first-slice arrangements, declared requirements, historical
+implementation reports, test requirements and investigator inferences. Do
+not report a planned test as passed or a source-reported implementation
+fault as your own observation. If inspecting code, pin the ref and report
+actual inspection separately; no runtime tests or implementation changes.
+
+Preserve CI-001..130, their final qualifications, 01.B Q1-Q7, 01.C C1-C5
+and open X1-X8, including PP-R04. Add source-specific findings starting
+CI-131; cross-reference overlap and identify contradictions without merging
+entries prematurely. Where source material qualifies or challenges a
+previous finding, record the affected ID, precise sources, reason and
+proposed disposition; do not silently rewrite prior evidence or decide
+supersession by date alone. Stage 03 consolidates the inventory; Stage 04
+explores composition.
+
+Use accepted terms where they fit. Define proposed provisional terms,
+splits or definition revisions before relying on them; record motivation,
+distinctions, example and affected findings. No shared glossary edits.
+PT-01/02 remain provisional. Keep identity distinct from
+identifier/reference, request/attempt distinct from actual admission/entry,
+cancellation request distinct from achieved cancellation, acknowledgement
+distinct from authority or domain confirmation, Optional distinct from
+optional type, and failure distinct from uncertainty. Map historical names
+and phase labels without adopting them as universal platform types.
+
+03. SOURCE EXTRACTION
+=====================
+
+Read every line, including status and decided inputs, scope/non-goals,
+sections 1-13, 15-17, subordinate a-suffixed sections, review dispositions
+and terminal empty line. Record exact inclusive line ranges and section
+identifiers. Account for all R1-R12 dispositions, accepted clarifications,
+source-reported defects, test guidance and future/open scope. Preserve the
+absence of section 14 rather than inventing missing material. Extract with
+the plan section 03 record format; mark nonapplicable or unknown fields
+with reasons.
+
+The following navigation and questions are prompts for scrutiny, not a
+predetermined inventory, grouping, answer or design. Investigate actual
+semantics rather than reproducing the step executor API as the
+architecture. Preserve scope of the historical first slice, including
+deliberate exclusions and non-opted-in caller-driven behavior.
+
+03.01. Execution ownership, opt-in and admission
+================================================
+
+Sections 1-3 and 13: distinguish Application work selection from platform
+execution opportunity, logical Application identity from ApplicationRun,
+actual executing work from executor ownership, and one executor per
+opted-in run from one universal worker, Job or lane for all work. Preserve
+owner decisions about the step contract (not timer API), current
+Application-owned breakpoints and future quiescence. Examine declaration
+validation before activation succeeds, capability ownership/registration,
+absence of declaration preserving caller-driven paths, fully published run
+as precondition of starting, and authority retained by activation/onUnload
+cleanup.
+
+Investigate the exact top-level admission boundary: submit/request, queued
+Pending Job, execution scope (run and Job IDs), admitted Job,
+invocation/actual entry, nested ordinary capability call within the
+admitted scope, separate top-level Job refused. A rejected pre-admission
+request need not create a Job; an existing queued Job is not evidence that
+execution started. Thread identity, bare flag, possession of ID, current
+lifecycle and authorization are distinct. Source first-slice own-App
+capability restriction not permanent universal scope. Compare
+CI-021/024-027/061/063-065/067/070/071/080-082/088/101/114/117/118 and
+Q1/C1; do not infer universal mediation for ordinary native calls or equate
+every ProcessingRun/Flow Invocation with a Job. Record cross-source
+vocabulary or authority tensions.
+
+03.02. Selection, waiting and clock semantics
+=============================================
+
+Sections 4, 6, 11: examine deterministic boundary selection, submitted FIFO
+before step, opportunity coalescence versus distinct submitted work, fresh
+opportunity after executed input regardless of terminal outcome versus
+pre-start cancellation, and exactly one fresh opportunity after cancelled
+step subject to control state. A fresh opportunity is not automatic retry
+of the cancelled Job. Separate actual work identity, scheduling decision,
+wake request and clock notification; a wake generation prevents loss across
+check/register-wait race in the historical mechanism. Clock generation only
+re-evaluates due predicate, never creates work merely by advancing time.
+Evaluate applicable guarantees, race conditions, fairness/starvation (not
+guaranteed merely by FIFO), coalescence scopes and possible alternatives;
+do not prescribe counters, locks or a particular worker implementation.
+
+Distinguish descriptive step reason and actual selected domain work;
+selection from committed state, one bounded unit and exactly one next
+directive. Examine now/at/idle and event/wake precedence, past-due times,
+offset-aware time validity, monotonic wait and wall-clock reconciliation,
+source ManualClock test mechanism and payload serialization boundary. The
+60-second reconciliation maximum is historical platform wait policy, not
+Application polling or a new universal deadline. Identify what boundary
+evidence is sufficient, what time basis governs each condition, and failure
+cases. Compare CI-034/035/048/062/063/065/069/070/071/073-076/103/105/114,
+X1/X8; no automatic durable queue, scheduling DSL, timer API, or replay
+inferred.
+
+03.03. Control, inspection and actual execution
+===============================================
+
+Sections 4-5 and 6.03: phase versus pending control requests, coherent
+snapshot versus live authority, queued cancellation versus running
+cancellation request, step cancellation not fault, and pause/resume at Job
+boundaries. A requested pause is not achieved pause; current/queued Job IDs
+are not necessarily handles or permission. Determine what a snapshot can
+establish and its time/scope; distinguish terminal Job state, actual
+provider occupancy, and lifecycle/control disposition. Preserve first-slice
+lack of responsiveness during a lane-holding Job, versus Pipeline D01
+off-lane later proposal/decision and other work lifetimes (CI-105, X8, C2).
+Do not use chronological order alone to resolve different historical
+scopes.
+
+Examine inspection as restricted mediated authority and nested inspection
+inheritance, with prohibited mutation/execution/registration through
+facades, lane serialization and refusal while stopping/tearing down/unsafe.
+Trusted in-process code can mutate private module objects; no claim
+arbitrary native code is pure or adversarially sandboxed. Source expressly
+avoids general read-only capability classification. Differentiate read-only
+managed operation, actual nonmutation, observation access and resource
+availability. Compare CI-021-023/049/059/067/070/073/088/092/109 and Q3/C3.
+Record 17.01 open Pack-file inspection shape, not accepted extension.
+
+03.04. Fault containment, acceptance and recovery
+=================================================
+
+Sections 6.03, 8, 12 and 15: distinguish failed-before-acceptance,
+successful committed Job with invalid next directive, cancelled step, and
+missing terminal Job or unresolved authority. An invalid directive cannot
+uncommit accepted state; uncertainty is not evidence that nothing happened.
+A terminal Job does not prove that authority is resolved. Extract source's
+resolved/unresolved authority disposition, partial acceptance example
+(memory accepted, IO commit failed), nested cleanup at any depth innermost
+first, preservation of primary and cleanup errors even during invalidation,
+retained resource quarantine, and unsafe worker behavior. Clarify why
+terminal publication and cleanup/authority resolution are independent.
+Distinguish local transaction abort from undo of an external effect; do not
+promise arbitrary rollback or cross-authority atomicity.
+
+Examine recoverable fault/paused versus unsafe, queued work cancellation,
+refusing new admission/inspection/wake, inability to clear unsafe via
+resume, termination-only rule, and no silently dying worker or false
+completion. Scope the terminal-Job guarantee to admitted Jobs and preserve
+distinction between queued cancellation and refusal before admission.
+Reconcile source's G8 defect report and required fix with actual historical
+status, not proof implementation exists. Compare
+CI-008/009/010/045/046/068/073/076/078-084/099/100/102/110/112/113, Q4/Q5,
+C1/C2, X1-X3/X5. Preserve open scope of external effects, cleanup duties
+and unresolved authority across subsystem boundaries; no automatic retry or
+restart as proof of nonexecution.
+
+03.05. Completion observation and callback boundaries
+=====================================================
+
+Section 10, R3/R10 and applicable DA-19 context: extract terminal
+publication, dispatch eligibility and actual dispatch as three distinct
+moments. wait() notification may precede execution scope/lane/lock release
+and callback eligibility. Distinguish execution-owned Job from standalone
+Job, normal and exceptional outermost exit, registration after eligible
+terminal versus between publication and eligibility, Pending cancellation,
+deferred dispatch inside existing execution boundary, and executor shutdown
+dispatch outside lock. Exactly once per registration is not exactly once
+delivery of external effect, durable observation across restart, or a
+guarantee of callback success. Preserve exception isolation, effect on Job
+state and other callbacks, and rule against synchronously waiting on work
+requiring same executor. Per-thread deferred list and finally wrapper are
+historical realizations, not required universal service. Atomic
+tryStart/cancel handoff prevents check-then-start race; separate semantic
+guarantee from Job lock mechanism.
+
+Compare CI-028/034-040/050/073/076/078/080-082/086/104/110/112/115/118,
+Q1/Q2/Q6/Q7, C1/C5 and X5. Do not equate terminal Job with authoritative
+state, eligible notification with observed callback execution, callback
+failure with Job failure, or callback registration with authority to act.
+Consider scope of exactly-once and failure/recovery obligations,
+reentrancy, scheduler ownership, and whether a cross-runtime realization
+could conform. Test guidance about proving release from another thread
+rather than reentrant acquisition is evidence of required distinction, not
+a passed test. No adopted global event or watcher architecture, no PP-R04
+resolution.
+
+03.06. Startup, stop, termination and resource lifetime
+=======================================================
+
+Sections 7, 13, 15-16: investigate publication/start barrier, startup
+validation, inactive-to-active/stopped race, activation after registration
+outside host/runtime lanes, prepublication failure versus published-run
+worker-start failure and shared termination. Distinguish close admission,
+cancellation of queued unstarted work with observable callbacks, running
+work not automatically cancelled, waiting for terminal state and actual
+worker exit, stop incomplete versus complete, no destructive cleanup while
+incomplete, and retryable/idempotent stop. The 30-second default is a wait
+policy, not resource expiry or proof of achieved cancellation. Examine
+host-level admission closure and run snapshot before draining, release lane
+before waiting, incomplete runs retained with needed shared services and
+execution resources.
+
+Extract one cleanup owner, concurrent callers with bounded waits, same
+established termination outcome where available, retained terminal
+disposition and retry after incomplete. Do not infer waiter timeout proves
+owner completed, same result always available within caller deadline, or
+idempotent retry of termination permits repeating interrupted domain work.
+Preserve exact wording and unresolved implications. Distinguish
+execution/admission stop, resource ownership, cleanup eligibility, actual
+cleanup, unregistration and shared-resource lifetime. Runs without executor
+follow same historical termination path with empty executor step; no forced
+adoption of opted-in worker. Examine preflight failure/cleanup uncertainty
+as open if not specified. Compare
+CI-036-048/059/063-065/069-084/092/099/105/128, Q1/Q2/Q4/Q5, C1/C2 and
+X1/X3/X8. Do not equate this local first-slice stop protocol with all
+remote participant termination or promise quiescence/resource release from
+a label. Section 17.02 typed incomplete StopOutcome/exception-group
+proposal remains open.
+
+03.07. Historical limits, cross-source relationships and future
+===============================================================
+
+Section 9 and scope 1.02 deliberately defer quiescence/suspension, resource
+release design, long external waits off lane, general scheduling, Flow
+routing, durable queues/continuations, cross-Application arbitration,
+platform breakpoints and automatic retries. Quiescence
+eligibility/importance is a future manifest/config direction, not a working
+global resource policy. Preserve evidence of first-slice guarantees and
+limitations without promoting them to permanent prohibitions or inferring
+later support. Compare Pipeline D01, PP-R01/02, PP-R04, X1-X8 and prior
+Flow relationship/termination findings where meaningful. Identify
+distinctions between actual platform support, desired future extension,
+contract selection and incompatible arrangements. No need to invent a
+universal AppExecutor, Job class, lane, clock, resource manager or core
+dispatcher. The vision's ordinary native code, independent runtimes and
+modular platform facilities remain relevant alternative contexts.
+
+04. MATERIALIZATION AND OWNERSHIP
+=================================
+
+Primary output remains
+design/working/contract-inventory-01/02-checkpoint-extraction.txt. Preserve
+prior entries and coordinator reviews; append source-specific findings with
+continuous IDs starting CI-131, cross-references, terminology issue
+register, source coverage and unresolved distinctions. Increment document
+revision on each deliberate publication. Materialize bounded increments as
+needed with exact source line covered and next continuation; no arbitrary
+quota. Record actual glossary/plan/assignment revisions and pinned
+refs/blobs. Keep prior 01.B/C submissions and reviews intact in Git. If
+context or write access prevents completion, report actual partial result
+and precise continuation, not a completion claim.
+
+Only extraction, scoped plan progress/handoff and relevant board projection
+may be modified. Increment plan revision on deliberate publication. No
+editing glossary, assignment, prior coordinator reviews, historical
+sources, operative specifications, source code, tests, dependencies or
+application state. No new implementation branch/workstream. Recheck live
+head and scoped mail/ownership before resume or publication. No force
+updates; preserve concurrent changes. Use ASCII-79 format and verify actual
+published commit, blobs, parent and changed-file set. If write access
+unavailable, report that limitation. Report through owner to coordinator;
+no autonomous subsequent assignments.
+
+05. SECOND PASS AND REVIEW GATE
+===============================
+
+Perform explicit second-pass coverage audit over all 435 source split
+lines, sixteen main headings, subordinate headings (including 4.04a and
+7.03a), R1-R12 review dispositions, clarifications, future limitations,
+open questions and opening provenance. Map every substantive range to
+finding IDs, qualifications or reason no distinct finding. Validate exact
+line ranges and headings. Check source fidelity, historical status,
+evidence/authority, selection/defaults, distinctions between actual
+execution, control, acceptance, terminal publication, eligibility, resource
+ownership and lifecycle, preserved uncertainty and scope-limited
+first-slice decisions. Identify all portions actually not reviewed. Check
+against prior findings and qualifications; do not resolve X1-X8 or PP-R04
+merely by introducing a new abstraction.
+
+Deliver compact completion report: exact published ref/blob,
+document/glossary/assignment revisions, findings added, source coverage,
+prior-entry preservation, provisional terminology, contradictions/questions
+for coordinator/owner, checks, limitations and next action. Ensure durable
+handoff records actual completion status independently of conversational
+reply; send the explicit final report. Stop at 01.D coordinator review
+gate. No 01.E, 01.F or Stage 02 without direction. Submission is working
+evidence, not accepted architecture.
+
+END OF ASSIGNMENT
