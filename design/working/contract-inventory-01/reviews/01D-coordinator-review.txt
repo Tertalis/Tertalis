@@ -1,0 +1,287 @@
+CONTRACT INVENTORY 01 - COORDINATOR REVIEW OF ASSIGNMENT 01.D
+=============================================================
+
+Revision: 1. Review date: 2026-12-11. Disposition: completed investigator
+delivery accepted as working investigation evidence, subject to the
+qualifications below. No new architecture decision or glossary acceptance.
+Stage 01 partial. AD1-AD7, X1-X8, PP-R04 and both AEX section 17 questions
+remain open. Next assignment 01.E may be prepared separately; no
+investigator dispatch or new extraction authorized by this review alone.
+
+01. INPUTS, METHOD AND LIMITS
+=============================
+
+Submission: 02-checkpoint-extraction.txt R10, blob
+a91484b34c8240636a3452adc04e9c6c14ebbcab, at
+677158fec3c6b41eea40d0af8684b77a3960ad0e. Progress plan R16 blob
+f6136aab52b55f72abe0e28665ebf7e35bc0ae4e. Assignment publication
+93b937b9445384b5a6fb42801dd49fcebd16ccf3. Assignment 01.D R1 blob
+21c871d05ad79e204fa51ac750f007dd3d992c0e, issued plan R14 blob
+d81a93c2c916db0bac729fcfd4dcca5c49a3bea4, glossary R3 blob
+21cf6977cb571a51db02b1eee0708a206061f57b. Prior extraction R8 blob
+10c323d1621f615b52d249613be1fffa6444a97b; 01.B review R1 blob
+db4f9196e9be3da466889784342668a175c5aa40; 01.C review R1 blob
+5fc1c7f125edb8a88f9e9c797e19ee2968147001. All under
+design/working/contract-inventory-01/. Intermediate R9 at
+investigator-recorded ref 90d9acbda92059212f0402abc4c675f06a60a320.
+
+Frozen primary source 7926b71eb8e729b013f9f1d500f980339351f2f0,
+design/working/application-execution-checkpoint-01.txt, blob
+40e6a40586c4ae3727bc6b2121561fd820ee1c4d, checkpoint #1 R3 dated
+2026-11-27. Prior M and P checkpoints at same frozen ref. Direct
+supplementary checks at frozen ref:
+DA-19_JOBS_LONG_RUNNING_WORK_AND_CANCELLATION.txt in docs/design/ (blob
+f63ca56c430815bb9e2cf0d50304df04091f4ded), particularly 02,07.01,09;
+application-execution-implementation-plan-01.txt in design/working/ (blob
+cf223e649f11a977d4ee6d989f2fde5e22dc37a5), 5.02d-e and adoption gate;
+follow-up review disposition mail in integration inbox
+2026-11-27-ai-buddy-application-execution-review-r2-disposition.txt, blob
+4382d419b7b7967b14da106ddbae4ad7e4b547dd. Prior Q1-Q7 and C1-C5 remain
+effective.
+
+Method: verify delivery and progress records, compare full repository trees
+and prior extraction text, mechanically validate coverage map against
+primary-source lines and headings. Read all new CI-131..178 entries, their
+status/terminology mapping, AD1-AD7, provenance and final audit.
+Cross-check meanings against the entire short primary checkpoint read
+during assignment preparation, its specific clauses and review
+dispositions, and the directly inspected supporting sources above. This is
+a bounded semantic review, not a second independent extraction of every
+related document or exhaustive audit of every supplementary claim.
+Investigator full-reading and second-pass statements remain investigator
+reports, not directly observed reading behavior. No code inspection,
+external tests, runtime verification, or current implementation conformance
+assessment.
+
+02. DELIVERY AND COVERAGE VERIFICATION
+======================================
+
+Verified integration head is the submission commit at review start. Full
+tree comparison from assignment publication to delivery identifies exactly
+three modified paths: extraction, plan and board; no removed files.
+Glossary, prior reviews, assignments and frozen sources unchanged. The
+entire previous extraction body starting with R8 revision line is preserved
+exactly apart from terminal separator whitespace; new historical header
+labels retained. R10 contains 178 unique consecutive IDs, 48 new
+CI-131..178. ASCII-79 passes.
+
+Independent programmatic coverage audit: 90 inclusive intervals account for
+all 435 split lines, contiguous without gaps or overlaps; all 88 numbered
+headings match interval starts, including 16 main and 72 subordinate
+occurrences. Both a-suffixed subsections (4.04a, 7.03a), absent section 14,
+opening provenance, R1-R12 disposition and clarification ranges, future
+limits, both open questions and terminal empty line accounted for. Numeric
+coverage establishes accounted-for ranges, not proof of exhaustive semantic
+granularity. Sections 14.02-14.06 provide effective source qualification
+and handoff, not new accepted architectural decisions.
+
+03. SEMANTIC REVIEW DISPOSITION
+===============================
+
+The investigator meets the bounded assignment objective. Accept the
+submitted findings as working evidence, not an adopted executor model,
+current platform implementation or specification. Explicit owner decisions
+and accepted R1-R12 review dispositions are historically scoped.
+First-slice choices, future eligibility and implementation reports are not
+generalized. The source's R3 is document revision 3, not the R3 review
+finding (callbacks). Its binding clarifications in 15.06 are independently
+scoped. Section 16 controls termination; section 17 remains open. See D1-D6
+for qualifications to carry forward.
+
+CI-131..136: Application selects work, executor controls
+opportunity/admission and shutdown. Opt-in step arrangement and one
+executor per executing run are historical owner decisions; not a global
+worker, mandatory Job for every call or required timer API. Validation
+before activation succeeds requires actual selected AppPack-owned
+registration and invocability; non-opted-in caller-driven behavior
+retained. Exact run/Job boundary and independent lifecycle contexts
+distinguish nested calls from independent top-level Jobs. Queue submission,
+pre-admission refusal, Pending handle, admission and actual entry remain
+distinct. Preserve narrower first-slice own-AppPack submit restriction and
+no durable queue assumption. AD1 and D1/D2 qualify admission and identity.
+
+CI-137..151: deterministic submitted FIFO before step, opportunity
+coalescence not input dedup, after executed input regardless of outcome, no
+opportunity from unstarted cancelled input. Wake preservation covers
+directive application and registering wait races. Separate clock
+notification re-evaluates due predicate without waking idle as work.
+Descriptive reason cannot determine domain work; App selects from committed
+state. One bounded unit, next now/at/idle and aware timestamp are
+historical selected contract, no latency or step-duration guarantee.
+Monotonic waits and internal wall reconciliation differ from polling.
+Control request vs achieved phase, coherent snapshot vs current fact,
+cancellation by ID vs actual cessation and fresh opportunity vs replay
+correctly separated. Inspection limits mediated authority, not arbitrary
+trusted Python code; lane-bound lack of responsiveness and future off-lane
+work explicitly scoped. Future quiescence eligibility and App-owned
+breakpoints are not actual quiescence, durable scheduling, or present
+provider capabilities.
+
+CI-152..159: recoverable failure with resolved authority before acceptance
+differs from invalid directive after accepted state. Positive partial
+acceptance (memory accepted, IO commit failed) is not just unknown status;
+terminal state alone cannot establish resolution. G8 is a historical
+reported defect; fix first is historical requirement, not proof fix
+implemented. Cleanup owned still-open children innermost first, preserving
+primary and cleanup errors despite facade invalidation, accurately reflects
+source. Unresolved authority or missing terminal disposition triggers
+unsafe containment and retains resource quarantine. Unsafe cannot resume;
+only termination is possible in this profile. Recovery/resume/new run does
+not authorize replay. No universal cross-authority transaction or rollback
+of actual external effect. AD4 and D3 preserve independent evidence
+boundaries.
+
+CI-160..165: terminal publication, eligibility after owning execution exit
+and scope clearance, and actual dispatch are distinct. Standalone Job
+exception scoped; enclosing boundary deferral, Pending cancellation and
+shutdown dispatch outside lock preserved. Exactly once per registration and
+exception isolation does not establish durable callback delivery, callback
+success or exactly-once effect. Callback may submit/wake if otherwise
+authorized but must not synchronously wait on same executor work;
+cross-thread acquisition rather than reentrant lock test verifies release.
+Atomic Pending start/cancel excludes starting after cancellation won, not
+proof actual provider entry or stop. AD5 and D4 preserve notification,
+authority and retention scopes; PP-R04 remains open.
+
+CI-166..175: close admission, observably cancel queued work, no automatic
+running cancellation, wait for terminal and worker exit. Incomplete retains
+registration, Packs and owned resources; wait limit not expiry. Host closes
+registration before snapshot and releases lane before draining. Start
+barrier after lifecycle completion/publication and release, stop winning
+race prevents later activation, postpublication start failure routes
+through same termination contract. One cleanup owner, bounded concurrent
+waits, repeat result after terminated, retry after incomplete. Section 16
+gates destructive cleanup rather than guaranteeing its success.
+Non-executor path remains valid. AD3/AD6 and D5/D6 preserve distinction
+between stop, eligibility, cleanup, unregistration and provider release.
+Section 17.02 incomplete representation remains open; 17.01 read scope also
+open.
+
+CI-176..178: direct review of adoption plan 5.02d-e confirms host-thread
+outbox delivery following inspection, separate acknowledgement Job, single
+delivery in flight and highest delivered awaiting ack, at-least-once
+redelivery after restart; not a generic execution retry policy. Debugger
+meaning scoped to ApplicationRun despite physical saving; stale pause IDs
+invalid, new run replaces state. Those are historical App-specific adoption
+directions gated by separately accepted exact platform SHA, not actual
+implementation or universal contract. Follow-up review reply confirms
+acceptance of R8-R12 and specified binding clarifications; not new platform
+acceptance. Test guidance is not passed tests. No new implementation branch
+or adoption follows.
+
+04. CROSS-SOURCE QUESTIONS AND REVIEW QUALIFICATIONS
+====================================================
+
+Retain AD1-AD7 as open relationships and scoped qualifications, together
+with all prior X1-X8 and PP-R04. These labels are not seven new universally
+required contracts or decisions. None requires resolution before the
+Browser Frontend extraction. Their overlap with earlier questions is useful
+evidence for Stage 03 and Stage 04, not a reason to consolidate here.
+
+AD1  Admission, identity, queue acceptance and repeat authorization.
+AD2  Event/wake/clock selection, coalescence, ordering and fairness.
+AD3  Control, inspection, lane and actual resource ownership.
+AD4  Terminal disposition, partial acceptance and resolved authority.
+AD5  Completion publication, dispatch eligibility and reaction scope.
+AD6  Termination ownership, caller wait and resource lifetime.
+AD7  Selected historical first-slice applicability and terminology.
+
+D1 - CI-134/136/155 and AD1: AEX 8.01 lines 256-257 says requests rejected
+before admission create no Job, not merely 'may create no Job' or 'need not
+create Job' as isolated CI-134/136 wording suggests. CI-155 already records
+the stricter source rule. This is scoped to the historical rejected-request
+boundary, not a prohibition on an accepted queued Job being refused actual
+start or cancelled with its own terminal disposition. Preserve submission
+acceptance and execution admission separately. If a valid Pending handle
+exists, do not erase its lifecycle by calling its eventual refusal a
+pre-submission rejection. No new universal Job lifecycle or durable
+admission requirement.
+
+D2 - CI-135/138/144/159/164 and AD1/AD2: the selected executor boundary
+prevents independent nested top-level Jobs and does not confer every nested
+authority. Actual start/tryStart is not proof domain callback entry; AEX
+4.03 uses 'reaches execution' and leaves precise pre-entry-failure trigger
+open. A wake or fresh step opportunity coalesces as applicable; one fresh
+opportunity after a cancelled step does not promise one more Job, repeat
+the closed Job, or establish previous domain effect absence. Source 7.04
+forbids later-run repetition of the running Job; subsequent work selection
+based on committed state does not silently authorize repetition of a
+logically uncertain effect. Preserve X1, Q1 and C1.
+
+D3 - CI-152/154-158/160 and AD4: 'resolved' authority in AEX 8.02 is scoped
+to the relevant acceptance/cleanup boundaries; it is not a generic proof
+all external duties settled. A terminal Job may be published before
+execution release; source does not establish the atomic timing of
+authority-disposition visibility to wait() callers relative to terminal
+publication. Consumer needing actual authority evidence must not infer it
+from wait return, success label or callback eligibility. Positive partial
+acceptance cannot be relabeled nothing committed; error evidence and
+unresolved independent obligations remain relevant even after containment
+or local stop. Do not treat containment as recovery or release. Preserve
+Q4/Q5/C5.
+
+D4 - CI-161-165 and AD5: the source's exactly-once dispatch is per
+registration in this selected local arrangement; identity of callable or
+callback body is not registration identity. Release condition is owning
+execution's lanes/locks/boundaries and scope clearance, with separate
+enclosing-boundary deferral, not proof that no thread in the process holds
+any lock. No implication of immediate observer completion or successful
+delivery to an external system. Source leaves dispatch-vs-stop interaction,
+indirect wait cycles and crash boundary open. Actual evidence may inform
+reaction, but authorization/admission of new work remains distinct. Do not
+elevate callback mechanism into PP-R04 general watcher design.
+
+D5 - CI-166-174 and AD6: admission closure, queued-work cancellation,
+terminal publication, actual worker exit, stop completion, preflight
+eligibility, cleanup and unregistration are distinct. An incomplete wait
+can occur without a still-running Job (for example execution wrapper exit
+or other pending work); source 7.02 names running Job, but representation
+when none exists is open, as CI-167 recognizes. Concurrent waiter timeout
+is not the cleanup owner's incomplete disposition or transfer of ownership.
+Only actual owner relinquishment after incomplete permits retry owner under
+this source. Preserve actual resource claim and independent obligations; do
+not infer safe release merely from worker exit or impose remote protocol on
+the local scope. No settled rule for partial cleanup failure or owner loss.
+
+D6 - CI-168 provenance: its status wording 'A R3 host admission
+clarification' must mean revision 3 binding clarification, AEX 15.06 lines
+398-399 and the follow-up disposition reply; review finding R3 concerns
+callbacks, not host admission. Cite accepted clarification in revision 3
+rather than R3 finding. Similarly preserve scoped historical R1-R12 versus
+document revisions. This is editorial provenance clarification, not a new
+acceptance or finding renumbering. The investigator's 14.04 register
+correctly attributes the host gate to 15.06.
+
+05. TERMINOLOGY AND HANDOFF
+===========================
+
+No immediate shared glossary revision required. PT-01/02 remain
+provisional. Source-local meanings of Application, ApplicationRun, Job,
+opportunity, execution scope, executor, worker, lane, authority
+disposition, stop/termination and callback remain scoped mappings. In
+particular admission can name different boundaries; do not resolve this by
+declaring a single overloaded generic object. Job cancellation category is
+not proof physical cessation; source-local status does not supersede shared
+Cancellation. Preserve exact identity/identifier, acceptance/evidence,
+attempt/admission and timing distinctions. Revisit vocabulary during
+consolidation and composition.
+
+01.D review gate complete; 01.A-C remain reviewed. Next action: coordinator
+prepares bounded assignment 01.E, Browser Frontend checkpoint extraction,
+separately under owner direction. Investigator will use reviewed
+CI-001..178 and all three coordinator reviews, cross-reference overlaps
+while keeping source-specific evidence, and preserve AD1-AD7, X1-X8 and
+PP-R04. Pay attention to frontend relationship and runtime identity,
+observation scope, accepted state, communication and reconciliation,
+delivery and lifecycle independence. Do not preassign findings or approve
+frontend architecture. 01.E/F and Stage 02 remain unstarted. No additional
+extraction or source coverage, no changes to glossary, source, prior
+extraction or prior reviews.
+
+Publication verification: ASCII-79 for review and plan, actual commit
+parent, changed files and integration ref, unchanged source and prior
+evidence blobs. Actual published identity reported separately to avoid
+self-reference. No runtime tests, implementation claims or exhaustive
+independent re-extraction.
+
+END OF COORDINATOR REVIEW
