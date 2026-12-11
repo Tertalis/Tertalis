@@ -1,6 +1,14 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
+Revision: 12. 01.E investigator submission complete; review pending.
+Stage 01 partial. CI-001..223; 45 new BF findings, all 399 split source
+lines accounted for, second-pass audit complete in section 16.
+Glossary R3, assignment 01.E R1, issued plan R18; progress plan R20.
+Prior CI-001..178, Q1-Q7/C1-C5/D1-D6 and prior open items retained.
+Next: independent coordinator review only. No 01.F or Stage 02 initiated.
+
+HISTORICAL REVISION 11 HEADER (unchanged prior record):
 Revision: 11. 01.E investigator increment 1; NOT complete.
 Stage 01 partial. Prior CI-001..178 and Q1-Q7/C1-C5/D1-D6 retained.
 CI-179..203 added; BF read fully; next detailed extraction 6.01 line 260.
@@ -8157,3 +8165,960 @@ consumer/adoption, open questions, cross-source audit and second pass.
 No new architecture acceptance, no glossary change, no tests or 01.F.
 
 END OF 01.E INTERMEDIATE INCREMENT
+
+16. BROWSER FRONTEND - COMPLETION AND AUDIT (01.E)
+==================================================
+
+16.01. Remaining source-specific findings
+-----------------------------------------
+
+CI-204 - Track ordering, identity and Subscription target scope
+---------------------------------------------------------------
+Source/status: BF 6.01,260-262; 4.02-03,211-214,222-226; 6.04,275-276. N
+declared first-slice semantics, M 54-61 cited.
+Meaning: Named ordered Emit sequence with monotonically increasing positions
+within one run plus snapshot provider, browser form of Subscription target.
+Track not listener Subscription, View, connection or Job identity. Position not
+domain revision, timestamp or global order. Monotonic does not establish
+contiguous integer encoding.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Observation/ordering contract or facets; source/loop owner
+defines sequence, host retains/transmits, client subscribes/observes. Explicit
+track selection and run, implicit selected ordering. Require actual ordering
+evidence; receipt is not application. Wrong run or old position -> gap
+CI-207/208; no cross-track atomicity or all listeners current.
+CI-034-043/048-050/061/062/070/076/081/082/097/107/115/119-125;
+Q1/Q2/Q6/C4/C5/D4; X4/X5. Open exact position, relationship lifecycle and
+ordering scope; no mandatory global event log.
+
+CI-205 - Latest-state projection semantics and snapshot authority
+-----------------------------------------------------------------
+Source/status: BF 6.02,264-266; 3.05,185-186; 11.03,392-393. N latest-value
+track; A explicit cached source decision CI-209.
+Meaning: State tracks status, lifecycle, breakpoint and board latest-value;
+snapshot called authoritative, Emits changes. Cached projection can establish
+replacement baseline under selected observation contract, not automatically
+latest accepted domain revision, root commit, fresh state or every transition.
+Preserve source wording and ambiguity. A promised domain-authoritative read
+requires appropriate evidence. Full payload alone does not permit discarding
+every transition (M 53,1645-1699).
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: State observation/supersession contract or facet; App owns
+domain state and pushes projection, host caches/supplies snapshot, client
+replaces observation. Explicit track style, implicit replacement from snapshot
+position. Need coherent payload/position, source/run, actual push evidence;
+domain acceptance separate. Stale snapshot not confirmed current truth, later
+changes may need application.
+CI-002-004/007/010/028/033-043/059/070/079-084/097/115/125/142/146/156/160;
+Q2/Q3/Q4/Q7/C5/D3; X3/X5; AD4/AD5. Open freshness, exact revision binding,
+atomicity with commit/publication; no universal cache protocol.
+
+CI-206 - Append log semantics, bounded tail and reset scope
+-----------------------------------------------------------
+Source/status: BF 6.02,267-268; 3.05,185-186; 10.01,362-365; 6.01,260-262. N
+selected log style and mapping.
+Meaning: Conversation, diagnostics and running inference partial output
+append-style; snapshot bounded tail, not full history. Inference log resets per
+inference; positions monotonic within run. Content reset need not reset
+positions or identity; source does not specify relation. Prior observed
+material, complete history, exact stream fragments/timing and authoritative
+domain state differ.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Observation/retention policy; App defines append/reset,
+host retains tail, client applies. Explicit style/consumer reset. Need actual
+retained tail/position, reset evidence and run. Gap or truncated tail must not
+masquerade as complete history; no silently discard owed events under stronger
+contract.
+CI-034/035/038/041/048-050/053-055/059/062/070/076/082/106/107/119-125;
+Q2/Q3/Q6/C4/C5/D4; X4/X5. Open reset representation (no invented epoch),
+completeness/retention and required transition recovery.
+
+CI-207 - Gap recognition and resync without fabricated continuity
+-----------------------------------------------------------------
+Source/status: BF 6.03,270-273; 4.02-03,211-214,222-226; 6.02,264-268. N
+explicit resync; M 53,1645-1699 historical scope.
+Meaning: Client position older than buffer or different run -> host sends gap
+marker; client fetches snapshot and continues from its position; panels never
+assume continuity across gap. M requires resync identify subsumed history
+sufficiently to avoid double application. BF states position, not atomic
+capture/installation or handling updates during resync. State replacement
+differs from bounded log tail; gap not proof permanent loss or domain failure.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Recovery/evidence contract or facet. Host detects retained
+horizon, source supplies cached snapshot, client installs baseline and applies
+applicable changes. Implicit recovery on known gap in selected style, not
+domain replay. Require run/track, coherent snapshot coverage and position. Iv:
+snapshot through 43 then 44, late 43 cannot apply twice. If snapshot
+unavailable/second gap, no continuity assertion; exact fallback open.
+CI-034-043/048/049/059/062/069/070/076/081-084/107/115/119-125/142;
+Q2/Q3/C4/C5/D3/D4; X4/X5. Open replay horizon, gap delivery, resync race,
+duplicates/reordering and independent listeners.
+
+CI-208 - Run change invalidates observation, not underlying effects
+-------------------------------------------------------------------
+Source/status: BF 4.02,211-214; 5.03,245-248; 6.03-04,270-276. N explicit run
+binding/invalidation.
+Meaning: Every stream/snapshot carries run ID; new run invalidates all client
+positions and pending Invocations. Previous positions honored only matching
+run; older/different run triggers gap. Pending UI action outcome unknown on
+restart (CI-203), not automatically cancelled Job, absent prior effect or
+discharged communication/cleanup obligation. Host restart versus ApplicationRun
+change mapping open.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Identity/applicability contract; host supplies actual run
+scope, client invalidates local projection/requests, App/effect authority owns
+remaining work. Implicit run-mismatch handling; no old position applied to new
+run or new identity merely from reconnect. Need current run and recognition
+evidence. Lost outcome -> uncertainty, no silent replay.
+CI-033/036-048/061/065/069/073-084/097/115/142/159/166-175;
+Q1/Q2/Q4/Q5/C1/D2-D5; X1/X5; AD1/AD5/AD6. Open host generation binding and
+persistent Subscription/independent Job history.
+
+CI-209 - Host-cached snapshot source explicitly decided
+-------------------------------------------------------
+Source/status: BF 3.03,166-172; 3.05,185-187; 6.01-03,260-273; 11.03,392-393. A
+explicit 11.03 despite open-questions heading; N bounded cache realization.
+Meaning: Loop owner pushes track updates; host caches latest state and bounded
+log tail. Snapshots from pushed cache, never runtime callback. Preserves
+HTTP-thread separation, no lane acquisition or fresh domain read promised.
+Cache freshness/coherence with accepted revision unspecified. Cached
+observation may survive temporary loop unavailability, not proof provider
+available or state current.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Responsibility/availability and mediation invariant. Loop
+supplies projection, host owns retained material/position and snapshot
+servicing, client reads. Implicit selected source rule, not compulsory cache
+for all reads. Need coherent copy of relevant pushed payload and position; not
+sufficient for actual current accepted state unless contract establishes
+relation. Missing/unsupported/stale cache distinct Q3.
+CI-003/004/007/010/028/034-040/049/053-055/059/062/070/079-084/ 092/ 097/ 105/
+142/ 145/ 146/ 160; Q2/Q3/Q5/C2/C4/C5/D3; X3/X4/X5/X8. Open cache mutability,
+push timing and recovery.
+
+CI-210 - Local endpoint access posture versus domain authorization
+------------------------------------------------------------------
+Source/status: BF 1.01-02,55-62; 3.02,156-164; 4.01-02,198-220;
+7.03-05,297-310. A local direction and scoped credential; N
+origin/Host/no-store/data separation.
+Meaning: Loopback HTTP, exact origin allowlist, no-store (G-01 posture).
+Code/bootstrap no credential, Host-checked and loopback-only; data endpoints
+require credential. Transport context alone not identity/authorization. G-01
+historical record exact Host 127.0.0.1:actual-port and present Origin match
+configured exact local HTTP-origin allowlist, no wildcard; BF does not restate
+all preflight/adapter details. No-store not erasure or absence of other caches.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Scoped access constraints; host checks transport/access,
+browser sandbox environmental, domain authority separately validates request.
+Explicit local profile, no LAN or multi-user authorization. Need actual
+Host/origin/credential and endpoint kind checks. No loopback proximity grants
+authority; rejection before intake means no domain execution for that request.
+CI-021/024-030/049/059/061/067/070/134/145/146/188/196/197; Q3/C3/D1. Open
+compatibility with IS-06 entry surface/pairing; no general hostile-code
+isolation.
+
+CI-211 - Launch fragment versus transmitted credential
+------------------------------------------------------
+Source/status: BF opening 43; 7.01,282-285; 7.02,287-289; 7.04,300-302;
+4.02,216-220. A temporary URL choice, N fragment/header realization; Hf browser
+fragment claims.
+Meaning: Credential in launch URL fragment, not HTTP request line. Bootstrap
+reads fragment and removes with history.replaceState, sends Bearer
+Authorization for protected data. 7.02 says every request; 4.02 explicitly
+exempts bootstrap page and source imports unable to send header. Source claims
+fragments not transmitted, not in server/proxy logs or Referer, dated rationale
+not verified or absolute no-leak guarantee. G-01 server URL-credential
+rejection retained.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Representation/access proof; launcher displays, browser
+consumes, host verifies. Explicit launch, implicit proof per protected request;
+no actual secret reproduced. Need appropriate browser/endpoint support. Invalid
+proof -> access rejection, not proof prior domain work failed; possession not
+tab/user identity. CI-024-030/049/061/067/070/190/196/197/210; Q3/C3/D1. Open
+alternative proof and URL representation, no universal auth API.
+
+CI-212 - Reload continuity and scoped sessionStorage revision
+-------------------------------------------------------------
+Source/status: BF 7.02,287-295; 1.02,59-62; 7.05,304-310. A owner revision
+2026-11-27 reload must work temporarily without link; N selected storage; Hf
+browser properties.
+Meaning: One tab sessionStorage key retains credential so F5/Ctrl+F5 reconnect;
+source reports per origin/tab, survives reload, cleared on close, not shared
+except duplicated tab copies it. Remove on host rejection (e.g. restart
+rotation). No localStorage/cookies; source rationale cookies sent to every
+local port. Scoped exception to no persistent browser storage, not general
+offline/browser persistence. Reload may recreate View/stream; no guaranteed
+same logical View or pending outcome.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Credential retention policy; browser kit stores/clears,
+host verifies current run proof, launcher supplies fresh link if needed.
+Explicit temporary choice, not identity or secure erasure promise. Actual
+access/run evidence needed; no browser verification. Rejected proof removes
+retained copy per source, may require relaunch; accepted work not thereby
+absent or replayable.
+CI-033/036-048/059/061/067/070/081/082/119-125/190/192/203/208/210/211;
+Q1/Q2/Q3/C4/D3-D5. Open reload/duplication/session restore lifetime, clearing,
+state recovery.
+
+CI-213 - Per-run credential generation, comparison and rotation
+---------------------------------------------------------------
+Source/status: BF 3.02,159-163; 3.05,183-184; 7.03,297-298; 7.02,293-294. N
+credential mechanism; A temporary launch/reload direction.
+Meaning: Random 256-bit per-run credential generated by host, constant-time
+comparison, launcher prints full URL for display only. Rejection/restart
+rotation invalidates prior access and triggers client removal. No rotation
+schedule, multi-user identity, per-View credential, reconnect entitlement or
+broader cryptographic architecture defined. Same credential can serve several
+Views; duplicated tab not same View.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Access capability/lifetime; host generates/validates/binds,
+launcher displays, browser retains proof. Need actual current recognition, not
+header text alone; no permission for domain mutation inferred. Stale proof
+rejected, prior in-flight outcome remains unknown until actual evidence.
+Invalidation not physical erasure.
+CI-021/036-039/045-047/061/067/070/081/082/119-125/190/197/203/208/210-212;
+Q1/Q2/Q3/C4/D3/D5. Open host-only restart vs AppRun, revocation horizon and
+lifetime.
+
+CI-214 - Scoped credential deviation and residual risk
+------------------------------------------------------
+Source/status: BF 7.04-05,300-310; 1.02,59-62; G-01 observation-bridge record
+95-123 (16.03). A explicit frontend-host-only deviation; N revisit before
+non-loopback; Hf browser/risk claims.
+Meaning: G-01 never credential in URLs; BF relaxes client launch URL only,
+server request-line rejection unchanged. Risks: history/session restore may
+retain full URL before replaceState, launcher screen sharing, any same-origin
+script reads retained credential; source expects only host-served code there.
+Trust assumption not verified isolation; no-store/fragment/clearing not
+universal secrecy or erasure. Revisit before non-loopback; no
+pairing/remote/multi-user selected.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Compatibility/scope constraint; owner chooses temporary
+tradeoff, host/kit implement, browser environment determines actual behavior.
+Explicit exception not blanket supersession. Need evaluate actual
+boundary/trust before extension; no current browser/security test. Exposure
+possible despite server not receiving fragment.
+CI-049/059/061/067/070/119-125/145/146/188/210-213; Q3/C3/C4. Open broader
+authorization/trust/retention; vision not security platform.
+
+CI-215 - Bounded requests, observation and pending-work capacity
+----------------------------------------------------------------
+Source/status: BF 3.01,144-152; 3.03,166-172; 4.04,228-230; 5.02,240-243;
+6.02-03,264-273; 8.04,329-330. N bounded behavior, Hf 2 MiB MAX_BODY precedent.
+Meaning: Bound request bodies, per-track buffers, per-View pending Invocations,
+event payloads, thread-safe inbox/cache. Exceed bound -> FlowError or gap,
+never unbounded growth. Intake malformed/over-bound rejected, older than buffer
+gap/resync. Distinguish count/bytes, recognition/outcome evidence and pending
+accepted work from buffer policy. No explicit silent discard of accepted queue
+items or all owed events, no exact limits except reported helper and proposed
+View cap.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Capacity/overload contract or policy; host validates/gates,
+loop/source produces, client parses/retains positions, actual work authority
+resolves. Explicit selected scope. Need enforce bounds across actual material
+(e.g. snapshot size vs bounded JSON read), coherent overflow response and
+remaining obligations. Failure intake rejected or detectable gap; accepted work
+not erased by observer loss; stronger owed delivery needs compatible retention
+or truthful failure.
+CI-034/035/038/041/048-050/053-055/059/062/070/076/078-084/105/ 119-125/ 128/
+136-139/ 155/ 166; Q2/Q3/Q4/Q5/C4/D1/D3-D5; X4/X5/X8; AD2/AD3. Open exact
+limits, pending lifetime/eviction and outcome cache, accepted queue during
+stop; no universal backpressure.
+
+CI-216 - View cap versus transport capacity and future alternatives
+-------------------------------------------------------------------
+Source/status: BF 8.03-04,323-330; opening 47; 1.02,59-62. A multiple tabs if
+feasible; Hf approximate HTTP/1.1 limit; N host cap/reject with FlowError; Pr
+cap 8 and alternatives.
+Meaning: Source reports about six HTTP/1.1 connections per host across tabs,
+about five streams leave room for POSTs. Approximate dated claim, not verified
+current limit, exact guarantee or fairness. Host caps Views (proposed 8), extra
+streams FlowError naming limit. Eight cap not promise eight usable tabs. Future
+leader tab sharing Emits via BroadcastChannel/SharedWorker, HTTP/2 or
+WebSocket, not part of slice.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Capacity policy/placement; host owns View admission/cap,
+browser transport determines actual availability, clients choose tabs. Explicit
+selected cap; numeric proposed not final. Need actual connection/stream
+admission evidence. Extra stream rejection not App work stop or all admitted
+streams responsive. Future leader only compatible if correctness, identity,
+per-listener obligations/recovery preserved.
+CI-035/036-048/059/062/064/070/076/082/105/128/137-139/190/192/198/215;
+Q2/Q3/C2/D4/D5; X8; AD2/AD3. Open connection cap, View lifecycle/heartbeats,
+fairness/transport.
+
+CI-217 - Single authoritative arbiter for independent Views
+-----------------------------------------------------------
+Source/status: BF opening 47; 8.01-02,316-321; 5.04,250-254; 3.06,189-192. A
+multiple tabs direction; N one View/stream each and arbiter/conflict rule.
+Meaning: Each tab its own View/stream, Python single arbiter, tabs never
+coordinate for correctness. First accepted wins; later conflicting expectation
+-> conflict and refresh snapshot. First accepted cannot simply equal intake
+Accepted, given domain ownership; exact boundary open CI-201. No promise all
+operations conflict or first arrival globally wins.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Authority/ordering and independence; App arbitrates, host
+delivers/validates structure, independent Views observe/request. Explicit tab
+binding, implicit shared arbiter; need relevant domain revision/expectation,
+validation/acceptance coordination and actual outcome evidence. Lost conflict
+result unknown; refresh not guaranteed current commit or authority to retry.
+CI-002/003/009/033-043/061/067/070/079-084/093/103/104/112/142/ 152/ 177/ 190/
+195/ 200-203/ 205/ 207; Q1/Q2/Q4/C1/C3/D1-D4; X1/X3/X8; AD4. Open winning
+acceptance boundary, commands without expectation, no universal conflict
+policy.
+
+CI-218 - AI Buddy track mapping and consumer observation semantics
+------------------------------------------------------------------
+Source/status: BF 10.01,358-367; 10.03,374-376; 6.02,264-268. N consumer
+mapping; I other use not mandated.
+Meaning: aibuddy.status state lifecycle/busy/schedule/open work;
+aibuddy.breakpoint state prompt/output pause kind, pause ID, editable text;
+aibuddy.conversation log said/user messages; aibuddy.inference log running
+partial output/reset per inference; aibuddy.diagnostics log; aibuddy.game state
+Minesweeper board; aibuddy.records state memory/rules/work views on request.
+Panels conversation/input, status/lifecycle, live inference Stop, breakpoint
+editor Continue, records and board. Domain choices not global event schema or
+proof complete history.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Domain mapping/observation profile; creator owns
+names/meanings/policy, loop publishes, host caches, browser renders. Explicit
+styles and on-request records. Need actual source/observation scope, no
+authority or guaranteed history from display. Stale pause/records not current
+truth, partial inference not final result.
+CI-033-043/048-050/059/062/070/076/093/097/104/106/107/108/115/ 119-125/ 142/
+177/ 204-209; Q2/Q3/Q6/C4/C5/D3/D4; X4/X5. Open reset, retention, freshness and
+records authorization.
+
+CI-219 - Domain command mapping and scoped breakpoint expectations
+------------------------------------------------------------------
+Source/status: BF 10.02,369-372; 5.04,250-254; 10.03,374-376; AEX 9.02,282-283
+and CI-177. N consumer mapping; A AEX App-owned breakpoint direction scoped.
+Meaning: Invocations map one-to-one to driver methods and debug.* capabilities:
+submitInput, setBreakBeforeInference, replacePrompt, replaceOutput,
+continueExecution, pause, interrupt, requestSave, debug.*. Breakpoint actions
+carry pause ID expectation. Request not inherited host control/mutation/effect
+authority. AEX run-scoped saved debugger state/pause ID means stale prior run
+request cannot authorize current continuation.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Request/interface mapping; domain defines valid
+methods/preconditions, loop/runtime selects actual operation/admission, host
+transports, client displays. Explicit command/expectation. Need actual pause
+scope, applicable authority/evidence of accepted change or achieved control.
+Stale pause -> conflict, do not edit/continue different pause.
+CI-033/061/067/070/073/079-084/104/114/135/141/143/152/159/177/199-203/217;
+Q1/Q4/C1/C3/D1-D3; X1/X3/X8. Open command binding and domain
+authorization/revalidation; no new breakpoint core.
+
+CI-220 - Stop remains consumer backlog, not achieved cancellation
+-----------------------------------------------------------------
+Source/status: BF 10.03-04,374-380; 10.02,369-372; P 6.07 and PP-R01/02; AEX
+4.07,151-158;6.03,202-210. Open; Pr alias interrupt, keep partial output, skip
+step, continue without pausing.
+Meaning: Panel uses whatever driver decides; no chosen equivalence with
+interrupt/pause/actual cessation. Alternatives concern requested operation,
+partial output, current inference/step and next work selection; may combine but
+not decided. Distinguish request, provider stop, cancelled Job/run, retained
+prior output, bookkeeping and fresh opportunity. Partial retention not full
+timing/replay (C4) nor rollback accepted external effects (Q4).
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Domain policy; App owner defines Stop, provider/executor
+owns cessation/admission, state authority determines accepted change, UI
+requests/observes. Explicit user action, applicable policy undecided. Need
+actual control outcome and remaining obligations. Unsupported/deferred stop or
+lost result -> uncertainty, not UI label proof; next step not blind replay.
+CI-068/073/076/078-084/101/102/106/107/110/113/123/141/143/144/ 152/ 156/ 159/
+177/ 218/ 219; Q4/Q5/C1/C4/D2/D3; X1/X2/X4/X5; AD1/AD4. Open 10.04, no
+implementation selected.
+
+CI-221 - Historical implementation sequence and adoption gate
+-------------------------------------------------------------
+Source/status: BF opening 26-30,44-46; 9,336-352. N ordered implementation/test
+guidance; A needed platform changes in historical activity; no current
+authorization.
+Meaning: Step1 checkpoint/plan, step2 platform manifest/activation and
+non-Python source resolution tests Python 3.15, step3 extract kit Node tests no
+npm/build, step4 host server/proof/inbox/tracks/snapshots/View registry tests
+Python 3.15 and browser smoke adapted to URL credential, step5 AI Buddy
+mapping/driver/main panels, step6 multi-tab/restart verification. Steps2-4 via
+Integration; step5 consumes pinned platform SHA containing them (protocol
+12.12). Language-neutral design integration and Python/JS docs after
+validation. Historical ordering not a platform dependency graph or executed
+tests.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Evidence/procedure/ownership; Integration shared
+changes/review, Application consumer source/adoption, witnesses verify actual
+behavior at refs. Explicit historical process, not authority to change code
+here. Need materialized/tested evidence and accepted dependency ref, not plan
+alone. Failure report limitations, no adoption based solely on proposal or
+required test.
+CI-020-024/050/059/060/070/085/086/132/151/178/183/187/188/193/203/216;
+Q6/Q7/C3/C5/D6. Present conformance outside scope.
+
+CI-222 - Later materialization report and first-slice expectations
+------------------------------------------------------------------
+Source/status: BF 2.06,113-118; 3.03,166-172; 8.03-04,323-330; 9,336-352;
+supporting frozen implementation plan 7.01-04,313-371 and 8,374-396. Hf
+source-reported materialization/verification, not Observed; no supersession.
+Meaning: Plan header reports steps2-4 accepted at 3424d434; section 7 initial
+smoke without storage, independent Windows integration probes found
+snapshot/Emit recovery loss, unresolved pending actions on credential rotation,
+pending retention bound and oversize log snapshots; corrections/regressions and
+frozen cached Results reported. Expanded smoke five Views, sixth refused,
+same-port restart accepted action unknown, fresh link required; reported 1813
+tests passed. Not tests run here; initial smoke not proof 7.02 reload storage
+implemented. Actual reported cap differs from proposed 8. Section 8 reports AI
+Buddy adoption 82772a2, bridge thread calls loop Futures instead of direct
+drain, 0.25s polling retained, extra loop flags track. App verification pending
+in plan header. Preserve differences without overwriting BF.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Supplementary provenance, not another primary extraction.
+Historical implementer/integrator report source, not investigator test witness;
+owner owns any changed contract. Exact refs in record, no current verification
+of branch/code/tests or adoption. Need independent acceptance/implementation
+inspection only if assigned. Do not generalize reported correction/pass count
+to present support or infer design conflict settled by code.
+CI-049/050/059/060/070/085/086/129/150/178/183/193/203/207/209/212/215/216/221;
+Q6/Q7/C3/C5/D6. Open compatible realization vs changed scope/unmet historical
+promise.
+
+CI-223 - Open interface, drain, version and asset decisions
+-----------------------------------------------------------
+Source/status: BF 11.01-06,389-398; 2.10,136-138; 3.03,166-172; 3.05,178-187;
+10.04,378-380. Open explicit 11.01/02/04/05/06 and 10.04; A 11.03 only.
+Meaning: Final capability names/Flow relation; library helper contract vs
+implementation detail; drain owner when platform hosts loop; CodeEntry
+format-contract version versus Pack semver; non-code assets. 11.03 cache source
+explicitly decided, not open by heading. 10.04 Stop open. No
+name/classification decision here. AEX 17.01/02, PP-R04, X1-X8, AD1-AD7 not
+resolved by BF channel/host.
+Classification, roles, selection, capabilities, evidence, failure, composition
+and open placement: Design scope/unresolved composition; owner/coordinator
+decides later, creators/providers establish concrete support. Historical
+deferrals not permanent prohibition or proof feature absent now; no automatic
+override or new general interface. Need later contract composition and actual
+capabilities; current terminology sufficient.
+CI-013/020-024/059/061/063-067/070/085/088/090/114-118/129/131/ 132/ 150/ 175/
+179-189/ 193/ 194/ 209/ 220; Q1-Q7/C1-C5/D1-D6. Open BF questions in 16.02.
+
+16.02. Cross-source qualifications and open relationships
+--------------------------------------------------------
+
+Retain all prior findings and review records. BF1-BF8 are investigator
+questions/qualifications, not adopted contracts, glossary terms or
+resolutions of previous open items. Q1-Q7, C1-C5, D1-D6 remain
+effective. No source-date supersession.
+
+BF1. Packaging, binding and actual execution
+CI-180-189/221-223; prior CI-001/004/005/012-024/059/061/063-067/
+070/088/090/092/129/132-135; Q1/Q3/C3/D1.
+BF 2.04-09 distinguishes format/contract version and role, declaration,
+resolution, loading, actual execution, and activation. DA-23 07.01-24
+at lines 473-539 distinguishes activation entry, private module and
+exported module; per-runtime participation not proven identical to
+per-format main. DA-22 06.01-03,407-414 says View packs remain packs,
+not proof of a separate kind. BF requires declared served imports in
+selected browser arrangement; vision accepts ordinary native modules
+and independent runtimes. Need compatible bindings, actual activated
+material, role/authority/visibility and version semantics without
+making every native import mediated. Reported de124f3 loader limits
+and later plan reports not observed current support. Defaults scoped
+to selected arrangement; actual conformance, not identical names,
+enables replacement. 11.01/02/05/06 open.
+
+BF2. Identity, frontend lifecycle and authority
+CI-179/190-192/196-197/208/210-214/217; prior CI-024-028/036-048/
+061/063-065/067/069-084/092/114/115/131/141/142/166-175;
+Q1/Q2/Q3/C3/D3-D6; AD3/AD5/AD6; X5/X8.
+BF 2.03/8.01 selects one View per tab; DA-22 03.02-21,192-251
+distinguishes frontend client, View, adapter, user and run, permits
+multi-client View with policy. BF selection narrower, not identity
+equivalence universally. Connection, credential, View, Subscription,
+track, Invocation, Job and ApplicationRun have distinct lifetimes.
+BF 10.05 UI independence Buddy-specific; DA-22 04.13-27,309-346
+and 12.01-17,702-743 permit explicit policies without silently
+cancelling/stopping. No claim restart/reload restores same View or
+history; reconnect alone not query capability, retained material,
+provider availability or entitlement (Q2). Host/browser observation
+not mutation authority. Python selected placement, not universal
+language rule. Open relationship establishment, reconnect/expiry,
+resource/pending-work lifetime; no implicit persistent Subscription.
+
+BF3. Transport, intake acceptance, admitted execution and outcome
+CI-193-203/215/217/219; prior CI-024-035/039/048/061/063/067/070/
+071/073-084/101/105/112/114-118/134-139/155-164/166;
+Q1/Q2/Q4/Q5/Q7/C1/C5/D1-D4; AD1/AD4/AD5; X1/X3/X5.
+BF 5.02 Accepted = inbox queued; M 43,1216-1231 Accepted =
+target/domain responsibility for continuing correlated operation.
+Do not collapse roles or infer actual admission/entry, Job creation,
+authority or domain completion. M 43,1220-1222 Result = successful
+completion result of correlated Invocation where flow defines Result;
+M 136,4742-4749 and 147,5023-5040 separate ordinary callback outcome
+(value/null/observed error), Result, confirmation and authority.
+Prior R6 09.04/10.02/Q7 control; BF later Result or FlowError
+correlated by ID does not imply either is every callback outcome,
+nor actual domain success. D1 AEX 8.01,256-257 rejected requests
+before admission create no Job in selected scope (not merely may/
+need not); valid queued Job still has lifecycle, separate from BF
+queued Invocation. D3 authority resolution scoped and timing of
+visibility relative to terminal publication unspecified; D4 exactly
+once per registration local dispatch not delivery/observation/effect.
+BF in-memory intake not durable admission; M 143/144/149 control if
+relevant durable contract applies. Required durable admission
+unavailable -> no entry, truthful inability report may be volatile
+(Q5). Available Result with failed retention and outgoing obligations
+distinct. Unknown/rejected/late outcome and accepted work remaining
+after local error/stop require separate evidence and resolution.
+No undocumented discard on queue limit/shutdown. Open composition
+with opted-in executor, drain owner, accepted inbox lifetime and
+observation contract (11.04), no PP-R04 resolution.
+
+BF4. Recognition horizon, compatible retry and uncertain old effect
+CI-199-203/208/213/215; prior CI-026-028/039/070/080-084/101/102/
+117/118/136/144/155/159/164; Q1/Q2/Q4/Q5/C1/D1-D3; X1; AD1/AD4.
+BF 5.03 repeated recent ID returns original Accepted/outcome without
+requeue. Does NOT state comparison of target/arguments/expectation
+or other terms. M 106,3887-3896 explicit same ID plus compatible
+contract in Subscription establishment; Q1 carries that pressure to
+logical identity/retry distinction, not proof BF implements check.
+Incompatible reuse conflicts under applicable compatible recognition
+contract, not silently retry or new identity. No invented retention,
+eviction, atomic duplicate intake, unknown same-run ID rule or
+exactly-once effect. Recent cache may be lost on host/process restart;
+BF uses prior-run IDs and unknown client outcome. Independent host
+restart could differ from ApplicationRun change, unresolved. Negative
+lookup scoped by authority/retention (M 144,4945-4952), not proof no
+entry/effect. M 143/144,4903-4967 requires durable intent/admission
+where promised, no blind reentry after interrupted durable admission
+even if possible pre-entry. BF no silent retry aligns with uncertainty,
+does not supply durable record or stronger recovery. New properly
+authorized work may duplicate old unknown effect; new ID/resume does
+not resolve risk. D2 fresh opportunity not replay; C1 intention/
+request/admission/entry separate. Open namespace, compatibility,
+cache lifetime, partial observation, host/run identity and evidence
+query scope.
+
+BF5. Multi-View conflict, validation and accepted state
+CI-195/199-201/205/209/217/219; prior CI-002/003/007/009/010/
+033-035/070/079-084/093/103/104/112/147/152/156/177;
+Q1/Q4/Q5/C1/C3/D2/D3; X1/X3/X8; AD4.
+BF 5.04 stale expectation -> conflict, 8.02 first accepted wins,
+3.06 App decides conflict. Ambiguous "accepted" at 8.02: intake
+cannot establish winner or actual domain acceptance. Candidate
+interpretation needs domain-meaningful validation and acceptance/
+ordering at actual authority boundary, not invented transactional
+CAS/global policy/all commands carry expectation. Pause ID under
+AEX CI-177 run-scoped; stale edit/Continue must not affect different
+pause. Concurrent precondition checks without appropriate state
+validation/acceptance coordination can both pass; no mechanism
+selected. Refresh observation not new authorization or guaranteed
+current domain state. Partial acceptance not no commit (D3);
+external effects survive discard as relevant evidence/obligation,
+not auto-authoritative facts (Q4). Open exact revision scope,
+revalidation, nonmutating command conflicts and independent runtimes.
+
+BF6. Ordered observation, snapshot source and retained material
+CI-198/204-209/215/218/222; prior CI-003/004/007/010/028/034-040/
+045/048-050/053-055/059/062/070/073-084/086/097/106/107/115/
+119-125/142/146/160-163; Q2/Q3/Q6/Q7/C4/C5/D3/D4;
+X4/X5; AD4/AD5.
+BF 6.01-04 positions monotonic per track/run, state latest-value
+and log append tail, gap -> snapshot and continue from its position;
+3.05/11.03 cached push (explicitly decided) not runtime callback.
+State-track snapshot "authoritative" is source wording. In selected
+presentation contract can establish replacement baseline; not
+automatically actual latest accepted domain revision/root commit.
+No assertion all state Emits full values, contiguous integer
+positions, cross-track global order or atomic snapshot/push.
+M 53,1683-1699 resync identifies subsumed history enough to avoid
+double application; distinguish producer sequence, transport receipt,
+valid client application and actual domain state. Snapshot through
+43 but payload includes later change may cause double application:
+need evidence, not mandated lock/transaction. Log tail and inference
+reset cannot establish full history; no invented reset epoch/position.
+C4 retention material/root/horizon/owner distinct: raw partial output
+not full fragments/timing, hash-only not global erasure. Q3
+supported/unset vs unsupported vs temporary unavailable, not enum.
+Q6 trace machine-readable identity scope not global outcome type;
+C5 actual evidence may establish a condition if contract permits,
+not authority by possession. D3/D4 terminal observation not authority/
+actual callback success. Later plan reports recovery loss/cached
+Result mutability corrections as historical pressure, not proved
+current mechanism. Open cache coherence, push/acceptance relation,
+gap recovery race, independent tracks/observers, evidence retention
+and reset semantics.
+
+BF7. Bounds, transport and credential posture
+CI-179/187/188/197/210-216/222; prior CI-035/048/059/062/067/
+070/076/082/084/105/119-125/128/136-139/145/146/166;
+Q2/Q3/Q4/Q5/C2/C3/C4/D1/D3-D5; X4/X8; AD2/AD3/AD6.
+BF 4.04 finite bodies/buffers/pending/event sizes, bound failure
+FlowError or gap, not arbitrary discard of accepted work. Different
+count/byte/material lifetimes; 2 MiB helper report, proposed eight
+Views vs approximate five usable streams; neither current measured
+capacity nor fairness. Actual accepted pending work and remaining
+obligations survive observation failure per applicable contract;
+D5 stop/exit/cleanup/unregister/release distinct. Alternative
+transport/leader tab not adopted, no universal SSE or queue.
+BF 7.01-05 local credential exception to G-01: fragment launch proof
+not request-line URL credential; 7.02 reload/storage revision scoped
+not general persistent browser store. 4.02 exempts page/sources;
+protected data require credential. G-01 exact Host/configured Origin
+checks, no-store, no URL credentials; BF relaxes launch URL for
+frontend host only, server rejection retained. Credential not
+user/View identity, domain permission or security erasure. Browser
+claims/approximate limits source reports not externally verified.
+Same-origin script, history/session restore, screen share risk
+explicit; revisit before non-loopback. DA-27 03-05 separates
+mediation, sandbox and trust; IS-06 local/LAN/pairing scope not
+wholesale superseded. Open bounded semantics, credential/connection
+lifetime, host/run scope, broader trust/support; no remote/multi-user
+policy or general security architecture.
+
+BF8. Consumer mapping, future ownership and historical evidence
+CI-179/183/187/193/218-223; prior CI-060/063-067/070/085/086/
+088/090/092/104-107/110/113/114-118/123/129/131/143/144/150/
+152/159/177/178; Q4/Q6/Q7/C1-C5/D2-D6; X1-X8; AD1-AD7.
+BF 3.03 historical loop owner, G1 future platform drain; AEX
+opted-in admission and P D01 off-lane work distinct scoped directions,
+not automatic replacement of UI queue/lane contracts. C2 transaction
+lifetime not lock; C3 expected behavior/validation not proof actual
+enforcement; D6 revision 3 host admission clarification is AEX 15.06,
+not review finding R3 (callbacks). BF implementation plan reports
+later bridge thread/Futures/idle poll and additional loop track,
+tests/corrections at reported refs; not independently verified or
+silent supersession. Buddy domain track mapping and autonomous life
+without UI, Stop 10.04 explicitly open: requested stop, actual
+provider cessation, partial output and next step selection distinct.
+X2 external fact/evidence survives discard without automatic
+authority; X6 storage representation and X7 participation/render
+validation still open, not resolved by BF kit. 11.01/02/04/05/06
+open; 11.03 explicitly decided cache source. First-slice exclusions
+and future choices remain scoped. No PP-R04 or AEX 17.01/02
+resolution; all previous qualifications retain controlling meaning.
+
+16.03. Supplementary provenance, actual inspection and limits
+-------------------------------------------------------------
+
+Primary BF fully read twice at frozen source ref:
+7926b71eb8e729b013f9f1d500f980339351f2f0
+design/working/browser-frontend-checkpoint-01.txt
+blob f4c9b85f9ccf592912444564458f062dec6ceb6f.
+Checkpoint #1, no explicit integer document revision; 399 split
+lines including last empty line. Do not assign retrospective R1
+as if source stated it. Opening decisions and 7.02 revision
+dated 2026-11-27. Assignment R1, glossary R3, issued plan R18
+and three review identities in 15.01. Prior R10 retained exactly
+except historical header label and terminal separator whitespace.
+Continuing investigator context (prior M/P/AEX extractions/reviews)
+plus targeted reread of prior final findings and controlling M
+clauses; no new comprehensive audit of previous checkpoints or
+all 178 prior findings. Three reviews and full effective Q1-Q7,
+C1-C5, D1-D6 retained. No reclassification of prior evidence.
+
+Intermediate R11 verified at:
+7394f4398a734226318c94aeaadec4942e64db01
+extraction blob ecd9878cadf601d96767d9c76bd78ad3926bdc5e
+plan R19 blob ff7c237f3d050f22d4603f39ee7e216df9ec3db0.
+Final R12 and progress plan R20 publication identities checked
+after commit and reported through owner, not self-referential.
+
+Supplementary sources scoped, not independently extracted; all
+at frozen ref unless otherwise specified:
+- Revised vision design/working/tertalis-vision-01.txt at start
+  ref 0b0884ae9906f8831a3051d59283555f53592efc, blob
+  168fc2a60eb87da8a5ec35979a4d3ca354deb5a8.
+  Prior full context and targeted current review of native modules,
+  reduced terminal, authority, independent runtime, security non-goal.
+- M design/working/memory-value-system-flow-checkpoint-11.txt
+  blob eff2ed6ac5574d9e9bec4cfc5c6bad714e259cc5.
+  Direct checks 43,1207-1270;53,1645-1699;106,3887-3896;
+  136,4740-4749;143-144,4901-4968;145,4983-4993;
+  147,5021-5040;149,5077-5092; prior full reading and Q1-Q7.
+  P and AEX prior reviewed source/identity context used, no new
+  exhaustive re-extraction. References to CI findings read with
+  their final qualifications.
+- docs/design/DA-22_UI_VIEWS_AND_FRONTEND_RUNTIME.txt
+  blob 2301f835da17ac4e3591c42805f22d8cf24bbced.
+  Direct 03-08,189-590 and 12,699-745 (relevant clauses):
+  View/client identity and lifecycle, Pack participation,
+  presentation and authority, commands, reconnect and conflict.
+- docs/design/DA-23_EXECUTION_BOUNDARIES_ADAPTERS_AND_CODE_RUNTIMES.txt
+  blob 4995e5dfcd9bbf010c73b65447d8e20d34f1efa4.
+  Direct 07,470-542 (activation entry/private/exported modules,
+  one entry per runtime participation; order not authority).
+- docs/design/DA-27_ADAPTER_LIFECYCLE_TRUST_AND_TRACEABILITY.txt
+  blob 2e77a732b15aa3fc383132814dd844fe344a1d80.
+  Direct 03-05,193-344 (mediation/sandbox/trust, adapter classes,
+  frontend no authoritative state).
+- docs/design/IS-06_RUNTIME_HOST_LAN_AND_CLIENT_CONNECTIONS.txt
+  blob cce366facd172a86ec1989a3517d11943151687f.
+  Targeted heading/line review 02/03/04/05/06/07/08/09/12:
+  local vs LAN, connection not authority, pairing placeholders,
+  disconnect independent. No full independent spec review.
+- ai-workflow/knowledge/observation-bridge.txt
+  blob 1be652870b37ad9b285fcfb883597f28a9435d25.
+  Targeted 95-124 posture/authorization/endpoint/hand-off and
+  relevant 204-212 reported verification limitations.
+  Read-only G-01 local polling, no runtime calls from HTTP,
+  random per activated instance credential not query/cookie,
+  exact Host, explicit allowlisted present Origin, origin-free
+  authenticated tool access; no credentials in URLs/share links.
+  BF scope differs (mutation requests, served browser source);
+  do not adopt G-01 entire read-only interface.
+- ai-workflow/knowledge/observation-viewer.txt
+  blob 6d3d782a288a5eac7a337e11a6748753f648bcb0.
+  Targeted 43-70/89-100/143-171 report of local auth,
+  endpoint validation, poll/errors, browser-smoke limits.
+- design/working/browser-frontend-implementation-plan-01.txt
+  blob 38a6d268d7d6a63cd94ddc58f7616a615537b2cf.
+  Header 1-39, selected loader/kit/host lines, 283-397 (5-8).
+  Plan 6.01-04 risks (out-of-tree manifest compatibility,
+  live channel object vs value-only, import path/fallback,
+  bridge regression condition); 7 historical materialization/
+  verification and 8 consumer deviations. CI-222 records
+  relevant source-reported changes with status Hf.
+  Not independently verifying referenced integration record
+  or downstream code/tests. Source plan not work instruction.
+
+Uninspected independently: actual code at de124f3, actual current
+loader/host/browser behavior, actual G-01/G-02 code/acceptance refs,
+full IS-06/DA-22/23/27, exact current browser API or HTTP limits,
+later integration/adoption records and test outputs referenced
+by plan, complete supplementary source corpus. No external
+browser facts verified, no runtime tests, no browser experiments
+or new architecture or implementation work. BF direct reported
+claims retain historical provenance. Existing indexed authority
+unchanged; no general security claim.
+
+16.04. Historical status, terminology and correction ledger
+-----------------------------------------------------------
+
+Owner decisions BF opening 32-49: platform from start with AI
+Buddy consumer; Python authority and sandboxed browser JS in
+this slice; only Pack/AppPack; default main and explicit library
+direction, planned not then present; reuse and replaceability
+without over-engineering; temporary credential in URL; needed
+platform changes in historical implementation activity; multiple
+tabs if feasible; Dv3 last numbered design generation, semver
+later. CI-179-189/210-214/216/217/221 capture those decisions.
+BF 2.01 repeats kind decision; 2.08 explicit first-slice
+library-only allowed, format part of identity, role not, Python
+library rejected until loader. BF 7.01 temporary URL decision,
+7.02 explicit owner revision reload works temporarily, 7.05
+recorded G-01 deviation frontend host only. BF 11.03 expressly
+decided cached push snapshots (CI-209). No blanket acceptance
+of all manifest fields, example endpoints, helper names,
+mechanisms, caps or consumer details. Declared requirements
+N do not imply explicit separate owner agreement. No fixed
+numeric View cap selected from proposal 8. Historical code/
+browser/consumer/verification claims Hf, not Observed.
+
+R11 intermediate preservation with final qualifications:
+- CI-180 exact appPack/modPack values direct BF 2.07
+  declaration; owner accepted two kinds, not evidence every
+  out-of-tree manifest valid. Later plan 6.01 mentions closing
+  kinds and rejecting unknown keys can break manifests;
+  BF 2.06 reports old loader ignores keys, not independent
+  acceptance of generic reject-unknown policy.
+- CI-182 "activation entry" from DA-23 and BF main differ
+  in scope (per declared runtime participation vs per format);
+  browser bootstrap not Pack-load lifecycle event. CI-186
+  CSS-as-JS directly stated first-slice rule, not merely
+  proposed alternative, while static assets expressly open.
+- CI-185 credential boundary cross-link CI-210; CI-198
+  gap/resync and run applicability CI-207/208 (CI-205/206
+  explain snapshot styles). All prior forward links resolved.
+- 15.01 reference "M 09.04/10.02" means prior extraction R6
+  sections 09.04/10.02 interpreting M, NOT numbered primary
+  M sections. BF Accepted communication role queued only,
+  distinct from glossary Accepted (decision status). Use BF3
+  and Q7 for precise M 43/136/147 mapping. Callback error
+  not automatically Result; valid null result not absent
+  completion. Neither establishes domain confirmation without
+  applicable contract.
+- CI-201/217 first accepted wins remains source wording; App
+  conflict ownership constrains candidate interpretation,
+  exact acceptance/ordering boundary open, not proof of CAS.
+- CI-203/208 source treats host/process restart with prior-run
+  IDs unknown; no asserted host generation == ApplicationRun
+  identity. No claim prior pending work cancelled.
+- CI-221 pinned SHA direction BF 9; later plan reports
+  acceptance/adoption refs separately, not new review acceptance.
+
+Source-local mappings in 15.01 plus remaining entries:
+  Snapshot state-track: latest cached source projection used for
+  client replacement, actual freshness/authority scope open.
+  Snapshot log-track: bounded append tail, not complete history.
+  Position: ordering designation in track/run scope, not logical
+  domain identity or revision. Gap: known continuity interruption
+  requiring explicit recovery, not proof permanent lost work.
+  "Idempotency" BF 5.03 = recent-ID recognition/no requeueing
+  within retained scope, not mathematical idempotence of effects
+  or global exactly-once. View/session as in 15.01.
+  Expectation: optional precondition named by request, not
+  automatically a transaction or authoritative fact.
+  Credential: scoped proof, not domain authorization/identity;
+  sessionStorage mechanism/retention scope as BF 7.02.
+  "Stop" in BF 10.04 domain UI label, semantics undecided.
+  No new glossary or provisional term required; plain descriptions
+  and source-local mappings suffice. PT-01/02 remain provisional;
+  logical reference/exact revision/material/identity separate.
+
+Application of prior qualifications (not replacement of full reviews):
+ Q1 BF1/BF2/BF4/BF5: compatible contract terms and stable identity,
+    no implicit renegotiation, retained vs currently usable.
+ Q2 BF2/BF3/BF4/BF6/BF7: restored interest/connection not universal
+    query access, retained material, provider availability/entitlement.
+ Q3 BF1/BF2/BF6/BF7: capability validity of asking vs support,
+    availability, unset/unsupported; no new enum.
+ Q4 BF3/BF4/BF5/BF7/BF8: actual effects and unresolved evidence
+    survive discard when applicable, not automatic root authority.
+ Q5 BF3/BF4/BF6/BF7: report inability to establish required
+    durable admission (report itself may be volatile); no entry;
+    available Result with failed retention separate.
+ Q6 BF6/BF8: trace-specific machine-readable outcome identity,
+    not general outcome enum; no terminal inference from absent trace.
+ Q7 throughout: controlling final prior interpretations and exact
+    source ranges, M 135/144 override old 119 pre-entry exception,
+    154 current historical open inventory; no broad H promotion.
+ C1 BF3/BF4/BF5/BF8: intent, request/attempt, actual admission,
+    entry, result and effect separate; authority not knowledge.
+ C2 BF3/BF6/BF7/BF8: lane/lock/transaction/work/resource separate.
+ C3 BF1/BF2/BF5/BF7/BF8: declared structure, expectation,
+    enforcement, actual conformance and isolation distinct.
+ C4 BF6/BF7/BF8: retention material/root/owner/failure boundary;
+    pin/hash-only and partial-output/fragment distinctions.
+ C5 BF3/BF6/BF8: actual evidence can establish contractual
+    condition, not itself execution authority; missing evidence
+    not proof absence.
+ D1 BF3/BF4: AEX rejected pre-admission creates no Job, valid
+    Pending lifecycle not erased, BF queued Invocation distinct.
+ D2 BF3/BF4/BF5/BF8: tryStart not actual callback entry, fresh
+    opportunity not replay or evidence prior effect absent.
+ D3 BF2/BF3/BF5/BF6/BF7: terminal/authority-disposition evidence,
+    actual commit/partial acceptance, unresolved duties independent.
+ D4 BF2/BF3/BF6/BF7: exactly once per registration scoped local
+    dispatch, not observer success or durable external delivery.
+ D5 BF2/BF3/BF4/BF7: caller wait timeout not ownership transfer;
+    stop/worker exit/preflight/cleanup/unregister/release separate.
+ D6 BF8: AEX revision 3 binding clarification of host gate
+    (15.06), not R3 callback review finding; no renumbering.
+X1-X8, AD1-AD7, PP-R04 and AEX 17.01/02 remain open. No prior
+finding or review overwritten. Explicit BF 10.04 and
+11.01/02/04/05/06 open; 11.03 decided. Additional BF1-BF8
+unresolved relationships remain for later independent review.
+
+16.05. Second-pass source coverage and disposition
+--------------------------------------------------
+
+Re-read pinned BF 1..399 with line numbers. Partition all split
+lines including opening, examples/lists, separators and terminal
+empty line. Map all numbered headings, explicit owner decisions,
+implementation steps, consumer mapping, 7.02 revision and 7.05
+deviation. R11 entries rechecked against remaining source and
+controlling prior reviews; final qualifications in 16.02/16.04.
+Main headings navigation where no separate normative text.
+Map notation inclusive; CI denotes stable finding identifiers.
+
+  1-  9 | opening | Header/location/status; 15.01; 16.03
+ 10- 18 | opening | Opening builds-on/provenance; 15.01; 16.03
+ 19- 31 | opening | Purpose/coordination; 179/221/222
+ 32- 51 | opening | Owner inputs; 179-189/210-214/216/217/221; 16.04
+ 52- 54 | 1       | Scope navigation; 179/192
+ 55- 58 | 1.01    | 179/188/190/191/192/219
+ 59- 63 | 1.02    | 179/186/212/214/216/223
+ 64- 67 | 1.03    | 179/192
+ 68- 70 | 2       | Pack model navigation; 180-189
+ 71- 74 | 2.01    | 180/181
+ 75- 81 | 2.02    | 180/184/221
+ 82- 85 | 2.03    | 190
+ 86-106 | 2.04    | 181/182/184/189; manifest example
+107-112 | 2.05    | 182/184/185
+113-119 | 2.06    | 183/221/222
+120-124 | 2.07    | 180/189
+125-130 | 2.08    | 181/182/183
+131-135 | 2.09    | 184/194
+136-140 | 2.10    | 186/223
+141-143 | 3       | Component navigation; 187-195/209
+144-155 | 3.01    | 187/215/221/223
+156-165 | 3.02    | 188/190/210/213
+166-173 | 3.03    | 193/209/221-223
+174-177 | 3.04    | 184/191
+178-188 | 3.05    | 194/209/211/213/223
+189-194 | 3.06    | 195/201/217
+195-197 | 4       | Transport navigation; 196-198/210/215
+198-202 | 4.01    | 196/210
+203-221 | 4.02    | 185/197/198/204/208/210/211; illustrative endpoints
+222-227 | 4.03    | 198/204/207/208
+228-232 | 4.04    | 193/200/215/216
+233-235 | 5       | Invocation navigation; 199-203
+236-239 | 5.01    | 199
+240-244 | 5.02    | 200/215
+245-249 | 5.03    | 202/203/208; BF4
+250-256 | 5.04    | 195/201/217/219
+257-259 | 6       | Tracks navigation; 204-209
+260-263 | 6.01    | 204/198
+264-269 | 6.02    | 205/206/209/218
+270-274 | 6.03    | 207/208
+275-278 | 6.04    | 203/208
+279-281 | 7       | Credential navigation; 210-214
+282-286 | 7.01    | 211/214
+287-296 | 7.02    | 211/212/213/214; owner revision
+297-299 | 7.03    | 213/194
+300-303 | 7.04    | 211/214
+304-312 | 7.05    | 214/212; G-01 deviation/risk
+313-315 | 8       | Multi-tab navigation; 217/216
+316-318 | 8.01    | 190/192/217
+319-322 | 8.02    | 195/201/217
+323-328 | 8.03    | 216; historical capacity/future alternatives
+329-332 | 8.04    | 216/215; proposed 8
+333-335 | 9       | Implementation-order navigation; 221/222
+336-337 | step    | 221; step1 plan
+338-340 | step    | 181-183/221/222; step2
+341-342 | step    | 187/221/222; step3
+343-346 | step    | 188/210-216/221/222; step4
+347-348 | step    | 184/193/218/219/221/222; step5
+349-350 | step    | 203/216/221/222; step6
+351-354 | step    | 221/222; ownership/pinned SHA
+355-357 | 10      | Consumer navigation; 218-220/192
+358-368 | 10.01   | 204-206/218; seven track list
+369-373 | 10.02   | 199/201/219; commands/expectations
+374-377 | 10.03   | 218-220; panels
+378-381 | 10.04   | 220/223; OPEN
+382-385 | 10.05   | 179/192; autonomy
+386-388 | 11      | Open-items navigation; 223
+389-389 | 11.01   | 194/188/223; OPEN
+390-391 | 11.02   | 187/223; OPEN
+392-393 | 11.03   | 209; DECIDED not open
+394-395 | 11.04   | 193/223; OPEN
+396-397 | 11.05   | 189/223; OPEN
+398-398 | 11.06   | 186/223; OPEN
+399-399 | end     | Terminal empty line; no semantic statement
+
+Coverage audit: 399 of 399 split lines, 74 contiguous intervals,
+11 numbered main headings and 51 subordinate heading occurrences.
+All actual source heading starts checked mechanically; opening and
+implementation steps split further for provenance. Both explicit
+credential decisions/revision, all scope/non-goals, lists/examples,
+consumer mappings, implementation/test guidance and all open items
+accounted for. No unaccounted primary source ranges. Numeric
+coverage is documentary mapping, not proof exhaustive semantic
+granularity or implementation conformance.
+
+16.06. Investigator completion and handoff
+------------------------------------------
+
+01.E investigator delivery complete in extraction R12, CI-179..223
+(45 new findings), total CI-001..223. Intermediate R11 and previous
+R10 preserved. All four primary checkpoint extraction deliveries
+exist; Stage 01 is NOT complete. Q1-Q7, C1-C5, D1-D6, X1-X8,
+AD1-AD7, PP-R04, AEX 17.01/02, PT-01/02 preserved. BF1-BF8 and
+explicit BF open items for independent coordinator review. No new
+architecture acceptance, glossary changes or tests. Only extraction,
+scoped plan progress/handoff and relevant board projection published.
+Next: independent coordinator review of 01.E through owner. Stop at
+this review gate; no 01.F comprehensive review or Stage 02, no
+consolidation/composition initiation. No code, tests, new workstream,
+branch or adoption. Actual final Git identities verified and
+reported separately to avoid self-reference.
+
+END OF 01.E INVESTIGATOR SUBMISSION
