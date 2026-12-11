@@ -1,6 +1,14 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
+Revision: 8. 01.C investigator submission complete; review pending.
+Stage 01 partial. CI-001..130; 44 new Pipeline findings, all 861 source
+split lines accounted for, second-pass audit complete in section 12.
+Glossary R3, 01.C assignment R1, issued plan R10; progress plan R12.
+Prior CI-001..086 and 01.B review Q1-Q7 unchanged. No new acceptance.
+Next: independent coordinator review only. No 01.D initiated.
+
+HISTORICAL REVISION 7 HEADER (unchanged prior record):
 Revision: 7. 01.C investigator increment 1; NOT complete.
 Stage 01 partial. Prior 01.B R6 and review Q1-Q7 retained. New Pipeline
 findings CI-087..111 in section 11; exact next source line 446.
@@ -4439,3 +4447,1545 @@ PP-R04 alternatives, external effect and admission cross-source
 questions, final coverage of all 861 lines/E/R/D/PP-R and
 verification. No Stage 01 completion, no new architecture,
 no 01.D. Plan R11 progress only; prior CI-001..086 unchanged.
+
+12. ASSIGNMENT 01.C - EFFECTS, RETENTION AND OUTCOME REVIEW (FINAL)
+===================================================================
+
+Continuation of section 11 at P line 446. Source P, M, vision, metadata
+abbreviations and source-local mappings as in 11.01; exact frozen
+identities unchanged. R7 intermediate publication
+8b516bf891ef4760206bd24a818464db5afcd726, parent
+36565f96dcbb3ab0d94c2f9d0c1c57d50958abc7:
+  extraction R7 80336a0a4574e0bee1e2ec1cfa9234d8b05ea0b8
+  plan R11      aaf80b6ef96102b3eface2e73450717a778efbd3
+  board         41517b739162862033d0f63df564f350debbd40a
+Retrieved published branch, commit parents, changed-file set and blobs.
+All three scoped paths modified, no additional files in commit.
+The earlier R7 handoff is historical, not the current continuation.
+
+12.01. Effects and continuation
+-------------------------------
+
+CI-112 - Evidence-gated acceptance-dependent external effect
+------------------------------------------------------------
+Source P E11,209-212; R11,268-271; 6.10,448-453; 6.02,334-335;
+12.02,765-776; 12.04,802-811. M 121,4357-4382; 125,4467-4504;
+135,4726-4738; 143,4903-4935; 144,4940-4967; 149,5077-5092.
+Status N R11 general stated requirement; A narrower inherited
+effect reconciliation direction (12.04,803-804); Hf AI Buddy
+committed outbox and S6-R1 incident, I D1 stage arrangement;
+Cp acceptance/evidence prerequisite on external effect, independent
+communication/recovery contract, possible policy.
+Meaning: an effect that depends on a particular acceptance (speech,
+message, export, notification) must occur only once that acceptance
+is known by exact evidence. Absence of failure, returning a step,
+successful hook or unrelated commit is not sufficient. Relevant
+acceptance may be different according to promised domain condition;
+if authoritative state is required, child promotion is insufficient.
+AI Buddy example: acting on returned but uncommitted step may speak
+something which never happened; committed outbox then acknowledge,
+exact commit evidence for each batch. This demonstrates need, not
+universal rule that all speech or every external effect must wait
+for authoritative root commit. Independent effects remain PP-R04.
+Roles: domain/orchestration defines acceptance condition and effect
+relationship; actual accepting authority establishes that event;
+effect initiator needs its evidence, executor/provider own admission
+and performance where supported, recipient can acknowledge only
+within actual recognition contract. Result or acknowledgement after
+delivery is not necessarily proof of authoritative acceptance or
+actual external performance (CI-028 final disposition, CI-079).
+Selection: acceptance dependency explicit in request/contract or
+resolved by declared domain policy; no universal D1 handler or
+mandatory outbox. Exact correlation condition required under R11;
+no chosen default scope of acceptance for all effects.
+Evidence: identify the specific accepted work/state and acceptance
+boundary, actual evidence from authority, independently identify
+effect request/attempt and observed outcome; no proof from absence
+of error. An outbox entry is not delivered speech; a recipient
+acknowledgement is not proof of exactly-once effect. Admission must
+be durably established when required by M; apply Q5 to inability
+report, not demand durable failure notification.
+Failure: no sufficient acceptance evidence -> do not perform
+acceptance-dependent effect; if already performed despite missing
+precondition, cannot undo by abort or merely erase the report.
+Unknown effect outcome -> reconcile same logical request without
+blind reentry; new authorized operation may duplicate. Known result
+with failed retention and required outgoing durability are distinct.
+Dependencies CI-026-028/068/070/071/079-084/099/101/102/110;
+Q1/Q4/Q5/Q7. Placement: domain relationship with acceptance
+evidence, optional shared dispatch/communication mechanisms; no
+chosen universal engine or same-root co-commit. Open identity and
+evidence mapping, relevant acceptance authority, effect admission,
+delivery acknowledgement and PP-R04 reactions.
+
+CI-113 - Effects independent of the surrounding work
+---------------------------------------------------
+Source P R11,268-271; 6.10,448-453; 12.03,795-800;
+12.04,803-804,832-839; M 111,4068-4093; 125,4477-4504;
+143,4903-4935; 144,4954-4967.
+Status A inherited reconciliation only; Pp possible independent
+effect request and evidence rule in explicitly OPEN PP-R04; N M
+historical staged fact qualifications as reviewed, not new adoption.
+Cp separate effect dependency/continuation semantics.
+Meaning: whether/how creator may request effect independently of
+surrounding transaction/work is open. An immediate effect is recorded
+as having happened only when evidence establishes it. Its actual
+performance and relevance may survive subsequent run veto, failed
+processing or transaction discard. Neither cancellation nor discard
+is compensating action. An independently authorized effect need not
+derive its success from surrounding work acceptance. P does not
+specify when independent requests are legitimate, who declares them
+independent or how compensation is requested.
+Roles: effect domain authority establishes actual external fact;
+owning orchestration/authorized initiator specifies dependence and
+scope; provider/recipient evidence, state authority determines
+whether any fact becomes authoritative. M's non-discardable staged
+facts/retained unresolved obligations do not automatically become
+authoritative by ancestor abort (Q4).
+Selection: candidate explicit effect relationship/policy; no
+accepted general independent effect mode or default eager behavior.
+Evidence: actual provider observation or domain confirmation with
+known scope, not stored intent or call return by itself. Example
+(Iv): external message sent before later veto; preserve actual
+send evidence and unresolved observation where necessary without
+promoting discarded domain mutations. Tentative UI presentation
+may be retractable in presentation without undoing recipient's
+prior observation; not adopted effect system.
+Failure: unknown previous effect remains unknown, even if parent
+cancelled. Reconcile under existing applicable contract and
+authority; distinguish pending resolution, historical evidence,
+staged fact and authoritative change. If no safe acceptance
+possible, retain/report pending work rather than unconditional
+root write. No automatic replay, compensation, rollback or false
+assertion of prior nonexecution.
+Dependencies CI-008/010/068/073/078/079/080/082/084/099/110/112;
+Q4/Q5. Placement unresolved: domain effects, explicit owner
+orchestration, shared execution contract or provider-specific
+operation. No mandate to put all effects into D1 or implement
+independent dispatch now. See X2 and X5.
+
+CI-114 - Child run request, parent context and scheduling authority
+----------------------------------------------------------------
+Source P 2.07,97-98; E10,204-207; R10,265-266;
+6.02,333-334; 6.11,457-460; 7.01,637-640; D09,722-723.
+DA-31 03.12 (application-defined context reference).
+Status A D09 owner-requested scheduling by executor;
+N R10 parent context and distinct run semantics;
+Hf Buddy recall/continue and fresh prompt; I proposed mapping.
+Cp continuation, correlation/ownership and scheduling contract.
+Meaning: a continuation may be requested as a new ProcessingRun
+with parent link, e.g. recall/continue builds a fresh prompt, not
+a loop within one run. C4 may attach results to Application-defined
+parent context and request child run. Owning orchestration schedules
+via executor step; pipeline does not autonomously schedule. Parent
+context reference can be an undertaking, not necessarily a
+transaction or parent Job. New run identity does not itself specify
+attempt identity, repeated-operation authorization or causal
+dependency completion. Parent domain may hold child results, but
+only with actual state/granted mutation semantics (CI-088/099).
+Roles: participant requests, actual parent/owner accepts or rejects
+request according to contract, executor admits work, run performs
+selected processing, parent context owner decides attachment/authority.
+Selection: explicit request and owner scheduling, conditions by
+domain; no automatic continuation for every result or inherited
+authority. No promise of durable child scheduling or later query
+without actual selected contract. Q1 same ID plus incompatible
+terms is conflict not new run or compatible retry; Q2 restored
+interest not unconditional access to result.
+Evidence: authorized request, exact parent identity/context, actual
+admission and child identity, actual result/attachment acceptance
+as applicable; a parent link is not proof scheduling occurred.
+Failure: rejected/abandoned/stale request, lost response or unknown
+admission handled under actual contract. Do not silently schedule
+duplicate child on recovery; no universal parent cancellation
+cascade or root mutation by child.
+Dependencies CI-026/033/045/061/063/065/067/070/071/073/080/081/
+082/098/099/101/117; Q1/Q2. Placement ordinary owner orchestration
+and supported executor, possibly reusable continuation facility
+where justified. Open request lifetime, persistence/recognition,
+result reuse, child cancellation and parent relationship semantics.
+
+12.02. Outcome-dependent participation (PP-R04 OPEN)
+----------------------------------------------------
+
+CI-115 - Outcome observation and condition specificity
+-----------------------------------------------------
+Source P 2.07-08,97-101; 6.09,435-437; 6.10,448-453;
+12.04,802-811,827-831; 832-839; M 121,4357-4382;
+125,4477-4504. Status A PP-R03 narrow owner veto notification
+already recorded; N PP-R04 motivation/semantic distinction;
+Pp possible observation/registration direction, OPEN overall.
+Cp observation contract, evidence condition, ownership/lifetime
+facet, possible capability. Not adopted generic outcome notice.
+Meaning: a finalize hook only knows nothing failed before it
+(at its defined observation boundary); it cannot establish that
+later work, actual commit or delivery succeeds. At least these
+events differ:
+  hook finished, run completed, run accepted into parent,
+  changes authoritative, watched work discarded.
+Failure, cancellation and errors are also relevant distinct
+observations; neither elapsed time nor closeness of events
+combines them. A condition can legitimately refer to any named
+outcome with scope. PP-R04 is pressure for actual outcome
+knowledge, not a decided notification architecture or universal
+event type. Source says participant cannot otherwise see these
+later outcomes in proposed context; do not infer no application
+can implement its own observation/owner report.
+Roles: hook participant/observer needs evidence; actual work,
+acceptance or discard authority establishes particular fact;
+owning orchestration learns outcome according to applicable
+contract (already explicit veto notice); a watcher registration
+may have different owner/lifetime than watched transaction.
+Selection: condition/observer chosen explicitly or by actual
+resolved contract; no automatic subscribe-all or guaranteed
+delivery by any existing hook. Source allows different legitimate
+conditions, not a prescribed expression language or event taxonomy.
+Evidence: actual outcome scoped to correct run/hook/transaction
+and authority; callback completion only in its own scope; missing
+notice or absent spanEnd cannot prove failure, success or discard.
+Observation authority and permission to react are independent.
+Failure: notice can be late, lost, unsupported, duplicated or
+unknown (Iv; contracts not selected). Define conditional delivery
+assurance if needed; no inference from restored interest (Q2)
+or same identifier alone (Q1). Preserve prior actual effects.
+Dependencies CI-028/034-040/045/050/061/063/065/067/070/071/
+073/076/078/079/080/082/084/086/099/110/112/118; Q1-Q7
+particularly Q6 trace categories vs outcome of watched work.
+Placement possible owner report, explicit query, existing
+communication contracts or independent watcher; no mandatory
+observer registry, permanent log or outcome enum. Open selection,
+delivery, retention, correlation, query and scope of guarantees.
+
+CI-116 - Passive call description as representable material
+-----------------------------------------------------------
+Source P 12.04,812-815,820-823,832-833; 13.03,856-857.
+Status Pp source candidate from owner idea plus analyzer
+distinctions; OPEN representation; Cp semantic material/interface
+candidate, not mandatory new type. No newly accepted architecture.
+Meaning: a description identifies what could be performed, with
+capability, arguments, invocation properties. As material it may
+be stored, compared, presented, passed to another Pack for
+approval, or used for several separately authorized performances.
+It is not actual execution, request admission, permission or
+intention to execute merely by existing. The owner idea of memory
+value holding a call instead of content does not require every
+call to be a MemoryValue or executable value; no chosen core
+callable type or automatic execution of stored value.
+Roles: creator describes operation; potential consumer interprets
+under actual interface/representation; actual operation owner and
+executor decide authorization/admission. Holder may have read
+permission without performance authority. Approval of description
+need not be approval of every future execution (Iv).
+Selection: optional representable material when needed, no mandatory
+description object for ordinary native calls. Binding, capability
+identity, arguments/current-value vs exact revision, property
+compatibility and evaluation time open; PT-01/02 not adopted.
+Evidence: description semantics/binding valid for intended context,
+not proof of actual Invocation or effect. Equal description may
+lead to distinct requests/attempts; repeated request identity
+and compatible contract require Q1, not equality of bytes.
+Failure: stale or unsupported target/options, material unavailable,
+authority insufficient -> cannot claim callable/executed; may
+present or reject according to actual need. No arbitrary ancestor
+mutation or authority transfer by copying description.
+Dependencies CI-001-005/013/020-023/026/061/063/065/067/070/
+071/081/117-118. Placement domain data or Pack-defined type,
+ordinary invocation material or shared optional semantic
+representation. Open necessary metadata/validation, portability,
+binding timing and whether any generic type is needed at all.
+
+CI-117 - Execution intention, mediated admission and discard scope
+-----------------------------------------------------------------
+Source P R10,265-266; 6.11,457-460; 12.04,816-831,832-839;
+13.03,856-857. Status Pp candidate intention/mediated request
+direction in OPEN PP-R04; A D09 limited child scheduling;
+N source statement of authority boundary in candidate. Cp work
+request/condition, ownership/lifetime, authority and acceptance
+dependency contract. Not new accepted executable value model.
+Meaning: intention describes when/under what circumstances
+performance should occur: condition, lifetime, owner, policy.
+An intention itself may be a value, yet storing it confers no
+additional authority and is not actual admission/execution.
+Source separates mediated request naming condition/lifetime;
+executor alone admits and executes work in historical candidate
+arrangement. Owning orchestration may receive intended operations
+from run and decide execute, defer or reject. Watch registration
+on a transaction is not discarded with it unless intended.
+Participant cannot write into ancestor transaction. Thus scope of
+watch/intent record, watched work, owner, execution and accepted
+mutations are separate; requiring survival does not confer power
+to write elsewhere or bypass actual acceptance rules.
+Roles: description producer, intention owner/authorized requester,
+actual condition authority, owning orchestration, executor/admission
+authority and provider of operation distinct as relevant. Owner
+policy defines whether request can proceed and actual condition;
+actual authority decides whether scoped change persists.
+Selection: candidate explicit condition/lifetime; not decided
+how implicit/default conditions or existing scheduling compose.
+No compulsory automatic execution from storage, unconditional
+retry or inherited authority. Ordinary in-process calls not
+required to route through new intent mechanism (vision).
+Evidence: particular intended work, relevant condition evidence,
+valid owner/authorization/binding and actual admission; record
+desire or registered watch alone not proof of action. Example (Iv):
+watch a run abort from an independently authorized owner scope;
+actual observation can prompt new authorized cleanup request,
+without arbitrary write to ancestor or treating staged work as
+accepted. Required durable evidence relative to promise (CI-080).
+Failure: condition unknown/stale, owner rejects, request
+unsupported or actual admission unavailable; no execution
+solely because value stored. If durable admission required but
+unavailable, no entry; truthful inability report may be volatile
+(Q5). If admitted but outcome unknown, no blind reentry (X1).
+If watch discarded, no automatic guarantee of later notice.
+Dependencies CI-026/033/045/061/063/065/067-071/073/079-082/
+084/099/112-116/118; Q1/Q2/Q4/Q5. Placement unresolved owner,
+existing executor, event/transaction mechanism or optional shared
+scheduling aid; no separate core queue, DSL or store adopted.
+
+CI-118 - Execution attempt and outcome-conditioned reaction options
+-------------------------------------------------------------------
+Source P 12.04,818-819,823-826,832-847; 12.01,746-761;
+M 135,4726-4738; 143,4903-4935; 144,4940-4967.
+Status Pp candidate execution attempt and possible reactions;
+A inherited evidence/recovery principles and PP-R01 scope only;
+OPEN reaction delivery/cancellation/order/Job boundary/condition
+language. I source alternatives considered and not adopted;
+Cp execution/evidence and reaction composition.
+Meaning: actual attempt means what happened: attempt identity,
+admission, observed result and uncertainty. Different from
+description and intention. Execution via actual admitted work;
+recovery follows M, intent is not outcome. Source says immediate
+effect recorded as having occurred only when evidence establishes
+it (CI-113). A trace/run log must never become execution authority.
+PP-R04 leaves these explicit questions undecided:
+  mandatory core value type for calls; automatic execution of
+  stored call; delivery guarantees beyond Checkpoint #11;
+  pending-intention cancellation semantics; ordering guarantees;
+  reaction as separate Jobs versus continuing parent work;
+  condition language (existing scheduling, event, transaction and
+  orchestration may suffice).
+Considered alternatives, NOT adopted (P 840-847):
+  owner supervises outcomes; participant votes (two-phase commit);
+  owner-decided effect handlers; rules over committed state;
+  append-only run log as outcome source; durable workflows by
+  replay; branches instead of transactions; tentative user-facing
+  effects (may return as presentation option).
+These are alternative arrangements/possible overlapping techniques,
+not one prescribed solution or promises of atomic cross-authority
+execution. Recording actual attempts is not necessarily a global
+log or permanent outcome history. Replay evidence cannot confer
+admission; trace can inform a decision without authorizing it.
+Roles: relevant work owner decides policy; actual admission
+authority and provider establish attempt/result; observer can react
+only through separate authorized work. Scope can be same parent
+or separate Job, unresolved; no mandatory cascade cancellation.
+Selection: as applicable contract/explicit requests; no chosen
+default order, delivery profile, pending-cancel behavior or
+condition DSL. Existing contracts may satisfy needs without
+new mechanism.
+Evidence: distinguish attempt record, actual admission, observed
+outcome and domain effects; trace category does not replace them.
+Example (Iv): same accepted parent event observed twice; no
+automatic two external sends, reaction guarantee needs actual
+recognition and scope. Cancellation request for queued intention
+does not establish achieved cancellation or prevent already
+admitted independent action.
+Failure: prior unknown effect or ambiguous condition requires
+contractual handling; restoring record or replaying log not
+permission to execute; if owner cannot reconcile, report/retain
+unresolved obligation. No automatic exactly-once or compensation.
+Dependencies CI-026-028/032/050/061/063/065/067/070/071/073/
+078-084/086/101/102/112-117. Q1-Q7 apply; specifically Q6
+machine-readable tracing category is not execution authority.
+Placement and extensibility: keep alternatives open for later
+composition; candidate attempt evidence may reuse existing
+records/contracts. No decision to implement PP-R04.
+
+12.03. Evidence identity, lifetime and retention
+------------------------------------------------
+
+CI-119 - Store-once reference direction and content identity
+-----------------------------------------------------------
+Source P E13,218-220; R13,276-277; 6.13,469-505; D07,712-716;
+8.01-02,651-659; 6.03,348-352; 12.02,765-776.
+M historical CI-004/010/051-055 final dispositions and Q3.
+Status A D07 explicit historical pipeline design decision:
+content-addressed Chunks for items/query/response/stream evidence,
+reference rather than embed, retention by classes/modifiers.
+Hf reported DA-05 implementation backend/values/payload.py and
+values above 1024 bytes becoming Chunks; N source's statements
+about inherited mechanisms (not independent authority audit).
+Cp material representation/reuse contract, evidence policy,
+possible optimization constraint. No universal Chunk mandate.
+Meaning: a run record, trace event or artifact refers to item
+id/version (or ChunkId) instead of copying snapshots. P calls
+each item version its own committed value, a large one one Chunk;
+query/response/stream evidence are Chunks too. P reports immutable
+ChunkValueRef payload; ChunkId derived from payload plus
+identity-relevant metadata, stable across export/import/storage.
+Same content identity can be referenced from multiple roots;
+logical item identity, item revision, semantic value, its concrete
+material/descriptor, content identity and stored bytes not
+interchangeable. Equal material does not imply same version,
+source authority, or same processing attempt. No numeric
+threshold mandated for new design by implementation report.
+A content identifier may suffice for material retrieval under
+actual contract, not necessarily for source-revision identity.
+Source tension: "committed value" and "run's committed state"
+must preserve PP-R02 distinction; see X3. Do not infer ordinary
+domain authority from continuity record. M optional Chunk
+abstraction vs P particular historical D07 profile see X6.
+Roles: contributor/version producer, renderer/provider evidence
+producer, storage/material authority, record/trace/artifact
+consumer and retention owner; domain source authority distinct.
+Selection: explicit D07 arrangement for historical pipeline;
+general material sharing conditional on actual representation/
+identity/availability. No universal central store or new ID format.
+Evidence: exact id/version links and available verified material,
+actual content identification and binding, required durability
+of material before advertising authoritative committed state.
+A digest or known identifier without material cannot reconstruct
+query or response. Shared roots need actual compatible retention.
+Failure: missing/unavailable source or collected material handled
+truthfully, not substitute other content or treat absence as
+proof of no event. Unsupported material retrieval guarantee not
+automatic false reachability. Corruption or contradictory content
+identity violates actual contract; no specific hash algorithm
+or collision-handling mandate added.
+Dependencies CI-001-005/010/051-055/059/082/084/086/093/097/
+099/120-125; Q3/Q7. Placement potentially reusable value/material
+providers and pipeline record policy; D07 is historical choice
+not settled future architecture. Open exact reference taxonomy,
+scope of item versions and durable publication, content integrity
+and cross-provider portability.
+
+CI-120 - Reachability, source removal and evidence of removal
+-------------------------------------------------------------
+Source P 6.13,472-487,502-504; 6.16,573-575,607-617;
+D07,712-716; R13,276-277. M CI-051-055/059/082 final
+qualifications; tracing-retention 02.06 and tooling 03.07 as
+cited by P. Status A D07 historical policy classes/direction;
+N specific derived reachability/removal rules of source.
+Cp dependency lifetime and retention policy, separate capability/
+evidence conditions.
+Meaning: retention class specifies which root keeps material
+reachable and for how long. No command deleting material directly
+in this arrangement; material not reached by retained roots is
+collectible, not necessarily already collected. Trace reference
+does not keep payload alive; trace storage has separate retention.
+A trace naming collected payload shows known-removed knowledge
+rather than silent gap; pinning deliberately retains content.
+Application-owned sources referenced, never copied into pipeline
+retention; if Application removes one, reference becomes known
+removed. A trace still present does not prove payload present;
+known removed distinct from never stored, unavailable, unsupported
+lookup, not yet observed, and unknown. Physical cleanup not
+same as semantic removal; other roots may independently require
+material. No new generalized deletion policy.
+Roles: Application owns source-removal policy; actual retention/
+material authority determines reachability and collection, trace
+owner retains record separately; pipeline declares root/class
+policy; consumer queries actual material and evidence.
+Selection: source retention rule in D07 historical scope; class
+per material kind, override limits in CI-124. No global root
+format or forced central garbage collector. Exact horizon and
+authority of known-removed marker not settled.
+Evidence: actual known removal from applicable authority, verified
+root reachability under supported capabilities, distinction
+between material unavailable and its absence/collection.
+M safety asymmetry: unknown reachability is not evidence safe
+to collect, incomplete staged facts cannot be published merely
+because bytes exist. Q3 Capability validity of asking vs
+actual support/availability/unset, no forced enum.
+Failure: retain pending resolution if required dependency missing;
+don't invent recovered content from hash or silently erase
+evidence. Source removal and mandatory resume material tension
+X4; source rule does not specify whether a current run must
+block deletion or fail safe if source missing. Trace reference
+alone cannot satisfy actual recovery obligation; distinct root
+or equivalent mechanism may be necessary (Iv).
+Dependencies CI-004/010/051-055/059/082/084/086/119/121-125;
+Q3/Q6. Placement actual material/retention authority, source
+domain policy and trace tooling; mechanism alternatives open.
+
+CI-121 - Resume retention lower bound and boundary lifetime
+-----------------------------------------------------------
+Source P 6.01,292-314; 6.13,489-504; 6.14,508-514;
+6.16,577-583,615-617; D07,712-716; 12.01,746-761;
+12.02,765-776; M 143,4903-4935; 149,5077-5092.
+Status A D07 resume class/lower bound within historical pipeline;
+A D01 durable boundary and PP-R02/01 qualifications. N stated
+material details; Cp recoverability/retention guarantee,
+conditional on selected durable processing profile.
+Meaning: resume is material an open run needs to continue:
+exact query and accepted item references at PREPARED, raw
+response at GENERATED. Source says reachable from run's committed
+state until COMPLETED (or superseded, abandoned); always part
+of SaveBundle; cannot be lowered because restart safety depends
+on it. At COMPLETED moves to payload. Durable state/evidence
+is not automatically authoritative domain memory (CI-099);
+attempt resolution still required before repeat. Exact intervention
+material, attempt evidence and outstanding acceptance/effect or
+child obligations may impose further lifetime needs (Iv, not
+additional selected class). Source does not resolve other roots
+or watches after COMPLETED or abandoned run. Completion changes
+this class, not proof all related obligations settled. Must not
+read bare class as automatically guaranteeing restorable
+material; actual dependency availability/durability matters.
+Roles: run/orchestration defines boundary and required material,
+actual material/retention authority keeps dependencies reachable,
+SaveBundle/restore realization provides actual failure-boundary
+support; effect/communication obligations can be separately owned.
+Selection: mandatory lower bound for run using historical
+durable-boundary contract, default class per material kind,
+not universal for simple one-segment profile. Source retention
+override cannot lower below resume; hash-only/source removal
+conflict unresolved (CI-124/X4). No mandatory core SaveBundle
+representation across future architecture inferred.
+Evidence: actual retained exact required material, references and
+their resolvability as needed, sufficient continuity and durable
+attempt evidence, not class label or old hash. Durability relative
+to promised failure boundary (CI-010/084). Source may be
+unavailable or known removed even if references survived.
+Failure: missing required resume dependency -> cannot advertise
+safe restoration/reuse; distinguish actual available result and
+failed retention, prevent action requiring unavailable durability
+and reconcile with owner. No unapproved replay or new generation
+from digest alone; truthful inability report need not itself be
+durable (Q5). Other independent obligations remain.
+Dependencies CI-004/010/032/051-055/059/069/080/082/084/098/
+099/101-104/119-120/122-124. Placement retention contract scoped
+to selected processing continuity, not universal data lifetime.
+Open precisely what restoration requires, dependency roots,
+supersession/abandonment terminal semantics, material needed
+beyond COMPLETED and incompatible selection.
+
+CI-122 - Compact record, bounded payload and privacy policy
+-----------------------------------------------------------
+Source P 6.16,584-593,619-627; E13,218-220;
+6.13,490-504; D07,712-716. Status A historical D07 classes
+record/payload and bounded policy; Pp numerical defaults and
+private reasoning default at 619-624; Hf Buddy 200 inference
+summaries and driver private provider output; Cp retention
+policy, evidence sufficiency and visibility/export facets.
+Meaning: record is compact explanation: item ids/versions,
+per-stage decisions with hook/order, query/response hashes,
+intervention hashes, timings, outcome, parent/child links.
+Kept as long as run record; in saves by default, not perpetual
+or complete replay. Payload is large content (full query,
+response, reasoning, intervention texts, token probabilities
+when requested) within per-Application last N runs and size
+budget, oldest unpinned first; dropped content leaves hashes
+and known-removed marker. Source proposes values of N/size
+at implementation, uses 200 summaries as analogy, not
+decided numeric threshold. Reasoning text as private payload
+not exported by default is expressly proposed, not adopted
+global privacy contract. Expected size reduction (three prompt
+copies to record/bounded payload) not measured outcome.
+Roles: pipeline sets default class, Application selects
+permitted override/size budget, actual retention authority
+determines material lifetime, record consumer interprets evidence,
+export authority enforces chosen visibility contract.
+Selection: D07 historical classes and bounded retention direction;
+record in saves by default, not all exports or visibility;
+proposed private reasoning default and unspecified numerical
+limits. Payload may survive via separate roots/pins.
+Evidence: compact record may establish identity/provenance
+and observed decision while material absent, not reconstruct
+exact prompt or model behavior; actual retained bytes and
+marker evidence distinct. Content retained privately does
+not by itself make it externally inaccessible or safe.
+Failure: budget pressure -> apply actual compatible policy,
+don't collect required resume material or other obligated
+dependency merely because old; if necessary guarantee cannot
+be met, report unsupported/inability/degradation (Q3/Q5).
+No promise all requested evidence can be retained. No inferred
+universal record horizon or trace identity format.
+Dependencies CI-004/010/051-055/059/082/084/086/097/119-121/
+123-125. Placement per-domain retention policy and shared
+material facilities where useful. Open quantitative defaults,
+both bounds interaction, treatment of unexpired obligations,
+access/export scopes, proof of removal.
+
+CI-123 - Live evidence, promotion and partial output survival
+-------------------------------------------------------------
+Source P R06,251-253; E06,184-187; E07,189-192;
+6.01,299-302; 6.07,415-420; 6.13,495-496;
+6.16,594-597; D05,705-707; D07,712-716.
+Status A D07 live class and D05 transform in principle;
+N R06 partial output survives cancellation and raw evidence
+retained by policy; Hf Buddy interrupted-step example;
+Cp incremental availability/evidence/retention and optional
+promotion policy. Conflicting scope not settled (X4).
+Meaning: live class stream fragments, prompt progress and
+per-token timing for live hooks/UI/trace tooling only, never
+committed. Application may promote to payload (partial output
+under cancel policy). Raw stream evidence never transformed
+even when later observer/UI view censored. R06 says partial
+output survives cancellation; B ends GENERATED when response
+and stream evidence preserved; D07 refers to stream evidence
+as Chunks; live class excludes committing default fragment
+history. These may refer to different material/retention
+scopes (whole accumulated partial raw output versus every
+fragment/timing; live observation versus durable payload)
+but exact precedence and minimum surviving evidence not
+specified. Promotion changes retention treatment, not raw
+material identity or domain authority. No guarantee of full
+stream reconstruction or exact replay from final response.
+Roles: actual processor producer, observer/view transformer,
+pipeline default class owner, Application promotion policy,
+actual material/trace authority; consumer contract may separately
+require particular sequence/terminal/material recovery.
+Selection: live class chosen for specified kinds by default
+per source; promotion optional as stated. Cannot assume
+"survives" means merely UI display or durably survives
+restart; source needs clarification. Required resume minimum
+cannot be lowered. CI-062 M streaming alone not stronger
+delivery or durability guarantee; actual B2 profile specifies
+order. Evidence: preserved raw partial material where actually
+retained, observed transformation and gaps; no reconstructed
+raw output from censored representation.
+Failure: cancellation, interruption, overflow or collection
+can leave missing raw evidence; report actual retention and
+scope, not claim full history, no rollback of delivered
+output. If requested required durability unavailable, do not
+advertise it. Actual view may have been delivered despite
+loss of evidence. X4 retains source tension, not a chosen rule.
+Dependencies CI-034/035/048/062/073/076/084/106/107/119-122/
+124/125; Q3/Q5/Q6. Placement stream policy and actual evidence
+provider; no mandatory append-only stream or immutable Chunk
+for all possible streaming contracts. Open class selection,
+partial/whole material and recovery horizon.
+
+CI-124 - Retention modifiers, selection limits and incompatible requests
+-------------------------------------------------------------------------
+Source P 6.16,599-617,619-624; 6.13,502-504; D07,712-716;
+6.01,292-302; 12.02,765-776. Status A historical D07
+pinned/hash-only modifiers and class direction; N specific
+override/lower-bound constraints in 6.16. Cp composition
+of retention/privacy/dependency obligations, selection policy.
+Meaning: pinned run becomes retained root, payload survives
+bound; developer, Application, Window or audit bundle can pin.
+Hash-only retains identity/hash, never content even as payload;
+hook may set on its contribution, Application on a run.
+Pipeline default by kind; Application may override per run
+within limits never below resume; hook may only make own
+contributions stricter. Source does not define whether
+"stricter" means less disclosure/retention versus greater
+recovery protection, nor precedence between modifiers and
+independently required roots. In particular hash-only
+"never content" and mandatory resume exact query/raw response
+can be incompatible on same material. Pinned/hash-only also
+potentially conflicting. Retaining composite query may
+include material for which hook requested hash-only;
+referencing source never copying does not decide embedded
+content in rendered query. No claimed automatic compatible
+choice or privacy guarantee from modifier alone.
+Roles: hook selects own contribution restriction; Application
+run policy; actual authority for pinning/Window/audit and
+retention, material/source owners separately responsible;
+consumer needs actual promise of availability/access.
+Selection: default class per kind, bounded override, explicit
+pin or hash-only at stated scopes; no universal inheritance/
+priority rule. Pin retention for its lifetime, not forever;
+source does not set pin expiry/release semantics or guarantee
+that pin recreates material already removed.
+Evidence: effective compatible policy and actual roots,
+material retained or explicitly unavailable, legitimate scope
+of override and actual identity/hash, not only declaration.
+Failure: mutually unsatisfiable requirements cannot all be
+claimed fulfilled; possible refuse, choose explicitly
+weaker/nonrecoverable profile where permitted, separate
+material scopes, or resolve policy with owner before
+performing affected work (Iv alternatives, not selected).
+Do not silently retain prohibited content, discard required
+material, or infer collectability from unsupported observation.
+Hash-only not proof secure deletion across other roots,
+and not evidence sufficient to resume exact material.
+Dependencies CI-004/010/051-055/059/070/082/084/092/097/119-
+123; Q3. Placement possible composition policy owned by
+Application/domain/retention provider; shared constraint
+checking if justified. Open X4, exact scopes, conflict
+resolution, retention vs visibility/export distinction.
+
+CI-125 - Emitted trace evidence versus reconstructed relationships
+------------------------------------------------------------------
+Source P 6.13,480-487,497-504; 6.12,464-467;
+9,681-682; 6.16,584-593,607-611; D07,712-716;
+12.04,845-847. CI-050/086 and coordinator Q6; tracing
+area records 14.09,430-431 at frozen source as reviewed.
+Status A D07 reference/evidence direction and relationship
+building left to later tools; N source's tracing claims and
+field guidance, no new operative trace schema; Hf cited
+current storage capabilities (not inspected implementation).
+Cp evidentiary provenance, diagnostic interpretation and
+retention independence.
+Meaning: emit explicit producer causal references to run,
+stage, participant, item versions and decision. Pipeline
+does not build interpretive relationships (e.g. which memory
+influenced answer, retrieval-style linking, RAG over history);
+tooling later reconstructs/interprets graph live/offline,
+derived relationships distinguishable from emitted ones.
+Source cites no generic relatedTo relation (tracing 08.07).
+Intervention actor/hashes and actual post-render changes
+recorded. Reference to collected evidence remains navigable
+to known-removed state where actual storage knows that fact.
+Trace references do not retain payload; trace retention
+separate. No inference trace reconstructs exact material or
+domain truth once unavailable; not authority for execution.
+Roles: producer establishes emitted observation/reference;
+actual domain/state/provider authorities establish corresponding
+facts; tracing provider retains trace per contract; tooling
+derives interpretation; actual consumer knows provenance.
+Selection: D07 explicit references in historical pipeline;
+exact Hook trace schema open (17.09); no universal event
+schema, tracing-based causal scheduler or mandatory inference
+of semantic relationships.
+Evidence: identify producer, machine-readable trace outcome
+category separate from message (Q6), actual emitted versus
+inferred relation and referenced material availability.
+Trace category not universal Outcome, and absence of spanEnd
+not terminal failure. A causal link to removed payload
+is not evidence exact payload is reconstructable.
+Failure: missing observation/recording or removed material
+cannot prove nonexecution or failure; acknowledge unavailable
+evidence, preserve known-removed knowledge when supported.
+Trace or run log cannot authorize new execution on replay.
+Dependencies CI-050/059/082/084/086/097/104/107/115/118/
+119-124; Q3/Q6/Q7. Placement tracing provider and tooling,
+domain producers; no new trace specification changes.
+Open trace schemas/Window artifacts, provenance sufficiency
+and retention/query capabilities.
+
+12.04. Provider properties, compatibility and source reports
+-------------------------------------------------------------
+
+CI-126 - Query representation and output constraint capabilities
+----------------------------------------------------------------
+Source P 3.06,132-136; 6.06,400-411; 6.15,519-539,564-568;
+D08,718-720; 1.03,73-75. Status A D08 shared system role and
+further per-request llama.cpp properties including stop and
+grammar. Hf historical accepted formats/options and server
+README reported 2026-11-29, not investigator verification;
+Pp detailed mapping and related options; Cp representation,
+capability and constraint contracts.
+Meaning: query format and per-request options are where
+participants reach model through selected provider. Source
+reports text/plain sent as one user message via chat template,
+tertalis.llm.messages@1 ordered user/assistant only then.
+D08 historical direction to add system role to shared format,
+not claim supported in current runtime; assistant prefill
+related option not decided. Output constraint examples:
+stop strings (excluded from output in source report),
+GBNF grammar for constrained sampling, json_schema converted
+to grammar, response_format OpenAI-style JSON/JSON schema;
+grammar and json_schema mutually exclusive in source's
+reported server interface. Not automatically equivalent
+constraints: semantic output shape, representation,
+provider-supported decoding/termination and domain action
+validation are different. A supported grammar cannot confer
+authority to act, nor guarantee intended meaning or safe
+later parsing. Provider protocol/model selection out of scope.
+Roles: renderer builds query format, response contract
+specifies expected output, participants request legitimate
+properties, actual provider implementation advertises/
+implements supported subset and incompatibilities; owner
+chooses contract/profile, actual executor admission distinct.
+Selection: explicit request properties/resolved defaults in
+applicable provider contract; D08 direction but not every
+field approved or every provider required to support it.
+No defined common precedence among options/hooks/provider
+defaults. Shared format changes may require compatible version
+binding (Iv); source not deciding migration.
+Evidence: actual requested properties and provider support/
+effective constraints at relevant boundary, exact submitted
+query and output/stop observation where available. Claim
+support not proof actual conformance; valid JSON/grammar
+not proof successful domain action.
+Failure: unsupported/conflicting option cannot be claimed
+satisfied; reject or explicitly choose allowed weaker/different
+profile, do not invent silent precedence. Exact provider
+version and endpoint limitations require later verification
+by appropriate assignment. No current external retrieval/
+experiments performed here.
+Dependencies CI-013/015-023/028/049/059/070/093-097/108/
+109/127/128; Q1/Q3. Placement provider/shared format Pack
+and optional neutral contract when shared semantics actually
+exist. Open role/version/format compatibility, constraint
+composition and actual provider behavior.
+
+CI-127 - Provider-neutral meaning versus provider-specific options
+------------------------------------------------------------------
+Source P 3.06,132-136; 6.15,519-557,564-568; D08,718-720;
+1.02-03,69-75. Status A historical direction D08 expose
+additional request properties; Pp neutral split "where a
+neutral meaning exists"; Hf reported existing options and
+unexposed server properties, dated evidence only. Cp
+capability/parameter semantics, limits and optional evidence.
+Meaning: preserve actual common meaning where available;
+provider-specific options legitimate otherwise. Do not force
+all providers or non-LLM processors into same model of
+sampling, timing, evidence or reasoning. Reported existing
+per-request properties at source date:
+  temperature, maxTokens, topP, topK, minP, repeatPenalty,
+  seed, timeoutSeconds, reasoningEffort, reasoningFormat,
+  chatTemplateKwargs.
+Reported further fields (source 2026-11-29 master README;
+reverify against pinned server; some endpoint dependent):
+  output/format: stop, grammar, json_schema, response_format;
+  system role and related assistant prefill (CI-126).
+  sampling: typical_p, repeat_last_n, presence_penalty,
+  frequency_penalty, dry_multiplier, dry_base,
+  dry_allowed_length, dry_penalty_last_n, dry_sequence_breakers,
+  xtc_probability, xtc_threshold, top_n_sigma, mirostat,
+  mirostat_tau, mirostat_eta, dynatemp_range, dynatemp_exponent,
+  min_keep, samplers (order), logit_bias, ignore_eos.
+  limits: t_max_predict_ms (generation phase), n_indent.
+  evidence: n_probs, post_sampling_probs, return_tokens,
+  timings_per_token, return_progress (prompt progress).
+  reasoning_control: end reasoning early via control endpoint.
+  n_cmpl: several completions for one prompt.
+  tools, tool_choice, parallel_tool_calls (with --jinja).
+  resource/cache control separately CI-128.
+Only D08 recorded broad direction incl stop/grammar/system;
+precise field mappings are source proposal/report, not
+field-by-field acceptance. Example neutral meanings stop,
+output schema, time limit and token probabilities; actual
+definition, units and granularity remain open. Request limit
+not universally deadline or physical stop; seed not guaranteed
+deterministic replay. Several completions not specified as
+several authoritative results, runs or separate attempts;
+tool calls not automatically permitted Tertalis actions.
+Evidence properties are requested capabilities, not promised
+available/persisted trace by mere option. Different timeout
+phases, model capability and policy cannot be flattened.
+Roles: provider defines actual operation support and meaning,
+caller/renderer/participants express required properties,
+owner selects expected profile and policy; actual resource
+authority separate. Selection explicit per request or applicable
+provider defaults; exact compatibility/unsupported-option
+handling and property composition open.
+Evidence: actual effective properties, provider identity/
+version and endpoint, requested vs observed result/evidence
+availability; no external API verification here.
+Failure: unsupported property or incompatible combination
+cannot be advertised as met. If deliberate weaker composition
+allowed, identify actual guarantees; otherwise reject/reconcile.
+Missing token probabilities not proof no generation; actual
+returned value and unavailable evidence separate (CI-084/Q3).
+Dependencies CI-013/018-023/028/048/059/062/070/073/084/
+095/096/107/108/126/128. Placement provider Pack with
+selectable neutral interfaces only for equivalent semantics.
+Open model/version, exact support, property validation,
+mapping, default precedence and evidence retention. No
+provider experiments or external documentation retrieval.
+
+CI-128 - Resource/cache ownership distinct from request properties
+------------------------------------------------------------------
+Source P 6.15,558-568; 1.03,73-75; 6.04,384-389;
+6.14,508-514; D03,694-698; D08,718-720.
+Status N historical source boundary platform-owned resource/
+cache control; Pp proposed split and possible future grant
+for lora; A D08 provider options direction within recorded
+scope, not adoption of execution-resource architecture.
+Cp resource authority/access, compatibility and policy.
+Meaning: cache_prompt, id_slot, n_keep, n_cache_reuse, lora
+are listed as resource and cache controls, platform-owned
+not ordinary Application options in historical proposal.
+They interact with actual slot residency, managed server and
+adapter trust; exposing them needs execution-resource domain
+design, lora additionally grant model like model files.
+A request/processing stage does not thereby own physical
+provider resource, slot selection, shared caches or lifetime.
+Own Application run privacy and shared service separate.
+This source does not decide present resource API, concurrent
+engine topology, cache isolation, model choice, adapter
+loading/grants or preemption. Vision allows different
+providers/independent runtimes; no automatic global platform
+resource owner imposed by this historical boundary.
+Roles: actual execution-resource authority/provider controls
+resource/capability, Application owner can request properties
+under supported/granted interface, executor actual admission;
+participant access limited by chosen scope (CI-088/092).
+Selection: historical distinction resource controls not
+ordinary per-request Application options, exact default/
+negotiation/grant policy undecided. No blanket prohibition
+on creator's deliberately chosen provider-specific arrangement
+under truthful guarantee (vision).
+Evidence: actual authorized binding and effective resource
+controls/occupancy/cache visibility; no claim of release or
+isolation from option string or caller completion alone.
+Failure: unsupported/unauthorized resource mutation cannot
+claim applied; actual provider uncertainty and independent
+resource work preserved, no arbitrary reload, preemption,
+or cache disclosure. Dependencies CI-045-048/063-065/067/
+070/073/078/088/092/105/126-127. Placement historical
+execution-resource domain/provider, not decided future
+central manager. Open later investigation; 01.D not started.
+
+CI-129 - Simple processing profile and truthful compatibility
+-------------------------------------------------------------
+Source P 3.01-07,107-140; 6.01,308-314; 8.01-03,651-665;
+12.02,765-793; DA-31 02.08, simple capability without pipeline.
+Status Pp compatibility profile (runProcessing one segment,
+no participants, no durable boundaries until migrated);
+N explicit incompatibility reporting/no silent guarantee
+change aligned to A PP-R02. Hf current implementation
+snapshot from P only; Cp profile selection and compatibility
+condition, not mandate to migrate.
+Meaning: selected simple caller may retain legacy one-segment
+profile, no participating hooks, no durable boundaries.
+If a pipeline needs durable boundaries but cannot provide
+inside caller's transaction, report incompatibility, never
+silently change caller guarantees. Simple nonpipeline calls
+also remain legitimate. No need force maximal contract
+or every participant to provide all features. Historical
+8.01 keep item unit (extend), build/filter/query, reusable
+identity, exact query evidence, completion idea and
+provider-neutral queries; 8.02 change split, registration,
+recorded cull, durable preparation, parse/results, references
+rather than copies and explicit post-commit effects.
+These describe source direction/differences, not acceptance
+of each implementation detail or migration order.
+Roles: caller chooses needed profile/transaction context;
+actual processing implementation/provider offers capabilities;
+owner/executor and state authority establish compatible
+guarantees. Selection explicit or applicable declared
+profile; no decided universal default, fallback or
+activation-time versus invocation-time compatibility check.
+Evidence: actual supported profile and contract, not API
+name or assumed implementation; if caller's transaction
+scope prevents required durability, no success claim based
+solely on stage label. Same reused request ID and incompatible
+terms is conflict (Q1), not transparent retry.
+Failure: report incompatibility or allow deliberate expressly
+non-guaranteed composition where legitimate under vision
+and actual obligations, not silently weaken promised
+contract. No forced migration of callers or AI Buddy.
+Dependencies CI-008/010/021-024/059/070/079/084/087/098/
+099/105/121. Placement profile-specific implementation
+or optional reusable processing facility; mechanisms open.
+
+CI-130 - Historical preview semantics versus durable preparation
+----------------------------------------------------------------
+Source P 3.01-07,107-140; E04,171-177; 6.01,292-306;
+8.01-03,651-665. Status Hf source-reported implementation
+facts as of 2026-11-29, not investigator observation;
+A D01 historical selected default in contrast; Pp migration/
+compatibility arrangement; Cp scoped operation/preview
+semantics, evidence distinctions, no new contract selection.
+Historical baseline as reported:
+  3.01 runProcessing one transaction, build capability,
+  optional filter capability (result subset), build query
+  capability -> LlmQuery, stream, completion capability,
+  same transaction, commit.
+  3.02 stage helpers are calling Application capabilities,
+  not participating Packs. No Hook registration; named
+  PARSE_RESPONSE and UPDATE_QUERY_ITEMS run no participant
+  (update only rewrites current item index).
+  3.03 reusable items per memoryKey, processing/<key>/items/
+  <sha256(itemId)>; next run previousQueryItems. Record
+  processing/<key>/runs/<id> embeds all accepted snapshots,
+  exact query, raw response, execution/timing evidence;
+  nothing pruned in report.
+  3.04 prepareProcessing builds/filters/query without provider,
+  commits reusable items; preview binding in-memory only.
+  runPreview executes exactly that query, creates no run
+  record and runs no completion.
+  3.05 provider call holds ApplicationRun lane inside
+  Job transaction throughout inference, G-b/G-c.
+  3.06 reported query formats/options see CI-126/127.
+  3.07 no Application uses runProcessing/prepareProcessing
+  then, Experiment Runner EX-06 explicitly does not; only
+  platform tests use them. AI Buddy ctx.llm.run with own
+  staging. These are historical source reports, not a
+  claim about today's code or actual tests.
+Meaning pressure: preview and PREPARED are not interchangeable.
+Exact query execution from live preview is not durable binding,
+restart safety, record creation, completion, parent acceptance
+or authority. Build/filter/query and reusable-item commitment
+must be scoped separately from model call and later result
+processing. Source proposes durable PREPARED replacing
+in-memory preview (8.02); not a guarantee of implementation.
+Roles: caller/App helpers, actual provider, state authority
+for reusable items, preview binding owner and processor;
+new participation/continuity roles only if adopted.
+Selection: old named operations historical semantics, optional
+filter; separate durable profile proposed, no default implicit
+conversion. Evidence: actual preview query and supported
+binding, observed execution if any; loss of RAM binding
+does not establish prior attempt outcome or restore exact
+query. No actual evidence of runtime implementation in
+this investigation beyond report. Failure: expired preview
+or missing material, unsupported durability, unknown attempt
+-> truthful actual outcome, not assume recoverability.
+Historical report "commits reusable items" not proof
+caller domain root authority in new design.
+Dependencies CI-004/008/010/020-024/032/059/080/084/087-
+090/093/097-099/101/105/119/121/129. Placement historical
+implementation-specific operation; future preview semantics
+remain open, no mandate to retain these API names, record
+paths or subset filter in all processing implementations.
+
+12.05. Controlling interpretation and unresolved cross-source questions
+-----------------------------------------------------------------------
+
+Disposition convention: preserve earlier findings, source scopes and
+recorded historical decisions. The following X entries are current
+investigator questions (Iv/Cp; Undecided or Proposed, Inferred/
+Descriptive, Non-operative, Current, Open), not accepted corrections
+to source, new architecture or an alternative controlling glossary.
+A proposed reconciliation is only a possible interpretation; keep
+conflicting evidence visible for coordinator/owner and subsequent
+consolidation. No source/earlier CI entry edited.
+
+X1. Repeating processor attempts vs conservative admitted Invocation.
+Affected CI-026/027/080/081/082/084, CI-101/102/106/112/118.
+P 12.01,746-761 explicitly permits policy-authorized repeating
+where prior attempt may have executed, yet says until attempt's
+state known run does not restart. P 6.14,510-514 says unknown
+attempt resolved first. M 135,4726-4738 and 144,4940-4967 prohibit
+automatic re-entry after durable admission with no completion, even
+if entry may not have occurred; new authorized Job has new identity
+and may duplicate effect. M 143,4903-4935 requires relevant
+intent/admission before effect and observed evidence before relying
+on it; 149,5077-5092 distinguishes unable to admit from known
+returned result with retention failure. Q7 old 119 exception
+superseded, Q1 stable ID + compatible contract necessary for retry,
+Q5 inability-to-admit report not required durable.
+Question: does P's explicit policy resolve permission to issue a
+distinct attempt despite unknown earlier outcome, or require actual
+knowledge of previous execution state before any new work? How
+do run, processor attempt, logical Invocation and actual Job
+relate when repeating generation? Is a pre-call intent sufficient
+for the selected managed admission contract, or is more evidence
+required at actual provider boundary? Do not conflate.
+Possible compatible interpretation: remain visibly unresolved as
+to prior fact, permit a separately identified authorized new
+operation under actual risk/contract only where justified; do not
+reuse same admitted Invocation to execute blindly. Distinguish
+known nonexecution before admission vs merely possible pre-entry
+after durable admission; latter not evidence of absence. Reuse
+known compatible result if retained; authorization cannot prove
+idempotency, actual outcome or no duplicate. Whether historical P
+intended such policy, how authorization must be explicit, actual
+identity boundary and attention state lifetime remain OPEN.
+User decision and provider evidence remain separately recorded.
+Do not declare P supersedes M or resolve this by choosing a
+default repeat policy.
+
+X2. Whole-run veto vs real non-discardable external facts.
+Affected CI-008/068/073/078/079, CI-099/110/111/112/113/117.
+P 6.09,435-437 and 12.03,795-800 explicitly discard everything
+run staged, no later hooks and notify owner. 12.02,765-776
+distinguishes evidence from authoritative domain memory. M
+111,4068-4093, 125,4477-4504 (Q4) require continuing relevance
+of actual non-discardable effects and retained evidence or
+unresolved obligations; not unconditional root authority.
+Question: if a participant already independently effected an
+external action and staged an observation, how is its required
+evidence/obligation preserved when run vetoes? Possible
+interpretation: discard ordinary run-dependent mutations, preserve
+actual effect evidence in an authorized separate scope or pending
+resolution, only eventual authoritative domain update through
+actual authority/validation/durability/conflict checks. Or actual
+contract may not permit such independent effects during vetoable
+scope. Source did not decide either general mechanism. No
+automatic ancestor write, universal rollback of reality or automatic
+promotion of staged fact. Rejecting candidate not same veto;
+attributable authoritative mutation invariant in proposed rejection
+profile separate. How actual committed effect fact is distinguished
+from a candidate action remains Open.
+
+X3. Durable boundaries vs "committed value" and state authority.
+Affected CI-002-005/008/010/051-055/079/084, CI-098/099/119/121.
+P R04,242-245 older "state is committed", 6.13,490 each item
+version its own committed value, 6.16,578-583 run committed state
+and SaveBundle; D01/D07. PP-R02 12.02,765-776 and aligned
+6.01,308-311 control: preserve recoverability, no unrelated
+domain mutation authority, child accepted into parent, root only
+authoritative. M distinguishes actual authoritative relation,
+material publication, durability and recoverable staged facts
+(CI-010/068/079). A durable record of observation may itself
+be accepted in a separate evidence domain but this does not
+establish authority of its described domain mutation (possible
+interpretation, not adopted root scheme). Alternatively retained
+non-authoritative continuation data may be sufficient. Need
+identify actual authority of each record/item version and
+retention root, dependency closure and ordering of material
+durability; no mandate for per-item committed domain values,
+universal cross-system atomic co-commit or root commit of caller.
+Active Window reconstruction future division, not actual support.
+Do not silently weaken required durability as CI-084 allows
+truthful weaker retention forwarding only under applicable
+contract, not authoritative commit lacking required material.
+
+X4. Retention and conflicting material requirements.
+Affected CI-004/010/051-055/059/062/082/084/086,
+CI-097/098/103/104/106/107/119-125.
+(a) P R06,251-253 and 6.07,415-420 partial raw evidence survives
+cancellation, 6.01,299-302 GENERATED preserves stream evidence,
+D07 store-once Chunk direction versus 6.16,594-597 live never
+committed with optional payload promotion. Distinguish accumulated
+partial/whole raw output, fragments and timing; live observation,
+payload and required durable continuation. Exact minimum, promotion
+obligation and survival horizon remain open. Not all fragment
+records are required by streaming itself (CI-062).
+(b) Resume exact query/raw response cannot be lowered (578-583,
+615-617), hash-only never content (603-605). If same material
+is required by both, no both-guarantees claim. Pin (600-602) and
+hash-only, hook "stricter" and App override, material included
+in composite prompt, independent roots and privacy/export
+all require scope/compatibility decisions. No invented precedence.
+(c) Application source references never copied, known removed on
+source removal (612-614); saved item refs may depend on removed
+source, even if exact rendered query retained. Is source content
+required for revalidation, replay or only provenance? Actual
+contract determines; no automatic denial of source removal or
+promise source can be retrieved. Collection unknown not safe
+to delete (CI-055/Q3); known-removed marker not exact material.
+(d) At COMPLETED moves resume to payload, while independently
+retained watchers/attempt/effect/child obligations or ancestor
+transaction acceptance may remain. Need identify what evidence/
+material each obligation actually needs. Run class lifetime
+not universal relationship lifetime. No universal retention
+format, perpetual log or mandatory all-evidence root.
+Possible alternatives: separate material kinds/scopes, explicit
+promotion, compatible required roots, refuse incompatible
+profile or deliberate weaker one where allowed. None selected.
+No silent weakening of promised recovery or privacy.
+
+X5. Outcome observation, effect dependencies and reaction execution.
+Affected CI-026/028/036-040/045/050/061/063/065/067/070/071/
+073/076/078/079/080/082/084/086, CI-112-118.
+P R11,268-271 exact acceptance evidence; 12.04,802-847
+OPEN except inherited reconciliation direction. Finalize only
+knows earlier phase; hook completion/run completion/parent
+acceptance/authoritative change/discard distinct. Potential
+watcher survives watched discard unless intended; separate
+owner/authorization/admission. Does owner report suffice or
+does participant need actual durable query/notification? Which
+condition authority and delivery/recognition profile, timing,
+lifetimes, cancellation, reordering and repeat semantics apply?
+Q1 identity and compatible contract, Q2 durable interest does
+not promise later query, Q4 external effect reality not staged
+authority, Q5 truthful inability may be volatile, Q6 trace
+outcome category machine-readable and local to tracing, Q7
+scope-specific historical Result/Accepted. Do not infer new
+universal outcome enum, subscription contract, callable value
+type, condition DSL, effect handler or workflow system.
+Source alternatives listed in CI-118. A stored intention
+or trace cannot be execution authority. No mandatory same-root
+co-commit; exact required acceptance before dependent effect
+is meaningful independent of realization. This remains PP-R04.
+
+X6. Historical D07 Chunk decision vs optional value representation.
+Affected CI-004/051-055/059, CI-119/120/121/123/125.
+P D07,712-716 and 6.13,469-505 explicitly chooses
+content-addressed Chunks/references for historical pipeline;
+M's optional Chunk abstraction (CI-004/053 final review) and
+vision ordinary native/independent providers not blanket
+requirement. These scope-specific statements may coexist.
+Do not downgrade D07 to mere example or promote to universal
+value-storage requirement. Need compare logical identity,
+particular version, concrete value/reference and material
+reconstruction (PT-01/02 still provisional), actual minimum
+evidence and equivalent representations. Preserve exact
+historical choice and reconsider its architectural placement
+later; no decision here.
+
+X7. Stage ordering, visibility, trusted composition and validation.
+Affected CI-020-024/034/049/067/070/073/086, CI-087-097/
+103/104/107-111. P D04,700-703 and 6.04/06 allow sequential
+integer order, deterministic unspecified equal order, one
+renderer expected not enforced, post-render edits recorded
+but allowed; R03,237-240 says untrusted data never become
+structure or actions. Echo E03 is motivation not guarantee.
+Need distinguish rendering structural separation, model's
+semantic output, domain parsing/permission/actual mutation,
+and later modifications violating assumptions. No proof of
+prompt-injection security, actual speech stop or perfect
+provider behavior from escaping/filtering; creator freedom
+and actual guarantees differ. Source initial no concurrency
+contrasts original graph intention, future declaration
+documentation not actual synchronization. Vision managed
+modification/unanticipated participation (06.01-03) broader
+than defined hooks; D03 historical own-App scope vs vision
+explicit cooperation (not silently superseding).
+Possible use of actual validation/guard before admission or
+mutation, explicit compatible stage contracts, alternative
+renderer or deliberately unsupported composition. No chosen
+universal pipeline or gate. Exact stage breakpoint vs
+maximum-order hook illustration, live/durable pause and
+optional hook partial work unresolved. Rejection invariant
+does not mandate separate parse/validate/act stages, and
+"vetoes speech" in illustration 7.02 must not erase PP-R03
+whole-run veto semantics; whether single-result rejection
+or whole-run veto intended there unclear.
+
+X8. Revalidation, resource and actual provider contract.
+Affected CI-007/009/013/018-023/033/049/059/070/073/084,
+CI-093-098/103/105/107/108/126-130. P D02 and R05 require
+source refs/revisions and App validity check after time passes
+before acting; C1 revalidate. Does this also guard actual call
+admission if PREPARED waited, especially with time-sensitive
+cost/privacy constraints? Source does not define atomic check
+and adoption or negative-query evidence. Token estimate A5
+not exact context fit; no required iteration or model behavior.
+D08 provider-neutral where possible proposal vs exact fields
+and actual support; provider-specific constraints and resource
+ownership separate; no claim current llama.cpp field
+verification. Off-lane external wait D01 does not establish
+physical parallel capacity or cancellation/preemption; actual
+driver must support chosen profile. Later Application Execution
+extraction may supply evidence, but not performed here.
+Historical preview exact query not durable PREPARED; compatible
+simple profile possible. No mandatory migration or universal
+processor options. Unsupported required guarantees must not
+be silently advertised.
+
+12.06. Terminology issue register and prior-review preservation
+---------------------------------------------------------------
+
+No new shared glossary revision or provisional term requested.
+PT-01 logical-value reference and PT-02 concrete-value reference
+remain provisional; P's item/source/Chunk links reinforce the
+need to distinguish logical target, exact revision, concrete
+value and material reconstruction descriptor, not settle names
+or introduce mandatory types. New source-local mappings (in
+addition to 11.01) sufficient for this slice:
+  Call description: passive representation of possible operation
+  (capability, arguments, invocation properties), not execution
+  authority; can be used multiple times (CI-116).
+  Execution intention: candidate conditional desire/request
+  scope (condition, lifetime, owner, policy), representable
+  without actual admission (CI-117).
+  Execution attempt: identified actual admission/observation/
+  uncertainty, not description or wish (CI-118/101).
+  Watch registration: candidate interest in scoped outcome
+  distinct from outcome and authority to act (CI-115/117).
+  Veto: P's decided whole-run termination and staged discard
+  with downstream suppression/owner reason (CI-110); not
+  automatically cancellation of independent effect. Rejection:
+  P's proposed single-candidate removal, not global failure
+  or achieved cancellation of provider.
+  Retention class: historical root/lifetime policy; resume,
+  record, payload, live and pinned/hash-only are P-specific
+  selected policy names, not universal state/value categories.
+  Known removed: actual retained knowledge of removal under
+  scope; neither generic absence nor unsupported lookup.
+  PREPARED/GENERATED/COMPLETED/INTERRUPTED remain source-local
+  boundary/outcome terms; no global enum, no inferred actual
+  authority from name. Outcome of hook/run/parent/root/discard
+  different even if described with same language.
+  Result: P typed response candidate vs observed processor
+  response vs historical Flow Result role, domain success,
+  authority and actual external effect. Earlier CI-028 final
+  qualification/Q7 controls prior terminology; do not merge.
+  Ack: scoped recognition, not automatically domain confirmation.
+  Cancellation request, acceptance/acknowledgement and achieved
+  cancellation/actual stop distinct. Optional profile choice
+  distinct from optional type presence semantics; no inference
+  that an accepted obligation becomes optional.
+  Identity distinct from identifier/reference and correlation;
+  equal bytes/ID spelling not proof of same logical entity,
+  compatible binding or actual authority.
+Reason for no new provisional term: all concepts either already
+covered by glossary, existing provisional reference questions,
+or source-local names needed only to retain historical meanings.
+Revisit names after consolidation if actual semantic ambiguity
+remains; no acceptance implied. Evidence and authority status
+mapped as in 11.01 (A, N, Pp, Hf, I, Dv, Iv, Cp). Explicit
+historical acceptance limited to the recorded scope, including
+PP-R01-03 resolved; PP-R04 overall OPEN. Source-reported facts
+never promoted to Observed. No universal classification of all
+entries as contracts; each records alternative facets/policy/
+capability/condition/evidence/intrinsic semantics/placement.
+
+Q1-Q7 application to this extraction (review R1 unchanged):
+ Q1 CI-089/098/101-102/114-118/126/129, X1/X5: same logical
+    ID plus compatible contractual terms needed for retry;
+    changed incompatible terms conflict, not implicit fresh
+    identity. Prior establishment, retention, actual current
+    usability separate. No silent renegotiation.
+ Q2 CI-098/114-118/121, X5: continuation anchor/restored
+    interest not unconditional query capability, reachable
+    provider, material or entitlement; actual query contract.
+ Q3 CI-093/119-127, X4/X6: source-local Capability validity of
+    asking; support/available, supported/unset, unsupported,
+    temporarily unavailable distinguished without chosen enum.
+    Unknown reachability not collectability. Contract support
+    distinct from actual ability and conformance.
+ Q4 CI-099/110-113/117/121, X2/X3/X5: real fact/evidence or
+    unresolved obligation remains relevant after discard; no
+    automatic authoritative fact/root write or skipped validation,
+    conflicts or required durability.
+ Q5 CI-098/102/106/112-113/117/121-124/127, X1/X3/X4/X5:
+    inability to establish durable admission -> no entry where
+    required; inability report may be volatile; returned available
+    result with failed retention not same as unavailable admission
+    or authoritative state lacking required durability; outgoing
+    obligations apply.
+ Q6 CI-104/107/115/118/122/125, X5/X7: machine-readable
+    tracing-specific outcome identity independent of message,
+    no global format adopted. Handled intermediate error or
+    missing spanEnd not terminal failure. Trace not authority.
+ Q7 throughout: use prior 09.04 and 10.02 plus coordinator
+    review, not early broad H alone; M 135 at 4724 and 130 at
+    4639, 154 current historical open inventory; old 119 exception
+    superseded; historical Result narrower than early shorthand.
+    No source-date based supersession across distinct scopes.
+
+12.07. Second-pass audit method and source-internal dispositions
+----------------------------------------------------------------
+
+Re-read entire frozen P source with explicit line numbers in two
+slices, 1..445 and 446..861, including final empty split line.
+Check source blob 74e631a20f7bc81e6fbf17aedca5288fbebcef65.
+The main/subsection and E/R/D/PP-R coverage map below is generated
+from exact interval starts and checked against actual source
+heading occurrences. All intervals contiguous, no gaps/overlap.
+Individual entries retain exact source subsection and line ranges;
+the map also accounts for transitions, status and examples, not
+one CI per sentence. Coverage check is documentary, not proof of
+exhaustiveness of every possible semantic granularity or actual
+architecture conformance.
+
+Controlling P 10/12 read against earlier source statements:
+ D01 historical default LLM segments A/B/C, durable PREPARED
+ and GENERATED; COMPLETED accepted into parent. D1 effects
+ OPEN, not fourth decided transaction segment. R04/6.01/6.14
+ governed by PP-R01/02. D02 both source ref/revision and
+ Application validity, no chosen universal check timing.
+ D03 own Application scope historical, cross-App explicit
+ sharing planned not specified. D04 sequential integer stage
+ queues and renderer replacement, equal-order unspecified
+ deterministic, one renderer expected not enforced; original
+ graph/concurrent intent not current default. D05 stream
+ transform in principle, not required first implementation.
+ D06 namespaced Application-defined result kinds, not mandatory
+ universal taxonomy. D07 decided retention classes, so 9/17.06
+ older "classes proposed" is superseded in this source's own
+ revision history; exact defaults proposed and conflicts open.
+ D08 system role + more request properties including stop and
+ grammar; entire field list not individually verified/accepted.
+ D09 owner request/executor scheduling. D10 Pack intervention API
+ at durable boundaries under policy; syntax/other breakpoints
+ not decided merely by D10.
+ PP-R01 resolved historical distinct attempt/recovery/attention
+ direction; cross-source tension X1 not silently resolved.
+ PP-R02 resolved parent/root and continuity distinction,
+ transaction duration guidance not mandatory timeout.
+ PP-R03 resolved veto; single candidate rejection proposed,
+ invariant if adopted, no mandated stage separation.
+ PP-R04 OPEN; only inherited external-effect reconciliation
+ direction resolved, outcome reactions/call-as-value open.
+ No source "next steps" constitutes authorization for
+ implementation, Stage 01 completion or another assignment.
+
+Historical DA-31 question mapping (P 9,668-684):
+ 17.01 default LLM stage list 6.02 -> CI-087/089/098;
+ historical selected arrangement, not all details accepted.
+ 17.02 streaming B2 -> CI-106/107/123; D05 in principle.
+ 17.03 stage+integer hook registration -> CI-088-090;
+ syntax open. 17.04 pipeline registration -> CI-087; open.
+ 17.05 Cooperative/Isolated policy schema -> CI-109; open.
+ 17.06 retention -> CI-119-125; D07 classes now decided
+ historically; numerical defaults and conflicts open.
+ 17.07 Window artifacts -> CI-099/119/121/125; open.
+ 17.08 integer order -> CI-089/091; future concurrency
+ declarations not enforced today in proposed arrangement.
+ 17.09 trace schema -> CI-104/125; exact schema open.
+ Existing DA-31 authority home separate from P working checkpoint;
+ historical questions do not establish changed operative rules.
+ No blanket authority change to DA-31/other DA documents.
+
+Source-reported AI Buddy motivations E01-E14 retained as Hf and
+illustrative mappings as I (section 7); no code inspection or
+runtime/actual provider observation. Original intent 2 has owner
+provenance but not automatically chosen arrangement. Opening
+cites DA-31, DA-03 and newer tracing area, DA-05/04/18/19/24/30,
+ANCHOR-06 and LLMPIPELINE pending audit, M 121/150-155,
+Application Execution checkpoint, backend files and Buddy v13/v14/
+implementation design v1.4/S6-R1..R3. These are historical source
+provenance, not new assignments or direct verification of reported
+code. DA-03 supersession retained in prior review (CI-086);
+no trace spec changes. Context vision/DA-31 as 11.01. Source 1.03
+provider protocols, model selection, concrete registration syntax,
+UI, retrieval domain algorithms excluded; 11 no prompt wording/
+model behavior, no chat-transcript execution mandate, no migration.
+Ordinary native operations and independent runtimes remain within
+vision; no universal required QueryItem, pipeline or effect engine.
+
+Coverage map (inclusive split-line intervals; CI numbers denote
+stable CI IDs, X denotes open questions above, text explains
+non-findings where appropriate):
+  1- 58  opening         11.01,12.07 status, provenance, scope; no new contract
+ 59- 61  1               scope header
+ 62- 68  1.01            087,088,089,093,098,104,112,119
+ 69- 72  1.02            087,098,127
+ 73- 77  1.03            087,126-128; non-goals
+ 78- 80  2               original intent header; not adopted wholesale
+ 81- 83  2.01            087
+ 84- 87  2.02            088-091; original vs D04
+ 88- 89  2.03            094-095
+ 90- 91  2.04            098,105
+ 92- 94  2.05            107,123
+ 95- 96  2.06            107-108
+ 97- 99  2.07            087,108,114-115
+100-103  2.08            088,104,115
+104-106  3               historical implementation header (Hf)
+107-111  3.01            105,129-130
+112-116  3.02            087-090,130
+117-122  3.03            097,119,130
+123-127  3.04            097-098,130
+128-131  3.05            105,130
+132-137  3.06            126-127,130
+138-142  3.07            129-130
+143-148  4               E evidence provenance; Hf, no observation
+149-156  E01             087-088,093
+157-162  E02             094
+163-170  E03             096-097,108-109,X7
+171-178  E04             097-099,101,104,130
+179-183  E05             103
+184-188  E06             106-107,123
+189-193  E07             106
+194-199  E08             108-111
+200-203  E09             109
+204-208  E10             114
+209-213  E11             112-113
+214-217  E12             105
+218-221  E13             097,119,122
+222-226  E14             094-095
+227-229  5               requirements header; N unless accepted elsewhere
+230-233  R01             088-089,093
+234-236  R02             094
+237-241  R03             096-097,108,X7
+242-246  R04             098-099,104,X3
+247-250  R05             103
+251-254  R06             106-107,123,X4
+255-257  R07             106
+258-261  R08             108-111
+262-264  R09             088,109
+265-267  R10             114
+268-272  R11             112-113,X5
+273-275  R12             100,105
+276-278  R13             119-125
+279-281  R14             094-095
+282-286  R15             104
+287-289  6               proposed shape header; selective recorded decisions
+290-315  6.01            098-102,105-106,121,X1,X3
+316-339  6.02            087,089,094-098,105-111,114
+340-353  6.03            093,095,096,103,119
+354-390  6.04            088-092,104
+391-397  6.05            094-095
+398-412  6.06            090,096-097,126,X7
+413-421  6.07            106-107,123
+422-428  6.08            108
+429-445  6.09            088,099,108-111,X2
+446-454  6.10            112-113,115-118,X5
+455-461  6.11            114
+462-468  6.12            097,103-104,125
+469-505  6.13            119-120,125,X3,X6
+506-516  6.14            098,101-102,105-106,121
+517-570  6.15            126-128,X8
+571-629  6.16            120-124,X3-X4
+630-632  7               illustration header, not implementation plan
+633-641  7.01            093-098,104,108-109,112,114; I
+642-647  7.02            087-088,107,110-111,114,X7; I
+648-650  8               comparison header; not migration assignment
+651-654  8.01            087,093,097,119,129-130
+655-660  8.02            089,094,098,108,112,119,129-130
+661-667  8.03            099,129
+668-670  9               DA-31 mapping; 12.07, no new acceptance
+671-671  17.01           087,089,098
+672-672  17.02           106-107,123
+673-674  17.03           088-090; syntax open
+675-675  17.04           087; open
+676-676  17.05           109; schema open
+677-677  17.06           119-125; D07 supersedes proposed class wording
+678-678  17.07           099,119,121,125; open
+679-680  17.08           089,091
+681-684  17.09           104,125; schema open
+685-687  10              recorded decisions, controlling historical scope
+688-690  D01             098-099,105,121
+691-693  D02             093,103
+694-699  D03             092
+700-704  D04             089-091,096-097
+705-708  D05             107,123
+709-711  D06             108
+712-717  D07             119-125
+718-721  D08             126-128
+722-724  D09             114
+725-728  D10             104
+729-731  11              non-goals header
+732-732  11.01           087,126-127; not in scope
+733-734  11.02           087,096; renderer illustration only
+735-737  11.03           087,129; no migration
+738-743  12              review provenance 741-742; historical owner answers
+744-762  12.01/PP-R01    101-102,106,X1; resolved scope
+763-794  12.02/PP-R02    099-100,110,119,121,129,X2-X3
+795-801  12.03/PP-R03    110-111,X2,X7
+802-849  12.04/PP-R04    112-118,X1-X2,X5; OPEN
+850-852  13              historical next steps, no authorization
+853-853  13.01           12.07 D01-D10 historical completion
+854-855  13.02           12.07 PP-R01..03 resolved
+856-857  13.03           115-118,X5; OPEN
+858-860  13.04           12.07 historical plan; no new assignment
+861-861  terminal        empty split line; no semantic statement
+
+Programmatic coverage result: 113 intervals for all 861 split
+lines; 102 actual numbered main/subsection and E/R/D heading
+occurrences matched at their opening lines. Thirteen main sections,
+14 E entries, 15 R entries, 10 D entries, four PP-R entries
+(each included within subsection count), nine DA-31 question entries.
+All header/provenance, non-goals, transitional text and terminal
+empty line covered. Every source range above checked against pinned
+text. Documentary semantic review also checked the earlier increment's
+interpretation against remaining sections, particularly R04 vs PP-R02,
+R06 vs live class, D07 status, R03 vs D04, and PP-R01 vs M. R7 findings
+retained without edits; controlling interpretations in 12.05-12.07
+qualify scope where necessary. Source's 6.01,313-314 claim removes
+G-b/G-c for every App using split is expected consequence, not proof
+measured or implemented. Source's source-owned "committed" wording
+does not override 12.02. One renderer "must" in evidence/requirement
+versus expected not enforced resolved only at enforcement scope;
+normative goal not implemented guarantee. Historical current facts
+3.01-07 fully accounted for by CI-129/130 and specific entries.
+
+12.08. Delivery disposition and handoff
+---------------------------------------
+
+Assignment 01.C investigator extraction and explicit second pass
+complete as working investigation evidence, awaiting independent
+coordinator review. Added CI-087..130 (44 new stable IDs; total 130).
+R7 partial increment is retained; R8 final adds CI-112..130 and
+cross-source X1-X8, terminology/Q1-Q7 register, controlling
+interpretation and exact coverage. Earlier CI-001..086 and their
+final qualifications, prior review and glossary unchanged. R7 body
+retained. No new acceptance, no glossary proposal beyond existing
+PT-01/02 provisional status. No Stage 01 completion. X1-X8 are
+questions for later review/consolidation, not blockers to delivering
+this extraction; no proposed interpretation selected as architecture.
+
+Input assignment R1, glossary R3, issued plan R10, original R6
+extraction and 01.B coordinator review R1 identities recorded in
+11.01. Intermediate commit/blob identities and verification in
+section 12 opening. Final publication updates only extraction R8,
+plan R12 scoped progress/handoff and relevant board projection,
+with expected-head check and no force. Actual final commit, blobs,
+parent and changed-file set verified after publication and reported
+to owner/coordinator separately (avoid self-referential Git IDs).
+No implementation inspection, runtime tests, external provider
+retrieval or experiments performed. Source reports not Observed.
+Documentary audit only; does not certify every possible semantic
+granularity or that a historical contract is currently implemented.
+
+Next: coordinator independently reviews 01.C submission and
+qualifications; owner handles any needed decision. Stop at this
+review gate. 01.D, 01.E, 01.F and Stage 02 not initiated.
+No runtime/architecture adoption, no workstream/branch creation,
+no tests or code changes.
+
+END OF 01.C INVESTIGATOR SUBMISSION
