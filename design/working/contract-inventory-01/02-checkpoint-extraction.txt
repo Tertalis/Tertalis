@@ -1,7 +1,7 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
-Revision: 3. Stage 01 PARTIAL; 01.B increment 1, NOT assignment completion.
+Revision: 4. Stage 01 PARTIAL; 01.B increment 2, NOT assignment completion.
 Non-operative. Extracted source slice: MemoryValueSystem/Flow Checkpoint
 #11 sections 1-38 (lines 39-1026), with opening status, section 96
 historical acceptance summary items 1-46, and controlling corrections in
@@ -1521,5 +1521,519 @@ Next exact source line 1702, section 54. Revisit all provisional
 dispositions against storage, lifecycle and reconciliation. Remaining
 source and second pass, coordinator review, and 01.C..F pending. No
 additional architecture decision, shared glossary change or test run.
+
+
+08. ASSIGNMENT 01.B INCREMENT 2: RELATIONSHIPS, CONTINUITY AND STORAGE
+===================================================================
+
+Source: same frozen checkpoint and blob as above. Sections 54-75 and three
+successive, non-monotonically numbered blocks after section 75, lines
+1702-2966. Refer to line ranges, not repeated section numbers alone.
+H denotes the five historical dimensions defined in 07; D denotes a
+derived analytical consequence (not new owner acceptance). Proposals and
+open questions are expressly marked. Each entry's required semantics are
+conditional on the named participants and applicable contract; candidate
+placement and representations do not imply mandatory implementation.
+All current implementation observations remain out of scope.
+
+CI-036 - Continuing relationship identity and ownership
+-------------------------------------------------------
+Source: 54-55, 1702-1787; 96 items 82-84, 3068-3070; controlling 145.
+Classification/status: H, intrinsic Subscription semantics and scoped
+identity/lifetime guarantee; alternative realization choices open.
+Meaning/roles: one logical continuing source/listener relationship with
+distinct local handles/state and respective responsibilities. Listener
+owns interest and requests removal; source owns eligibility evaluation
+and actual registration/deactivation. Neither handle nor its carrier is
+the relationship itself. Two independent registrations with equal
+parameters are distinct; retrying S17 refers to S17, not new S18.
+Scope/selection: establishing new relationship is explicit operation;
+continuation beyond runtime/carrier loss only when contract defines it.
+No universal ApplicationRun bound. Dependency: CI-001,026-028,031.
+Evidence/failure: equal filters or same endpoint cannot prove identity;
+removing one does not remove another identical registration. Local view
+does not prove source registration; uncertain establishment needs
+CI-039. Rebind local handles and reconcile by stable logical identity
+where promised. Open: identity scope and retention horizon; no necessary
+global registry, remote transport or particular identifier format.
+
+CI-037 - Eligibility, selector/filter ownership and tracks
+--------------------------------------------------------
+Source: 56, 1788-1834; 96 items 85-88, 3071-3074.
+Status: H, domain selection semantics, composable relationship/track
+guarantees; proposed convenience profiles and mechanisms.
+Meaning/roles: selector identifies eligible class/aspect, filter narrows
+it; registration preserves information and source interprets it.
+Subscription may share establishment/lifetime across independently
+contracted tracks. Track is semantic scope, not transport lane or class.
+Scope: per registration/track/partition; distinct ordering, supersession,
+required/disposable updates, ACK evidence, recovery, horizon, terminal
+and durable pending obligations. Creator may choose separate subscriptions.
+Implicit track semantics only from applicable definitions; not automatically
+inferred from payload or carrier. Evidence: show selection and track
+obligations actually matched, not merely registration received. Failure:
+one track's disposable progress cannot erase another's owed history.
+Dependencies CI-018-020,028,033-035,036,040-043. Open: selector language,
+composition/profile definitions, granularity and validation; no universal
+filter evaluator or mandatory track architecture.
+
+CI-038 - Information meaning independent of delivery guarantees
+--------------------------------------------------------------
+Source: 57, 1835-1877; 96 items 78,89, 3061,3075.
+Status: H, distinction; contract dimensions independent of payload type.
+Meaning: source defines what information means; source/listener contract
+defines what observations must be delivered and recovered. Each complete
+per-color gumball value can be latest-state or one required historical
+transition. A commutative delta may permit reorder; full state does not
+automatically allow discard. Scope: applicable track and partition;
+no payload-derived implicit guarantee. Evidence: latest state plus
+coverage may suffice under one contract, not another. Failure:
+coalescing owed transitions merely because each contains full state.
+Dependencies CI-030,034-035,037,041,048. Open: exact profile combinations;
+domain defines commutativity, not carrier.
+
+CI-039 - Establishment completion versus receipt and uncertainty
+---------------------------------------------------------------
+Source: 58-59, 1878-1947; 96 items 90-91, 3076-3077.
+Status: H, relationship-establishment guarantee and retry/reconciliation;
+provisional/active state machine is illustrative.
+Roles: source performs/binds all required registration work; initiating
+listener may assert establishment only with evidence sufficient under
+contract. Communication coordinates domain action without owning its
+meaning. Receipt alone insufficient. Scope: establishment contract,
+including source acceptance and actual required participants' work;
+explicit request, implicit guarantees from selected contract.
+Evidence/failure: domain rejection retains cause; transport failure may
+prevent progress or leave outcome indeterminate. If S17 was established
+but response lost, neither definite success nor definite nonestablishment
+is justified at listener. Retry/reconcile S17; no fresh duplicate S18;
+do not expose rejected/attempted registration as established routing
+target. Dependencies CI-025-031,036,041; controlling 130,135,143-148.
+Open: activation/visibility barrier, evidence form and protocol;
+no prescribed number of exchanges.
+
+CI-040 - Required terminal observation and teardown barrier
+----------------------------------------------------------
+Source: 60-61, 1948-2022; 96 items 91-92, 3077-3078; controlling 134,
+145-146; also CI-034 for terminal ordering.
+Status: H, conditional terminal/finalization obligations and teardown
+contract. Older normal-barrier wording read with later truthful error/
+indeterminate resolution and independent surviving obligations.
+Roles: source owes contracted observations; listener owns local interest,
+requests unsubscribe; source removes/deactivates actual registration.
+Supersedable 21/37/52 progress need not imply disposable Finished.
+Independent Job Result may satisfy terminal obligation only when
+contractually and causally sufficient; otherwise terminal notice owed.
+Scope: normal teardown cannot finish with unresolved required delivery,
+recovery, gap or terminal obligations. Distinguish ending interest from
+cancelling underlying work; only explicit domain relation connects them.
+Source termination notice owed when promised. Evidence/failure: lost
+unsubscribe response creates uncertainty, not proof source stopped.
+Local delete is insufficient; retry/reconcile identity. An authoritative
+terminal result can discharge named obligations without redundant ACK;
+error or indeterminate may be resolved per contract rather than invent
+success. No universal CheckEveryoneAgrees message; ACK/query/comparison/
+two-phase close examples. Dependencies CI-028,034-036,039,041-045.
+Open: termination protocol realization, exact force/error outcomes.
+
+CI-041 - Recovery family and compatible recoverability horizon
+--------------------------------------------------------------
+Source: 62, 2023-2072; 96 items 93-95, 3079-3081.
+Status: H, optional composable recovery contracts, compatibility
+condition; timing negotiation mechanism illustrative.
+Roles: source must preserve promised recoverability; listener must
+recover within compatible horizon; both must establish required
+capabilities. Current-state resync restores sufficient understanding
+without each intermediate; missing-unit/history recovery requires
+specific units because later state cannot replace them. Both, one, or
+neither permitted as explicit contract choice. Scope: track/order and
+recovery window, source retention or equivalent reconstruction.
+Evidence/failure: listener waits 30 seconds; provider discards only
+recoverable copy after 10; incompatible unless alternative sufficient
+recovery is actually selected. Fail establishment instead of silent
+weakening. No fixed timeout or storage algorithm follows.
+Dependencies CI-012,028,034-035,037-039,042,048; controlling 130-131,146.
+Open: clock, negotiation, horizon, retention strategy and fallback.
+
+CI-042 - Durable pending-delivery obligations and independent execution
+---------------------------------------------------------------------
+Source: 63, 2073-2096; 96 items 96-97, 3082-3083; controlling 133,146.
+Status: H, conditional durable obligation and independent execution;
+persistent outbox merely example.
+Roles: source/obligation owner retains enough to retry/reconcile required
+delivery to listener; source domain may progress without waiting for
+network acknowledgement if permitted. Scope: promises across process,
+ApplicationRun, Transport loss and selected recoverability horizon.
+Persist transactionally or otherwise sufficient; clear only when
+applicable guarantee is satisfied. Evidence: durable outstanding
+obligation plus later sufficient recipient recognition, not merely a
+send attempt. Failure: unavailable listener silently loses owed data;
+or one listener needlessly blocks unrelated work when contract permits
+continuation. Reconcile or report truthful degradation; no perpetual
+retention beyond promise. Dependencies CI-010,028,034-035,040-041,047.
+Open: evidence representation, co-commit need, admission and capacity,
+where and how obligation survives; no universal outbox/ledger.
+
+CI-043 - Occurrence, domain truth and evidence separation
+--------------------------------------------------------
+Source: 64, 2097-2149; 96 items 98-99, 3084-3085.
+Status: H, intrinsic communication unit semantics; optional identifier.
+Roles: source communicates one self-contained semantic unit in context;
+present fields assert, absence asserts nothing unless type defines
+absence semantics. Listener may cache observations without authority or
+query actual domain owner. Context need not be duplicated when
+unambiguous. Scope: Occurrence is not authoritative domain state,
+MemoryValueRevision, Job result, TraceRecord, retained history object
+or universal Event. Optional ephemeral ID for correlation, dedup,
+stale detection/diagnostics; durable evidence has independent identity.
+Evidence/failure: missed J1-completed notification does not prove J1
+state or R55 lost; query owner if contract allows. Conversely notification
+receipt alone is not authoritative storage or delivery of Result.
+Dependencies CI-002-005,015,025-030,033,036,041. Open: domain-defined
+Occurrence types, identity lifetime; no universal event taxonomy.
+
+CI-044 - Relationship-driven independent invocations
+----------------------------------------------------
+Source: 65, 2150-2182; 96 item 100, 3086.
+Status: H, composability permission, not mandatory subscription behavior.
+Roles: continuing Subscription determines eligible participants; each
+Invocation has separate request/result obligations; domain owns whether
+and when to call, what input/output mean, composition of multiple
+handlers and failure policy. Scope: selected by domain; a one-way
+notification subscription need not await result. Example: IoManager
+loads TypeScript, selected transpiler transforms it; invocation result
+is required only by domain. Evidence/failure: registration success is
+not successful transformation; handler result does not by itself
+establish authoritative write. Preserve failure/rejection distinctions.
+Dependencies CI-020-023,024,026-030,036-039. Open: composition, sync/async,
+ordering and mutation contexts; no universal interception system.
+
+CI-045 - Detachment and persistent work continuation
+----------------------------------------------------
+Source: 66-67, 2183-2285; 96 items 101-109, 3090-3098; controlling 133,145.
+Status: H, separate logical domain work identity and lifetime guarantee;
+optional detachment and persistence.
+Roles: target/domain owns Job; caller may retain interest in same I17
+flow or acceptance hands independent J42 reference to caller. I17 != J42.
+Application/Pack may transactionally retain continuing interest; later
+ApplicationRun restores scoped relationship and reconciles work. No
+automatic inheritance because R2 follows R1. Scope: explicit lifetime
+beyond run/process/carrier/machine where promised; placement of work,
+material and communications independent. Evidence: accepted J42 plus
+durable interest sufficient for later query, not proof of J42 completion.
+If J42 continued while R1 absent, restore communication, not Resume of
+execution; if J42 stopped incompletely, Resume may need retained evidence
+and safe effect recovery. Track contracts determine progress retention.
+Failure: accidental cancellation on listener loss, treating new run as
+new Job, or pretending unsupported cross-run access.
+Dependencies CI-026-028,032,036,041-042,046-047,049. Open: ownership
+transfer, retention, resume capabilities and cross-relationship history.
+
+CI-046 - Liveness and higher-layer state lifetime
+------------------------------------------------
+Source: 68-69, 2286-2351.
+Status: H-consistent explicit historical working rules (not numbered
+separately in 96); classification: scoped liveness/continuity guarantee,
+not global boolean.
+Roles: each layer establishes own usability (domain relationship, flow,
+Messaging, Transport); higher-level owner holds required knowledge in
+state that survives disposable lower-layer realization if loss permitted.
+Scope: only required lifetime, not universal durability. Session-bound
+flow may store state only in carrier. Replacement/rediscovery/renewal/
+reconciliation permissible when it preserves same higher relationship.
+Evidence: usable socket does not prove Subscription established;
+dead socket need not imply dead Job. Liveness check can repair first;
+unknown preferable to false boolean. Failure: bind durable relationship
+solely to ephemeral WebSocket or runtime. Dependencies CI-025,028,
+033,036,039,041-042,045. Open: heartbeat, probing, capability semantics
+and state placement; heartbeat merely mechanism.
+
+CI-047 - Shutdown, detachability and forced-lifecycle obligations
+----------------------------------------------------------------
+Source: 72, 2422-2448; 96 items 108-109, 3097-3098; controlling 132-134,138.
+Status: H, conditional shutdown/continuation responsibilities and policy.
+Roles: Pack/work domain declares detachability/non-detachability;
+host/user owns lifecycle decision within authority; platform preserves
+required durable continuation. Normal shutdown can proceed once
+contracted continuation state committed; non-detachable work can report
+unsafe/blocked. Force under applicable lifecycle policy triggers relevant
+forced-lifecycle condition and best-effort persistence, cancellation,
+detachment or uncertainty recording. Scope: no default cancellation of
+accepted asynchronous work or destruction of longer-lived relationships.
+Evidence/failure: shutdown request or forced stop does not prove domain
+work cancelled or effects undone; report unresolved outcome, retain
+owed cleanup/reconciliation. Dependencies CI-008,010,028,036,040,042,045.
+Open: exact lifecycle policy, UI and orchestration outside communication;
+not universal graceful shutdown guarantee.
+
+CI-048 - Capacity response distinct from buffering and backpressure
+------------------------------------------------------------------
+Source: 70-71, 2352-2421; 96 items 65-70,78-81, 3048-3053,3061-3064.
+Status: H, conditional overload behavior and assurance; policies/mechanisms
+illustrative.
+Roles: upstream/downstream and contract owner select what happens when
+producer outpaces acceptance/processing. Buffering retains temporarily;
+backpressure requires upstream adaptation. Waiting, pausing production,
+bounded storage, explicit reject/fail, permitted supersession/drop are
+alternatives, not universally interchangeable. Scope: per flow/track,
+required semantic information, order and pending/recoverable horizon.
+Unbounded queue postpones rather than solves capacity failure.
+Evidence/failure: accepted enqueue not necessarily processed; missing
+observation may be untracked, pending, late, reordered, superseded,
+recoverable or failed; do not silently discard/reorder/coalesce owed
+units. Preserve equivalent required information, not every physical
+message if resync sufficient. Dependencies CI-028-030,034-035,037-038,
+040-042. Open: limits, credit, lane, admission and escalation policy.
+
+CI-049 - Representation integrity versus semantic and domain validity
+--------------------------------------------------------------------
+Source: 73, 2449-2469.
+Status: explicit historical requirement, acceptance not separately
+enumerated in 96; normative historical working direction, no new
+adoption. Classification: representation-level integrity guarantee.
+Roles: concrete codec/carrier handles malformed, incomplete or truncated
+material safely per actual promises; flow/domain separately assess
+validity, authorization and success. Scope: particular representation,
+not global security guarantee. Evidence: validated complete frame
+supports representation integrity only; valid bytes may still encode
+unauthorized or stale request. Failure: report/contain malformed data
+without interpreting absent suffix as complete success. Dependencies
+CI-015,025,028-030,033-034. Open: framing, checksum, authentication,
+schema, sentinel examples only; none generic mandate.
+
+CI-050 - Communication evidence and tracing boundary
+----------------------------------------------------
+Source: 74-75, 2470-2547; 96 items 61,117-119,3041,3109-3111; 141,151.
+Status: H for tracing boundary and historical documentation direction;
+actual trace schema governed separately, not selected in 01.B.
+Roles: communication implementation emits actual required evidence;
+domain retains its own evidence; trace does not redefine communication
+or replace domain truth. Transparent retry can be invisible in
+higher-layer semantics but visible in trace. Scope: current tracing
+contract, no old RPC/WebSocket taxonomy or reason layout imported.
+Evidence: failed attempt trace distinct from logical failure or
+authoritative state. Failure: missing trace not proof action absent;
+do not elevate an observed implementation mechanism to semantic rule.
+Source 75 proposed semantic filenames, retrieval preamble, explicit open
+questions (not exhaustive); old DA-21/IS-01/IS-02 historically drained,
+replacement/check before removal from active set. Later 141 controls
+actual authority; these statements do not authorize document deletion.
+Dependencies CI-025,028-032,049; open actual trace conformity, future
+semantic promotion; no new architecture or migration here.
+
+08.02. Storage, relationship facts and retention
+-----------------------------------------------
+
+CI-051 - Relationship fact authority and derived indexes
+-------------------------------------------------------
+Source: first 92-93 after 75, 2548-2591; 96 items 120-121, 3115-3116.
+Status: H, historical LinkRegistry authority boundary; preferred
+CreateLink/DeleteLink and future UpdateLink are working choices.
+Roles: ManagedLink describes semantic relationship fact, not retention
+command; LinkRegistry authoritative, endpoint indexes derived. Scope:
+staged/incomplete ActiveWindow allowed; SafeCheckpointWindow only
+complete validated links. Transaction-like safety need not reuse
+MemoryValue transaction implementation. Evidence/failure: some bytes
+do not establish authoritative link; recovery reconstruct staged link
+only if uniquely determined by evidence, otherwise fail rather than
+guess. Distinguish recovery of staged link from forbidden orphan-based
+publication (CI-055). Dependencies CI-002-005,008,010,052,054-055.
+Open: link mutability, domain scope, authority and transaction mechanism.
+
+CI-052 - Retention decision, capability and fact distinctions
+------------------------------------------------------------
+Source: first 94-95, 2592-2633; first 88, 2634-2656; 96 items 122-124,
+3117-3119.
+Status: H, historical responsibility/policy boundary; interfaces open.
+Roles: MemoryValueSystem, LinkRegistry and MemoryStorage supply state,
+links and dependencies; RetentionCollector decides collectability from
+policy/default/override, authority, links, capabilities/facts, environment
+and configuration, coordinates semantic removal/orphan reconsideration
+while preserving SafeCheckpoint consistency. RetentionSource suggested,
+not selected. Scope: retention policy historically outside core
+MemoryValueContract unless proven semantic (CI-011); no universal
+mandatory retention. Capability means valid question/operation, not
+every possible stored field. Supported/available vs supported/unset vs
+unsupported are distinct. Facts may stored, derived, dynamic, lazy,
+cached. Evidence/failure: unsupported inspection cannot become false
+negative reachability or proof safe to delete. Apply CI-055 conservatively.
+Dependencies CI-011-012,015,051,053-056,059. Open: provider boundaries,
+policy combination and capability representation; historical component
+responsibility does not establish necessary physical separation.
+
+CI-053 - Shared immutable material and storage dependencies
+----------------------------------------------------------
+Source: first 89-91, 2657-2715; 96 items 6-11, 2977-2982,124,3119.
+Status: H, material lifetime/reachability guarantee and optional
+standard Chunk abstraction.
+Roles: multiple revisions may share ValueRef, refs share immutable
+material; collector must preserve surviving dependencies. Dedup derived
+from shared reachability, not ManagedLink type "deduplicated".
+MemoryStorage owns storing/retrieving immutable material, identity
+lookup, dependency and durability/availability facts, appropriate
+reachability/collection operations; not defined by files alone.
+Scope: Chunk optional, immutable/shareable, normally content-addressed,
+identity of logical chunk bytes not semantic value/runtime/encoding;
+packing/compression/encryption/location preserve identity if logical
+bytes unchanged. Evidence/failure: removing one revision cannot reclaim
+bytes required by another; equal bytes do not prove same revision or
+authority. Dependencies CI-001-005,010,051-052,054-056. Open: ChunkId
+global versus storage-domain scope, material equivalence and GC.
+
+CI-054 - Managed external I/O and durability before authority
+------------------------------------------------------------
+Source: second 92-93, 2716-2763; 96 items 10-12, 2981-2983; controlling
+143,149; area/memory-value-system 04.03.
+Status: H, historical central IoManager design and hard conditional
+authority invariant; future realization revisitable.
+Roles: platform-owned loaders/storage/persistence use supported
+IoManager; gateway baseline trace, error normalization, policy/hooks,
+observability, recovery/reporting; loaders/drivers interpret source.
+Pack can bypass absent sandbox, outside supported managed-I/O
+guarantees (not security proof or mandatory native interception).
+Authority publisher must establish required durability of every
+material dependency before publishing/promoting authoritative revision.
+Scope: ActiveWindow may hold incomplete/non-durable references;
+SafeCheckpointWindow only authoritative references durable enough.
+Durability distinct from availability, cache, residency, authority;
+later storage failure not retroactive invalidation of original commit.
+Evidence/failure: prepared or persisted bytes alone insufficient until
+required failure boundary satisfied; don't advertise commit earlier.
+CI-010 audit confirmed, not weakened by available Result forwarding
+under 149, which is not an authoritative revision claim.
+Dependencies CI-002-005,008,010,049-053,055. Open: durability proof,
+storage realization, integration policy; no universal disk/fsync rule.
+
+CI-055 - Orphan material, fail-closed recovery and collection
+-----------------------------------------------------------
+Source: second 94-95, 2764-2815; second 88, 2816-2836; 96 items 13-15,
+2984-2986; area/memory-value-system 05.
+Status: H, explicit asymmetric safety invariant.
+Roles: failed/interrupted creation can leave stored material with no
+retained semantic owner; collector discovers orphan by reachability
+relative to actual roots (authoritative/historical revisions, retained
+trace/journal/recovery/window, registered roots). No intrinsic permanent
+orphan flag. Authority recovery must not infer unpublished state from
+matching bytes/timestamps/incomplete neighboring records/trace hints
+or likely intended connection. A later independently valid creation may
+reuse complete material by proving identity; does not resurrect prior
+unpublished semantic action. Scope: uncertain creation -> do not publish;
+uncertain collection -> do not physically delete. Semantic removal first,
+physical cleanup may lag; crash between them leaves recoverable orphan.
+Evidence/failure: retained uniquely established semantic state differs
+from unowned bytes. Do not equate retry of valid material creation with
+permission to re-enter effectful invocation under 135/144.
+Dependencies CI-002-005,008,010,027,051-054. Open: roots, GC/recovery
+mechanism and retention horizon; no permanent keep-every-byte guarantee.
+
+CI-056 - Override removal, true deletion and history
+----------------------------------------------------
+Source: second 89-91, 2837-2890; 96 item 15, 2986; earlier CI-015-017.
+Status: H for distinctions and no meaningless deletion history; proposed
+deletion revision/state and link, exact semantics open.
+Roles: MemoryValue authority removes concrete override at visible layer
+allowing fallback; true deletion intentionally represents missingness
+or lack of concrete state, not same as fallback activation. Old universal
+ABSENT revision model superseded. If concrete R1 deleted, deletion R2
+may preserve deletedRevisionPrevious relationship; authority maintains
+fact, collector decides retention. Scope: default-only resolved value
+has no concrete revision necessarily to delete; invalid/no-op/explicit
+suppression alternatives not selected. Evidence/failure: no meaningful
+transition -> do not create misleading deletion history; absence/null/
+fallback/Error distinct. Dependencies CI-002-004,015-017,051-055.
+Open: optional type, suppression, deletion state/revision, names,
+visibility/authority and retention interaction.
+
+CI-057 - Configuration resolution versus explicit materialization
+----------------------------------------------------------------
+Source: third 92, 2891-2913.
+Status: historical working direction, not separately enumerated in 96;
+config specialization and named operation semantics declared, exact
+contract/profile not settled. Classification: resolution/authority.
+Roles: ConfigValue specializes MemoryValue; visible explicit concrete
+value > configured default > definition default > optional/Missing/error.
+Resolved default not authority by resolution alone. RemoveOverride
+returns to fallback; SaveCurrentResolvedValue intentionally materializes
+resolved value as explicit authoritative state, requiring authority
+commit and durability where applicable. Scope: only this specialization,
+not universal precedence. Evidence/failure: show actual selected value
+and successful commit rather than treating displayed default as saved.
+Dependencies CI-008,010-017,054,056. Open: dynamic defaults, error and
+provenance, configuration scope, names, actual implementation.
+
+CI-058 - Stronger erasure is not ordinary semantic removal
+---------------------------------------------------------
+Source: third 93, 2914-2931.
+Status: open proposed stronger operation; negative boundary declared,
+not adopted erasure guarantee.
+Roles: authority/retention/storage/backup/export owners may have distinct
+capabilities. Erasure separate from override removal, missingness,
+retention expiry and physical GC. Scope: stronger guarantee only if
+explicitly defined and supported. Must not falsely promise immediate
+shared material deletion, erasure from unrelated exports/backups, secure
+physical erase, or violate active dependencies. Evidence/failure: absent
+authoritative ref not proof bytes erased; physical delete one copy not
+proof all independent copies gone. Dependencies CI-051-056. Open:
+definition, scope/authority, dependency conflicts and evidence; no
+generic secure-erasure mandate.
+
+CI-059 - Reduced capability and non-fabricated observability
+----------------------------------------------------------
+Source: third 94, 2932-2947; 141-150; vision 04,07.
+Status: explicit historical permission/constraint, consistent with owner
+vision; exact reduced profiles open. Classification: capability selection,
+honest contract limitation, not universal minimum.
+Roles: custom provider/runtime may intentionally omit retention,
+provenance, historical reconstruction, durable trace or inspection.
+Consumer chooses applicable promises and must not be misled about lost
+guarantees. Scope: unsupported vs unset vs present (CI-052); omission
+is not automatically breach unless corresponding guarantee promised.
+Evidence/failure: missing observable evidence cannot be invented;
+negotiate supported scope, refuse incompatible mandatory promises,
+or represent deliberate non-guaranteed composition honestly.
+Dependencies CI-012,020-024,028-030,041,050,052. Open: profiles and
+capability discovery, trace obligations in chosen composition.
+
+CI-060 - Documentation history and supersession discipline
+---------------------------------------------------------
+Source: third 95, 2948-2966; 75; 141,153-156.
+Status: historical editorial/authority rule, not runtime contract;
+normative within documentation scope, non-operative as new design.
+Meaning: do not reintroduce discarded concepts merely to explain past
+existence in clean new docs; explicitly reconcile when revising docs
+that already contain them. Historical inventory useful for provenance
+but not governing when superseded. No mandatory revision of legacy
+docs authorized by investigation. Evidence/failure: cite source plus
+controlling later reconciliation, distinguish proposed from accepted
+and actual current area authority. Dependencies CI-050 and all status
+dimensions; execution/transport requirements N/A. Open: future actual
+documentation consolidation by coordinator/owner.
+
+08.03. Coverage checkpoint and retrospective qualifications
+-----------------------------------------------------------
+
+R4 adds CI-036..060, full source through line 2966 (including repeated
+88-95 headings) and confirms 96 historical summary lines 2967-3119 read.
+Summary items 82-100 -> CI-036-044; 101-109 -> CI-045,047; 120-124 ->
+CI-051-053. Items 110-116 require extraction of actual source in next
+increment (historical list only so far); do not infer missing sections
+76-87 are present. CI-038/048 close R3 cross-check of 78-81.
+CI-010: hard historical authority ordering explicit 2740-2753;
+controlling 143/149 scope durability to promised failure boundary and
+allow truthful forwarding of available non-durable Result only under
+both applicable contracts, not false authority claim. CI-004/005:
+optional Chunk, logical bytes vs physical material and central
+managed-I/O guarantee scope now explicit CI-053/054. CI-015-017:
+deletion and configuration directions CI-056/057 do not settle
+previous open fallback suppression. CI-027/032: material retry and
+execution replay remain separate; no bypass of 135/144.
+R3 CI-025 reference to 130 at 4640-4650 remains to verify against
+exact later line map. Historical source 75/96 migration claims not
+instructions to alter current docs. No new provisional terms beyond
+PT-01/02 required; source-local terms explicitly described in entries.
+Next exact source line 3122, section 97 historical inventory, then
+reconciliations 101 onward. Need account for summary items 110-116,
+all later sections and controlling authority, full second pass and
+coordinator review before 01.C. 01.B incomplete.
 
 END OF PARTIAL CHECKPOINT EXTRACTION
