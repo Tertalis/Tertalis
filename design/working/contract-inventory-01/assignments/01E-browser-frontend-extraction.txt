@@ -1,0 +1,385 @@
+CONTRACT INVENTORY 01 - ASSIGNMENT 01.E
+=======================================
+
+Revision: 1. Issued: 2026-12-11. Status: owner-authorized assignment,
+awaiting investigator start. Working design investigation, non-operative as
+a platform specification. No implementation or runtime tests assigned.
+
+Repository: Tertalis/Tertalis. Branch: integration. Design coordinator and
+independent reviewer: principal architecture/design conversation.
+Investigator: separate owner-designated conversation, preferably continuing
+the same investigation if context permits. No particular session presumed
+active. Scope: complete Browser Frontend checkpoint extraction only. This
+is the last primary-source extraction, not Stage 01 completion,
+consolidation or architectural design.
+
+01. START BARRIER AND INPUTS
+============================
+
+Follow AGENTS.md, README.md, SETUP.md, design/index.txt,
+ai-workflow/index.txt and ai-workflow/coordination-protocol.txt and
+applicable start/resume requirements. Verify live integration head, scoped
+coordination records/mail, assignment and ownership. No concurrent editor
+of the extraction should be active. This remains an existing design-only
+activity, not a new implementation workstream. Confirm intervening changes
+before writing.
+
+Read the authorized glossary, plan, prior extraction and three coordinator
+reviews, or establish their full previously read context in the continuing
+investigator session. A fresh investigator must obtain sufficient context
+from durable records. Interpret prior findings together with their final
+qualifications, not merely initial wording.
+
+  Directory: design/working/contract-inventory-01/
+  00-terminology.txt                         R3
+  01-investigation-plan.txt                  R18 (issued with assignment)
+  02-checkpoint-extraction.txt               R10
+  reviews/01B-coordinator-review.txt         R1
+  reviews/01C-coordinator-review.txt         R1
+  reviews/01D-coordinator-review.txt         R1
+
+Verified pre-assignment ref: 22f1d9bdb38a4975a0c1484eb8602b320c112185.
+Glossary R3 blob 21cf6977cb571a51db02b1eee0708a206061f57b; plan R17 blob
+e7777a4601e12bda8d0dacf2cd53c4af038691d8; extraction R10 blob
+a91484b34c8240636a3452adc04e9c6c14ebbcab; 01.B review R1 blob
+db4f9196e9be3da466889784342668a175c5aa40; 01.C review R1 blob
+5fc1c7f125edb8a88f9e9c797e19ee2968147001; 01.D review R1 blob
+7da59ac7f3259e597d1c6446f531dfeff3835262. Record actual published
+assignment and plan ref/blob on start. Plan R18 changes assignment/progress
+procedure only.
+
+Frozen primary source ref: 7926b71eb8e729b013f9f1d500f980339351f2f0. Read
+the entire pinned file:
+
+  design/working/browser-frontend-checkpoint-01.txt
+
+Source blob: f4c9b85f9ccf592912444564458f062dec6ceb6f. Source contains 399
+split lines including terminal empty line, eleven numbered main sections
+and subordinate headings. Header identifies checkpoint #1,
+non-authoritative; no explicit integer document revision is stated in this
+source. Owner decided inputs dated 2026-11-27; 7.02 records a later
+revision that day. Preserve decisions, proposals, illustrative forms,
+historical source reports and open questions separately. In section 11,
+11.03 is expressly decided despite placement under OPEN QUESTIONS. Section
+10.04 and 11.01/02/04/05/06 remain open. Other explicitly deferred matters
+must remain visible.
+
+Read revised working vision and relevant indexed design context per plan.
+Consult other pinned sources as necessary for provenance, contradictions or
+scope, including the checkpoint's cited DA-22/23/27, IS-06, G-01/G-02,
+implementation plan, Flow and Application Execution material if a claim
+depends on them. Cite exact refs/blobs and distinguish actual inspection
+from mere citation in the checkpoint. Do not treat referenced
+implementation plans as work instructions or perform
+implementation/adoption. Historical platform ref de124f3 and
+consumer/precedent reports are not current implementation verification.
+
+02. INVESTIGATION PRINCIPLES
+============================
+
+Extract actual semantic requirements, intrinsic semantics, obligations,
+guarantees, conditions, constraints, policies, capabilities, evidence and
+mechanisms, including implicit/default behavior not called a contract.
+Preserve distinct participants and authority scopes. Historical design is
+evidence, not a constraint on the new architecture; record historical
+acceptance separately from existing operative specification authority.
+Distinguish the language-neutral semantic requirement from the particular
+Python/JS, HTTP and browser realization.
+
+Use glossary R3 independent decision status, evidentiary basis, purpose,
+governing applicability and temporal classification; Open is independent.
+Distinguish recorded owner decisions, checkpoint declarations, proposals,
+examples, historical implementation reports, test requirements and
+investigator inferences. Do not claim planned tests passed or
+source-reported behavior directly observed. If inspecting code, pin the ref
+and report actual inspection separately; no runtime tests, browser
+experiments, external API verification or implementation changes.
+
+Preserve CI-001..178, their final qualifications, Q1-Q7, C1-C5, D1-D6, open
+X1-X8, AD1-AD7, PP-R04 and AEX 17.01/02. Add source-specific findings
+starting CI-179; cross-reference overlap and identify contradictions
+without merging entries prematurely. Where source material qualifies or
+challenges a previous finding, record affected IDs, exact sources, reason
+and proposed disposition; do not silently rewrite prior evidence or decide
+supersession by date alone. Stage 03 consolidates the inventory; Stage 04
+explores composition.
+
+Use accepted terms where they fit. Define proposed provisional terms,
+splits or definition revisions before relying on them; record motivation,
+distinctions, example and affected findings. No shared glossary edits.
+PT-01/02 remain provisional. Keep identity distinct from
+identifier/reference and transport context, request/attempt distinct from
+actual admission/entry, cancellation request distinct from achieved
+cancellation, acknowledgement distinct from acceptance or domain
+confirmation, Optional distinct from optional type, and failure distinct
+from uncertainty. Map historical View, track, session, Invocation, Emit,
+Accepted, Result, FlowError and snapshot meanings before using them; do not
+adopt them as universal platform objects.
+
+03. SOURCE EXTRACTION
+=====================
+
+Read every line, including status and decided inputs, scope/non-goals,
+sections 1-11, all subordinate headings, illustrative endpoints and
+manifest, component and capability lists, recorded credential
+revision/deviation, implementation order, consumer mappings, and open
+items. Record exact inclusive line ranges and section identifiers. Extract
+with plan section 03 record format; mark nonapplicable or unknown fields
+with reasons. The following navigation and questions are prompts for
+scrutiny, not a predetermined inventory, grouping, answer or design.
+Preserve scope of the historical local single-user first slice.
+
+03.01. Packaging, binding and independent runtime placement
+===========================================================
+
+Opening, sections 1-2, 3.01-02 and 9: investigate Pack/AppPack kinds versus
+View runtime concept, CodeEntry format versus role/identity,
+explicit/default binding, one main per format, library-only Pack, deferred
+Python library loading and rejection rather than silent ignore. Preserve
+differences between declaration, load, registration, activation, browser
+bootstrap, actual execution and current support. Format is
+implementationFormat plus contract version in this historical proposal,
+role is not identity. Default absent format/role preserves older manifest
+validity in selected arrangement; do not infer every declaration must be
+optional or every adapter selected by format universally. Separate declared
+module source and resolution/actual access, version compatibility and
+semantic interoperability. Distinguish historical loader report at de124f3
+from planned behavior; do not report the changes or tests as completed.
+Static non-code assets, final versioning and names remain open where
+specified.
+
+Inspect replaceable library/host Pack roles, expected same capabilities
+versus actual conformance, generic bootstrap versus Application-owned main,
+source and ownership boundaries. Browser JS is separate placement of
+frontend functionality, not packaging a browser as an Application logic
+host in this slice. Python authoritative here is a historical authority
+assignment, not a general language constraint. Ordinary native
+modules/imports and independent runtimes remain valid contexts in revised
+vision. Compare
+CI-001/004/005/012-024/059/061/063-067/070/088/090/092/129/132-135 and
+Q1/Q3/C3/D1; examine how binding, capability, format, role, identity and
+lifecycle compose without prescribing mandatory universal loader or
+transport.
+
+03.02. Frontend relationship, lifecycle and authority
+=====================================================
+
+Sections 2.03, 3, 8 and 10: distinguish logical Application,
+ApplicationRun, Pack/CodeEntry, View (live tab session), connection/stream,
+Subscription/track and individual Invocation identities. Tab, connection,
+headers or credential possession do not themselves establish logical
+identity or domain authority. Multiple Views share a single arbiter in this
+historical arrangement; no peer-tab coordination required for correctness.
+Frontend renders and requests but holds no authoritative domain state;
+local selection, pending input, rendered state and observation may
+nevertheless exist. Terminal remains additional independent frontend. Buddy
+autonomy without a UI is a consumer-specific lifecycle guarantee;
+opening/closing a tab does not implicitly start, stop, pause or own
+Application work. Consider session reload, duplication,
+heartbeat/disconnect, reattachment and loss of connection without inventing
+View identity/recovery/expiry rules. Compare
+CI-024-028/036-048/061/063-065/067/069-084/092/114/115 and
+CI-131/141/142/166-175, Q2/D3-D6, AD3/AD5/AD6 and X5/X8. Preserve
+conditional authority, lifetime and relationship scopes; do not assume one
+View necessarily equals one persistent Subscription or one Job.
+
+03.03. Delivery seam, communication and admission
+=================================================
+
+Sections 3.03-06 and 4-5: HTTP threads do not call runtime; bounded
+thread-safe inbox and buffers separate intake from Application loop-owned
+Job execution on lane. Later platform drain is future direction, not
+selected final ownership. Host validates structure and carries expectation,
+Application decides conflict/domain effect. Identify capability/channel
+seams and provisional names; do not mandate a queue for every interaction.
+Distinguish HTTP/JSON transport/representation from Invocation/Emit roles,
+client stable ID from transport context, intake Accepted from queued Job
+creation, execution admission, actual entry, domain acceptance, terminal
+outcome and eventual client observation. POST receipt is not a successful
+domain action; later Result/FlowError correlated by ID. Source-local Result
+and Accepted must be interpreted with the prior controlling Flow
+qualifications, D1/D3 and AD1/AD4; do not silently generalize these names
+or guarantee exactly-once effect. Inspect what is actually promised when
+queue acceptance, execution or response is lost, and how bounded pending
+requests interact with owner admission and shutdown. Compare
+CI-024-035/039/048/061/063/067/070/071/073-084 and
+CI-101/105/112/114-118/134-139/155-164/166, Q1/Q2/Q4/Q5/C1/C5/D1-D4;
+preserve the distinction between in-memory intake and a durable admission
+contract.
+
+Section 5.03: recent IDs remembered per run, same ID returns original
+acceptance/outcome without requeueing; after host/process restart prior IDs
+unknown and client reports uncertainty rather than silent retry.
+Investigate compatible reuse versus incompatible changed
+target/arguments/expectation; source does not explicitly compare terms, Q1
+and CI-070/081 supply distinct historical pressure. Preserve that tension
+rather than adding an undocumented check or concluding arbitrary equal ID
+means same operation. Retention horizon, cache eviction, unknown ID within
+same run, host restart versus ApplicationRun change, actual outcome
+retention and client identity scopes may be unspecified; distinguish
+evidence of absence from absence of retained evidence. No automatic effect
+replay or exactly-once promise. Compare X1, AD1 and D2. Expectations use
+pause ID or revision; stale conflict is domain decision, not a guarantee of
+transactional compare-and-set without actual authority. Multi-tab first
+accepted wins needs a precise acceptance boundary: intake order is not
+domain acceptance. Investigate concurrent validation/acceptance race,
+relevant revision scope and what a refreshed snapshot establishes. Compare
+CI-002/003/007/009/033-035/070/079-082/093/103/104/112/147/152/177;
+X1/X3/X8 and AD4. Do not decide a global conflict policy.
+
+03.04. Observation, ordering, snapshots and resynchronization
+=============================================================
+
+Sections 3.05, 4.02-04, 6, 8 and 10.01: track as named ordered sequence
+within run plus snapshot provider, state versus bounded append log,
+positions and run identity, subscription target and client observation.
+Distinguish producer ordering, transport arrival, actual application to
+client state, continuity, replay, retention and latest-state resync. A
+cached snapshot described as authoritative for a state track is
+authoritative in the selected projection/replacement sense; examine what
+the source establishes about actual authoritative domain state and
+freshness. Host caches loop-owner pushes, never runtime callback for
+snapshots (11.03 decided). Do not silently equate cached projection with
+latest accepted domain revision, require runtime lock/read, or infer
+snapshot publication and actual domain acceptance are atomic. Preserve
+ambiguity if the source does not settle it. Identify evidence tying
+snapshot position and payload together, concurrent updates during resync,
+gaps, stale/out-of-order observations and whether new position supersedes
+lost deltas. A bounded log snapshot cannot reconstruct full history. A run
+change invalidates client positions and pending Invocations, not
+necessarily underlying owed work or actual effects. A log reset per
+inference (10.01) needs distinction from run-wide monotonic positions;
+don't infer an unrecorded epoch/reset scheme.
+
+Compare CI-003/004/007/010/028/034-040/045/048-050/053-055/059/062 and
+CI-070/073-084/086/097/106/107/115/119-125/142/146/160-163,
+Q2/Q3/Q6/Q7/C4/C5/D3/D4; X4/X5, AD4/AD5. Consider ordering and position
+scope across tracks, snapshot/gap contract and independent actual resource
+limits, consumer observation versus underlying state, recognition horizon
+and lifecycle. Multiple tracks per stream and fetch/SSE framing are
+historical mechanisms; no universal SSE, event log, snapshot store,
+Subscription object or durable history requirement. Distinguish ordinary
+latest-value use from operations needing exact prior material or evidence.
+No fabricated continuity after known gap.
+
+03.05. Bounds, transport and credential scope
+=============================================
+
+Sections 1, 3.01-02, 4, 7, 8: investigate declared request/body/event size,
+per-track buffers, per-View pending work and concurrent Views; bound
+failure (FlowError or gap) and continued obligations. Distinguish numeric
+example/current 2 MiB report, proposed 8 View cap and historical
+approximate browser HTTP/1.1 connection constraint from exact guarantees,
+availability, fairness or current measured support. Preserve competing
+future transport/leader-tab alternatives as not adopted. Consider whether
+accepted queued work can disappear when a bound is reached; no undocumented
+discard rule. Cross-reference
+CI-035/048/059/062/070/076/082/084/105/128/136-139/166, X8/AD2/AD3.
+Mechanisms and numeric policies are replaceable only if actual promised
+semantics hold.
+
+Extract the scoped credential/connection posture as historical evidence:
+local single-user loopback, exact origin/Host checks as stated, no-store,
+data endpoints require credential versus public served source/bootstrap,
+per-run credential and request-header proof, fragment carriage versus
+transmitted URL, reload support and sessionStorage revision, invalidation
+on rejection/restart, explicit G-01 deviation and residual risks. Preserve
+distinctions among credential, identity, authorization, domain authority,
+local browser sandbox, transport access and actual trust. Do not conflate
+scope of authorization with per-tab identity; sessionStorage duplication,
+tab close and credential rotation are historical reported/selected
+behavior, not verified browser guarantees or proof of secure erasure.
+Source itself records exposure to same-origin code, history/session restore
+and launcher sharing; no general hostile-code isolation, network security
+architecture, or remote/multi-user authorization inferred. No actual
+credential data is needed. Browser-specific facts/limits are dated source
+claims, not independently verified current facts. No external verification
+or exploitation work. Revisit before non-loopback use is a recorded future
+gate. Preserve implementation posture without imposing security-platform
+goals on Tertalis.
+
+03.06. Consumer mapping, open items and scope
+=============================================
+
+Sections 9-11: distinguish planned implementation order, Integration
+routing, pinned platform dependency adoption, test/smoke/multi-tab/restart
+requirements and actual historical implementation reports. Not instructions
+to implement or proof tests succeeded. AI Buddy track and command mapping
+illustrates domain-defined semantics; status/lifecycle/breakpoint/input,
+inference partial output, diagnostics, records and game board do not imply
+a universal event schema. Stop remains explicit open backlog (10.04);
+interrupt, preserve partial, skip or continue are alternatives, not
+selected equivalent meanings. Distinguish requested stop, achieved call/run
+cessation, prior observed output, pending bookkeeping and subsequent domain
+selection; compare CI-106/107/110/113/123/143/144/152/159 and Q4/C1/D2,
+X1/X2/X4 and AD1/AD4. Autonomy without UI is not a guarantee that every
+resource remains available or every observer receives complete history.
+
+Record open final capability names, helper contract versus implementation
+detail, inbox-drain owner, CodeEntry format version vs Pack semver, static
+assets; 11.03 cache source decided. Preserve deferred remote/LAN,
+multi-user, pairing, WebSocket, build tooling, offline/persistent browser
+storage (7.02 scoped sessionStorage exception), and browser Application
+execution host. Historical local first slice and future alternatives are
+not permanent prohibitions or automatic support claims. Explicit owner
+decisions about Dv3/semver and Pack kinds retain provenance but do not
+settle current architecture or all version/compatibility contracts.
+Identify cross-source tensions with prior M/P/AEX findings without
+resolving them through new architecture. No Stage 02 scenario extraction,
+Stage 03 consolidation or 01.F audit beyond 01.E source required here.
+
+04. MATERIALIZATION AND OWNERSHIP
+=================================
+
+Primary output remains
+design/working/contract-inventory-01/02-checkpoint-extraction.txt. Preserve
+prior entries and coordinator reviews; append source-specific findings with
+continuous IDs starting CI-179, cross-references, terminology issue
+register, source coverage and unresolved distinctions. Increment document
+revision on each deliberate publication. Materialize bounded increments as
+needed with exact source line covered and next continuation; no arbitrary
+quota. Record actual glossary/plan/assignment revisions and pinned
+refs/blobs. Keep prior 01.B/C/D submissions and reviews intact in Git. If
+context or write access prevents completion, report actual partial result
+and precise continuation, not a completion claim.
+
+Only extraction, scoped plan progress/handoff and relevant board projection
+may be modified. Increment plan revision on deliberate publication. No
+editing glossary, assignment, prior coordinator reviews, historical
+sources, operative specifications, source code, tests, dependencies or
+application state. No new implementation branch/workstream. Recheck live
+head and scoped mail/ownership before resume or publication. No force
+updates; preserve concurrent changes. Use ASCII-79 format and verify actual
+published commit, blobs, parent and changed-file set. If write access
+unavailable, report that limitation. Report through owner to coordinator;
+no autonomous subsequent assignments.
+
+05. SECOND PASS AND REVIEW GATE
+===============================
+
+Perform explicit second-pass coverage audit over all 399 source split
+lines, eleven main headings, every subordinate heading, opening decided
+inputs, examples and lists, credential revision/deviation, consumer
+mappings, implementation/test guidance and all open items. Map every
+substantive range to finding IDs, qualifications or reason no distinct
+finding. Validate exact line ranges and headings. Check source fidelity,
+historical status, evidence/authority, selection/defaults, distinctions
+between transport, intake, execution, state acceptance, observation,
+resync, identity, relationship and lifecycle, preserved uncertainty and
+scope-limited first-slice decisions. Identify all portions actually not
+reviewed. Check against prior findings and qualifications; do not resolve
+X1-X8, AD1-AD7, PP-R04 or AEX open questions merely by introducing a new
+abstraction.
+
+Deliver compact completion report: exact published ref/blob,
+document/glossary/assignment revisions, findings added, source coverage,
+prior-entry preservation, provisional terminology, contradictions/questions
+for coordinator/owner, checks, limitations and next action. Ensure durable
+handoff records actual completion status independently of conversational
+reply; send the explicit final report. Stop at 01.E coordinator review
+gate. All four primary checkpoints may then have extraction deliveries, but
+Stage 01 is incomplete until 01.E review and separate 01.F comprehensive
+review. No 01.F or Stage 02 without direction. Submission is working
+evidence, not accepted architecture.
+
+END OF ASSIGNMENT
