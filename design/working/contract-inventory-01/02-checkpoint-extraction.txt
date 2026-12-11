@@ -1,6 +1,13 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
+Revision: 11. 01.E investigator increment 1; NOT complete.
+Stage 01 partial. Prior CI-001..178 and Q1-Q7/C1-C5/D1-D6 retained.
+CI-179..203 added; BF read fully; next detailed extraction 6.01 line 260.
+Glossary R3, assignment 01.E R1, issued plan R18; progress plan R19.
+No architecture acceptance or 01.F/Stage 02 initiated.
+
+HISTORICAL REVISION 10 HEADER (unchanged prior record):
 Revision: 10. 01.D investigator submission complete; review pending.
 Stage 01 partial. CI-001..178; 48 new AEX findings, all 435 source split
 lines accounted for, second-pass audit complete in section 14.
@@ -7512,3 +7519,641 @@ through the owner; investigator stops at that gate. No initiation of
 01.E, 01.F or Stage 02. No code, tests, glossary or review edits.
 
 END OF 01.D INVESTIGATOR SUBMISSION
+
+15. BROWSER FRONTEND CHECKPOINT - ASSIGNMENT 01.E
+=================================================
+
+15.01. Provenance, scope and interpretation
+-------------------------------------------
+
+BF denotes design/working/browser-frontend-checkpoint-01.txt,
+checkpoint #1, NON-AUTHORITATIVE, no explicit integer revision.
+Owner inputs dated 2026-11-27; 7.02 revised that day. Frozen ref:
+7926b71eb8e729b013f9f1d500f980339351f2f0
+blob f4c9b85f9ccf592912444564458f062dec6ceb6f, 399 split lines.
+Start/assignment publication: integration
+0b0884ae9906f8831a3051d59283555f53592efc
+Assignment 01.E R1 blob bd2494e16b220b36a9940c2ee6374f1c83fa7067;
+issued plan R18 blob 3f22ab60fa50084f9cd5b1fc7314d6bd7ee022f3;
+glossary R3 blob 21cf6977cb571a51db02b1eee0708a206061f57b;
+prior extraction R10 blob a91484b34c8240636a3452adc04e9c6c14ebbcab.
+Reviews R1, respectively:
+01.B db4f9196e9be3da466889784342668a175c5aa40;
+01.C 5fc1c7f125edb8a88f9e9c797e19ee2968147001;
+01.D 7da59ac7f3259e597d1c6446f531dfeff3835262.
+All prior CI-001..178 and controlling qualifications retained.
+Q1-Q7, C1-C5, D1-D6, X1-X8, AD1-AD7, PP-R04 and AEX 17.01/02
+remain effective/open as appropriate. 01.D coordinator review accepted
+working evidence only; no new architectural acceptance. 01.E is the
+last primary-source slice, not Stage 01 completion.
+
+Start barrier: current AGENTS, README, SETUP, design/index, coordination
+index/protocol, investigation plan (state/handoff), board checked using
+continuing investigator context and current retrieval. Integration inbox
+listing 57 entries, no scoped Contract Inventory/browser-frontend
+assignment conflict identified. No dedicated implementation workstream;
+prior historical implementation mail unchanged. No local setup or runtime
+tests, no implementation verification or adoption. Connector publication.
+
+BF cites M sections 40-43,53-61,143; legacy DA-22/23/27 and IS-06
+consulted but not wholesale superseded; G-01/G-02 precedent at de124f3.
+M/P/AEX retain prior pinned identities. Revised vision at start ref,
+design/working/tertalis-vision-01.txt blob
+168fc2a60eb87da8a5ec35979a4d3ca354deb5a8, supports native modules,
+independent runtimes, separate identity and authority, reduced terminal
+without authoritative values, no security-platform aim. Relevant legacy
+specification and supporting-source scope/identities in final audit.
+No authority reclassification of indexed specifications.
+
+Status shorthand (independent dimensions): A = Accepted, Declared,
+Normative, Non-operative for this investigation, Historical, only explicit
+owner/recorded decision scope; N = Undecided, Declared, Normative,
+Non-operative, Historical (direct first-slice requirement without separately
+recorded acceptance); Pr = Proposed, Declared, Normative/Descriptive as
+indicated, Non-operative, Historical; Hf = Undecided, Declared,
+Descriptive, Non-operative, Historical source report, not investigator
+Observed; Dv = Derived, Undecided, Descriptive, Non-operative, Current
+investigation; Iv = illustrative or inferred as identified, Undecided,
+Non-operative, Current investigation. Open is independent. A concrete
+historical mechanism may itself be explicitly decided for this slice
+without becoming future required architecture. Examples are not guarantees.
+Selections are scoped to declared arrangements; precedence/overrides not
+stated remain open. No assumed universal default or contract taxonomy.
+
+Source-local mapping before use:
+Pack/AppPack: deployable Pack and application-delivering Pack; BF
+normal manifest kind modPack; CodeEntry executable material, its declared
+format includes implementation format plus contract version; role controls
+default loading, not semantic identity. Main/library are BF-local roles.
+View in BF = live frontend session (one tab) bound to ApplicationRun.
+DA-22 03/04 distinguishes Kernel-recognized View surface, concrete frontend
+client and adapter; one tab per View is BF selection, not universal identity.
+Session in BF 2.09 = frontend kit View-session interface (stream, invoke,
+tracks), not a new core identity or guaranteed persisted relationship.
+Track = named ordered Emit sequence in one run plus snapshot provider,
+browser form of Subscription target, not a Subscription or transport.
+State-track snapshot = full current cached projection replacement under
+the selected observation contract, not inherently latest committed
+domain revision. Log-track snapshot = bounded append tail.
+Invocation = browser action request with stable client ID, target,
+arguments and optional expectations. Emit = later information delivery
+role, here including correlated invocation outcomes; HTTP is Transport,
+JSON Representation. Accepted in BF 5.02 means inbox queued only;
+M 43 uses scoped target/domain responsibility acceptance, not identical.
+Result/FlowError BF 5.02 are later correlated communication roles;
+FlowError also reports intake rejection or domain conflict. M 09.04/
+10.02 final interpretation and Q7 distinguish returned callback value/
+error, source-local Flow Result, domain success/confirmation and authority.
+BF does not establish a universal error envelope. Job = AEX/DA-19 work
+lifecycle handle, not request, callback, attempt or Invocation identity.
+Credential = access proof in this local transport posture, not user,
+View, domain authorization or mutation authority. Snapshot/position,
+run ID, transport context, receipt/admission/entry/acceptance and
+actual observed outcome distinct. No new provisional shared terminology;
+PT-01/02 remain provisional.
+
+15.02. Packaging, binding and independent placement
+---------------------------------------------------
+
+CI-179 - Local browser frontend as an additional selected arrangement
+---------------------------------------------------------------------
+Source/status: BF opening 19-30,32-49; 1.01-03,55-65; 10.05,382-383. A owner
+platform-first, Python authority/JS browser and multiple tabs if workable; N
+first-slice scope; Hf terminal control workable but uncomfortable.
+Meaning/classification: Scope/placement and participation contract: one
+already-running Application, local single-user loopback browser, live
+status/input/developer controls incl edits, breakpoints, inspection and
+interruption. Terminal remains additional independent frontend. Browser not
+Application logic execution host in this slice. No remote/LAN, multi-user auth,
+pairing, WebSocket, toolchain/npm, offline/PWA or persistent browser storage
+except scoped 7.02 revision.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Creator chooses frontend; domain runtime remains authority, browser
+presents and requests, host mediates. Explicit arrangement, no universal UI
+requirement, no language constraint outside scope. Need actual reachable
+frontend binding and capability support. Evidence runtime/connection/authority
+distinct; no user click or display grants mutation. Failure unsupported remote
+use not authorized by local posture. CI-024/059/063-067/092/131/145/150; Q3/C3;
+AD3/AD7. Open alternate implementations and placement, compatibility with
+independent runtime; no permanent prohibition.
+
+CI-180 - Pack kind distinct from frontend role and View identity
+----------------------------------------------------------------
+Source/status: BF opening 35-36; 2.01-03,71-84; 2.07,120-123. A two Pack kinds,
+no separate View Pack kind; N exact spelling; Hf manifest report; Pr later
+rename.
+Meaning/classification: Packaging constraint and identity mapping. Frontend
+property of CodeEntry not Pack; browser-only normal Pack or AppPack mixed
+Python/browser. Two current kind values appPack/modPack, no separate View kind.
+View runtime concept (CI-190). Rationale avoids rule adding no capability;
+App-exclusive source stays App repo. Report all four repositories use two
+spellings; no migration expected historically, not verified here.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Pack author declares, resolver validates, actual runtime binds.
+Explicit kind, no frontend-specific deployment category required. Need actual
+format/role compatibility, not kind implies available View. DA-22 06 view packs
+remain packs, not evidence separate kind required. Failure unsupported kind or
+invalid entry must not silently activate; out-of-tree compatibility unknown
+(plan 6.01). CI-001/020-023/061/064/067/070/092/132; Q1/Q3/C3. Open
+semver/PackManager rename and packaging/export selection.
+
+CI-181 - CodeEntry format and contract version versus role
+----------------------------------------------------------
+Source/status: BF 2.04,86-105; 2.08,125-129. A 2.08 format identity/role not
+identity; N historical format/adapter declaration and defaults; I manifest
+example.
+Meaning/classification: Binding/identity, explicit and default selection.
+Format uses implementationFormat vocabulary plus contract version:
+python-source@1 or js-module-source@1. Adapter selected by format, no extra
+attribute needed here. Format part of CodeEntry identity; role main/library
+not. Absent format defaults Python, absent role main; source claims older
+manifests valid by this default. Example ui main.mjs with explicit JS format
+and omitted main role. Format equality not proof identical activated artifact,
+compatibility or semantics.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Pack author declares, resolver binds supported adapter, execution
+authority loads correct material. Implicit defaults apply to absent attributes
+only, not invalid/unsupported values; no chosen override/precedence beyond
+default. Need exact identity/binding, version compatibility and available
+implementation. Evidence declaration vs resolution vs actual execution; role
+change may change lifecycle even if identity unchanged. Failure unsupported
+format reject rather than dispatch Python.
+CI-001/004/005/012-014/020-024/061/064/070/088/090/132; Q1/Q3/C3/D1. Open
+independent runtimes/format/version negotiation; no universal loader.
+
+CI-182 - Main and library loading semantics per format
+------------------------------------------------------
+Source/status: BF opening 37-39; 2.05,107-111; 2.08,125-129; 9 step2,338-340. A
+main/library direction and library-only Pack plus Python library refusal; N one
+main per format and browser import realization.
+Meaning/classification: Activation/role rule and capability dependency. At most
+one main per format per Pack; Python main runs on Pack load, browser main on
+View bootstrap. Library never default run; explicit load by main (planned
+Python loader, browser ES module import served URL). Library-only Pack valid;
+Python library declaration rejected until loader exists, never silently
+ignored. Declared browser entries recorded/resolvable, not evaluated by Python.
+Loading not equivalent to registration or successful activation.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Pack author sets roles; resolver/adapter enforce; main selects
+explicit imports. Default role main only if omitted. Need actual supported
+library loader, declaration and source resolution. Failure unsupported Python
+library -> rejection; missing module not silently usable. DA-23 07
+distinguishes activation entries/private/exported modules and at most one
+activation entry per runtime participation; BF per-format main narrower mapping
+not proven equivalence. Native module loading legitimate in vision; not all
+code files must be lifecycle entries.
+CI-020-024/059/061/064/067/070/088/090/132-135; Q3/C3. Open library
+exports/private imports, cross-format prerequisites and roles.
+
+CI-183 - Historical loader limitation versus planned format support
+-------------------------------------------------------------------
+Source/status: BF 2.06,113-118; 9 step2,338-340; opening 44-46. Hf historical
+de124f3 loader; N required first platform change; A owner permits needed
+changes in historical implementation activity.
+Meaning/classification: Evidence/capability gap. Report
+backend/packs/runtime.py accepts any nonempty kind (only appPack special),
+ignores unknown CodeEntry keys, loads EVERY declared entry as Python on
+activation and rejects non-.py. Thus explicit browser format cannot be
+introduced without loader honoring format. Plan says skip non-Python execution,
+retain records/resolvability, test Python 3.15. No current code inspection or
+claim fix present.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Actual loader determines support, creator declaration cannot add
+missing capability. Need actual parse/validation and resolved material
+evidence. Failure misleading manifest acceptance followed by wrong loading;
+distinguish unsupported declaration from unavailable module or execution error.
+CI-020-024/059/061/070/132/178; Q3/C3. Open out-of-tree compatibility, exact
+schema, actual support outside this investigation. Historical implementation
+plan later reports materialization, not proof current conformance (final
+provenance).
+
+CI-184 - Browser mount contract and bootstrap ownership
+-------------------------------------------------------
+Source/status: BF 2.09,131-134; 4.02,203-209; 3.04,174-176. N main export and
+generic host bootstrap, A reuse/replaceable direction 40-42.
+Meaning/classification: Interface/role and binding. JS main exports
+mount(element, session); session supplies kit's View stream/invoke/tracks.
+Generic bootstrap owned by host, Application supplies main entry and renders
+domain UI. Python never executes browser main. Frontend session interface not
+durable session identity.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host serves bootstrap/selected source, browser runtime executes
+main, App owns rendering and requests. Explicit main binding, implicit
+interface condition when selected; no universal signature or UI framework. Need
+load/execute actual source and compatible kit, not merely declaration. Evidence
+mount success and readiness scoped, not Application activation or domain
+authority. Failure missing/wrong export or unsupported format -> cannot
+present, no implied stop of App.
+CI-020-024/061/064/067/070/088/090/092/131/169; C3/D1. Open extensibility/ABI,
+multiple Views and replacement compatibility.
+
+CI-185 - Declared module address and actual material access
+-----------------------------------------------------------
+Source/status: BF 2.05,107-111; 4.02,203-220; 3.02,156-164. N declared path
+serving and import constraints; I endpoint forms.
+Meaning/classification: Representation/reference and material availability
+contract. Stable URLs for browser CodeEntries of loaded Packs; address by
+declared source path (not just entry id) to allow relative ES imports between
+declared entries; every imported module must be declared in selected host
+arrangement. Source path is a reference in routing context, not logical
+identity or exact content proof. Bootstrap/code endpoints no credential but
+Host-checked/loopback-only; data protected CI-210.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host resolves actual loaded Pack and declared entry; browser module
+loader resolves import; author declares sources. Explicit source declaration,
+implicit serving rules; not universal requirement for every native import. Need
+compatible URL mapping and exact activated material; no source-path traversal
+or arbitrary Pack-file access entitlement inferred. Evidence actual module
+bytes/identity and evaluation distinct. Failure missing/ambiguous path,
+incompatible loaded version or unsupported import -> report; no assumed exact
+replay/cache semantics. CI-004/005/006/013/014/020-024/049/061/064/070;
+Q1/Q3/C3. Open Pack/address version scope, export policy, relative imports
+across runtimes.
+
+CI-186 - Static assets deferred, style representation selected
+--------------------------------------------------------------
+Source/status: BF 2.10,136-138; 11.06,398. N no non-code Pack assets in slice;
+Pr style as JS module; Open static assets.
+Meaning/classification: Scope/representation choice. Stylesheets/images not
+introduced as Pack assets; CSS text travels via JS module adopted as
+constructed stylesheet. Not permanent ban or universal requirement to turn
+assets into executable code.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App/kit creator supplies style, browser realizes it, host serves
+declared module. Explicit first-slice boundary; no asset selection or retention
+contract yet. Need actual supported browser style/module mechanism. Failure
+unsupported non-code asset not silently available.
+CI-004/005/013/024/059/061/064/070/126; Q3/C3. Open static content addressing,
+ownership, export/version and material lifetime, no asset schema adoption.
+
+CI-187 - Replaceable browser library Pack versus helper contract
+----------------------------------------------------------------
+Source/status: BF opening 40-42; 3.01,144-154; 11.02,390-391. A
+reuse/replaceability without over-engineering; N initial content; Hf Experiment
+Runner G-02 reuse; Open design-level helper contract.
+Meaning/classification: Modular placement and capability/implementation
+classification. First-party normal Pack with browser library entries only;
+extract boundedJson (current MAX_BODY 2 MiB), literal-loopback endpoint
+validation/ConnectionError, Poller generalized to stream client, invocation
+client, track store/resync. Viewer may rebase later, not required. No claim
+helpers form a mandatory language-agnostic Flow client.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Kit author provides module interfaces and actual behavior; consuming
+frontend chooses compatible helper. Explicit reuse selection, no required
+dependency for every App. Need matching semantics and format plus actual
+resolution. Evidence source report vs verified conformance distinct; 2 MiB
+current reported bound, not universal maximum. Failure alternative helper
+lacking required resync/limits cannot claim equivalent behavior.
+CI-006/013/020-024/048/059/061/064/070/090/129; Q3/C3. Open interface vs
+implementation detail, replacement/version/ordering.
+
+CI-188 - Replaceable host Pack and domain-neutral capabilities
+--------------------------------------------------------------
+Source/status: BF opening 40-42; 3.02,156-164; 3.05,178-187; 11.01,389. A
+replaceability direction; N selected host duties; Pr names; Open final
+interface.
+Meaning/classification: Responsibility/placement and interoperability.
+First-party Python normal Pack provides loopback HTTP, exact origin
+allowlist/no-store, per-run credential, stable source serving, invocation
+intake, Emit streaming and View registry. Other Pack providing same
+capabilities may replace; host does not interpret domain semantics. Same
+advertised capabilities not actual conformance (CI-021).
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host implementation owns transport, intake/caches and registry; App
+owns domain semantics and outcome authority. Explicit binding/selection, no
+fixed internals requirement; actual conformance depends on applicable promises
+not name. Need compatible channel and browser/source/credential support.
+Evidence actual bindings, behavior and lifecycle; failure unsupported
+replacement must not pretend compatibility.
+CI-020-024/025/059/061/063-067/070/088/090/092/129; Q3/C3. Open capability
+contracts vs private native interfaces and ownership, not adopted universal
+host.
+
+CI-189 - Versioning direction distinct from runtime compatibility
+-----------------------------------------------------------------
+Source/status: BF opening 48-49; 2.04,88-94; 2.07,120-123; 11.05,396-397. A Dv3
+last numbered design generation, later semver direction; N @1 format
+identifiers; Open version relationship.
+Meaning/classification: Version/identity and selection. Later semver for
+Tertalis, Apps/Packs usable by PackManager; format contract version included in
+format name. modPack rename deferred. No exact range/resolution or upgrade
+semantics decided, no current release claim. Example manifest 0.1.0
+illustrative.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Design owner decides version scheme, Pack author declares,
+resolution authority must establish compatible actual material. Explicit
+version/format and historical default; no inferred semantic version
+compatibility from equal number or package label. Failure unsupported
+format/version distinct from incompatible contract.
+CI-001/004/011-014/020-024/061/070; Q1/Q3. Open format vs Pack semver,
+migration and compatibility.
+
+CI-190 - View, frontend client, run and transport identities
+------------------------------------------------------------
+Source/status: BF 2.03,82-84; 3.02,163-164; 4.01,198-201; 8.01,316-317; DA-22
+03.02-21,192-251. N BF one tab View; legacy DA-22 scoped definition, no
+supersession.
+Meaning/classification: Relationship/identity and lifecycle. BF View live
+frontend session with identity/lifecycle/run binding; each tab has own stream,
+not logical App/Run, user, Pack, CodeEntry, connection, Invocation, track or
+necessarily persistent Subscription. DA-22 allows multiple clients bind one
+View under policy; BF one-tab selection narrower, not automatically same View
+on reload or duplicate.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: View registry owns actual binding and lifecycle, frontend client and
+runtime distinct, App/Run authority independent. Explicit connection and
+applicable binding, not tab/header/credential identity. Need actual scoped
+identifier and binding evidence. Failure loss/reload/duplication does not
+establish termination/restoration identity, permission or domain failure.
+CI-024-028/036-048/061/063-065/067/069-084/092/114/115/131/142/169;
+Q1/Q2/D3-D6; AD3/AD5/AD6; X5/X8. Open View recognition/reconnection/expiry,
+multiple tracks per stream.
+
+CI-191 - Frontend presentation and local state without domain authority
+-----------------------------------------------------------------------
+Source/status: BF opening 34; 3.04,174-176; 3.06,189-192; 10.05,382-383; DA-22
+05/07,353-400,458-509; DA-27 03-05,196-304. A Python authority in slice; N BF
+main read/render/request responsibilities.
+Meaning/classification: Authority, placement and permitted local state. Browser
+holds no authoritative domain state; it may keep pending input, rendered
+values, drafts and local selection (DA-22 examples). JS sandbox is environment
+property, not grant of Tertalis authority or universal adversarial isolation.
+Python authoritative here means selected runtime/domain authority, not every
+Python code entry is authority. Local data/cache may be stale and is not root
+commitment.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Domain state owner validates/accepts; frontend renders/request; host
+mediates. Explicit frontend role, implicit authority limits; no inferred
+permission from sandbox/trust. Need actual acceptance evidence for confirmed
+changes, source-defined scope for projection. Failure stale display not
+confirmed current truth, unsupported observation not proof absent; no direct
+state authority by credential.
+CI-002/003/007/010/021/049/059/067/070/079/088/092/109/145/146; Q3/C3/D3. Open
+other language/remote authoritative placement and material visibility.
+
+CI-192 - View lifecycle independent of Application continuity
+-------------------------------------------------------------
+Source/status: BF 1.03,64-65; 3.02,163; 8.01,316-317; 10.05,382-383. N explicit
+autonomous Buddy behavior and registry; A first-slice additional frontend
+direction. DA-22 04.03-27 and 12.01-17.
+Meaning/classification: Lifecycle/continuity contract, consumer-specific. Buddy
+runs autonomously without UI; tab open/close never changes App behavior (view
+binding/presentation itself changes, not domain execution). Terminal remains
+supported. Registry connect, heartbeat, disconnect; no timeout/heartbeat
+interval or teardown protocol stated. Loss of stream not automatic
+stop/pause/cancellation or loss of accepted state. One App can have zero Views.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host manages View lifecycle, App owns domain continuity and admitted
+work; viewer chooses engagement. Implicit independence in selected App; no
+universal disconnect policy (legacy DA permits explicit other workflows). Need
+actual evidence of App/Job and relationship state. Failure disconnect alone
+does not establish effect absence or discharge retained duties, and not
+unconditional query access later.
+CI-036-048/065/069/073-084/092/131/141/166-175; Q2/Q4/D3-D5; AD3/AD6. Open
+reconnect identity and pending work/retention, no automatic resource release.
+
+CI-193 - Delivery seam separates transport intake from runtime execution
+------------------------------------------------------------------------
+Source/status: BF 3.03,166-172; 9 step5,347-348; 11.04,394-395. N first-slice
+bounded inbox/loop-owned Jobs; Hf App driver ownership; Pr future platform
+drain; Open final drain owner.
+Meaning/classification: Admission/placement and concurrency contract. HTTP
+threads never call runtime (G-01 rule). They write accepted Invocations to
+thread-safe bounded inbox and read bounded per-track buffers. Application loop
+owner drains and runs Jobs on ApplicationRun lane, today driver; future
+long-lived execution facility may drain. Thread-safe inbox is one seam, not
+mandatory queue for native calls. AEX opt-in admission must be respected if
+composed.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host owns validated intake/buffer; loop owner selects/admitted Job,
+executor gate and domain authority distinct. Explicit selected seam; no promise
+accepted intake has created Pending Job or entered callback. Need atomic
+intake/bounds and correct lane/gate, current lifecycle. Failure
+shutdown/unsafe/pre-admission refusal must not fabricate terminal Job; D1 AEX
+rejected pre-admission creates no Job, valid Pending handles retain lifecycle.
+Accepted inbox still has unresolved disposition under actual contract.
+CI-024-028/048/063/067/070/073-084/101/105/114/117/118/134-139/155-164/166;
+Q1/Q4/Q5/C1/C2/D1-D5; AD1/AD3. Open final owner, queue lifetime and safe
+refusal, no durable queue.
+
+CI-194 - Channel and launch connection capabilities provisional
+---------------------------------------------------------------
+Source/status: BF 3.05,178-187; 11.01,389; plan 6.02,299-302. N
+channel/connection duties; Pr capability names; Open final Flow relation.
+Meaning/classification: Interface/binding and authority.
+frontend.host.channel@1 returns run's thread-safe channel: declare tracks,
+set/append Emits, wait/take accepted Invocations, resolve.
+frontend.host.connection@1 returns full launch URL with credential fragment for
+launcher display only. Live channel object not ordinary value-only result (plan
+reports departure for trusted in-process Packs). Holding reference not
+necessarily mutation or resolution authority beyond assigned channel duties.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host supplies scoped channel/connection; loop owner pushes and
+resolves, launcher displays. Explicit capability call and bound run; no default
+authority to arbitrary user or transport. Need actual supported live object
+interface or compatible mediated alternative; no cross-runtime serialization
+guarantee. Evidence resolved binding, actual push/take/resolve, not object
+receipt equals state acceptance. Failure stale channel or run mismatch must not
+silently address new run; exact lifetime unspecified.
+CI-020-025/028/061/063-067/070/088/092/109/114/117/118/134/135; Q1/Q3/C3/D1.
+Open capability name, handle/reference and gateway scope.
+
+CI-195 - Conflict authority belongs to Application, not transport
+-----------------------------------------------------------------
+Source/status: BF 3.06,189-192; 5.04,250-254; 8.02,319-321. N direct
+authority/expectation rule; M Flow 01.02 cited.
+Meaning/classification: Responsibility and validation split. Host validates
+structure and carries expectation; loop owner decides conflict/domain effect,
+resolves FlowError. Valid JSON, credential and intake do not establish valid
+domain command. Source's first-accepted wins interpreted with actual domain
+acceptance, not first HTTP receipt; ambiguity remains CI-201.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host handles representation/admission constraints, App owns domain
+state and validation/acceptance; UI supplies request. Explicit expectation
+optional; no inferred universal conflict policy when absent. Need actual
+current relevant domain condition and acceptance ordering. Evidence conflict
+decision from authority; no Flow domain-purpose interpretation. Failure
+malformed rejected at intake, stale expectation later conflict.
+CI-009/020-025/028/033-035/049/067/070/079/093/103/112/152; Q3/C3/D3; X3/X8.
+Open precondition scope and concurrency, no universal compare-and-set.
+
+CI-196 - Transport and representation do not establish identity or authority
+----------------------------------------------------------------------------
+Source/status: BF 4.01,198-201; 5.01,236-238; 7.01-05,282-310; M section 40. N
+direct semantic distinction, A local credential decision.
+Meaning/classification: Communication role mapping: HTTP Transport, JSON
+Representation, Invocation/Emit Communication roles. Connection, tab and
+headers are transport context, not identity or authorization beyond credential
+check. Credential is scoped access proof, not domain permission. Same
+connection may carry multiple interactions; stable Invocation ID independent of
+physical POST.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host transport and parser, communication participants, domain
+authority. Explicit local realization, no mandatory HTTP/JSON or universal
+carrier. Need supported encoding and actual scoped recognition; evidence
+receipt not Flow admission or domain commit. Failure new connection does not
+imply fresh operation; incompatible reused identity not safe retry (Q1).
+CI-024-030/049/061/067/070/080-082/134-136/190; Q1/Q3/C1/D1/D3. Open identity
+and context binding, non-HTTP alternatives.
+
+CI-197 - Endpoint seam and protected data versus served code
+------------------------------------------------------------
+Source/status: BF 4.02,203-220. I endpoint paths; N serving/credential
+boundary; A local posture per opening and 7.
+Meaning/classification: Interface/authorization conditions. GET bootstrap and
+declared Pack sources; POST one Invocation per request; long-lived stream per
+tab with tracks/run/after positions; explicit snapshot resync endpoint.
+Code/bootstrap page no credential (module import header limitation and source
+not secret in slice), still exact Host and loopback restrictions. All data
+endpoints including bootstrap descriptor require credential. Source URLs not
+permission for domain data or undeclared material.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host serves and checks access; client requests through transport;
+App owns data/commands. Explicit request, implicit endpoint-specific access
+conditions; no inferred public Internet access. Need declared source
+resolution, actual host checks and credential for data; evidence endpoint
+acceptance scoped. Failure unauthenticated data request denied; no assumption
+code secrecy or arbitrary filesystem access.
+CI-021/024-030/049/059/061/067/070/145/146/185/196; Q3/C3/D1. Open alternative
+transport and module authentication, exact endpoint naming illustrative.
+
+CI-198 - Stream framing and independent per-track resume positions
+------------------------------------------------------------------
+Source/status: BF 4.02,211-214; 4.03,222-226; 6.01,260-262; 6.03-04,270-276. N
+historical framing/client choice; Hf browser API limitation, not independently
+verified.
+Meaning/classification: Representation/transport and observation scope.
+text/event-stream read via fetch and ReadableStream rather than EventSource
+(source says cannot send Authorization header). Each event carries track,
+position, kind, payload. Resume supplies last positions for several tracks;
+replaces Last-Event-ID. Positions honored only matching run. One stream per tab
+does not imply global order across tracks or delivery of all events.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host emits/framing, client parses/applies and tracks actual
+positions; source owner establishes semantic ordering. Explicit subscription
+target list/positions, implicit run match. Need intact parse and gap
+recognition. Evidence received frame != valid applied position; no assumption
+network receipt equals domain observation. Failure stale/wrong run or lost
+event -> gap/resync under CI-205-207.
+CI-028/034-040/049/061/062/070/076/082/097/107/115; Q2/Q7/C4/C5/D4; X4/X5. Open
+exact position acknowledgement and cross-track ordering, transport
+alternatives.
+
+CI-199 - Invocation identity, target, arguments and expectations
+----------------------------------------------------------------
+Source/status: BF 5.01,236-238; 5.03-04,245-254. N browser request shape, M
+stable identity reference; Pr interface details.
+Meaning/classification: Request/reference, condition and recognition. Browser
+action Invocation uses client-generated stable ID, target capability or App
+command, arguments, optional expectations. ID designates logical request within
+actual recognition scope, not transport connection, payload equality or Job ID.
+Source does not define ID namespace, generation method, compatibility check or
+collision handling.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Frontend requests, host intake recognizes, App selects/validates
+action. Explicit ID/target/arguments, optional expectation selection (not
+optional type). Need compatible binding and identity evidence, not receipt
+means admitted work. Failure reused incompatible terms conflict under prior
+M/Q1 pressure but BF does not specify check (CI-202).
+CI-024-028/061/067/070/080-082/101/114/117/118/134-136; Q1/C1/D1/D2; AD1. Open
+namespace and stable retry scope, no mandatory ID for ordinary native calls.
+
+CI-200 - Intake Accepted versus later correlated Result or FlowError
+--------------------------------------------------------------------
+Source/status: BF 5.02,240-243; 3.03,166-172; 3.06,189-192; 4.04,228-230. N
+explicit communication roles.
+Meaning/classification: Delivery/admission and observation contract. POST
+returns Accepted meaning queued in inbox, or FlowError intake rejection
+(malformed, exceeded bound, unauthenticated). Later Result or FlowError as Emit
+on invocations track correlated by ID. Intake Accepted not queued Job creation,
+actual execution admission/entry, domain acceptance, terminal outcome or client
+observation. Source-local Result not necessarily proof domain success or
+authority; M 43 and final CI-028 qualifications retained.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host recognizes and accepts/rejects intake, loop/executor later
+admits if applicable, actual domain owner resolves outcome, client observes.
+Explicit request, implicit response roles and correlation. Need scope-specific
+evidence at each boundary; no durable admission or exactly-once effect promise.
+Failure lost POST response/Emit -> unknown until actual retained evidence; D1
+no Job on AEX rejected pre-admission, not erase accepted Pending handle.
+CI-024-032/039/048/061/070/073-084/101/112/115/118/134-136/155-164;
+Q1/Q2/Q4/Q5/Q7/C1/C5/D1-D4; AD1/AD4/AD5. Open retention, acceptance semantics
+and lost outcome handling.
+
+CI-201 - Expectations and concurrent conflict at actual authority boundary
+--------------------------------------------------------------------------
+Source/status: BF 5.04,250-254; 8.02,319-321; 3.06,189-192; 10.02,369-372. N
+explicit optional expectations/stale conflict and first-accepted wins.
+Meaning/classification: Precondition/ordering and conflict policy. Request may
+name revision made against (pause ID or record revision); stale yields
+FlowError conflict. First accepted wins; later refreshes snapshot. Because host
+only validates structure, first intake cannot by itself decide domain conflict.
+Need actual domain acceptance and relevant scope; source not explicit about
+atomic validate/commit or what acceptance means for nonmutating command.
+Example stale Continue/Replace against nonexistent pause must not proceed.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App domain authority validates expectation at applicable
+action/acceptance boundary; host carries it; frontend refreshes. Explicit
+optional precondition, no guarantee every command includes one, no universal
+CAS. Need evidence current relevant revision/pause identity and actual
+acceptance order. Failure two tabs both see same pause, first resolves it,
+later must conflict if stale; refresh does not authorize next action.
+CI-002/003/007/009/033-035/070/079-082/093/103/104/112/147/152/177;
+Q1/Q4/C1/C3/D2/D3; X1/X3/X8; AD4. Open concurrent validate/accept race,
+revision scope, conflict/refresh policy and partial acceptance.
+
+CI-202 - Recent-ID recognition and compatible reuse tension
+-----------------------------------------------------------
+Source/status: BF 5.03,245-248; 5.01,236-238; M 106,3887-3896;
+143-144,4901-4968. N local recent-ID rule; A M historical scoped recovery and
+compatible recognition; Open tension.
+Meaning/classification: Recognition/dedup policy, not effect idempotence. Host
+remembers recent IDs per run; repeated ID returns original Accepted/outcome
+without requeueing. BF does not explicitly compare target/arguments/expectation
+or contractual terms. Q1 same ID plus compatible terms calls for
+reconciliation; incompatible reuse conflicts. Do not silently add check to BF
+or infer changed request compatible. No specified recent horizon, eviction or
+unknown ID within same run rule; no exactly-once effect or durable delivery
+promise.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host recognition owner, client retains stable ID/terms, domain
+authority owns actual outcome. Need retained recognition evidence and
+compatible request if stronger applicable contract; concurrent duplicate intake
+race unresolved. Failure missing record after eviction is not nonoccurrence;
+replay may duplicate effects; no automatic retry authority.
+CI-026-028/031/032/039/070/080-084/101/102/117/118/136/159; Q1/Q2/Q5/C1/D1/D2;
+X1; AD1. Open how recognition/cache limits compose with admission durability,
+conflicting reuse, lost response and new authorized request.
+
+CI-203 - Restart uncertainty instead of silent replay
+-----------------------------------------------------
+Source/status: BF 5.03,245-248; 6.04,275-276; 9 step6,349; M
+143-144,4901-4968;145,4983-4993; AEX 7.04,241-243. N source restart behavior; A
+M/AEX historical recovery scopes.
+Meaning/classification: Recovery/continuity and evidence. Host/process restart
+prior-run IDs unknown, client shows outcome unknown rather than retry silently.
+Source treats host restart as run change; actual mapping to ApplicationRun not
+settled if host-only restart leaves App live. Unknown is not failure/nonentry
+or cancellation. Run change invalidates pending client Invocations and
+positions, not actual effect/owed work. No durable intake cache claimed.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Client represents uncertainty, host reports current
+identity/recognition, App/effect authority reconciles independently if
+supported. Implicit no silent retry in selected policy. Need actual
+run/recognition scope and evidence; lost cache alone cannot settle prior
+effect. Failure new run with pending command -> unknown, not recreate or infer
+never happened; durable M admission required only for relevant contract, not
+assumed here. CI-033/036-048/069/073-084/101/102/114/118/144/155/159/166-175;
+Q1/Q2/Q4/Q5/C1/D1-D5; X1/X5; AD1/AD4/AD6. Open host generation vs
+ApplicationRun, retained independent outcome query and recovery horizon.
+
+15.03. Intermediate continuation
+--------------------------------
+
+Primary source read fully through line 399; CI-179..203 cover opening,
+1-5 and overlapping later clauses; remaining detailed extraction from
+6.01 line 260 (tracks, cache, resync), credential, multi-tab, bounds,
+consumer/adoption, open questions, cross-source audit and second pass.
+No new architecture acceptance, no glossary change, no tests or 01.F.
+
+END OF 01.E INTERMEDIATE INCREMENT
