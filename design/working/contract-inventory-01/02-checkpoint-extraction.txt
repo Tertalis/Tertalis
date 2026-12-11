@@ -1,0 +1,878 @@
+TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
+======================================================
+
+Revision: 1. Stage 01 PARTIAL working checkpoint; NOT stage completion.
+Non-operative. Extracted source slice: MemoryValueSystem/Flow Checkpoint
+#11 sections 1-38 (lines 39-1026), with opening status, section 96
+historical acceptance summary items 1-46, and controlling corrections in
+sections 141-156 consulted. No new architecture is accepted by this
+extraction. The remaining sections and other three primary checkpoints
+require full extraction and review before Stage 01 can be completed.
+
+Glossary baseline: 00-terminology.txt Revision 2. Plan baseline:
+01-investigation-plan.txt Revision 2. Both at
+b4adcb3b23891a688399c251483e6ec6e1c18437. Frozen source ref:
+7926b71eb8e729b013f9f1d500f980339351f2f0. Source path:
+design/working/memory-value-system-flow-checkpoint-11.txt. Source blob:
+eff2ed6ac5574d9e9bec4cfc5c6bad714e259cc5. All numbered source references
+below refer to that pinned file, not to this extraction. The same
+checkpoint contains duplicate section numbers later; line ranges
+disambiguate them.
+
+01. METHOD AND STATUS
+=====================
+
+The source identifies itself as a non-authoritative working handoff, not a
+superseding specification. Its recorded historical acceptance is evidence
+of previous design, not new acceptance. For entries marked H below:
+decision status Accepted historically as recorded in section 96 or direct
+source wording; evidentiary basis Declared; purpose Normative for that
+historical scope unless otherwise noted; applicability Historical and
+Non-operative as a new investigation decision. Where exact previous
+acceptance cannot be established, use Undecided. Candidate classifications
+and architectural placement implications are investigator Inferred,
+Proposed or Open, not historical facts unless specified. These
+abbreviations only shorten this document's entry metadata.
+
+Each entry distinguishes semantic obligations, possible realizations,
+applicability and evidence from one another. Evidence/failure examples and
+dependency assessments are analysis unless attributed directly to the
+source. Proposed contract names are descriptive entry names, not an
+accepted contract API. No implementation behavior has been observed or
+tested. Placement is open unless a historical arrangement is explicitly
+recorded. Native and distributed providers can differ in capabilities; no
+universal requirement to mediate every operation is inferred.
+
+02. SOURCE-LOCAL TERMINOLOGY AND PROVISIONAL ADDITIONS
+======================================================
+
+MemoryValueSystem (source sections 1-3): historical subsystem managing
+semantic values whose identities can matter beyond one operation.
+MemoryValue: a logical persistent semantic value; not every runtime
+temporary is one. MemoryValueRevision: immutable historical semantic
+statement about a value. AuthoritativeRevision: revision accepted as
+current in one authority scope. ResolvedValue: semantic result of
+resolution, not necessarily a concrete authoritative revision.
+RuntimeValue: runtime-specific representation. LatestRevision: newest in a
+specified lineage; not automatically authoritative.
+
+ValueRef (sections 3, 6-7): immutable, authority-neutral descriptor
+sufficient to reconstruct one concrete semantic value, possibly inline or
+dependent on stored material. It is not necessarily a reference to the
+current logical MemoryValue. MemoryStorage: stores/retrieves/manages
+immutable material; IoManager: historical central managed-I/O gateway.
+Chunk: optional immutable storage-material abstraction. ExecutionAdapter:
+maps Tertalis semantics to an execution environment. Bridge Pack:
+translates between Tertalis and external system interfaces. These are
+source-local descriptions, not adopted mandatory components.
+
+MemoryValueDefinition: creator/platform declaration, potentially including
+default value and sparse contract facets. MemoryValueContract: historical
+name for resolved contractual semantics of one MemoryValue. TypeExpression:
+semantic type reference or constructed type; TypeDefinition: named semantic
+type with identity. InterfaceDefinition: advertised callable behavior.
+ImplementationRegistration: historical concept identifying the loaded
+provider of behavior. Invocation here means a request to execute identified
+functionality and obtain its contracted outcome; its detailed historical
+semantics await the next extraction slice.
+
+Transaction (sections 11-13): historical arrangement for staging changes
+before acceptance; child commit promotes to a parent rather than
+necessarily creating authority. Visibility means the state against which
+reads are interpreted; it need not be live root state. Delta means a
+structured semantic modification rather than whole-value replacement.
+Nominal type identity means sameness depends on named semantic type
+identity rather than structure alone. Value domain is the admissible set of
+values. Coercion is conversion of representation or value under defined
+rules. Dispatch is selection and invocation of a behavior implementation.
+These explanatory source-local definitions do not add shared glossary
+entries.
+
+PT-01 PROPOSED provisional term: logical-value reference. Information
+identifying a logical semantic value within an applicable
+authority/resolution context, without necessarily selecting one revision.
+Motivation: distinguish the recent 'game/chars/attacker' reference-string
+read from Checkpoint #11's ValueRef. Example: two reads of the same logical
+reference may return different current revisions after a legitimate update.
+Consequences: CI-001, CI-003, CI-004, CI-007 and later communication
+extraction. Not a fixed address representation or required new runtime
+type.
+
+PT-02 PROPOSED provisional term: concrete-value reference. Information
+identifying or describing one specific concrete semantic value sufficiently
+for its agreed retrieval/reconstruction, without inherently conferring
+authority. Motivation: distinguish a reference that fixes concrete material
+from a reference that selects current authority. Example: an old revision
+remains reconstructable although it is no longer current. Consequences:
+CI-004, CI-007, CI-010 and later material transfer. Historical ValueRef is
+a more specific immutable reconstruction-descriptor concept. Do not equate
+every generic reference or every reference to a revision with that
+implementation model.
+
+Both provisional terms specialize the accepted general Reference
+definition. They may coexist or be represented jointly; neither selects a
+protocol grammar. A reference to a particular revision and a descriptor of
+its material may still be distinct. Proposal rationale is based on
+historical source plus current owner discussion, not a newly approved
+glossary revision.
+
+03. INITIAL CONTRACTUAL SEMANTICS INVENTORY
+===========================================
+
+CI-001 - SEMANTIC VALUE IDENTITY AND OPT-IN MANAGED MEANING
+===========================================================
+
+Source: sections 1-3, 39-160; 96 items 1, 21-22.
+
+Classification/status: H; intrinsic semantics / invariant / architectural
+requirement.
+
+Meaning, participants and authority: A creator-provided MemoryValue
+identity refers to one logical value independently of language
+representation and runtime residency. Not every variable, native object or
+temporary becomes a managed value. The creator/platform establishes
+meaning; Adapters and bridges preserve it across boundaries.
+
+Scope, applicability, dependencies and composition: Implicit within
+selected MemoryValue semantics; selection/creation of managed versus native
+values is not defined by primitive type. Requires scoped stable
+identification, compatible mapping and a way to resolve the target.
+Composes with CI-003, CI-004 and CI-013.
+
+Evidence, violation/failure and example: An integer reconstructed by JS and
+Python can be the same semantic value despite different native
+representations. A RAM object disappearing need not imply deletion of the
+logical value. Misidentification or silently converting arbitrary native
+temporaries to managed values violates the intended distinction.
+
+Placement, alternatives and open questions: Open: scope and compact
+reference syntax, lifetime and declaration/creation rules; no new universal
+identity service. A Pack or Adapter can implement mapping where compatible;
+minimal common identity semantics may be needed.
+
+CI-002 - REVISION EXISTENCE VERSUS ACCEPTED AUTHORITY
+=====================================================
+
+Source: sections 3-4, 119-181; 96 items 2-3.
+
+Classification/status: H; invariant and authority rule, not an optional
+retention contract.
+
+Meaning, participants and authority: A revision can exist as historical,
+observed, derived or other material without being authoritative. The
+authority determines what is accepted, not creation time or presence.
+AuthoritativeRevision, LatestRevision, ResolvedValue and RuntimeValue are
+distinct.
+
+Scope, applicability, dependencies and composition: Implicit in historical
+managed revision semantics. Requires revision identification and
+authoritative relationship; retention of every revision is not implied.
+Composes with CI-003, CI-008, CI-010.
+
+Evidence, violation/failure and example: Evidence of a later created
+revision alone does not establish acceptance. A staged change or observed
+fact must not silently overwrite accepted state. Classification dimensions
+remain open, not one mandatory enum.
+
+Placement, alternatives and open questions: Open: representation of
+authority and revision history, exact retained evidence and scope.
+Authority mechanism could be replaceable if actual invariant is preserved.
+
+CI-003 - ONE CURRENT REVISION PER LOGICAL AUTHORITY SCOPE
+=========================================================
+
+Source: sections 5, 184-238; 96 items 3-5.
+
+Classification/status: H; invariant / authority contract candidate.
+
+Meaning, participants and authority: For one MemoryValue and one authority
+scope there is one current AuthoritativeRevision. Multiple physical copies,
+replicas or backups do not create multiple semantic authorities. The read
+provider resolves visibility/authority, then obtains valid material; writes
+gain authority only through the authority mechanism.
+
+Scope, applicability, dependencies and composition: Implicit for that
+historical model, not global uniqueness across unrelated applications or
+domains. Requires CI-001/002 and known authority boundary. Composes with
+transactional visibility, material retrieval and durability.
+
+Evidence, violation/failure and example: An older cache may reconstruct
+exact prior material without establishing current authority. Local edits
+and remote acknowledgements are not independent authority. Concurrent
+conflicting current-authority claims must not be silently treated as benign
+replicas.
+
+Placement, alternatives and open questions: Open: authority
+scope/placement, remote identity, lock/read guarantees and
+provider-specific consensus. Source offers local backend, database, lease
+and consensus as illustrations, not required mechanisms.
+
+CI-004 - EXACT CONCRETE-VALUE RECONSTRUCTION
+============================================
+
+Source: sections 6-7, 240-281; 96 items 6-9.
+
+Classification/status: H; intrinsic semantics of historical ValueRef /
+candidate material access contract.
+
+Meaning, participants and authority: A ValueRef reconstructs one concrete
+semantic value, not a runtime object and not independently current
+authority. It is immutable, may embed material or depend on one/multiple
+immutable storage objects. Revisions containing the same value may share
+material; different representations may be equivalent without universal
+canonical serialization.
+
+Scope, applicability, dependencies and composition: Implicit when using
+historical ValueRef; selection of descriptor form is realization. Depends
+on available dependencies, representation mapping and identification.
+Composes with CI-003 and CI-007; not interchangeable with PT-01
+logical-value reference.
+
+Evidence, violation/failure and example: Exact reconstruction of intended
+concrete value is sufficient for this guarantee but not current-state read.
+Missing/corrupt material must not produce substituted value claimed exact.
+Deduplication is optional; no one-to-one Chunk requirement.
+
+Placement, alternatives and open questions: Open: descriptors versus
+retrieval identifiers, physical retention, native representation, external
+references, exact equivalence rules. No mandated canonical serialization or
+universal Chunk abstraction.
+
+CI-005 - SEPARATION OF MATERIAL PLACEMENT AND SEMANTIC CHANGES
+==============================================================
+
+Source: sections 8, 283-321; 96 items 10-11.
+
+Classification/status: H; invariant / boundary; historical gateway
+arrangement separately declared.
+
+Meaning, participants and authority: Moving material does not itself create
+a new revision. Authority change need not create new ValueRef.
+Storage/material providers obtain and persist material; language adapters
+materialize it; bridging translates external protocols. Historical
+MemoryStorage/IoManager split and central IoManager are declared design
+choices, not necessities proven by this invariant.
+
+Scope, applicability, dependencies and composition: Implicit for managed
+values. Depends on CI-001/002/004. Composition with optimizations and
+alternate storage must preserve semantics. Physical movement and authority
+transfer are distinct.
+
+Evidence, violation/failure and example: A copied file or RAM material on
+another machine is not a new domain revision. A failed transfer must not
+silently change authority; no evidence of acceptance arises from relocation
+alone.
+
+Placement, alternatives and open questions: Open: reconsider central
+gateway and exact component split in modular platform. These are historical
+design evidence, not constraints. Storage and translation may be Packs.
+
+CI-006 - EXTERNAL INTEGRATION WITHOUT PROTOCOL REPLACEMENT
+==========================================================
+
+Source: sections 9, 323-360.
+
+Classification/status: H; architectural requirement / boundary rule.
+
+Meaning, participants and authority: A Bridge Pack can translate an
+existing external interface without requiring the external system to adopt
+Tertalis's transport, messaging or representation. The bridge owns
+translation knowledge but does not confer authority through translation.
+External identities and failures remain external unless explicitly mapped.
+
+Scope, applicability, dependencies and composition: Implicit for the
+historical bridge arrangement. Requires mapping preserving selected
+semantics and capability support. Native direct calls or remote transport
+may realize cooperation. Composes with CI-013 and interface conformance.
+
+Evidence, violation/failure and example: An external database may use its
+own client library; a translated response is not proof of a stronger
+contract than the external provider offers. Failure/unsupported guarantee
+must be represented truthfully.
+
+Placement, alternatives and open questions: Open: what common protocol
+boundary is required versus optional bridge code; no mandatory RPC or
+external migration. First-party or independent bridges can provide
+realization.
+
+CI-007 - OPTIMIZED AND ORDINARY READ EQUIVALENCE
+================================================
+
+Source: sections 10, 362-388; also 5, 219-225.
+
+Classification/status: H; conformance rule / optimization restriction, not
+a required optimizer.
+
+Meaning, participants and authority: A cached/local material path and long
+storage/communication path are valid only if equivalent under the same
+MemoryValue identity, resolved contract, visible/authoritative state and
+transaction read context. Cache is not another authority.
+
+Scope, applicability, dependencies and composition: Implicit for a
+substituted realization. Dependencies CI-003/004/008/010 and the applicable
+read condition. Different material placement/transfer strategies are
+compatible only when required semantics remain satisfied.
+
+Evidence, violation/failure and example: Attaching material to a remote
+invocation saves a read only when that material can satisfy the recipient's
+requested visibility/revision/freshness semantics. A stale copy must not
+masquerade as an authoritative current read. Fallback to retrieval or
+report inability under contract.
+
+Placement, alternatives and open questions: Open: which current-read and
+exact-revision guarantees are independently selectable; invalidation,
+prefetch and cache policy. The owner recently described independent
+optimizer Packs; no automatic prefetch mandate.
+
+CI-008 - STAGING AND TRANSACTION VISIBILITY
+===========================================
+
+Source: sections 11-12, 390-446; 96 items 16-17.
+
+Classification/status: H; candidate transaction and visibility contracts;
+historical hierarchical overlay realization.
+
+Meaning, participants and authority: Within historical transaction
+arrangement, local changes remain staged, reads use local then
+parent-visible then root-visible state under visibility rules. Child commit
+promotes to parent; only root promotion becomes authoritative in current
+serialized design. Persisted stage does not make it authoritative.
+
+Scope, applicability, dependencies and composition: Applies when using
+transactions, not ordinary invocation by default. Requires authority,
+visibility and acceptance boundary. Composes with CI-002/003/009/010.
+Hierarchical overlays are recorded historical design, not assumed necessary
+for all future transactional cooperation.
+
+Evidence, violation/failure and example: A child commit or persistence of
+staged values cannot satisfy a guarantee of accepted root state. Example:
+child successfully computes damage, parent aborts, accepted HP has not
+changed via child promotion. Effects outside scope are not automatically
+undone.
+
+Placement, alternatives and open questions: Open: snapshots/isolation,
+nested staging, alternative transaction realization, recovery of
+non-discardable staged facts (154); no universal lock or transaction for
+native calls.
+
+CI-009 - CONCURRENT CONFLICT HANDLING AND INDEPENDENT ACCEPTANCE
+================================================================
+
+Source: sections 12-13, 417-477; 96 items 18-20.
+
+Classification/status: H for no silent conflict overwrite and independent
+disjoint state; Proposed/Open for exact concurrency model and deltas.
+
+Meaning, participants and authority: Transactions may retain
+read/observation dependencies and validate assumptions when committing.
+Conflicting authoritative commits must not silently overwrite each other;
+disjoint state should be independently committable. A defined semantic
+delta may support safe merge; conflict fails otherwise. Whole-value
+replacement is historical safe fallback.
+
+Scope, applicability, dependencies and composition: Applicable in
+concurrency scenarios; no specified universal isolation level. Requires
+authority, conflict detection/validation suited to contract, stable basis
+and applicable type semantics. Composes with CI-008/010/019. Different read
+and write conflict guarantees may be required.
+
+Evidence, violation/failure and example: Two operations reading the same HP
+and writing different results cannot both claim conflict-free acceptance
+merely because both writes succeeded. Disjoint fields may merge only if
+defined semantics make that safe. Notification is not transactional
+correctness evidence.
+
+Placement, alternatives and open questions: Open: read-set validation
+strength, snapshot/MVCC, delta model, merge semantics, scheduling,
+granularity. Preserve native implementations and optional Pack facilities;
+no universal conflict model adopted.
+
+CI-010 - DURABILITY VERSUS ACCEPTANCE AND VISIBILITY
+====================================================
+
+Source: sections 11, 406-414; 96 item 12 (2983); later 143, 149, 153F;
+detailed durability extraction deferred.
+
+Classification/status: H; scoped guarantee/invariant candidate, provisional
+cross-reference.
+
+Meaning, participants and authority: Staging, persistence, runtime
+residency and authority are distinct. Historical summary calls
+durability-before-authority a hard invariant. Controlling later text scopes
+durability to the promised failure/recovery boundary and distinguishes
+durable admission from available but not retained results. Do not read the
+summary as universal disk persistence for every temporary or operation.
+
+Scope, applicability, dependencies and composition: Applicable to the
+selected authority and durability obligations; exact default profiles
+remain open. Requires storage capable of the promised boundary and
+sufficient acceptance evidence. Composes with CI-002/003/008. No inference
+that all Result forwarding must be blocked by retention failure.
+
+Evidence, violation/failure and example: An accepted state advertised as
+surviving process termination needs actual storage evidence, not only
+in-process RAM. Persisted stage does not prove acceptance; available
+volatile result may coexist with a retention violation if outgoing contract
+permits. See later extraction for degradation.
+
+Placement, alternatives and open questions: Open: detailed storage
+authority, retention, recovery scope and exact default profile. This entry
+is a cross-reference, not complete extraction of storage/persistence
+sections.
+
+CI-011 - SPARSE DECLARATIONS AND RESOLVED CONTRACTS
+===================================================
+
+Source: sections 14-15, 479-538; 96 items 21-25.
+
+Classification/status: H for sparse versus resolved semantics and
+separation; tentative facets and exact precedence Open.
+
+Meaning, participants and authority: Historical
+MemoryValueDefinition.contract is sparse input; MemoryValueContract is
+resolved semantics used by operations, not a live state dump. Facets
+describe rules of value or legal operations; placement, cache, current
+authority/durability/tracing state are not facets merely because relevant.
+Retention is historically separate unless specifically semantic.
+
+Scope, applicability, dependencies and composition: Implicit resolution for
+selected MemoryValue; explicit facets may be supplied. Requires
+definitions, bindings, defaults and precedence. Composes with
+CI-012/013/015/018/019. Candidate valueType, validation, coercion,
+deletion, delta facets are tentative.
+
+Evidence, violation/failure and example: An omitted facet must not imply
+arbitrary behavior. Cache location changing cannot silently change value
+contract. If a promised retention behavior is part of the arrangement,
+classify the obligation separately from actual retained state.
+
+Placement, alternatives and open questions: Open: contract versus facet
+partition, general composition engine, inspectable representation,
+inheritance hierarchy, retention policy placement.
+EffectiveMemoryValueContract name retired in source; no new required
+object.
+
+CI-012 - DETERMINISTIC AND VERSIONED DEFAULT RESOLUTION
+=======================================================
+
+Source: sections 16-17, 540-580; 96 item 24.
+
+Classification/status: H; default resolution contract / invariant
+candidate.
+
+Meaning, participants and authority: Resolve required facets
+deterministically through applicable explicit declaration, inherited
+bindings and versioned profile/default sources. Preserve prior default
+semantics for old saves unless explicitly migrated; complete resolved
+semantics must be inspectable/materializable even from sparse declaration.
+
+Scope, applicability, dependencies and composition: Implicit by defined
+resolution; not exclusive of explicit profile choice or inheritance.
+Depends on reproducible profile/definition identity and selection rules.
+Exact precedence chain, group/Pack layers remain open. Composes with
+CI-011/014/017.
+
+Evidence, violation/failure and example: Two resolutions under same
+applicable bindings and profile should not differ silently. Reopening old
+state with new incompatible defaults is not an implicit migration. Failure
+to resolve mandatory facet or contradictory declarations must be surfaced,
+not guessed.
+
+Placement, alternatives and open questions: Open: default scope and binding
+precedence, profile version storage, migration, minimal support on reduced
+runtimes. Shared static values and materialized record are possible
+realizations.
+
+CI-013 - LANGUAGE-INDEPENDENT SEMANTIC TYPE CONFORMANCE
+=======================================================
+
+Source: sections 18-20, 582-650; 96 items 30-32.
+
+Classification/status: H for semantic type independence; historical nominal
+default; exact built-ins Proposed/Open.
+
+Meaning, participants and authority: A type has semantic meaning
+independent of host-language primitive or codec. Named types have stable
+identity and are nominal by historical default; same structure need not
+mean same type. Different declaration syntax is valid when mapped and
+checked against the same meaning.
+
+Scope, applicability, dependencies and composition: Applies to selected
+semantic type contract, not all native language objects. Requires mapping,
+compatible value representation and validation capability. TypeExpression
+references named or constructed type. Composes with
+CI-006/011/014/018/019/021.
+
+Evidence, violation/failure and example: A JS number and Python integer
+cannot be treated as interchangeable if required precision/range cannot be
+preserved. Structurally identical types can remain semantically distinct.
+Report unsupported conversion rather than claim conformance.
+
+Placement, alternatives and open questions: Open: numerical families, exact
+coercion and validation profiles, generated bindings, native type support,
+default nominal decision under reconsideration. No mandatory
+language-independent typing for all private code.
+
+CI-014 - STRUCTURAL AND RECURSIVE TYPE IDENTITY
+===============================================
+
+Source: sections 21, 652-689; 96 items 33-35.
+
+Classification/status: H; intrinsic semantics / type definition rules; map
+key constraints Open.
+
+Meaning, participants and authority: Historical structural types
+recursively use type expressions for records, arrays, sets, maps,
+references and optional/nullable forms. Record declaration order does not
+determine structural identity by default. Structure does not imply object
+identity or behavior. Named recursive types permitted; embedded values and
+references differ.
+
+Scope, applicability, dependencies and composition: Implicit in chosen
+structural type semantics. Requires type comparison and representation
+mapping. Composes with CI-004/013/015/019. No requirement to generate
+universal runtime objects or canonical bytes.
+
+Evidence, violation/failure and example: Two records with compatible named
+fields but different order can denote same anonymous type. A reference to
+another semantic value is not an embedded copy of that value. Incorrect
+conflation or unsupported recursion is a conformance issue.
+
+Placement, alternatives and open questions: Open: exact map key K,
+equivalence rules, recursive representation and host-language realization.
+Record order might matter under separately defined type semantics.
+
+CI-015 - PRESENCE AND NULLABILITY AS DISTINCT SEMANTICS
+=======================================================
+
+Source: sections 22-23, 691-751; 96 items 26, 29.
+
+Classification/status: H; intrinsic type semantics, not ordinary
+constraints.
+
+Meaning, participants and authority: T requires a concrete T value;
+nullable<T> permits concrete null; optional<T> permits absence;
+optional<nullable<T>> permits both. Absence, null, legal Missing after
+resolution and Error are different. Host-language nullish representations
+must preserve distinctions. Absence of one member need not mean enclosing
+record absent.
+
+Scope, applicability, dependencies and composition: Explicit type
+constructor choice, implicit enforcement once selected. Requires
+representation capable of preserving presence distinctions and CI-013.
+Composes with CI-016/017/018. Optional here is source-local presence, not
+merely optional contract adoption.
+
+Evidence, violation/failure and example: A record with absent HP differs
+from HP=null. A storage failure is not proof of legal missing state. Errors
+must not become harmless null due to codec limitations.
+
+Placement, alternatives and open questions: Open: exact API wrappers,
+native conversion and type declaration. Retired resolvedValueRequired facet
+historically replaced by optional semantics; no mandated class.
+
+CI-016 - CONCRETE STATE VERSUS VALUE DEFAULT
+============================================
+
+Source: sections 24-25, 753-785; 96 items 27-28.
+
+Classification/status: H; value-resolution rule / default selection
+semantics.
+
+Meaning, participants and authority: A value default is consulted only when
+applicable concrete state is absent. Concrete null wins over fallback if
+permitted. Resolution of a default is not an authoritative concrete write
+or new revision. Later default changes affect unresolved reads unless
+concrete value exists. Optional plus default remains meaningful.
+
+Scope, applicability, dependencies and composition: Applies implicitly
+under historical value resolution when a default exists; selection of
+default may be explicit/inherited. Requires CI-015 and authority/visibility
+determination; separate from contract facet default chain CI-012.
+
+Evidence, violation/failure and example: If default HP=20 and no override,
+return 20 without claiming a committed revision. Concrete null blocks
+fallback; optional T with no default can legally yield Missing. A present
+invalid value is not absence.
+
+Placement, alternatives and open questions: Open: explicit deletion
+semantics and whether particular type/usage introduces alternative
+resolution; preserve source-local value defaults separate from generic
+Default.
+
+CI-017 - CONTRADICTION AND VALUE-RESOLUTION OUTCOMES
+====================================================
+
+Source: sections 26-28, 787-844; 96 items 26-29.
+
+Classification/status: H for contradiction rejection and value resolution;
+undeclared creation rules Open.
+
+Meaning, participants and authority: Incompatible declarations on one
+semantic dimension fail construction unless an explicitly defined
+composition resolves them. Resolution can return concrete or fallback
+result, legal Missing or Error. Non-optional absence after fallback
+exhaustion is an error. Storage corruption/unavailability is not Missing. A
+value may be used without elaborate explicit definition but still has
+applicable semantics.
+
+Scope, applicability, dependencies and composition: Implicit under chosen
+model. Depends on CI-011/012/015/016 and validation/authority capability.
+Exact wrappers not locked. Explicit/inherited/default semantics may govern
+undeclared values. Composes with CI-019/022.
+
+Evidence, violation/failure and example: A type allowing absence and
+another requiring presence need explicit combined semantics rather than
+imaginative inference. A failed read cannot return Missing as proof of
+absence. Missing declaration, missing concrete state and missing identity
+differ.
+
+Placement, alternatives and open questions: Open: undeclared creation,
+detection stage, error vocabulary, resolution hierarchy, possible contract
+negotiation. Reject incompatible mandatory arrangements rather than
+silently weaken.
+
+CI-018 - CONSTRAINTS NARROW ADMISSIBLE VALUE DOMAIN
+===================================================
+
+Source: sections 29-31, 846-880; 96 items 36-38.
+
+Classification/status: H; type semantics and constraint classification;
+candidate validation contract.
+
+Meaning, participants and authority: Type defines admissible values.
+Constraints may be intrinsic to named type or usage-specific. Usage
+constraints narrow but must not widen referenced type domain; compatible
+constraints combine by intersection in this source. Presence constructors
+are intrinsic type semantics. Invalid type/constraint combinations must be
+detectable.
+
+Scope, applicability, dependencies and composition: Implicit intrinsic
+semantics; usage restriction selected by applicable definition. Requires
+compatible validation/type capability CI-013/015. Composes with CI-017/019.
+Narrowing a value domain is not automatically strengthening provider
+promises; identify affected participant.
+
+Evidence, violation/failure and example: A constraint 'hp >= 0' on a
+numeric HP type may restrict values; a constraint cannot allow null if type
+excludes null. Unsupported relation must not be ignored. Contradictory
+constraints require detection, not assumed arbitrary precedence.
+
+Placement, alternatives and open questions: Open: relational constraint
+expression and evaluation timing, exact composition and conformance.
+Distinguish invalid constraint binding from valid binding that rejects a
+value.
+
+CI-019 - REUSABLE INDEPENDENTLY DEFINED CONSTRAINTS
+===================================================
+
+Source: sections 32, 882-905; 96 item 39.
+
+Classification/status: H for accepted extensibility direction;
+Proposed/Open for implementation and precise fields.
+
+Meaning, participants and authority: A reusable named ConstraintDefinition
+may express meaning, applicable types/capabilities, parameter form,
+validation, composition, failure and defining version. Source says standard
+named constraints must be documented. Structured JSON may represent but
+does not itself define meaning.
+
+Scope, applicability, dependencies and composition: Explicit attachment or
+inherited binding; implementation capability must support semantics.
+Composes with CI-012/013/018. No mandatory constraint language or object. A
+Pack-defined constraint is a candidate realization in current design.
+
+Evidence, violation/failure and example: Two Packs using same named
+constraint need common meaning and compatible parameter rules. Applying an
+incompatible constraint must be detectable. Serialized declaration alone
+does not prove a provider enforces it.
+
+Placement, alternatives and open questions: Open: independently supplied
+definitions/implementations, version binding, evaluation/validation
+profiles, generalization to contract composition. Keep the historical
+may-support wording.
+
+CI-020 - DATA TYPE VERSUS ADVERTISED CALLABLE BEHAVIOR
+======================================================
+
+Source: sections 33-34, 906-955; 96 items 40-43.
+
+Classification/status: H; interface/type distinction and metadata boundary,
+not a compulsory interface object.
+
+Meaning, participants and authority: TypeDefinition describes what a value
+is; InterfaceDefinition describes advertised callable behavior for
+value/type/target. Behavior is not serialized into the value by having an
+interface. A type may have zero or multiple interfaces, reused by many
+values. Metadata may describe operation, arguments, result, failure,
+read/mutation, version/capabilities.
+
+Scope, applicability, dependencies and composition: Explicit publication
+where useful; metadata generation and use are realization choices. Depends
+on semantic identity and mapping CI-001/013. Composes with CI-021/022/023.
+Metadata informs tools/proxies/validation but is not final behavioral
+authority.
+
+Evidence, violation/failure and example: A Character record's shape does
+not implement its damage function. A generated JS proxy may use interface
+metadata but cannot prove a loaded provider supports everything advertised.
+
+Placement, alternatives and open questions: Open: independent interface
+identities/versioning, export/import syntax, portable versus native
+interfaces, metadata completeness. No required schema for native ordinary
+code.
+
+CI-021 - BEHAVIOR PROVIDER AUTHORITY VERSUS VALUE AUTHORITY
+===========================================================
+
+Source: sections 35, 957-979; 96 item 42.
+
+Classification/status: H; boundary and binding requirement; historical
+registration concept.
+
+Meaning, participants and authority: Distinguish provider actually handling
+an operation from authority deciding current accepted value. Loaded
+implementation is behavior authority in the historical model. It must still
+use applicable value/transaction authority for mutation unless another
+designed authority applies. Stale interface metadata does not override
+actual capabilities.
+
+Scope, applicability, dependencies and composition: Implicit when resolving
+behavior and mutating managed values. Requires binding/dispatch and
+authority CI-003/020. Composes with interface conformance and transaction
+contracts CI-008/022.
+
+Evidence, violation/failure and example: A substituted provider can
+calculate damage, but that does not authorize an arbitrary local cache to
+overwrite authoritative HP. If advertised capability is absent, do not
+claim the agreed operation succeeded.
+
+Placement, alternatives and open questions: Open: provider
+registration/binding realization, replacement, independent interfaces and
+modification, contract capability checks. No mandatory universal
+ImplementationRegistration class.
+
+CI-022 - DYNAMIC DISPATCH VERSUS STRICT CONFORMANCE CHECKS
+==========================================================
+
+Source: sections 36-37, 981-1009; 96 items 44-45.
+
+Classification/status: H for permissive dispatch direction and explicit
+strictness; Proposed/Open for facet granularity.
+
+Meaning, participants and authority: Interface advertisement need not be
+exhaustive. Unknown operation or nonmatching advertised argument shape may
+reach provider unless applicable strictness requires pre-dispatch matching.
+The implementation determines whether request is understood and valid.
+Strictness may separately govern operation name, argument and result
+matching.
+
+Scope, applicability, dependencies and composition: Historically permissive
+by default subject to selected strictness; exact facets/defaults open.
+Requires actual dispatch and applicable type/interface contract
+CI-013/020/021. Provider accepting a call does not waive an independently
+promised return conformance guarantee.
+
+Evidence, violation/failure and example: A dynamically supported operation
+not advertised need not be rejected; strict caller may require
+verification. A provider returning incompatible data under strict output
+contract is a violation even if it executed normally.
+
+Placement, alternatives and open questions: Open: conflict handling for
+caller/provider strictness, validation placement, return conversion, what
+metadata is required for cross-language proxies. Do not force a universal
+strict boolean or global whitelist.
+
+CI-023 - FALLBACK HANDLING FOR UNADVERTISED OPERATIONS
+======================================================
+
+Source: sections 38, 1012-1026; 96 item 46.
+
+Classification/status: H for optional support direction; Proposed/Open for
+handling selection/representation.
+
+Meaning, participants and authority: A provider may handle unknown
+operations through fallback or dynamic interpretation of whole request.
+Reject, fallback and dynamic handling are possible semantics; source does
+not prescribe one universal handler.
+
+Scope, applicability, dependencies and composition: Optional provider
+capability, compatible only with applicable strictness/dispatch contract
+CI-022 and agreed invocation semantics. Actual selection may be a policy or
+a contract if promised. Does not confer new authority.
+
+Evidence, violation/failure and example: An unrecognized operation can be
+rejected without meaning the transport failed; fallback may produce valid
+result if applicable. Cannot silently substitute unrelated operation in
+violation of strict identity or behavior.
+
+Placement, alternatives and open questions: Open: unknown-operation policy,
+error distinctions, fallback composition, target-specific support and call
+syntax. Native language mechanisms or independent Packs can realize it.
+
+04. COVERAGE AND CONTINUATION
+=============================
+
+Initial source slice reviewed in full: lines 1-1030. Second pass: compare
+all 38 numbered section headings and historical acceptance list items 1-46
+with entry mapping below. Consulted controlling sections 141-156 and
+selected later cross-cutting corrections for status/qualification, not
+complete extraction of those later sections. The section 96 list is
+historical baseline, not a new acceptance. No claim of full source review
+or Stage 01 completion.
+
+Source section -> entries (CI- prefix omitted):
+  1-3   001, 002, 004, 011; source-local vocabulary
+  4-5   002, 003, 007
+  6-7   004
+  8-9   005, 006
+  10    007
+  11-13 008, 009, 010
+  14-15 011
+  16-17 012
+  18-20 013
+  21    014
+  22-23 015
+  24-25 016
+  26-28 017
+  29-31 018
+  32    019
+  33-34 020
+  35    021
+  36-37 022
+  38    023
+
+Historical acceptance summary items 12-15 include durability, orphan
+recovery and semantic deletion. CI-010 records a bounded durability
+cross-reference; orphan recovery, retention and deletion await their
+detailed later source sections. No omitted item is deemed unnecessary
+merely because not yet extracted. Exact numeric types, map keys,
+precedence, concurrency and undeclared value creation remain open. No
+source-specific concepts or illustrative mechanisms are promoted to
+mandatory future architecture.
+
+Terminology register: PT-01 and PT-02 are provisional proposals;
+source-local glossary above also identifies transaction visibility, delta,
+type and interface terms. General 'Optional' versus optional<T> and general
+'Default' versus value default are scoped distinctly. Future source
+mappings: Flow-specific Invocation, Message, Result, acknowledgement, trace
+categories and differing outcome semantics. No changes to shared glossary.
+Future reconciliation record retains historical area docs and tracing
+conforming update; no modifications authorized.
+
+Next exact action: continue Checkpoint #11 at section 39, line 1031,
+through remaining baseline sections and controlling later sections.
+Preserve CI-001 through CI-023 and add findings with stable new IDs.
+Reconcile cross-references and review entire checkpoint, including
+duplicate section numbers and controlling corrections. Then read/extract
+Processing Pipeline, Application Execution and Browser Frontend checkpoints
+in full. All three are still pending in this deliverable. Complete coverage
+and independent status/terminology review before declaring Stage 01
+complete; Stage 02 remains unstarted.
+
+Verification: source blob and pinned ref, line and section mapping, agreed
+glossary/plan revision, ASCII-79 document formatting and actual Git
+publication. No runtime tests, new architecture decision or source
+modification.
+
+END OF PARTIAL CHECKPOINT EXTRACTION
