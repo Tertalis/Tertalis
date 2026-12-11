@@ -1,6 +1,13 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
+Revision: 9. 01.D investigator increment 1; NOT complete.
+Stage 01 partial. Prior CI-001..130, reviews Q1-Q7/C1-C5 retained.
+CI-131..151 added; continue at AEX 6.03 line 202; source read in full.
+Glossary R3, assignment 01.D R1, issued plan R14; progress plan R15.
+No new architecture acceptance. 01.E/F not initiated.
+
+HISTORICAL REVISION 8 HEADER (unchanged prior record):
 Revision: 8. 01.C investigator submission complete; review pending.
 Stage 01 partial. CI-001..130; 44 new Pipeline findings, all 861 source
 split lines accounted for, second-pass audit complete in section 12.
@@ -5989,3 +5996,558 @@ No runtime/architecture adoption, no workstream/branch creation,
 no tests or code changes.
 
 END OF 01.C INVESTIGATOR SUBMISSION
+
+13. APPLICATION EXECUTION CHECKPOINT - ASSIGNMENT 01.D
+======================================================
+
+13.01. Provenance, interpretation and scope
+-------------------------------------------
+
+AEX denotes design/working/application-execution-checkpoint-01.txt
+checkpoint #1 R3, dated 2026-11-27; frozen ref
+7926b71eb8e729b013f9f1d500f980339351f2f0
+blob 40e6a40586c4ae3727bc6b2121561fd820ee1c4d, 435 split lines.
+AEX is explicitly non-authoritative; sections 12 and 15 record accepted
+historical review dispositions; 16 controls the revised termination path.
+Opening owner decisions at 36-44 are explicit. Not a new architecture,
+operative specification, or evidence that the first slice is implemented.
+
+Start: integration 93b937b9445384b5a6fb42801dd49fcebd16ccf3.
+Assignment 01.D R1 blob 21c871d05ad79e204fa51ac750f007dd3d992c0e;
+issued plan R14 blob d81a93c2c916db0bac729fcfd4dcca5c49a3bea4;
+glossary R3 blob 21cf6977cb571a51db02b1eee0708a206061f57b;
+prior R8 blob 10c323d1621f615b52d249613be1fffa6444a97b.
+Reviews R1: 01.B db4f9196e9be3da466889784342668a175c5aa40;
+01.C 5fc1c7f125edb8a88f9e9c797e19ee2968147001.
+Prior evidence CI-001..130 and final qualifications retained in full.
+Effective interpretation includes R6 09.04/10.02, R8 12.05-12.08,
+Q1-Q7, C1-C5, X1-X8 and PP-R04 OPEN. Coordinator reviews, not
+investigator reinterpretations, control those qualifications.
+
+Canonical coordination: AGENTS, README, SETUP, design/index, coordination
+index/protocol, plan (STATE/HANDOFF) and board checked at start.
+Integration inbox listing (57 entries) has historical application-execution
+implementation/review mail, no Contract Inventory conflict identified;
+the design activity has no dedicated implementation mailbox or branch.
+No concurrent extraction owner indicated by plan/board. Existing unrelated
+mail left untouched. Start ref is assignment publication, not frozen source.
+Connector publication, not local Windows setup or runtime verification.
+
+Supporting context: revised vision at start ref, blob
+168fc2a60eb87da8a5ec35979a4d3ca354deb5a8, particularly 01, 09-10:
+ordinary native code, independent runtimes, persistence-first but not
+universal durability, shared resources and creator-defined domain behavior.
+Frozen design/architecture.txt blob 315bf5b4022f6a21974b5c7bfb938cee8164158e,
+02,04,05.03-05.07,06: domain intention, independently executing Jobs,
+actual authority and lifecycle distinction, no repeat from uncertainty.
+Frozen DA-19 (under docs/design/):
+DA-19_JOBS_LONG_RUNNING_WORK_AND_CANCELLATION.txt
+blob f63ca56c430815bb9e2cf0d50304df04091f4ded, sections 01-10 inspected:
+Job is observable work handle, not underlying mechanism, transaction,
+or authority; Pending vs Running, closed lifecycle, cancellation and
+execution-stop distinct; Job result only Succeeded in that source.
+DA-20 (under docs/design/):
+DA-20_APPLICATION_AND_APPLICATIONRUN_LIFECYCLE_AND_RUNTIME_IDENTITY.txt
+sections 12-22 inspected: Application and ApplicationRun identity and
+lifecycle independent of Job, adapter, transport, View, mutation authority.
+Additional source identities and limitations in final audit. M and P
+denote prior pinned checkpoints as in sections 11-12. These cross-links
+do not promote old proposals or change current indexed spec authority.
+
+Status shorthand (independent dimensions): A = Accepted, Declared,
+Normative, Non-operative for this investigation, Historical, only recorded
+owner decision/review scope; N = Undecided, Declared, Normative,
+Non-operative, Historical (direct requirement without separate acceptance);
+Pr = Proposed, Declared, Normative or Descriptive as stated, Non-operative,
+Historical; Hf = Undecided, Declared, Descriptive, Non-operative,
+Historical source report (not investigator Observed). Dv = Derived,
+Undecided, Descriptive, Non-operative, Current investigation; Iv =
+Inferred or illustrative (as labeled), Undecided, Non-operative,
+Current investigation. Open independent. Any separately operative indexed
+DA requirements retain their own scope; no global authority reclassification.
+Classification alternatives are candidates, not a chosen contract taxonomy.
+For each entry, selection includes implicit conditions of an explicit
+arrangement; unspecified overrides/precedence remain open, not permission
+to weaken mandatory conditions. Examples and possible placements are
+investigator reasoning unless source attribution says otherwise.
+
+Source-local mapping before use:
+Application is the durable individual; ApplicationRun is a live execution
+period (DA-20 15/22); neither is a Job. AppPack is an application-delivering
+Pack. Step is the declared capability invoked as one ordinary Job in this
+slice; opportunity is permission to select a step when applicable, not
+identity of work, attempt, result or scheduled Job. Executor is the
+historical run-owned admission/selection mechanism; worker is its executing
+mechanism; lane is the source's serialized execution boundary, not a
+transaction or resource claim (C2). Job means DA-19 01.06/02 lifecycle
+handle, with a scope-specific identifier, not general Operation, Attempt,
+Flow Invocation or ProcessingRun. OrchestrationUnit is the bounded work/
+mutation-authority context (DA-19 01.07/05); state transaction and IO
+transaction are separate acceptance authorities. Authority disposition
+means AEX 8.02 resolved/unresolved report about those particular
+boundaries, not a generic state enum. StopOutcome describes executor stop
+completion, not all physical effects or all application lifetimes.
+Phase labels are historical observations/control dispositions; wake
+generation and clock generation are separate mechanisms. No provisional
+shared terms introduced; PT-01/02 remain provisional. Job cancellation
+outcome and actual cessation separate under DA-19 09 and glossary 05.
+AEX uses "admission" both for submission acceptance and execution gate;
+we state which boundary rather than invent a single universal definition.
+
+13.02. Execution ownership, opt-in and admission
+------------------------------------------------
+CI-131 - Application-owned selection versus platform opportunity
+----------------------------------------------------------------
+Source/status: AEX opening 28-44; 1.01-03,50-62; 6.01,188-192; 9.01-05,278-286.
+A owner step choice and one executor per executing run; N division and
+first-slice scope; Hf Buddy loop generalization.
+Meaning/classification: Responsibility/selection policy and execution contract;
+alternatives explicit owner orchestration or reusable scheduling. Application
+chooses domain work from committed state; platform determines when
+step/submitted Job may enter and shuts down. Continuous logical existence does
+not imply continuous computation, one worker for all Apps, or universal Flow.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Application domain authority, run executor, host; applies to
+opted-in first-slice run, not all code. Explicit step declaration selects
+implicit rules, not a timer API; no general override specified. Need coherent
+state read and admission/control. Evidence exact selected work and actual
+admission, not wake or reason. Failure unsupported arrangement must not claim
+execution contract; no auto retry. Example (Iv): after user input, step chooses
+conversation or rest, not host deciding response. CI-063/065/066/069/070/114;
+DA-20 identity; Open concurrency/topology, alternative native scheduler, domain
+policy.
+
+CI-132 - Opt-in declaration and validation before activation succeeds
+---------------------------------------------------------------------
+Source/status: AEX 2.01-03,68-81; 12.01/06,350,356; 13.01,365-368. A R6
+startup/validation and R1 admission scope; N concrete manifest and validation
+rules.
+Meaning/classification: Selection/binding constraint and compatibility
+condition; historical manifest application.step only on appPack, unknown keys
+rejected. After CodeEntries loaded and registrations published, referenced
+capability must exist, belong to declaring AppPack CodeEntry and be invocable
+as Job. Otherwise fail activation before executor creation. Future eligibility
+extension not selected.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Creator declares, activation resolves actual registration,
+capability provider supplies invocability, runtime enforces. No assumption
+declaration equals support or registration itself authorizes state. Need exact
+activated binding and capability evidence, not identifier spelling. Explicit
+opt-in; absence invokes implicit caller-driven default CI-133. Failure fail
+closed, ordinary prepublication cleanup; no asynchronous first-step validation.
+CI-020-023/061/067/070/088; Q1/Q3. Open schema, independent alternative
+bindings, registration freshness and actual support; may be Pack/platform
+composition, not mandatory manifest API.
+
+CI-133 - Absent opt-in preserves caller-driven behavior
+-------------------------------------------------------
+Source/status: AEX 2.03,79-81; 16.04,423-424; 1.02,55-58. N direct rule; A R12
+shared termination with empty executor stage.
+Meaning/classification: Applicability/default and negative control. Run without
+declaration has no executor and runJob/invokeCapability unchanged. Not an
+opted-in profile with idle worker. Ordinary native calls not compelled to enter
+a managed Job. Shared termination can omit unavailable/unneeded executor
+without weakening other lifecycle duties.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Creator, caller-driven runtime and lifecycle authority. Implicit
+absence default; no new mandatory support for every Adapter. Evidence actual
+absence/binding and caller-driven execution under existing contracts, not
+merely no observed worker. Failure wrongly gate all ordinary calls or silently
+start executor; preserve existing authority. Example (Iv) request-driven
+calculation App. CI-024/059/063/070/129; vision 01/09; Open coexistence,
+optional later transition and mixed capabilities, no selected universal
+contract object.
+
+CI-134 - Exclusive top-level admission only within selected run
+---------------------------------------------------------------
+Source/status: AEX 3.01-03,87-102; 4.01,108-116; 15.06,398-401. A R1 and exact
+scope clarification; N realization detail.
+Meaning/classification: Admission obligation/authorization boundary, distinct
+from physical worker thread. Opted-in run only executor admits top-level Jobs.
+Direct outside runJob/invokeCapability refused (inspection exception). A
+refused request starts nothing and may create no Job (8.01). Submission is
+queueing, not permission to bypass gate.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host requests via submit; run executor admission owner; actual
+invocation provider establishes entry; lifecycle hook/cleanup authorities
+retained. Explicit selection CI-132, implicit gate for top-level opted-in
+operations; not universal mediation. Need reliable run/Job scope and current
+lifecycle/admission state. Evidence gate decision, actual admission and entry
+separately; worker identity or handle insufficient. Failure reject before
+entry, no artificial terminal Job for noncreated handle.
+CI-021/024-027/061/063-065/067/070/080-082/088/101/114/117/118; Q1/C1. Open
+exact request vs queue acceptance vs actual gate and compatible cross-runtime
+authority proofs.
+
+CI-135 - Nested capability calls inherit boundary, not new top-level Job
+------------------------------------------------------------------------
+Source/status: AEX 3.02,91-99; 3.03,101-102; 15.06,398-401. A exact-scope
+clarification and R1; N historical scope carrier.
+Meaning/classification: Scoped context/authority constraint and composition.
+Admitted Job's execution scope carries applicationRunId and jobId; ordinary
+ctx.capabilities.call and pipeline helpers remain within same boundary. A
+separate nested top-level runJob is refused. Source says runJob requires
+matching scope with no already running top-level Job; distinguishes executor
+entry setup from scope of existing Job, not a second admission from the same
+scope.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor grants boundary, nested provider uses applicable context,
+runtime verifies scope and denies independent Job; activation/onUnload retain
+their own authority, not runJob paths. Implicit inheritance of same boundary,
+not all mutation permissions or mere ID possession; exact nested provider
+permissions still apply. Need binding to actual execution, not thread flag.
+Evidence matching live scope plus granted authority, invocation trace; failure
+wrong run, stale scope or independent nested Job -> refuse.
+CI-021/025/061/067/070/071/088/099/114/117/118; Q1/C1/C3. Open scope
+propagation across runtimes and ambiguity of source's pre-entry scope wording;
+don't make all native calls mediated.
+
+CI-136 - Submission eligibility and separate queued work identity
+-----------------------------------------------------------------
+Source/status: AEX 4.01,108-116; 4.02-03,118-124; 4.07,151-158; 7.01,216-220;
+8.01,256-257. N submit interface/own AppPack restriction; A R4 and cancellation
+clarifications in scope.
+Meaning/classification: Eligibility/admission/queue contract. Each accepted
+submission is a separate Pending Job/handle; submission own AppPack
+capabilities only in first slice, explicitly not permanent. Queue membership is
+not actual execution. A rejected pre-admission request need not create Job,
+whereas cancelled queued Job has observable terminal outcome.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host/requester, capability registration authority, executor queue
+owner, Job lifecycle authority; explicit submit, implicit profile restrictions
+and current open state; no default dedup, durability or replay. Need
+thread-safe queue, actual capability binding and scoped identity. Evidence
+returned handle plus queue acceptance vs actual tryStart/entry. Failure
+closed/unsafe or unsupported target -> refusal; queued cancel observable; no
+automatic restart or compatible retry from equal IDs.
+CI-026/027/036/039/048/061/070/080-082/101/114/117; Q1/C1. Open authorization
+and queue survival, ownership of future other Pack submissions, resource
+selection. Placement executor or compatible queue realization.
+
+CI-137 - Deterministic boundary ordering and limited fairness
+-------------------------------------------------------------
+Source/status: AEX 4.02,118-120; 4.07,155-158; 6.02,194-199. N direct ordering;
+A R8 fresh-step continuation follows submitted-first.
+Meaning/classification: Ordering/selection policy with contractual guarantee.
+At selection boundary oldest submitted Job FIFO first, otherwise step if
+pending or due. Input before next step, not preemption of running work. Dv FIFO
+among input does not bound latency for steps under endless inputs; no fairness,
+deadlines or cross-App ordering guaranteed.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor chooses among eligible work, Application selects step
+domain work; implicit order within selected profile, no competing priority
+override specified. Need serialized boundary selection and actual accepted
+queue order. Evidence enqueue and boundary order plus admission; simultaneous
+submits tie defined by actual queue order, exact tie mechanism unspecified.
+Failure step ahead of queued eligible input violates scope; continuous
+submissions may starve step without violating FIFO.
+CI-034/035/048/063/066/070/071/103/105/114; X8. Open fairness, bounded
+starvation, explicit urgency and independent runtime arbitration; no adopted
+global scheduler.
+
+CI-138 - Coalesced step opportunities versus distinct input Jobs
+----------------------------------------------------------------
+Source/status: AEX 4.03,122-124; 4.04,126-131; 12.08,358. A R1-R7 clarification
+scope 4.03-4.07; N any unspecified implementation detail.
+Meaning/classification: Event/selection policy, coalescence facet distinct from
+duplicate recognition. Multiple opportunities collapse to pending step;
+submitted Jobs never coalesce merely from opportunity state. Executed input
+generates a step opportunity regardless of terminal outcome; input cancelled
+before start does not. Unsafe/stop can prevent actual new admission; not
+guarantee immediate step or success.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor owns opportunity pending state and Job queue; actual
+execution evidence required for input-triggered opportunity. Implicit after
+input execution within profile; explicit wake may combine; no universal durable
+queue. Need distinguish queued, started, actual execution and
+cancelled-before-entry. Evidence generation/pending state and actual started
+Job; status alone may not prove domain callback entered (C1). Failure lost wake
+or merging input violates policy; no new Job from cancelled-before-start input
+absent another reason. CI-027/034/035/048/062/063/071/073/076/101/114; Q1/C1.
+Open exact trigger when started but invocation fails before entry, and
+persistence horizon; no mandatory counter.
+
+CI-139 - Wake preservation across directive and wait races
+----------------------------------------------------------
+Source/status: AEX 4.04,126-131; 12.08,358. A accepted contract clarification;
+N generation/lock mechanism as historical shape.
+Meaning/classification: Wake/delivery obligation and race invariant. wake,
+submitted Job reaching execution, resume increment wake generation under lock.
+A step idle/at may sleep only if generation unchanged since step admitted; if
+changed next opportunity at once subject to boundary/control. Same check
+protects check/register-wait race. Coalescence allowed, lost applicable
+opportunity not.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Requester signals wake, executor owns observation and
+wait/admission; explicit wake/resume plus implicit event generation. Need
+synchronization of observation and registering wait (counter one realization);
+evidence actual change and next opportunity eligibility, not receipt equals
+executed step. Failure event arriving after decision before wait must not
+strand indefinitely; if stopping/paused no unconditional execution; no
+persistent replay or guarantee each wake yields one Job.
+CI-034/035/048/070/071/076/103/105/114; Q2/C1; Open scope/horizon, distributed
+missed-notification strategy, resume while not paused semantics.
+
+CI-140 - Clock notification re-evaluates due predicate only
+-----------------------------------------------------------
+Source/status: AEX 4.04a,133-138; 6.02,197-200; 11.03,340-341; 15.02,393. A R9;
+N clock generation realization.
+Meaning/classification: Temporal condition and wake distinction. Clock
+generation changes re-evaluate now >= nextStepAt; idle remains idle, at sleeps
+until due absent other events. Time advance during step reconciled when
+directive applied, past at due immediately. Clock notification is not a step
+opportunity merely because time changed.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Clock supplies time/notification, executor evaluates condition,
+Application chooses deadline; implicit on clock change, explicit at directive.
+Need valid aware timestamp comparison and lossless re-evaluation; evidence
+predicate at observation, not clock event alone. Failure ticking idle creates
+spurious work, missing due reconciliation delays eligible work; no exact
+deadline latency guarantee. CI-034/035/069/070/071/072/103; X8. Open adjustment
+direction, clock transport, cross-runtime time authority and monotonic vs wall
+mapping; alternative condition wait without generation.
+
+CI-141 - Control requests versus actual execution phase
+-------------------------------------------------------
+Source/status: AEX 4.01,113-115; 4.05,140-144; 4.06,146-149; 6.03,202-210;
+12.08,358. A accepted phase clarification; N concrete labels.
+Meaning/classification: Control/lifecycle invariant and observation. Phase
+starting/running/sleeping/idle/paused/faulted/stopping/stopped/unsafe distinct
+from pauseRequested/stopRequested. Request pause while running means running
+with flag, never paused. Pause/resume stop/restart starting new Jobs at next
+boundary, not immediate preemption or safe-point pause inside Job (DA-19
+06.19-24).
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host control requester, executor phase authority, actual
+worker/provider own execution. Explicit requests, implicit boundary gating; no
+universal status enum. Need coherent state transitions and control precedence;
+evidence actual boundary reached and no newly admitted work, not request
+acknowledgment. Failure falsely report paused or allow next Job after
+applicable boundary; unsafe cannot resume CI-158.
+CI-040/046/047/065/069/071-075/078/104/105; C2. Open precedence of
+pause/resume/stop races and resource occupancy; phase not proof external
+effects ceased.
+
+CI-142 - Coherent snapshot as bounded evidence
+----------------------------------------------
+Source/status: AEX 4.06,146-149; 4.07,151-154; 12.08,358; 15.06,400. A
+snapshot/cancel-id clarification; N enumerated fields and lock mechanism.
+Meaning/classification: Observation/evidence contract. Coherent copy
+phase/control/current Job id, capability, submitted|step, start time, queue
+count/oldest IDs, next time, wake generation, last fault kind/reason/Job id,
+admission open/closed. Snapshot names IDs not handles; state at capture not
+live authority. Does not report actual provider occupancy or every queued item.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor is snapshot authority; host reader interprets scoped
+evidence; explicit snapshot request, implicit coherent-copy property, no exact
+freshness horizon or access policy specified. Need coherent capture at one
+boundary; evidence actual snapshot identity/time scope (capture time not
+specified field), not later truth. Failure stale snapshot can inform decision
+but cancel/submit must revalidate current scope; unsupported query vs unset vs
+unavailable per Q3. CI-021/049/050/059/061/067/070/073/082/088/092/109; Q3/C3.
+Open remote evidence consistency, freshness and inspection of resources; no
+universal snapshot schema.
+
+CI-143 - Per-Job cancellation by handle or identifier
+-----------------------------------------------------
+Source/status: AEX 4.07,151-154; 15.06,400; DA-19 09.04-15. A cancel-by-id
+clarification; N concrete interface/boolean.
+Meaning/classification: Cancellation and authorization, lifecycle vs actual
+cessation. Host uses submitted handle or executor.cancel(jobId) -> bool;
+matching queued Job cancelled, matching running Job receives cancellation
+request. Snapshot IDs not handles; bool meaning cannot be promoted to proof of
+achieved cancellation or physical stop. Scope run and current identity match.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host requests, executor resolves target and acts in queue/current
+scope; Job/provider authorities establish cancellation and actual stop
+separately. Explicit request, implicit matched target, no arbitrary authority
+from possession. Need atomic start/cancel CI-164 and actual status; evidence
+queued terminal before start or running request accepted, separate physical
+evidence. Failure stale/mismatched ID no target implied; bool semantics on
+mismatch/terminal unspecified; no rollback of accepted/external work.
+CI-026/061/065/067/070/073/078/080/081/101/106/118; Q1/C1. Open remote
+authorization, handle life and cancellation policy; not global cancellation
+service.
+
+CI-144 - Cancelled step yields new opportunity, never same Job retry
+--------------------------------------------------------------------
+Source/status: AEX 4.07,154-158; 6.03,207-210; 15.01,392. A R8 explicit; N
+execution details.
+Meaning/classification: Cancellation outcome and selection policy. Cancelled
+step is not fault; exactly one fresh opportunity unless paused, stopping or
+unsafe; submitted input still first. New opportunity not same cancelled Job or
+automatic retry; Application chooses next work from committed state and policy.
+Coalescence still governs other opportunities; no guarantee one execution per
+signal.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor recognizes actual cancelled terminal step, domain selects
+subsequent work; implicit selected contract, not triggered by cancellation
+request alone. Need resolved authority (8.02-03), actual control state and
+distinct lifecycle identity. Evidence Cancelled plus relevant control and
+opportunity, not physical stop of unrelated provider. Failure unresolved
+authority unsafe overrides ordinary continuation; no blind reentry or inference
+of no previous effect. Example (Iv) cancelled response then new step handles
+newer user input. CI-027/035/069/071/073/078-084/101/102/106/110/114;
+Q1/Q4/Q5/C1; X1/X2. Open pause-request race and exact coalescence scope; not
+mandatory retry service.
+
+CI-145 - Restricted inspection mediated by context
+--------------------------------------------------
+Source/status: AEX 5.01,164-170; 5.04,181-182; 12.05,355; 15.06,400-401. A R5
+and clarified restrictions; N exact facade interface.
+Meaning/classification: Scoped authority contract/capability restriction, not
+general read-only classification. Hosts use invokeInspection on opted-in run;
+memory load/describe, no open transaction; IO read-only; LLM execution
+including pipeline helpers, process execution and registration unavailable.
+Nested calls inherit inspection restrictions; attempts through facades raise
+leaving managed state untouched.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host caller, inspection gateway, actual capability providers and
+state authority. Explicit inspection route, implicit inherited restrictions, no
+override via nested call/read-only flag. Need context propagation and
+enforcement for mediated operations, not pure arbitrary code. Evidence actual
+denied operation and no managed mutation within scope, not lack of an error
+alone. Failure illegal attempt raises; no downgrade to mutating call.
+CI-021-023/049/059/067/070/088/092/109; Q3/C3. Open unsupported operation
+representation, exact read material/freshness, other runtimes; compatible
+implementation may use restricted interfaces instead of facades.
+
+CI-146 - Inspection trust boundary and lifecycle availability
+-------------------------------------------------------------
+Source/status: AEX 5.02-03,172-179; 17.01,430-431; 12.05,355; 15.06,400-401. A
+narrow mediated scope; N lane waiting/refusal; Pr Pack-file describe proposal
+OPEN.
+Meaning/classification: Authority/availability constraint, serialization
+policy. Trusted in-process code can mutate private objects; no arbitrary
+purity, adversarial sandbox, or complete nonmutation guarantee. Refuse while
+stopping, tearing down or unsafe. Lane serializes inspection; while Job holds
+lane wait, no responsiveness during Job promised in first slice. Describe-only
+Pack-file access beyond read IO remains open.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Runtime lifecycle/inspection gate, trusted Pack, lane owner,
+external resource owner distinct. Explicit inspection, implicit
+safety/availability conditions; no universal support guarantee. Need actual
+lane and lifecycle evidence at entry, not earlier snapshot. Failure refuse
+unsafe; wait can block, not promise latency or physical resource availability.
+Example (Iv) private Python cache mutation allowed despite managed facade
+prohibition. CI-021/049/059/067/070/073/088/092/105/109; Q3/C2/C3; X8. Pipeline
+D01 off-lane later selected scope differs; see final comparison, no date-based
+supersession. Open read scope and concurrency, no imposed security platform.
+
+CI-147 - Descriptive step reason versus committed-state selection
+-----------------------------------------------------------------
+Source/status: AEX 6.01,188-192; 1.03,60-62; 12.08,358. A accepted step
+clarification; N historical payload representation.
+Meaning/classification: Input representation/default ordering and domain
+authority. Ordinary step Job payload reason and now ISO-8601 offset;
+descriptive reason priority start,event,due,wake,resume,continue when several
+apply. Reason is not mandate, complete history, work identity or reliable proof
+of one causal event. Actual step selects from committed App state.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor describes opportunity; App owns work selection; clock owns
+now. Implicit precedence of descriptive labels in selected contract, explicit
+declared step; no inference reason overrides committed state. Need current
+coherent state and clock; evidence actual step input plus domain selection, not
+label alone. Failure invalid reason representation vs wrong selected work
+distinct; no inferred replay from payload.
+CI-033/034/035/061/063/066/069/071/097/103/114; X1/X8. Open exact correlation
+and simultaneous reasons, state freshness and alternative native parameters;
+not universal reason enum.
+
+CI-148 - Bounded step unit and exactly one next directive
+---------------------------------------------------------
+Source/status: AEX 6.02,194-200; 4.02-04a,118-138; 12.08,358. A accepted
+step/clock clarification; N historical payload shape.
+Meaning/classification: Step result constraint and scheduling policy. At most
+one bounded work unit; exactly one next now (more ready), at (sleep until aware
+time with wake/events first, past due at once), idle (event/wake). No fixed max
+unit duration stated. The result governs next opportunity, not proof domain
+success or mutation authority. Wake changes may override sleep (CI-139);
+submitted-first CI-137.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App step produces directive, executor validates/applies it, clock
+establishes due; explicit directive with implicit validity/precedence. Need
+correct parsing, time comparison and admission state. Evidence valid directive
+plus actual control/time/events; failure invalid directive after successful
+commit pauses without uncommit CI-152. No automatic retry.
+CI-028/034/035/048/049/063/069/070/071/072/079/103/108/114; Q7. Open bound
+measurement, cancellation latency, alternative return representations and
+composition with other scheduler; no timer API.
+
+CI-149 - Clock domains and serialization boundaries
+---------------------------------------------------
+Source/status: AEX 11.01-04,333-344; 6.01-02,188-200; 12.08,358. A clock
+clarifications; N concrete host Clock interface; test mechanism not passed
+test.
+Meaning/classification: Temporal capability, representation contract and wait
+policy. RuntimeHost Clock.now aware datetime local offset (one type), monotonic
+seconds; ISO only at payload boundaries, naive rejected. Monotonic waits with
+wall reconciliation at most 60s internal policy, not App polling, deadline or
+resource expiry. ManualClock test advance generation protects check/wait race.
+CodeEntries read ctx.clock.now; migration may accept now payload.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host clock provider, executor wait owner, App consumes timestamp;
+implicit profile clock, explicit at, historical migration option. Need aware
+time comparison, monotonic elapsed and actual wall reconciliation; evidence
+time source/offset and observed due evaluation; time advance not work CI-140.
+Failure naive invalid, jump requires reconciliation, no guaranteed execution
+within 60s under occupied lane/control.
+CI-034/035/049/061/069/070/071/072/103/105; X8. Open remote time authority,
+wall adjustments and supported reduced runtime; no mandated clock class.
+
+CI-150 - First-slice exclusions and future resource eligibility
+---------------------------------------------------------------
+Source/status: AEX opening 38-44; 1.02,55-58; 9.01-05,278-286. A owner
+Application breakpoints now and future quiescence eligibility direction; N
+exclusions; Pr future manifest/config, importance policy, Flow event sources,
+other Packs.
+Meaning/classification: Scope constraint and future policy/capability, not
+implemented feature. Defer quiescence/suspension/resource release G6, off-lane
+waits G1e, general scheduling, Flow routing, durable queues/continuations,
+cross-App arbitration, platform breakpoints, auto retries. Future
+importance/eligibility indicates which Apps may be asked to go quiescent; not
+achieved quiescence or actual release. Flow Invocations/Subscription Emits
+possible queue sources, other Packs possible submit targets.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App owner declares eligibility if future arrangement, host requests,
+actual resource authorities establish release; current explicit non-goal. No
+default importance order, suspension action, persistent queue or global
+arbitration. Evidence explicit future direction only; absence of implementation
+inspection means not proof unavailable today. Failure conflating requested vs
+achieved quiescence, or deferred as permanent prohibition.
+CI-036-048/059/063-065/073-078/092/104/105/114/128; Q1/Q2/C2; X8. Open
+quiescence same run vs new run, retained work/resource scope, resource
+priority/compatibility; no universal executor.
+
+CI-151 - App-owned breakpoints and historical adoption pressure
+---------------------------------------------------------------
+Source/status: AEX opening 38-44; 9.02,282-283; 12.09,359; 15.06,401. A owner
+now Application-owned and later platform feedback, R1-R7 adoption notes and R3
+clarification to plan; Hf source-reported Buddy behavior.
+Meaning/classification: Historical responsibility and migration scope, possible
+intervention policy. Buddy's pause IDs/stale-pause handling inform future
+DA-18. Accepted adoption notes refer implementation plan section 4 and 5.02 d-e
+(outbox/debugger durability); not separate approval of every planned mechanism,
+global breakpoint requirement or executing adoption in this investigation.
+Boundary pause in AEX not DA-18 intra-work pause or P D10 durable intervention.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App creator owns debug behavior now; host/executor owns control
+boundaries; future platform capability undecided. Explicit owner decision, no
+automatic breakpoint inheritance. Need actual domain pause
+identity/revalidation if used; no observed implementation. Evidence
+owner/review text plus actual plan provenance only, not tests passed. Failure
+stale pause does not authorize stale continuation, outbox evidence not
+delivered speech. CI-033/050/070/073/104/105/112/114; C1/C2/C5; X5/X8. Open
+scope and durable identity of intervention; no general debugger service
+selected.
+
+13.03. Intermediate continuation
+--------------------------------
+Source read in full through line 435. This increment extracts 1-6 and 9/11
+and related review/activation points, but final audit and remaining
+7/8/10/13/15/16/17 are not complete. Next extraction: 6.03 line 202
+(fault distinctions), then shutdown, failure containment, completion,
+startup and termination; final coverage and cross-source qualification.
+CI-131..151 added. No acceptance, tests or 01.E.
+
+END OF 01.D INTERMEDIATE INCREMENT
