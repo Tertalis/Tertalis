@@ -1,0 +1,339 @@
+TERTALIS CONTRACT INVENTORY 01 - INVESTIGATION PLAN
+===================================================
+
+Status: authorized preparation; working investigation, non-operative.
+Owner: principal architecture/design conversation under the design owner's
+direction. Repository: Tertalis/Tertalis. Branch: integration.
+
+Objective: identify the explicit and implicit contractual semantics
+Tertalis already relies on, and discover additional semantics demonstrably
+needed by its use cases. Establish evidence for what composable contracts,
+communication protocol, Flow and minimal internals must enable, without
+prematurely selecting their implementation.
+
+This is a continuation of the focused architecture discussion after the
+completed modularity investigation and revised working vision, not a repeat
+of that investigation. The owner accepted the terminology and the
+investigation direction and authorized materializing the glossary and plan.
+Extraction and later stages await separate direction. No agents have been
+dispatched.
+
+01. AUTHORITY, SCOPE AND BASELINE
+=================================
+
+Read 00-terminology.txt before classifying anything. Use its definitions
+and statuses. The accepted glossary is authoritative for this
+investigation's vocabulary only. The indexed operative design retains its
+existing authority; working checkpoints, examples, investigation
+recommendations and current implementation must not be conflated.
+
+Honor the design owner's vision in design/working/tertalis-vision-01.txt.
+Ordinary programming remains ordinary. Implicit/default contracts and
+composition are accepted working directions; no mandatory contract object,
+invocation record, universal managed Flow, serialization, interception, or
+contract language is selected. Domain creators determine domain intentions
+and implementation choices. Tertalis is not a security platform.
+
+Tertalis is not synonymous with internals. First-party platform
+functionality can be modular, shareable and replaceable Packs, including
+foundational functionality where possible. Keep internal only what needs to
+be internal. No closed catalogue of contracts or universal capability set
+for all Adapters/runtimes. Reduced implementations may implement only
+necessary contracts and facilities, with explicit incompatibility rather
+than falsely promising unavailable guarantees.
+
+Protocol semantics must be independent of programming language and physical
+realization. Allow native calls, proxy-mediated cross-runtime calls,
+external integrations and independent runtimes. Reference identity,
+material availability, authority and placement are distinct. Transferring a
+reference alone or with material is a realization choice, provided
+applicable contracts remain satisfied. An optimizer Pack might pre-supply
+material for predictable remote reads; that must not silently weaken
+freshness, authority or other requirements.
+
+Preserve persistence, continuing logical Application existence,
+reconstructable tracing, cooperative integrity, creator autonomy and shared
+resources. Do not mistake every candidate guarantee for a universal
+default. Identify the actual scope and source of every requirement. A more
+sophisticated Adapter may support capabilities our first simple Python/JS
+Adapters need not provide.
+
+02. SOURCE CORPUS AND PROVENANCE
+================================
+
+Frozen initial evidence ref (before this preparation commit):
+7926b71eb8e729b013f9f1d500f980339351f2f0. Read sources at this ref for
+repeatability; record any deliberate additional source revision and reason.
+Verify live coordination separately. No newer source silently replaces
+frozen evidence.
+
+Primary checkpoint sources (read complete, including later corrections and
+open items):
+
+design/working/memory-value-system-flow-checkpoint-11.txt
+
+design/working/processing-pipeline-checkpoint-01.txt
+
+design/working/application-execution-checkpoint-01.txt
+
+design/working/browser-frontend-checkpoint-01.txt
+
+Read the revised working vision, design/index.txt and relevant indexed
+design areas. The checkpoint's sections 141-156 control interpretation of
+inherited earlier sections. Preserve disagreements with operative
+specifications rather than resolving them by date alone.
+
+Scenario sources: design/working/processing-orchestration-scenarios-01.txt;
+design/working/modularity-exploration-02/ assignments and submissions,
+including extension and stress cases and free redesign;
+design/working/modularity-synthesis-01/ semantic inventory, comparative
+findings, existing platform analysis, contract composition review,
+alternatives, creator experience, Architectural Tests and
+conclusions/remaining questions. Consult primary scenario and proposal
+evidence rather than treating synthesis as independent proof.
+
+Use independent extractions as navigation/evidence where relevant, not as
+sole authority for the original source. Trace claims to exact path, pinned
+ref and section/line range. Distinguish accepted owner decisions, logical
+derivations, proposals, open items, illustrative cases and superseded
+material. Record contradictions with both sources, their status, scope and
+controlling correction if any.
+
+Recent design discussion is additional evidence: concrete
+Pack/import/interface addressing; Python/JS Character example with JSON and
+reference strings; language-specific modification; simple versus advanced
+Adapters; watch/server/3D engine use; flexible communication;
+locality-sensitive material transfer; modular optimization; minimal
+internals; implicit/default and composable contracts. The plan's
+descriptions record working direction, not detailed protocol definitions.
+If a later investigator lacks the conversation, use this record and the
+vision; flag any missing exact wording rather than inventing it.
+
+Current implementation may be inspected where necessary to establish actual
+capabilities, limitations or semantic conflicts. Code and tests do not
+alone establish desired architectural authority. No implementation or
+runtime experiments in this investigation.
+
+03. OUTPUTS AND COMMON RECORD FORMAT
+====================================
+
+Use stable identifiers for findings (for example CI-001), independent of
+proposed implementation names. Keep source-local terms and definitions.
+Distinguish candidate contract/facet classification from the underlying
+requirement; retain alternative classifications and unclassified cases. One
+entry may have more than one classification. Do not invent a class, API or
+mandatory service for each finding.
+
+For each entry record: identifier and descriptive name; definition/meaning;
+classification and alternatives; status and authority scope; provenance;
+purpose and concrete motivating case; participants, roles and authorities;
+applicable scope and conditions; obligations and guarantees;
+implicit/default/explicit applicability and any unresolved precedence;
+required capabilities and dependencies; composition relationships and
+incompatibilities; sufficient evidence and who can establish it; violation,
+failure, uncertainty and permitted fallback/recovery; possible
+placement/extensibility; open questions and counterexamples.
+
+Mark fields not applicable, unknown or open with reasons. Do not fill
+missing evidence with speculation. If a policy is contractually promised,
+distinguish the contractual portion from the discretionary choices. If a
+type has intrinsic semantics, distinguish those from optional added
+requirements. Separate current availability, observed evidence and
+authoritative fact.
+
+Record each source examined, the sections covered, omissions, unresolved
+references, glossary revision and coverage limitations. Include
+cross-references between source findings and consolidated entries so
+nothing is silently lost. Preserve separate statuses for claims with
+different authority; do not aggregate a proposal into an accepted
+requirement.
+
+Maintain a terminology issue register within deliverables; introduce
+necessary definitions before use, identify proposed changes to the accepted
+glossary and affected entries, and route them to the owner. Do not silently
+change 00-terminology.txt.
+
+04. STAGE 01 - CHECKPOINT EXTRACTION
+====================================
+
+Output: 02-checkpoint-extraction.txt.
+
+Read the four primary checkpoints in full. Extract explicit contractual
+statements and implicit requirements, including default behavior, failure
+distinctions, composable dimensions, authority and lifecycle conditions.
+Read controlling corrections before classifying older language. Inventory
+communication, value semantics and mutation, processing cooperation,
+Application execution and frontend interactions without restricting
+coverage to those families.
+
+Distinguish source-level contracts from underlying obligations, guarantees,
+policies, capabilities, invariants, evidence, mechanisms and implementation
+proposals. Map status accurately. Preserve disagreements and historical
+statements. Review for omissions with a second pass through the source
+headings and final reconciliation sections.
+
+Completion criterion: all primary checkpoints accounted for; source
+traceability and explicit coverage limitations; no architectural design
+selected.
+
+05. STAGE 02 - SCENARIO EXTRACTION
+==================================
+
+Output: 03-scenario-extraction.txt.
+
+Read the complete relevant scenario assignments, concrete proposed creator
+code, extension and stress cases, free-design evidence, and later
+synthesis. Extract what each participant actually needs to rely upon.
+Separate stipulated scenario requirements, inferred needs, owner-accepted
+semantics and analyzer-proposed mechanisms.
+
+Include ordinary invocation, independent extension, shared domain updates,
+external irreversible effects, durable continuation, interruption,
+cancellation, provider differences, material access, resource coordination,
+UI subscriptions, streaming moderation, multi-Application work, and remote
+authority cases. Include negative controls where native code needs no
+additional platform mediation.
+
+Do not infer a universal contract merely from one difficult scenario.
+Identify genuinely missing semantics with concrete evidence, failure case
+and status. Revisit source code or selected implementation only where
+evidence is necessary; no experiments.
+
+Completion criterion: a scenario-to-finding map with enough detail to
+distinguish real obligations from hypothetical solutions, plus explicit
+coverage limits.
+
+06. STAGE 03 - CONSOLIDATION
+============================
+
+Output: 04-consolidated-inventory.txt.
+
+Reconcile checkpoint and scenario findings into a navigable inventory.
+Preserve exact semantic distinctions even where names overlap. Identify
+duplicates, narrower or stronger guarantees, scope differences, policies
+that are or are not promised, and genuinely competing expectations. Keep
+source IDs and status provenance.
+
+Do not force mutually exclusive families or choose a mandatory
+facet/contract partition. Record unresolved classifications and terminology
+disagreements. Show which earlier entries are preserved, merged, split,
+superseded or still open, and why. Include candidate profiles only as
+illustrations.
+
+Completion criterion: every extracted entry has an accountable disposition
+and cross-reference; contradictions and unknowns remain visible; owner
+approval gates any new semantic decisions.
+
+07. STAGE 04 - COMPOSITION ANALYSIS
+===================================
+
+Output: 05-composition-analysis.txt.
+
+Use the inventory to study contracts introduced independently by caller,
+provider, Application, Pack and platform. Examine scopes, implicit
+applicability, defaults, bindings, precedence, compatible obligations,
+requirements that narrow rather than weaken guarantees, impossible
+combinations, required capabilities and different authorities. Distinguish
+composition from merely collecting labels.
+
+Use concrete traces showing what happens when an observation satisfies
+multiple obligations, when one remains pending, when required capabilities
+are unavailable, and when stronger semantics fail but weaker facts remain
+established. Compare viable alternative paths allowed by a contract versus
+silent weakening. Include cases where the selected participants cannot
+jointly fulfill requirements.
+
+Example pressure: native versus remote invocation; read with exact revision
+versus current authority; persistent admission versus volatile result;
+transaction versus irreversible effect; ordering/supersession/retention;
+cancellation versus completed work; shared result and independent
+listeners. Test the analysis against reduced runtimes and independently
+extended Packs.
+
+Identify possible reusable semantics, profiles and composition
+relationships without prescribing a DSL, classes, hook order, graph
+algorithm, or universal implementation. Where options cannot be decided
+semantically, record alternatives and discriminating questions.
+
+Completion criterion: concrete compositions, dependencies, conflicts,
+failure and evidence reasoning at equivalent guarantees; explicit
+unresolved design decisions.
+
+08. STAGE 05 - ARCHITECTURAL IMPLICATIONS
+=========================================
+
+Output: 06-architectural-implications.txt.
+
+Identify what common communication semantics, Flow management, composition
+facilities and minimal internals need to enable. Distinguish guaranteed
+meaning from transport, representation and implementation; determine which
+responsibilities could be supplied by Packs, which plausibly require
+internal support, and where evidence is insufficient.
+
+Consider independent compatible implementations, reduced watch-like
+runtimes, native calls, cross-runtime Python/JS and future adapters,
+external engines, reference/material optimizations, authority and recovery.
+No universal requirement to implement every contract. No closed contract
+catalogue. Independent creators may introduce new contracts and
+realizations.
+
+Identify candidate Architectural Tests for actual semantic obligations and
+incompatibilities. Describe prospective test pressure only, not executed
+tests or implementation mandates. Reuse earlier prospective tests and
+conclusions where relevant; do not re-run the broad investigation or
+automatically adopt its recommendations.
+
+Deliver bounded conclusions and explicit remaining questions. Distinguish
+accepted direction, derived implications, proposals and open choices. Any
+change to operative specifications, runtime architecture, implementation or
+tests requires subsequent owner authorization.
+
+Completion criterion: evidence-linked architectural implications,
+alternatives and next design questions; a clear account of what remains
+undecided.
+
+09. EXECUTION AND REVIEW RULES
+==============================
+
+Stage 00 is glossary and preparation. The subsequent stage numbers above
+refer to investigation stages, while output filenames are offset by one to
+retain this plan at 01. Proceed sequentially unless the owner explicitly
+changes the plan. A single focused extraction/consolidation investigation
+is preferred over four competing architecture proposals; no independent
+analyzer cohort is assigned.
+
+Each stage reads the accepted glossary and plan, relevant frozen sources
+and preceding completed outputs. Record exact refs, source coverage,
+status, limitations and next action. Review for fidelity, unambiguous
+meaning, unsupported inference and missing contrary evidence before
+materializing. Never overwrite source checkpoints or prior investigation
+documents.
+
+Follow canonical ai-workflow coordination, branch and ownership rules. Keep
+this plan as the working state/handoff for the existing principal design
+investigation. Update its progress and the relevant board projection at
+meaningful stage transitions. Do not claim a session is running merely
+because a stage exists. No new implementation workstream, worker dispatch,
+dependency adoption, or test run is authorized by this plan.
+
+Completion is not acceptance of new architecture. Findings may be recorded
+without agreement on their recommendations. New decisions and terminology
+revisions remain with the design owner.
+
+10. CURRENT STATE AND HANDOFF
+=============================
+
+Stage 00: glossary accepted by owner and preparation materialized in this
+directory. Initial source ref is pinned in section 02. Preparation includes
+terminology, this plan, and a board projection update only; no source or
+operative design changes.
+
+Stages 01-05: not started. Next: owner initiates Stage 01, checkpoint
+extraction, using 00-terminology.txt and this plan. No background work or
+analyzer assignment implied.
+
+Verification scope: document content, agreed definition fidelity, ASCII-79
+formatting, referenced paths, and exact committed file set. Runtime tests
+and experiments are not part of this documentation-only preparation.
+
+END OF INVESTIGATION PLAN

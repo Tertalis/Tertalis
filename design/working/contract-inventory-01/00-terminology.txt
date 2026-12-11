@@ -1,0 +1,414 @@
+TERTALIS CONTRACT INVENTORY 01 - WORKING TERMINOLOGY
+====================================================
+
+Status: ACCEPTED WORKING TERMINOLOGY for this investigation only.
+Non-operative as a platform specification. The design owner agreed to the
+proposed definitions in the principal design discussion preceding this
+materialization. No new runtime objects, APIs, guarantees or implementation
+mandates follow merely from naming a concept.
+
+Purpose: establish a shared, unambiguous vocabulary for extraction,
+consolidation and composition analysis. Ordinary language is used to
+explain specialized terms. Definitions govern interpretation within this
+investigation; prior source usage is preserved with its original meaning
+and authority.
+
+01. FUNDAMENTAL CONTRACTUAL TERMINOLOGY
+=======================================
+
+Contract
+  A defined set of conditions, obligations and guarantees governing an
+  interaction, operation, value or relationship. A contract establishes
+  expected behavior, independently of how that behavior is implemented.
+
+Obligation
+  Something a participant is required to do, maintain, establish or prevent
+  under an applicable contract.
+
+Guarantee
+  A property or behavior that a participant is entitled to rely upon when
+  the applicable contractual conditions are satisfied.
+
+Condition
+  A statement whose satisfaction or non-satisfaction affects whether a
+  rule, obligation, guarantee or action applies.
+
+Requirement
+  Something that must be satisfied for a specified purpose or arrangement
+  to be considered acceptable. It may originate from a contract,
+  participant, architecture or domain.
+
+Rule
+  A defined statement governing permitted, prohibited or required behavior
+  under specified circumstances.
+
+Invariant
+  A condition that must remain true throughout a defined scope, including
+  across permitted changes within that scope.
+
+Constraint
+  A restriction on what values, states, actions or arrangements are
+  considered acceptable.
+
+An obligation and a guarantee can express the same contractual relationship
+from different perspectives. The storage provider's obligation to preserve
+accepted material across process restart gives its consumer a durability
+guarantee. Not every requirement is a contract: an architectural
+requirement can govern Tertalis implementation without establishing a
+particular runtime interaction.
+
+02. CONTRACT STRUCTURE AND COMPOSITION
+======================================
+
+Contract definition
+  The description of a contract's meaning, applicability, conditions,
+  obligations and guarantees.
+
+Facet
+  An individually identifiable dimension of a contract through which some
+  aspect of its semantics can be specified or varied.
+
+Parameter
+  A named input whose value configures a definition, rule, contract or
+  implementation.
+
+Binding
+  An association establishing which definition, implementation or parameter
+  value applies in a particular context.
+
+Profile
+  A named, predefined arrangement of contracts, facets and parameter values
+  intended to serve a particular class of use.
+
+Composition
+  The establishment of combined semantics from multiple contracts or
+  contractual elements that apply together.
+
+Resolved contract
+  The complete applicable contractual semantics after determining bindings,
+  defaults, explicit declarations and composition.
+
+Applicability
+  Whether a particular definition, rule or contract governs a given
+  situation.
+
+Compatibility
+  The ability of specified elements to coexist while satisfying their
+  respective applicable requirements.
+
+Dependency
+  A relationship in which satisfying or using one element requires the
+  presence, behavior or capability of another.
+
+Conflict
+  A situation in which applicable requirements cannot all be satisfied
+  within the same arrangement.
+
+A delivery contract might have ordering, acknowledgement, supersession and
+recovery horizon facets. Ordering could instead be defined as an
+independently reusable contract composed with delivery. Neither
+representation is selected here. A facet is a structural classification,
+not a judgment about the importance or independence of a guarantee.
+
+03. DEFAULT AND EXPLICIT BEHAVIOR
+=================================
+
+Explicit
+  Directly declared, selected or requested within the relevant context.
+
+Implicit
+  Applicable without a direct declaration or selection in that context,
+  according to established semantics.
+
+Default
+  A defined selection or value used when no applicable higher-precedence
+  selection establishes otherwise.
+
+Inheritance
+  Obtaining an applicable definition or binding from another established
+  context according to defined rules.
+
+Precedence
+  The rules determining which applicable declaration or binding takes
+  priority when alternatives compete.
+
+Override
+  An authorized replacement of an otherwise applicable declaration or
+  binding.
+
+Implicit and default are not synonyms. An intrinsic rule may apply
+implicitly and be non-overridable. A default is selected in the absence of
+another permitted selection. Unspecified does not necessarily mean
+undefined.
+
+04. BEHAVIOR AND IMPLEMENTATION
+===============================
+
+Capability
+  An ability possessed by an implementation or participant that enables it
+  to perform specified behavior under applicable conditions.
+
+Policy
+  A defined approach for choosing behavior among available alternatives.
+
+Strategy
+  An approach for accomplishing an objective, potentially involving
+  multiple decisions and actions.
+
+Mechanism
+  A means through which particular behavior or functionality is achieved.
+
+Implementation
+  Concrete functionality realizing specified semantics or providing
+  particular capabilities.
+
+Realization
+  The particular arrangement of implementations and mechanisms through
+  which semantic behavior is achieved in a given environment.
+
+Configuration
+  Selected settings, bindings and parameter values governing an arrangement
+  or implementation.
+
+Optimization
+  A change intended to improve one or more characteristics of a realization
+  while preserving its applicable semantic requirements.
+
+A contract may require that an invocation remain recognizable across a
+communication interruption. A policy may choose three reconciliation
+attempts before escalation. A mechanism may use a persistent record indexed
+by invocation identity. A capability may be the storage provider's ability
+to preserve that record across restart.
+
+These classifications need not be mutually exclusive. If exactly three
+attempts are promised, that policy becomes part of the contractual
+semantics. A contract may require a particular mechanism when that
+mechanism is relevant to the promised behavior. Do not assume it must.
+
+05. PARTICIPANTS AND SCOPE
+==========================
+
+Participant
+  An identifiable entity taking part in an interaction, operation or
+  relationship.
+
+Role
+  The responsibilities and applicable expectations associated with a
+  participant's position in a particular arrangement.
+
+Responsibility
+  An assigned area of behavior, decision-making or maintenance for which an
+  entity is accountable.
+
+Authority
+  The recognized ability to establish or determine a particular fact,
+  decision or state within a defined scope.
+
+Scope
+  The boundaries within which a definition, rule, identity, obligation or
+  guarantee applies.
+
+Context
+  Relevant information and established relationships available when
+  interpreting or performing an operation.
+
+Relationship
+  An identifiable association between participants that may persist beyond
+  an individual interaction.
+
+Interaction
+  Semantic cooperation involving one or more participants.
+
+Operation
+  A defined unit of intended behavior.
+
+Attempt
+  A particular effort to perform an operation or satisfy an obligation.
+
+An operation can have multiple attempts without becoming multiple logical
+operations. A participant can have several roles, and the same
+implementation can participate in different relationships under different
+contracts.
+
+06. STATE, KNOWLEDGE AND EVIDENCE
+=================================
+
+State
+  The condition of an entity or arrangement at a particular point in its
+  existence.
+
+Fact
+  Something that is actually true within the relevant scope.
+
+Observation
+  Information obtained through observing an occurrence, state or behavior.
+
+Claim
+  A statement made by a participant about something it asserts to be true.
+
+Evidence
+  Information that supports establishing whether a particular statement or
+  condition is true.
+
+Confirmation
+  An establishment, through applicable evidence, that a specified condition
+  has been satisfied.
+
+Uncertainty
+  The absence of sufficient reliable information to determine a particular
+  fact or outcome.
+
+Outcome
+  What resulted from an operation or attempt, independently of whether that
+  result fulfilled its intended purpose.
+
+Result
+  Information produced or returned as an outcome of an operation.
+
+Receipt of a message does not establish everything asserted in that
+message. Suppose A requests a save, B saves the value, and B's
+acknowledgement is lost. The save is a fact. A lacks sufficient evidence of
+it; B may possess that evidence. The applicable contract governs remaining
+uncertainty.
+
+07. CONTRACT SATISFACTION AND FAILURE
+=====================================
+
+Satisfaction
+  The fulfillment of a specified condition, requirement or obligation.
+
+Violation
+  Behavior or state inconsistent with an applicable mandatory rule,
+  obligation or guarantee.
+
+Failure
+  The non-achievement of a specified intended or required outcome. Its
+  meaning must be scoped to what failed.
+
+Degradation
+  A reduction in an available capability or achieved level of behavior
+  relative to an established expectation.
+
+Fallback
+  An alternative arrangement or behavior used when the preferred
+  arrangement is unavailable or unsuitable.
+
+Recovery
+  Behavior intended to restore required capabilities, information, state or
+  continuity following interruption, failure or degradation.
+
+Reconciliation
+  The process of establishing how separately held information, state or
+  knowledge relates to the relevant facts and resolving differences where
+  possible.
+
+A communication failure does not necessarily mean execution failed. A
+contract violation does not necessarily mean the intended domain operation
+failed. Recovery does not necessarily require repeating an operation.
+
+08. SEMANTIC AND ARCHITECTURAL CLASSIFICATION
+=============================================
+
+Semantics
+  The defined meaning and observable implications of something,
+  independently of its particular representation or implementation.
+
+Intrinsic semantics
+  Meaning or rules inherent to a defined concept rather than introduced by
+  an additional selection.
+
+Representation
+  The form through which information or functionality is expressed in a
+  particular environment.
+
+Domain
+  The subject or problem space whose concepts and intended behavior the
+  functionality addresses.
+
+Architecture
+  The established organization, responsibilities, relationships and
+  fundamental requirements of a system.
+
+Protocol
+  Defined rules and semantics governing communication between participants.
+
+Interface
+  A defined boundary through which functionality or information can be
+  accessed or exchanged.
+
+Provenance
+  Information identifying the origin and relevant history of a statement,
+  definition or requirement.
+
+09. FINDING STATUS
+==================
+
+Accepted
+  Explicitly agreed upon in an identified design source.
+
+Derived
+  A logical consequence of identified accepted statements.
+
+Proposed
+  Suggested but not yet accepted.
+
+Open
+  Identified as requiring further determination.
+
+Illustrative
+  Used to demonstrate a possibility without establishing a requirement.
+
+Superseded
+  Replaced by a subsequently established decision.
+
+An analyzer must not silently promote Proposed or Derived findings to
+Accepted. Record the scope of acceptance. Acceptance of working terminology
+does not make the entire working design authoritative. Preserve superseded
+statements as historical evidence, not current requirements. Status and
+classification are separate: a proposed policy and an accepted policy are
+both policies.
+
+10. TERMINOLOGY MAINTENANCE
+===========================
+
+Use the accepted definitions consistently. Define every newly introduced
+specialized term before relying on it in findings. Use plain language when
+a specialized name is unnecessary. Definitions must not rely on unexplained
+specialized terminology; examples clarify but do not replace definitions.
+
+Use distinct terms for distinct meanings. Do not use terms interchangeably
+unless equivalence has been established. If a source uses a term
+differently, quote or paraphrase its source-local meaning with provenance
+and explicitly map the difference. Do not silently reinterpret old
+documents.
+
+Classifications may overlap. Preserve ambiguous classification as open
+rather than forcing each element into one mutually exclusive category.
+Naming a facet, policy, contract or other concept does not require an
+implementation object or prescribe placement.
+
+If an accepted definition is insufficient or ambiguous, record the proposed
+revision, its reason and affected findings. Changes require design owner
+agreement. Until then retain the accepted definition; mark affected
+findings with the unresolved issue. Record the exact glossary revision used
+in each deliverable and revisit affected findings after approved changes.
+
+New working definitions may be proposed and explained in an extraction or
+terminology issue register without silently extending the accepted
+glossary. Distinguish the meaning needed to understand a source from
+terminology proposed for general use.
+
+Source-local terms such as MemoryValue, ValueRef, Flow, Adapter, Pack,
+Invocation and Subscription must be defined or referenced precisely when
+used in findings. The inventory is not an implicit redefinition of these
+existing concepts.
+
+Provenance: the owner's acceptance of the glossary and investigation
+direction in the ongoing principal architecture conversation; supporting
+design context is in design/working/tertalis-vision-01.txt and the
+checkpoint and modularity corpus identified in 01-investigation-plan.txt.
+The definitions above are the agreed working definitions, with editorial
+formatting and explanatory maintenance rules. They do not supersede
+operative specifications.
+
+END OF WORKING TERMINOLOGY
