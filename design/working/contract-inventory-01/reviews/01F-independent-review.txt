@@ -1,7 +1,7 @@
 CONTRACT INVENTORY 01 - INDEPENDENT REVIEW 01.F
 ================================================
 
-Revision: 4. PARTIAL REVIEW, not submission of completed assignment.
+Revision: 5. PARTIAL REVIEW, not submission of completed assignment.
 Reviewer: owner-designated independent review conversation.
 Stage 01 remains partial. No architecture decision, extraction change,
 glossary change, implementation, tests, or Stage 02 authorized or performed.
@@ -1144,4 +1144,250 @@ D1-D6, AD1-AD7, review dispositions and open sections. Then F6 global
 status/provenance, reference and terminology checks, cross-source audit
 including remaining BF supporting sources, completion recommendation and
 verification. Do not treat this publication as final or closure.
+
+08. F4 - Application Execution independent primary-local review
+=================================================================
+
+08.01 Source and method
+
+AEX frozen ref from 01.01, blob
+40e6a40586c4ae3727bc6b2121561fd820ee1c4d, document revision 3.
+Read all 435 split lines and R12 6023-7529 in four contiguous ranges;
+reread 01.D R1 in full. Compared primary clauses and their governing
+review dispositions, not merely investigator coverage map. Direct
+supporting checks at frozen ref:
+- architecture.txt blob 315bf5b4022f6a21974b5c7bfb938cee8164158e,
+  all sections, particularly 02,04,05.03-07,06,08.05-06;
+- DA-19 blob f63ca56c430815bb9e2cf0d50304df04091f4ded, 01-10;
+- DA-20 blob e09a686e78af201f4b1396f1beb6b9b42e679872,
+  selected passages in 04-09, including 05.06-09 and 07.05;
+- application-execution-implementation-plan-01.txt blob
+  cf223e649f11a977d4ee6d989f2fde5e22dc37a5, 192-289, particularly
+  4.00-04, 5 precondition, 5.02a-f and 5.03-06;
+- both analyzer review mails and both disposition replies (R12 14.03
+  lists paths and blobs); read in full, independently matched the blobs.
+- G8 pressure record blob 0a21e3aa389f844f2443ec7cd45685b17b428afc,
+  192-288; traceback blob 81d3ba9afc46c6be5679f473ae87f979bcc6b7b4,
+  opening 1-100. These are historical source and user reports, not
+  execution observations by this reviewer.
+No new implementation acceptance, code verification or runtime tests.
+
+08.02 Individual dispositions
+
+CI-131 S AEX28-44,50-62,188-192,278-286: domain selects work,
+  platform owns opportunity/admission and shutdown in selected slice.
+CI-132 S AEX68-81,350,356,365-368: actual registration, ownership
+  and invocability validation before executor creation/start.
+CI-133 S AEX79-81,423-424: absence of opt-in preserves existing
+  caller-driven behavior and shared termination with empty step.
+CI-134 Q AEX87-102,108-116,256-257,398-401: D1; pre-admission
+  rejection creates NO Job, not merely may create none.
+CI-135 Q AEX91-102,398-401: D2; exact scope, same admitted boundary,
+  no new top-level Job or borrowed nested authority. See RF-007.
+CI-136 Q AEX108-124,151-158,216-220,256-257: D1; accepted Pending
+  handle persists through refusal to start, unlike rejected request.
+CI-137 S AEX118-120,155-158,194-199: input FIFO at boundary,
+  not preemption, fairness or bounded step latency.
+CI-138 Q AEX122-131,358: D2; coalesce opportunities, not input Jobs,
+  reaches execution not proof callback entry; pre-entry case open.
+CI-139 S AEX126-131,358: wake changes during directive application
+  and wait registration cannot be lost; not one Job per wake.
+CI-140 S AEX133-138,197-200,340-341,393: clock advance only
+  re-evaluates due predicate, idle does not generate work.
+CI-141 S AEX113-115,140-149,202-210,358: control requests distinct
+  from achieved phase; pause only at Job boundary in this slice.
+CI-142 S AEX146-154,358,400: coherent snapshot, IDs not handles,
+  not present resource occupancy or subsequent state truth.
+CI-143 S AEX151-154,400,DA-19 09.04-15: matching cancellation
+  request versus terminal outcome versus actual stop.
+CI-144 Q AEX154-158,207-210,392: D2; fresh coalescible opportunity,
+  never same Job retry or unconditional admission.
+CI-145 S AEX164-170,181-182,355,400-401: restricted context
+  propagates through nested inspection, not read-only label.
+CI-146 S AEX172-179,430-431: trusted code not pure; lane wait
+  and lifecycle refusal, no responsiveness promise; read scope open.
+CI-147 S AEX60-62,188-192,358: reason is descriptive priority,
+  not work authority or complete causal history.
+CI-148 S AEX118-138,194-200,358: at most one bounded unit and
+  exactly one next directive; no bound on physical duration specified.
+CI-149 S AEX188-200,333-344,358: aware time and monotonic waits,
+  internal reconciliation not App polling; test proposal not result.
+CI-150 S AEX38-44,55-58,278-286: future quiescence eligibility,
+  importance and other deferred facilities not implemented or forbidden.
+CI-151 R AEX38-44,282-283,359,401: App-owned breakpoints and
+  acceptance scope correctly stated; RF-007 missing adopted phase-reuse
+  detail in 12.09 referred adoption notes; plan pointer discrepancy.
+CI-152 Q AEX202-210,259-272,358,398-399: D3; failed before
+  acceptance with resolved authority versus invalid directive after
+  successful commit, partial acceptance or no terminal unsafe.
+CI-153 S AEX249-257,357,400-401: historical G8 report corroborated
+  by pressure and supplied traceback, not reviewer-observed defect.
+CI-154 Q AEX251-256,357,400-401: D3; innermost open children first,
+  skip resolved, internal authority after facade invalidation, preserve
+  primary and cleanup errors; do not assume recovery succeeds.
+CI-155 Q AEX256-272,216-220,353-357,398-401: D1/D3; terminal
+  obligation for admitted Job, pre-admission rejection creates none;
+  missing terminal is a violation, not invented disposition.
+CI-156 Q AEX202-210,259-272,398-399: D3; relevant acceptance
+  and cleanup boundaries, partial positive acceptance retained;
+  timing of disposition visibility to wait callers not established.
+CI-157 Q AEX263-272,222-232: D3; preserve resource quarantine,
+  not bypass with terminal state or unrelated recoverable fault.
+CI-158 Q AEX208-210,266-272,398-399: D3; unsafe containment,
+  queued cancel and deny further admission, cannot resume, only
+  terminate; containment neither recovery nor release.
+CI-159 Q AEX203-210,241-243,266-268,architecture 05.05: D2;
+  no repeat of prior running Job; subsequent work selection not
+  permission to repeat logically uncertain effect.
+CI-160 Q AEX292-305,352,394: D3/D4; publication wakes waiters;
+  not dispatch eligibility or independent authority evidence.
+CI-161 Q AEX294-305,91-100,394: D4; owning scope release
+  including exceptional exit, standalone eligibility exception,
+  enclosing execution deferral still applicable.
+CI-162 Q AEX307-317,216-220,394: D4; queue registrations between
+  publication and eligibility, cancel under existing boundary defers;
+  release executor lock before dispatch.
+CI-163 Q AEX314-317,352,394: D4; exactly once per registration
+  locally, isolate callback errors, not callback success or durable
+  external delivery; no dedup across identical callables.
+CI-164 Q AEX322-324,151-158,216-220,394: D2/D4; atomic start
+  versus cancellation, no evidence of domain entry merely from start.
+CI-165 Q AEX319-320,326-327,394: D4; may submit/wake but not
+  wait on own executor; cross-thread lane test requirement.
+CI-166 Q AEX216-220,351,353-354,313-314: D5; close admission,
+  observable queued cancellation, do not request running cancellation;
+  wait both terminal and worker exit outside relevant locks.
+CI-167 Q AEX222-232,418-421,351: D5; incomplete keeps registration,
+  Packs and resources, 30s wait policy not expiry; current Job may
+  already be terminal, representation when none running open.
+CI-168 Q AEX234-239,398-399: D6; host admission closed before
+  snapshot, release lane before drain. Revision 3, not R3 finding.
+CI-169 Q AEX73-77,365-368,384-386,356: D5; inactive until
+  lifecycle complete and published with relevant boundaries released.
+CI-170 Q AEX370-376,395-396: D5; serialize owner transitions,
+  stop winning prevents later start, no lock while awaiting worker.
+CI-171 Q AEX378-382,395-396,407-421: D5; post-publication
+  start failure uses termination, not unconditional rollback.
+CI-172 Q AEX407-410,228-232,378-382,397: D5; shared gate
+  across all lifecycle paths, no alternate destructive cleanup.
+CI-173 Q AEX412-416,397,222-226: D5; single cleanup owner,
+  bounded concurrent waits, waiter timeout not owner relinquishment.
+CI-174 Q AEX418-424,228-232,397,79-81: D5; stop completion
+  permits existing preflight/cleanup, does not establish success;
+  non-opted-in path unchanged.
+CI-175 S AEX432-434,222-239,412-416: incomplete representation
+  remains OPEN; typed exception group proposal not decided API.
+CI-176 S AEX359,401,plan 5.02d and disposition replies: scoped
+  outbox delivery then submitted ack, at-least-once after restart,
+  no duplicate concurrent delivery; no universal retry rule.
+CI-177 S AEX38-39,282-283,401,plan 5.02e and replies: semantic
+  run scope despite physical saving; stale pause and new run defaults.
+CI-178 S AEX12-17,44,326-327,340-341,347-359,389-401:
+  historical acceptance and guidance, not current implementation
+  or test results; exact SHA adoption gate supported by plan section 5.
+
+08.03 Reverse coverage and dispositions
+
+AEX inclusive ranges (suffixes refer to CI IDs).
+1-46 opening, provenance, scope, owner decisions 131/150/151/178.
+47-64 scope 131/150; 65-83 activation 132/133/169/174;
+84-104 admission 134-136/145; 105-117 executor interface
+131/136/137/141-143/166; 118-121 boundary order 137;
+122-125 coalescence 138; 126-132 wake 139; 133-139 clock 140;
+140-145 phases 141/158; 146-150 snapshot 142;
+151-160 cancel/fresh opportunity 143/144/159/164.
+161-184 inspection 145/146; 185-193 step input 147;
+194-201 directives 148/140/149; 202-212 outcomes 152/156/158/159.
+213-221 stop 166/164; 222-227 incomplete 167;
+228-233 cleanup gate 167/172/174; 234-240 host gate 168;
+241-245 later run 159; 246-258 G8 153-155;
+259-265 authority 156/157; 266-274 unsafe 158/152/155/156.
+275-288 future 150/151/177, no separate accepted implementation.
+289-293 notification interface 160/162; 294-306 three moments
+160/161; 307-318 registration and exactly once 162/163;
+319-321 callback dependency 165; 322-325 atomic handoff 164;
+326-329 lock-release test 165/178.
+330-346 clock 149/140/178. 347-349 disposition heading.
+350 R1 132-136; 351 R2 166-168/174; 352 R3 160-165;
+353-354 R4 143/155/159/164/166; 355 R5 145/146;
+356 R6 132/169-171; 357 R7 153-158; 358 clarifications
+137-144/147-149/152; 359-361 adoption 151/176/177 and RF-007.
+362-369 inactive barrier 169; 370-377 race 170;
+378-383 post-publication failure 171/172/174;
+384-388 activation entry points 169. No section 14 in primary.
+389-391 revision 3 disposition heading. 392 R8 144/159;
+393 R9 140/149; 394 R10 160-165; 395-396 R11 169-171;
+397 R12 172-174; 398-403 binding clarifications
+134/135/143/145/146/153-158/168/176/177.
+404-411 termination shared path 172; 412-417 owner 173;
+418-422 stop gate 174; 423-426 non-executor path 133/174;
+427-431 open inspection 146; 432-434 open report 175;
+435 final empty line. All 435 lines accounted for. Explicit
+acceptances in 12 and 15 and their corresponding replies agree.
+One supplementary accepted adoption detail requires repair below.
+
+D1 supported: stricter primary rule already recorded in CI-155;
+do not weaken it through isolated CI-134/136. D2 supported:
+tryStart != callback entry; no opportunity implies work replay.
+D3 supported: terminal != authority resolution; source does not
+specify atomic publication of authority evidence to waiters.
+D4 supported: per-registration local dispatch, not global absence
+of locks or all delivery guarantees. D5 supported: incomplete
+wait and ownership distinct, cleanup and resource release separate.
+D6 supported by both disposition replies and 15.06: document
+revision 3 is not R3 callbacks. Carry all six forward intact.
+
+AD1: request, Pending, actual gate, attempt, entry and durability
+  separate; selected local profile does not satisfy all M guarantees.
+AD2: separate wake and clock, opportunity versus actual selection,
+  event order versus fairness; preserve unresolved pre-entry trigger.
+AD3: lane/lock/transaction/worker/resource scopes separate; first
+  slice excludes off-lane waits, P later scoped profile not universal.
+AD4: actual authority disposition, partial acceptance, unresolved
+  duties and retained resource quarantine; no recovery by label.
+AD5: terminal/eligibility/dispatch/success; local callbacks and
+  at-least-once outbox do not resolve PP-R04.
+AD6: exclusive owner, waiter timeout, stop/cleanup/release and
+  subsequent work distinct; incomplete representation unresolved.
+AD7: explicit applicability, opt-in and future directions; not
+  universal topology. Preserve all prior X1-X8.
+17.01 and 17.02 remain OPEN, no adopted API implied.
+
+RF-007 (required repair; bounded accepted-adoption coverage/provenance):
+AEX 12.09 line359 explicitly accepts adoption notes and points to
+plan section 4. At the pinned revision section 4 is lifecycle/host
+integration, actual AI Buddy adoption is section 5. The original
+disposition reply blob 824926899180bb482352783c8c7dc982332ae190
+explicitly accepts "phases reused inside one step Job without nested
+Job or independent transaction authority"; original review blob
+60944fc0953176e1b9a4a7beab6ca14a5fcc043d has that adoption note.
+Plan 5.02a confirms one phase per call, direct existing phase calls
+inside own Job, no nested Jobs or independent transaction authority.
+R12 CI-135 covers generic nested capability scope, but not this
+explicitly accepted App-specific adoption constraint; CI-151,176,177
+and 14.04 name acceptance but only detail outbox/debugger. 01.D R1
+supports generic scope and checks 5.02d-e; does not address the missing
+accepted phase-reuse note. Repair candidate: explicitly map that
+historical accepted scope to CI-135/151 or a source-scoped addition,
+correct/annotate the primary's stale section-4 pointer using both
+actual replies and 5.02a, retain source wording and discrepancy.
+Do not infer acceptance of every planned phase order or implementation
+detail, or universal prohibition on legitimate nested transaction
+authority. No need for a new CI identifier if existing entries suffice.
+Plan 5.02e also describes submitting breakpoint actions as Jobs;
+this is a useful proposed historical detail, not independently accepted
+beyond the stated run-scope/durability clarification. Nonblocking
+supplement if useful. No separate required finding for that proposal.
+
+08.04 Continuation
+
+F4 primary-local complete. All 223 findings have individual
+dispositions against all four frozen primary sources (7005 split
+lines). F6 still required: global coverage/provenance/status integrity,
+terminology, relationships and effective review qualifications,
+remaining BF supporting passages, candidate omission and usability
+checks, final recommendation and publication verification.
+RF-001, RF-004 and RF-007 required as currently assessed;
+RF-002/003/005/006 nonblocking. Prior R1-R4 retained. This is not
+completion of 01.F or Stage 01, and is not authority for Stage 02.
 END OF PARTIAL INDEPENDENT REVIEW
