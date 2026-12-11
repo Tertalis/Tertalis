@@ -1,6 +1,14 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
+Revision: 10. 01.D investigator submission complete; review pending.
+Stage 01 partial. CI-001..178; 48 new AEX findings, all 435 source split
+lines accounted for, second-pass audit complete in section 14.
+Glossary R3, assignment 01.D R1, issued plan R14; progress plan R16.
+Prior CI-001..130, reviews Q1-Q7/C1-C5, X1-X8 and PP-R04 OPEN retained.
+Next: independent coordinator review only. No 01.E/F or Stage 02 initiated.
+
+HISTORICAL REVISION 9 HEADER (unchanged prior record):
 Revision: 9. 01.D investigator increment 1; NOT complete.
 Stage 01 partial. Prior CI-001..130, reviews Q1-Q7/C1-C5 retained.
 CI-131..151 added; continue at AEX 6.03 line 202; source read in full.
@@ -6551,3 +6559,956 @@ startup and termination; final coverage and cross-source qualification.
 CI-131..151 added. No acceptance, tests or 01.E.
 
 END OF 01.D INTERMEDIATE INCREMENT
+
+14. APPLICATION EXECUTION - COMPLETION AND AUDIT (01.D)
+======================================================
+
+14.01. Remaining source-specific findings
+-----------------------------------------
+
+CI-152 - Step execution outcome and directive validity are independent
+----------------------------------------------------------------------
+Source/status: AEX 6.03,202-210; 8.02-03,259-272; 12.08,358; 15.06,398-399. A
+accepted distinctions; N concrete executor phase representation.
+Meaning/classification: Outcome, acceptance evidence and continuation gate.
+Failed before acceptance with resolved authority: recoverable fault, paused
+with reason, nothing committed in that transaction scope. Successful Job with
+accepted state but invalid directive: recoverable fault, paused; the accepted
+state remains. Cancelled step is not a fault (CI-144), subject to safe
+resolution. Exception without terminal Job or possible unresolved authority:
+unsafe. None automatically retried.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App supplies directive and work; authority owners determine actual
+acceptance; executor validates directive and records fault after evaluating
+scope. Require explicit evidence of both terminal disposition and authority
+resolution, not a result parse as a commit proxy. An invalid at timestamp after
+commit must not undo the committed change. Conversely a failed Job with partial
+acceptance is not the first case. Historical branch conditions are mandatory in
+this arrangement, phase labels not universal.
+CI-008/009/010/068/073/078-084/099/102/110/113/148/156/158; Q4/Q5/C1/C2; X1-X3.
+Open exact disposition evidence and composition of separate authorities; no
+automatic recovery of accepted effects.
+
+CI-153 - G8 nested transaction defect as historical evidence
+------------------------------------------------------------
+Source/status: AEX 8.01,249-257; 12.07,357; 15.06,400-401; G8 pressure record
+09,192-288 and user traceback record (14.03). Hf source-reported fault; A
+fixing G8 first and retaining evidence, not proof fix implemented.
+Meaning/classification: Defect report and prerequisite, not a universal
+contract name. In the reported chain context invalidation marks context
+invalid, facade close tries abort, validity check rejects it and RuntimeError
+is suppressed; unresolved active child prevents parent abort; runJob raises
+before producing terminal failure. The original domain ValueError survives only
+in exception chaining. This distinguishes failure of requested work, failure of
+cleanup, and failure to publish its disposition.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Historical evidence is a report of user-observed behavior at
+de124f3, not investigator runtime observation. The pressure record cites 2
+failed, 31 passed with another unrelated failure; a suggested reproducer was
+not run in that record. Domain workaround guards transaction cleanup; it does
+not establish a general solution. Executor may not assume failed capability
+resolved authority. Need preservation of nested ownership and primary/cleanup
+errors (CI-154-156). CI-008/009/068/078/080-084/099/100; Q4/Q5/C1/C2. Open
+implementation verification outside assignment; no assertion defect persists or
+is already fixed.
+
+CI-154 - Cleanup of still-open nested transactions and error evidence
+---------------------------------------------------------------------
+Source/status: AEX 8.01,251-256; 12.07,357; 15.06,400-401. A R7 and evidence
+clarification; N internal-handle realization.
+Meaning/classification: Cleanup obligation, dependency ordering and evidence.
+Abort still-open children at arbitrary depth, innermost first; skip already
+resolved children. Use authority-bearing internal transaction handles despite
+invalidated capability facades. Preserve primary exception and every actual
+cleanup error, including when invalidation already began. Failure of cleanup is
+additional evidence, not replacement for primary fault; no rollback of
+unrelated or accepted external effect.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Invocation cleanup is responsible for owned open descendants; actual
+transaction authority reports abort/acceptance/error. Order reflects dependency
+of parent on children, not global execution ordering. Required in selected
+transaction-bearing Job arrangement; does not force arbitrary native work into
+transactions. Need enumerable owned children and valid cleanup authority
+surviving facade invalidation. Failure of child abort leaves unresolved
+authority; retain actual errors and containment (CI-156/158), do not fabricate
+success or assume all cleanup can always finish.
+CI-008/009/068/078-084/099/100/110/113; Q4/Q5/C2; X2/X3. Open ownership across
+remote boundaries, invalidation ordering, retry of individual cleanup
+obligations.
+
+CI-155 - Terminal disposition obligation scoped to admitted Jobs
+----------------------------------------------------------------
+Source/status: AEX 8.01,256-257; 8.02-03,259-272; 7.01,216-220;
+12.04/07,353-357; 15.06,398-401. A R4/R7 with clarifications.
+Meaning/classification: Scope, lifecycle guarantee and violation containment.
+Admitted Jobs are owed a terminal Job disposition; rejected requests before
+admission create no Job in this slice. Accepted queued Job cancelled before
+start still receives observable terminal Cancelled, not refusal with no Job.
+Missing terminal disposition after execution raises is unsafe, a violation of
+the intended guarantee, not a legitimate successful outcome or an invented
+terminal state.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Admission and Job lifecycle authority own distinct evidence; caller
+observes handle/disposition, actual entry may never occur. No inference of
+physical stop or state acceptance from terminal publication. In absence of
+terminal evidence, uncertainty remains and executor contains failure. Cannot
+infer a durable Job registry from this local guarantee.
+CI-024-028/050/073/076/078/080-082/134/136/143/158/160; Q1/Q2/C1/C5; X5. Open
+exact creation/admission stages and extent of evidence across process loss.
+
+CI-156 - Authority disposition distinct from terminal Job
+---------------------------------------------------------
+Source/status: AEX 6.03,202-210; 8.02,259-264; 8.03,266-272; 15.06,398-399. A
+partial-acceptance and unsafe clarification; N historical runJob report shape.
+Meaning/classification: Evidence/authority requirement. For every terminal Job
+report resolved (nothing committed or commit fully accepted) or unresolved
+(cleanup failed, nested transaction cannot abort, partial acceptance). Example:
+memory commit accepted and IO commit failed. Resolve the relevant transaction,
+IO transaction and OrchestrationUnit scopes, not merely Job result. A reported
+failure is not proof of no accepted change; unresolved includes known partial
+acceptance as well as insufficient resolution.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: runJob assembles disposition; actual separate authority owners
+establish outcomes; executor gates safe continuation. Required here, not a
+general two-valued ontology. Evidence must distinguish known accepted parts,
+failed parts, open obligations and uncertainty; disposition label is not
+sufficient for arbitrary reconstruction. No cross-authority atomicity implied;
+cannot undo memory by reporting IO failure.
+CI-008/009/010/028/068/078-084/099/102/110/112/113/152; Q4/Q5/C1/C5; X1-X3/X5.
+Open identity, authority-specific evidence, recoverability and reporting of
+partial success.
+
+CI-157 - Existing resource quarantine survives execution failure handling
+-------------------------------------------------------------------------
+Source/status: AEX 8.02,263-264; 8.03,266-272; 7.02-03,222-232. A preserve
+existing quarantine under R7/clarification; Hf example execution-resource
+UNKNOWN; N exact resource mechanism not specified.
+Meaning/classification: Constraint on containment and lifecycle composition. An
+executor must not bypass resource quarantine merely because a Job is terminal,
+a fault is recoverable elsewhere, or termination is requested. UNKNOWN is the
+cited historical resource label, not a proposed universal state. Known partial
+effects and unresolved claims remain separate.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Resource authority owns eligibility/release; executor owns local
+admission; state authority owns accepted mutations. In selected arrangement
+preserve quarantine and error evidence, even where operation was cancelled. A
+quarantined provider is not necessarily still executing or free. Need actual
+release/occupancy and reconciliation evidence from responsible scope. Failure
+unsafe or incomplete rather than pretend resource free.
+CI-045/046/059/068/073/078-084/099/105/128/156/167; Q4/Q5/C2; X2/X3/X8. Open
+resource-specific remediation, retention and scope of quarantine after run
+termination.
+
+CI-158 - Unsafe execution containment is not resumable pause
+------------------------------------------------------------
+Source/status: AEX 8.03,266-272; 6.03d,208-210; 15.06,398-399. A R7 and
+accepted unsafe clarification.
+Meaning/classification: Fault boundary, admission gate and evidence obligation.
+Outer worker boundary catches unexpected runJob/step exceptions; terminal Job
+plus resolved authority is recoverable fault in context of errors, not every
+terminal Job a fault. Partial acceptance, unresolved authority or no terminal
+Job => unsafe. Preserve primary and cleanup evidence, observably cancel all
+queued unstarted Jobs; refuse submit, wake, inspection and other invocation;
+resume cannot clear unsafe; only shared termination possible. No silent worker
+death or success for unfinished work.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor owns gate/phase, Job authority publishes cancellations,
+cleanup/resource authorities preserve evidence. Implicit mandatory containment
+when condition holds. Need atomic control of queued and new work, reliable
+fault evidence. Do not equate refused invocation with missing capability or
+claim every active external effect stopped. Termination still needs actual exit
+and resource safety.
+CI-036/045/046/068/070/073/076/078-084/099/110/145/152/154-157/166-174;
+Q4/Q5/C1/C2; X1-X3/X8. Open whether other independent scopes can continue
+safely; no general global fault propagation selected.
+
+CI-159 - Recoverable fault and restart are not retry authorization
+------------------------------------------------------------------
+Source/status: AEX 6.03a-b,203-206,210; 7.04,241-243; 8.03,266-268;
+architecture 05.05. A accepted fault distinction and no automatic recreation
+under R4; N explicit no automatic retry.
+Meaning/classification: Policy and identity constraint. A recoverable fault
+pauses with reason; resume can permit next selection, not automatically repeat
+failed work. A Job running when its run stopped is not repeated by a later run;
+committed Application state determines what continues. This does not forbid a
+separately authorized new attempt, and does not settle whether prior external
+effects happened.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App chooses subsequent work; executor admits new eligible Job;
+authority owners establish state/effect resolution. Explicit
+intervention/control does not by itself authorize repeating an uncertain
+operation. No automatic retry for cancelled, failed, invalid directive or
+unsafe cases. Need distinct new work/operation identity, compatible retry terms
+if retry is otherwise authorized, and current evidence.
+CI-024-027/068/069/070/073/078-084/102/110/114/118/144/152/156; Q1/Q4/Q5/C1;
+X1-X3. Open reconciliation when committed state lacks sufficient evidence of
+external effect; no general durable continuation in first slice.
+
+CI-160 - Terminal publication and wait notification
+---------------------------------------------------
+Source/status: AEX 10.01-02,292-305; 12.03,352; 15.03,394. A R3/R10. N Job lock
+and wait interface.
+Meaning/classification: Local observation contract and ordering. Publish
+terminal state under Job lock and wake wait() waiters at publication. This
+moment may precede exit from execution scopes/lanes/locks and callback
+eligibility. Waiting with timeout is not a cancellation request, proof of no
+execution, or resource release. Exact wait return representation and timeout
+semantics not supplied here.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Job lifecycle owner publishes once for applicable Job; waiter
+observes published terminal disposition, not all downstream completion. Require
+coherent observation and synchronization. Evidence terminal Job plus
+independently required authority disposition, not waiter wake alone. Failure
+timeout/missing terminal must retain uncertainty; CI-155/156/161; no promise of
+durable notification. CI-028/034-040/050/073/076/078/080-082/086/112/115/118;
+Q2/Q6/Q7/C1/C5; X5. Open cross-runtime wait and observation retention.
+
+CI-161 - Dispatch eligibility after execution ownership release
+---------------------------------------------------------------
+Source/status: AEX 10.02,294-305; 3.02,91-100; 15.03,394. A R10; N outermost
+wrapper/finally realization.
+Meaning/classification: Ordering, contextual authority and safe dispatch
+precondition. Three moments: terminal publication, eligibility, actual callback
+dispatch. Execution-owned Job (runJob/executor) eligible only after its owning
+execution leaves every lane, lock and decorated execution boundary and clears
+its execution scope. Normal return and exceptional exit after terminal
+publication both covered. A standalone Job with no execution owner becomes
+eligible at publication; actual dispatch also subject to existing enclosing
+boundary restrictions (CI-162).
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Execution owner proves release and scope clearance; callback
+dispatcher must not dispatch early; subscriber sees actual invocation only on
+dispatch. Eligibility does not grant old Job authority or prove external
+resource cessation, complete shutdown, or actual callback execution. Need
+reliable outermost-boundary and exceptional-exit tracking; no universal
+thread-local mechanism. Failure early callback may reenter with stale
+authority/deadlock; no eligible notification fabricated if release uncertain.
+CI-034/040/050/073/076/078/080-082/088/104/112/115/118/135/160; Q2/C1/C2/C5;
+X5/X8. Open cross-runtime boundary evidence, async work and provider ownership.
+
+CI-162 - Registration, Pending cancellation and enclosing boundary deferral
+---------------------------------------------------------------------------
+Source/status: AEX 10.03,307-317; 7.01,216-220; 15.03,394. A R3/R10; N
+queue/deferred list mechanism.
+Meaning/classification: Registration/dispatch ordering and race guarantee.
+Eligible terminal Job: registration dispatches at once unless inside an
+existing execution boundary; between publication and eligibility: queue until
+eligibility. Pending cancellation dispatches after Job lock release.
+Registering or cancelling inside an existing execution boundary defers dispatch
+to its outermost exit, never synchronously inside it. Shutdown collects
+cancelled queued Jobs under executor lock, dispatches only after release.
+Per-thread deferred list suffices historically; no separate callback service
+needed in source.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Registration and publication owner coordinate atomically; enclosing
+execution and executor lock owners release; callback invocation dispatcher
+observes required eligibility. Scope is per actual registration, including late
+registration; no durable inbox/replay contract. Need no lost registrations or
+callbacks under prohibited boundaries despite races. Example: cancelling an
+unstarted Job inside another admitted Job must not synchronously execute its
+completion callback.
+CI-034-040/050/073/076/078/115/118/138/143/160/161/163/164/166; Q1/Q2/C1/C2/C5;
+X5. Open callback ordering across concurrent registrations, dispatch affinity
+and ownership when deferral outlives registering caller.
+
+CI-163 - Exactly-once dispatch per registration and exception isolation
+-----------------------------------------------------------------------
+Source/status: AEX 10.03,314-317; 12.03,352; 15.03,394. A R3/R10; N tracing
+realization.
+Meaning/classification: Delivery/observation guarantee scoped to one callback
+registration. Each registration dispatched exactly once; a failing callback is
+isolated and traced, never changes Job or stops other callbacks. Dispatch is
+not callback success, durable delivery across process death, exactly-once
+effect, or dedup across distinct registrations of same callable. No ordering
+guarantee between registrations stated.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Dispatcher owns per-registration execution claim; observer owns
+callback behavior; Job authority retains original disposition. Need track
+registration identity and dispatch eligibility/race resolution, record actual
+callback failure independently. Failure preserve original Job and continue
+dispatching others; trace missing evidence does not authorize repeat.
+CI-024-028/034-040/050/076/078/080-082/086/112/115/118/160-162;
+Q1/Q2/Q6/Q7/C1/C5; X5. Open subscription/registration lifetime, crash boundary
+and delivery guarantees if durable watcher selected (PP-R04 OPEN).
+
+CI-164 - Atomic Pending start versus cancellation handoff
+---------------------------------------------------------
+Source/status: AEX 10.05,322-324; 4.07,151-158; 7.01,216-220; 15.03,394. A
+R10/R4 scoped handoff; N Job.tryStart and lock mechanism.
+Meaning/classification: Race exclusion and lifecycle gate. Pending Job
+atomically becomes started or reports already cancelled; both runJob and
+executor use this handoff rather than check state then start. If pre-start
+cancellation wins, no start; if start wins, running cancellation request rules
+apply. Starting state is not proof provider/capability actually entered or
+finished.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Job owner serializes transition, executor observes winning
+disposition, requester may request cancellation. Require same Job identity and
+atomic decision under relevant scope. No automatic retry or double cancellation
+notification. Failure check-then-act could start cancelled work or publish
+contradictory transitions.
+CI-024-027/050/070/073/078/080-082/134-136/138/143/155/160/162; Q1/C1; X1. Open
+admission-to-entry failure and distributed atomicity/recognition; no mandated
+tryStart API.
+
+CI-165 - Callback reentrancy constraint and lock-release test evidence
+----------------------------------------------------------------------
+Source/status: AEX 10.04/06,319-320,326-327; 15.03,394; original and follow-up
+review mail (14.03). A notification use and R10 test requirement; N concrete
+test mechanism.
+Meaning/classification: Notification role and deadlock-avoidance constraint.
+Callback may submit or wake but must not synchronously wait for work needing
+same executor. Lane release test must demonstrate another thread can acquire
+runtime lane while callback runs; same-thread reentrant acquisition does not
+prove release. A test requirement is not a test result. Permitted submit still
+subject to admission closure/unsafe state and ordinary authority.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Observer responsible for nonblocking dependency on same executor;
+dispatcher for safe eligibility; runtime/test witness verifies independent lane
+acquisition. Callback may trigger separate work through proper entry, not
+inherit completed Job authority. Failure self-wait can block dispatch/executor;
+no callback service or universal scheduling topology required.
+CI-070/073/076/078/088/104/105/112/115/118/134/135/158/161-163; C1/C2/C5;
+X5/X8. Open indirect wait cycles, cross-runtime equivalents and callback
+completion during shutdown.
+
+CI-166 - Stop closes admission, cancels queued work, drains running work
+------------------------------------------------------------------------
+Source/status: AEX 7.01,216-220; 12.02/04,351,353-354; 10.03,313-314. A R2/R4
+and R10.
+Meaning/classification: Termination initiation, atomic gate and bounded wait.
+Stop outside host/runtime locks atomically closes admission (later submit
+raises) and cancels all queued unstarted Jobs observably with callbacks.
+Requests no cancellation of running Job; waits up to timeout for both terminal
+Job and worker exit. Closing admission and cancelling queued work is not
+stopping running work. No assumption worker exit from terminal publication.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor owns stop gate and queue; running Job/provider retain
+execution duties; caller controls timeout and can separately request
+cancellation. Explicit stop, mandatory scoped drain behavior; no implicit
+global cancellation. Need atomic start/cancel coordination and safe callbacks
+outside locks. Failure timeout -> incomplete CI-167, not successful stop;
+accepted effects remain. CI-036-048/050/065/069-084/105/128/143/155/160-164;
+Q1/Q2/Q4/Q5/C1/C2; X1/X3/X8. Open callback completion and independent provider
+lifetime beyond worker exit, no general remote shutdown protocol.
+
+CI-167 - Incomplete stop retains live run and resources
+-------------------------------------------------------
+Source/status: AEX 7.02-03,222-232; 16.03,418-421; 12.02,351. A R2/R12. N 30 s
+default wait policy, not expiry.
+Meaning/classification: Timeout disposition, resource/lifecycle ownership and
+retry. Stop returning incomplete names running Job; host reports incomplete,
+run remains registered, Packs loaded, execution resources owned. Host may
+request cancellation through handle and call stop again; stop is idempotent and
+retryable. Only complete stop allows destructive cleanup. Default 30 s limits
+wait, not resource lifetime or achieved cancellation.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Stop caller observes result; executor owns evidence of terminal and
+exit; host/runtime/resource authorities retain obligations. Repeated stop must
+not recreate queued Jobs or repeat domain execution. Need resource retention
+and no unregistration before gate. Failure incomplete or unresolved actual exit
+=> no destructive cleanup; retain evidence even if requested cancellation
+accepted. CI-036-048/059/065/069-084/092/105/128/156-158/166/173/174;
+Q1/Q2/Q4/Q5/C2; X1/X3/X8. Open no-current-Job incomplete case, named Job
+identity availability and provider-specific release; do not extend 30 s to all
+waiters.
+
+CI-168 - Host stop closes initialization admission before drain snapshot
+------------------------------------------------------------------------
+Source/status: AEX 7.03a,234-239; 15.06,398-399. A R3 host admission
+clarification.
+Meaning/classification: Host-level lifecycle gate and atomic enumeration. Under
+host lane close new initialization and registration, snapshot runs, then
+release lane before stopping executors. Concurrent initialization cannot
+register after snapshot. Incomplete runs remain registered and retain required
+shared services/resources; host stop reports incomplete and remains retryable.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host lifecycle authority owns registration gate/snapshot; individual
+run executor and resource owners establish termination/release. Scope host
+admission distinct from per-run submit; no blanket cancellation of
+independently owned work. Need atomic snapshot relative to registration; no
+host/runtime lock held while draining. Failure cannot lose a late run or
+release resources needed by incomplete ones.
+CI-036-048/059/063-065/070/073/076/078-084/092/105/128/166/167/169-174;
+Q2/Q4/Q5/C2; X3/X8. Open ongoing initialization rollback and dependency
+accounting for shared services, partial host shutdown recovery.
+
+CI-169 - Inactive executor and fully published run as start barrier
+-------------------------------------------------------------------
+Source/status: AEX 2.02,73-77; 13.01/04,365-368,384-386; 12.06,356. A R6
+startup/validation; N exact hook/API sequence.
+Meaning/classification: Activation and start eligibility. Create inactive
+executor during validated activation, admitting/starting nothing until run
+fully published: after onApplicationRun, after lifecycle attempt completes,
+after host registration, outside host/runtime lanes. RuntimeHost._initialize
+activates after _register and lane exit; standalone
+ApplicationLifecycle.create/load after _execute returns. Standalone path has
+applicable lifecycle publication, not invented host registration.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Lifecycle owner validates registration and publishes run; executor
+admission/start authority checks eligibility; hook authority remains separate.
+Explicit declaration enables inactive executor; implicit barrier prevents early
+entry. Need actual lifecycle completion/publication and boundary exit evidence,
+not object existence or registration intent. Failure prepublication never
+starts worker; postpublication startup failure CI-171.
+CI-021/024/025/061/063-065/067/070/080-082/134/135/168/170/171; Q1/C1/C2; X8.
+Open publication semantics across independent runtimes and races with
+activation-time cleanup.
+
+CI-170 - Serialize executor ownership transitions and prevent late activation
+-----------------------------------------------------------------------------
+Source/status: AEX 13.02,370-376; 15.04,395-396. A R11; N executor lock/phase
+representation.
+Meaning/classification: Lifecycle arbitration, exclusion and race guarantee.
+Historical transitions inactive -> active(worker started) or stopped; active ->
+stopping -> stopped or incomplete; any -> unsafe. Executor own lock serializes
+transitions; worker does not need it while running Job and it is never held
+waiting for worker. activate on stopping/stopped is no-op, never starts worker;
+close or host stop winning postpublication race cannot be followed by start.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Executor ownership authority arbitrates start/stop; lifecycle caller
+requests. Need atomic winner evidence and no lock cycle; no separate per-Job
+exclusivity inferred. Failure late start after winning close violates barrier;
+unknown outcome requires containment.
+CI-036-048/065/070/073/076/078-084/105/128/158/166-169/171-174; Q1/C1/C2; X8.
+Open activation races with unsafe/incomplete, lock-free or remote equivalents,
+no universal state machine selected.
+
+CI-171 - Startup failure before versus after publication
+--------------------------------------------------------
+Source/status: AEX 13.03,378-382; 15.04,395-396; 16.01-03,407-421. A R11/R12.
+Meaning/classification: Lifecycle responsibility and rollback boundary. Failure
+before publication retains initialization cleanup and never starts worker.
+Worker-start failure after publication is published-run failure, not pending
+initialization failure; shared termination unregisters host tables, unbinds
+shared services and releases runtime resources, subject to
+complete-stop/cleanup gate in section 16. Publication itself does not prove
+start succeeded.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Initialization/lifecycle owner determines actual publication,
+executor determines start outcome, shared termination owner handles published
+run. Need reliable lifecycle and worker start evidence, including uncertain or
+partially achieved start. Failure cannot use earlier initialization rollback to
+bypass live resource ownership. No unconditional destructive cleanup or
+successful termination inferred.
+CI-036-048/065/069-084/092/105/128/156-158/166-170/172-174; Q4/Q5/C1/C2; X3/X8.
+Open failures in termination after startup failure, and how to represent
+uncertainty or preserve published failure evidence.
+
+CI-172 - One shared termination path across lifecycle entry points
+------------------------------------------------------------------
+Source/status: AEX 16.01,407-410; 7.03,228-232; 13.03,378-382; 15.05,397. A R12
+shared termination contract; N concrete API.
+Meaning/classification: Common semantic lifecycle gate.
+ApplicationRuntime.terminate(timeout) is the source's single path used by
+runtime stop/close, RuntimeHost.closeApplicationRun/stop, standalone teardown
+and postpublication activation failure. Entry point variation must not bypass
+stop/resource safety or create independent cleanup ownership. No universal new
+core component inferred.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Runtime lifecycle termination authority coordinates same run
+identity and cleanup obligations; host/standalone callers are requesters.
+Explicit termination via applicable path; implicit shared gate. Need common
+ownership and result recognition (CI-173); no separate destructive teardown
+after incomplete. Failure cannot hide state by switching entry point.
+CI-036-048/063-065/070/073/076/078-084/105/128/166-171/173-174; Q1/Q2/Q4/Q5/C2;
+X3/X8. Open composition with Pack/resource teardown across runtime providers
+and durable termination identity.
+
+CI-173 - Exactly one cleanup owner, concurrent bounded waits and retry
+----------------------------------------------------------------------
+Source/status: AEX 16.02,412-416; 15.05,397; 7.02,222-226. A R12 single cleanup
+owner; N specific phase representation.
+Meaning/classification: Ownership, observation and idempotence contract. live
+-> terminating(owner) -> terminated or incomplete. First caller owns cleanup;
+concurrent callers wait for owner's outcome bounded by own timeout and receive
+same outcome. Repeated calls after terminated return it again; after
+incomplete, later caller can become new owner and retry. Preserve wording:
+shared established outcome where available; source does not specify waiter
+result when its own deadline expires first. Cannot guarantee owner's outcome
+before every caller deadline.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Termination authority grants exclusive cleanup ownership and retains
+terminal disposition; waiters observe rather than perform parallel cleanup.
+Need atomic ownership transfer and distinction of per-call timeout from owned
+operation result. Failure waiter timeout does not prove owner stopped,
+succeeded or relinquished ownership. Retry of termination is not replay of
+interrupted domain work; no durable cross-process guarantee specified.
+CI-024-027/036-048/070/073/076/078-084/166-172/174/175; Q1/Q2/Q4/Q5/C1/C2;
+X1/X3/X5/X8. Open timeout/concurrent retry races, retained outcome horizon,
+cleanup exception and uncertain owner loss.
+
+CI-174 - Destructive cleanup eligibility and non-executor path
+--------------------------------------------------------------
+Source/status: AEX 16.03-04,418-424; 7.03,228-232; 15.05,397; 2.03,79-81. A
+R12/R2 and preserved non-opted-in behavior.
+Meaning/classification: Ordered lifecycle obligations. Close executor admission
+and stop; incomplete returns with no destructive cleanup and nothing
+unregistered. Complete permits existing preflight decorators (lifetime
+boundary, host close preflight, Pack unload boundary) and existing cleanup
+unchanged. Pack unload, LLM/execution-resource cleanup and unregistration are
+gated, not proved by eligibility. Runs without executor share path with empty
+executor step; no forced adoption.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Termination owner enforces gate; preflight/Pack/host/resource
+authorities determine actual cleanup and unregistration. Need actual stop
+result, not timeout or terminal Job alone; unchanged preflights remain
+applicable. Failure of preflight or partial cleanup not specified; do not
+assume completion or roll back accepted changes.
+CI-036-048/059/063-065/069-084/092/105/128/133/156-158/166-173; Q2/Q4/Q5/C2;
+X3/X8. Open preflight/cleanup failure, resource release evidence and
+obligations after termination, especially remote providers.
+
+CI-175 - Host-facing incomplete shutdown representation remains open
+--------------------------------------------------------------------
+Source/status: AEX 17.02,432-434; 7.02/03a,222-239; 16.02,412-416. Open; Pr
+typed incomplete dispositions in exception group, consistent with existing
+cleanup reporting.
+Meaning/classification: Representation and reporting alternative, not accepted
+API or universal error taxonomy. StopOutcome/host report must preserve
+incomplete versus complete semantics under accepted R2/R12; whether host uses
+proposed exception group carrying typed dispositions is undecided. An
+incomplete wait result need not be a domain failure.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Host aggregates applicable results; cleanup owner supplies
+established disposition; caller interprets timeout separately. Need report
+identities and actual state, especially concurrent wait deadline (CI-173).
+Failure ambiguous aggregate must not authorize destructive cleanup or hide
+incomplete run. CI-028/045/046/050/059/076/078-084/086/167/168/173/174;
+Q6/Q7/C5; X5/X8. Open exact representation, aggregation and partial outcome
+evidence; no glossary change.
+
+CI-176 - AI Buddy outbox adoption: delivery and acknowledgement are separate
+----------------------------------------------------------------------------
+Source/status: AEX 12.09,359; 15.06,401; implementation plan 5.02d (14.03);
+disposition replies. A historical adoption clarification, Pr concrete
+integration plan; Hf reported App context.
+Meaning/classification: Application-specific delivery policy and
+effect/evidence distinction. Host-thread delivery after inspection signaled by
+Job completion; separately submit acknowledgement Job. One in-flight delivery
+and highest delivered awaiting acknowledgement avoid duplicate concurrent
+delivery in this arrangement. Delivered but unacknowledged items redeliver
+after restart: at-least-once, not exactly-once. AEX 12.09 references plan
+section 4; R3 15.06 and actual plan 5.02d clarify adoption scope, not a newly
+invented rule.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App outbox state authority, host delivery owner and acknowledgement
+Job authority distinct; completion signal is opportunity to inspect, not proof
+item delivered. Need actual delivery observation, pending ack and restart
+policy. Failure between effect and ack permits redelivery per specific policy,
+not general permission to blindly repeat uncertain effects.
+CI-024-028/036-040/050/068/076/078-084/099/112/113/115/118/160-165;
+Q1/Q2/Q4/Q5/C1/C4/C5; X1-X5. Open effect identity/recipient dedup, evidence and
+durable obligation scope. No implementation adoption or new global outbox
+contract.
+
+CI-177 - Run-scoped debugger meaning versus physical persistence
+----------------------------------------------------------------
+Source/status: AEX opening 38-39; 9.02,282-283; 15.06,401; implementation plan
+5.02e (14.03); disposition replies. A App-owned breakpoints and historical
+adoption clarification; Pr concrete integration plan.
+Meaning/classification: Identity, applicability and retention policy. Debugger
+state is physically saved but semantically scoped to ApplicationRun; pause
+identifiers include run identity. New run ignores/replaces previous run
+debugger state, breakpoints default off unless launcher requests them. Stale
+pause identity must not permit current continuation. This is not a general rule
+that persisted state is authoritative/current, or universal durable debugger
+requirements.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: App owns debugger semantics and current pause identity, launcher
+selects applicable mode, state authority owns persistence, executor owns actual
+boundary. Need compare run-scoped identity and actual paused condition; saved
+pause is evidence of prior run, not current pause or permission. Failure stale
+input rejected/ignored as appropriate, no blind resume.
+CI-033/050/061/065/069/070/073/076/078-084/104/105/114/118/119-128/141/151;
+Q1/Q2/C1/C2/C4/C5; X4/X5/X8. Open later platform breakpoint semantics and
+retention/handoff; no DA-18 replacement.
+
+CI-178 - Review disposition and test guidance are not runtime verification
+--------------------------------------------------------------------------
+Source/status: AEX opening 12-17,44; 10.06,326-327; 11.03,340-341; 12,347-359;
+15,389-401. A recorded scoped decisions R1-R12 and accepted clarifications; Hf
+historical reports; N required verification guidance; Pr implementation-plan
+tests.
+Meaning/classification: Evidence and adoption gate. Historical review
+acceptance records the semantic revision, not acceptance of current platform
+implementation or blanket approval of all prose. G8 fixed first; lifecycle
+tests and clock test mechanism are guidance; actual independent verification
+needed. Owner's process sequence checkpoint/plan, independent review, platform
+branch is historical procedure, not authorization for this investigator to
+create branch or implement. No test execution in this assignment.
+Roles, selection, capabilities, evidence, failure, composition and open
+placement: Owner/reviewers establish historical decisions; actual
+implementer/test witness establishes behavior if separately authorized. Need
+pinned version, test observations and exact authority scope. Absence of passed
+test does not show implementation absent, and a source-reported failure is not
+investigator observation. CI-010/050/059/078-084/086/149/153/154/165;
+Q5/Q6/Q7/C5. Open present support/compatibility and eventual implementation
+verification outside this assignment.
+
+14.02. Cross-source qualifications and open questions
+-----------------------------------------------------
+
+All CI-001..130 and final dispositions remain intact. The following
+relationships are qualifications for later review, not revisions of those
+entries, resolutions of PP-R04 or adoption of new architecture. Q1-Q7
+and C1-C5 retain their full controlling review wording.
+
+AD1. Admission and identity (CI-134-136/155/159/164; prior
+CI-024-027/061/080-082/101/114/117/118; Q1/C1; X1). AEX 3.01-03 and
+8.01 distinguish request rejected before admission, accepted queued Job,
+actual start and execution scope; compare prior P historical attempt
+record and later M 135/144. A request/attempt may be rejected before
+admission; durable intent can precede request. Job identity is not Flow
+Invocation or attempt identity; reuse of ID plus compatible contractual
+terms is needed for recognition of retry, incompatible reuse is conflict,
+not a new identity or permission to execute. Scope matching is necessary
+but not sufficient authorization. AEX first slice has no durable queue;
+no durable admission inference. If applicable durability before admission
+cannot be established, the fact to report is that inability; Q5 does not
+require durable report itself. No fresh opportunity or restart decides
+repeat authorization. Open how intent, admission, actual entry and
+cancellation evidence compose for selected remote/durable contracts.
+
+AD2. Event and time ordering (CI-137-144/147-149/164; CI-034/035/
+048/062/063/069-071/073-076/103/105/114; X1/X8). AEX 4.02-04a and
+6.01-02/11 preserve submitted FIFO, opportunity coalescence, race-safe
+wake and distinct clock predicate re-evaluation. FIFO does not imply
+fairness between inputs and steps. Descriptive reason cannot replace
+actual domain state; a fresh opportunity is not Job replay. Distinguish
+wake request, predicate satisfaction, eligibility and actual selection.
+Open coalescence scope while paused/stopping, fairness, and clock
+authority/reconciliation across multiple schedulers. No new counter,
+queue or scheduling DSL requirement.
+
+AD3. Control and resource scope (CI-141-146/150/157/166-174;
+CI-036-048/059/063-065/067/070/073/078-084/092/099/100/105/109/128;
+Q3/C2/C3; X8). AEX 5.03 expressly denies responsiveness while a Job
+holds the lane and 1.02/9.03 defer off-lane waits. Pipeline D01 and
+CI-105 concern later scoped off-lane provider work, not an unconditional
+contradiction or date-based supersession of first-slice limits. A lane,
+lock, transaction, worker and resource claim are distinct; C2 remains
+controlling. Neither pause requested, paused, cancelled, terminal Job
+nor worker exit by itself establishes actual provider release. AEX
+inspection restricts mediated authority, not arbitrary trusted native
+objects; C3 preserves enforcement versus expected behavior and
+structural limits, not hostile sandbox. Q3 Capability validity of asking
+is distinct from availability: supported/unset, unsupported, temporarily
+unavailable not adopted as enum. Open compatibility and decomposition
+of independent work, inspection, provider occupancy and lifecycle gates.
+
+AD4. Terminal evidence and partial authority (CI-152-159/174/176;
+CI-008/009/010/068/078-084/099/100/102/110/112/113; Q4/Q5/C1/C2;
+X1-X3). AEX 6.03a's nothing committed is conditional on failed before
+acceptance AND resolved authority as clarified by 8.02-03/15.06.
+AEX 6.03b expressly retains committed state despite invalid directive;
+8.02's memory accepted/IO failed is positive partial acceptance, not
+merely unknown status. Distinguish authority state from evidence of
+that state. Q4: effect evidence survives abort as relevant evidence or
+unresolved obligation, not automatically authoritative domain truth.
+PP-R01/02 and prior M controlling corrections do not authorize a new
+global transaction, cross-authority atomicity or automatic retry.
+Cleanup failure and retained quarantine may require additional
+reconciliation after local control stops. Open exact ownership,
+evidence of resolution and external effect recovery. No commitment
+that terminal Job or completed termination settles every external duty.
+
+AD5. Completion and reaction scope (CI-155/160-165/176/177;
+CI-028/034-040/050/073/076/078/080-082/086/104/110/112/115/118;
+Q1/Q2/Q6/Q7/C1/C4/C5; X4/X5). AEX 10.02-03 is concrete evidence
+of terminal publication != eligibility != actual dispatch != callback
+success. Exactly once per registration in this arrangement is not
+durable watcher delivery, exactly once effect or exactly once recovery.
+Q2: restored continuation interest is not unconditional ability to
+query, availability, retained result material or entitlement. C5:
+trace evidence may establish a condition if the relevant contract
+permits, not execution authority or a universal terminal category.
+Q6: trace outcome is machine-readable within its category scope,
+not dependent on wording of message. Q7: historical Flow Result and
+its qualified interpretation are not general Job result; terminal Job
+may have no result (DA-19). Preserve C4 retention/partial stream/hash
+distinctions. Callback may submit authorized new work, never inherits
+the completed Job authority. Outbox at-least-once after restart is
+App-specific policy, not PP-R04 resolution. Open observation lifetime,
+reentrant and cross-runtime dispatch, persistence and callback/stop
+interaction. PP-R04 remains OPEN.
+
+AD6. Termination owner, wait and resource lifetime (CI-166-175;
+CI-036-048/059/063-065/069-084/092/105/128; Q1/Q2/Q4/Q5/C1/C2;
+X1/X3/X8). AEX 7.01 waits both terminal Job and worker exit; 7.02
+incomplete retains resources; 7.03a closes host admission before
+snapshot, and 16 gates destructive cleanup on complete. One owner
+does not entail unbounded wait for callers; 16.02 wording about
+same outcome leaves caller timeout before owner completion open.
+13.03 postpublication failure follows 16; do not interpret as
+unconditional immediate unregistration. Worker stopped, preflight
+eligible, cleanup executed, unregistered and provider resource released
+are separate conditions. Retry of stop/termination not replay of work.
+The local executor contract is not every Flow relationship's close
+contract. Open waiter timeout/reporting, preflight or partial cleanup
+failure, orphan ownership, shared dependency retention and independent
+resource authority. 17.02 representation remains open.
+
+AD7. First-slice applicability and terminology (CI-131-135/145/146/
+150/151/169/172/174/178). AEX opening and 1.02 deliberately bound the
+arrangement. One executor per executing opted-in ApplicationRun,
+not one global worker or mandatory managed Job for native calls;
+non-opted-in calls preserved. Quiescence eligibility is not achieved
+quiescence; off-lane waits, durable queues and broader resource policy
+deferred rather than rejected permanently. AEX 17.01 and 17.02 open.
+Vision ordinary native code, independent runtimes and modular facilities
+allow alternative placements if actual contracts are satisfied. X6
+material/chunk choice and X7 participant/render validation unchanged;
+they are not resolved by selecting executor or callback mechanism.
+No historical scope is silently extended to all future Tertalis.
+
+14.03. Provenance supplement and investigation limits
+----------------------------------------------------
+
+Primary AEX fully read twice at frozen source ref:
+7926b71eb8e729b013f9f1d500f980339351f2f0
+design/working/application-execution-checkpoint-01.txt
+blob 40e6a40586c4ae3727bc6b2121561fd820ee1c4d, R3, 435 split lines.
+Previous 01.B investigation context and reviewed R8 inventory used,
+with targeted re-reading of relevant Pipeline entries and prior final
+dispositions/reviews, not a fresh line-by-line re-extraction of earlier
+checkpoints or all R8 findings. Both coordinator reviews R1 read; no
+prior text edited. R3 glossary and issued R14 plan are the baseline.
+Assignment R1 and plan published at:
+93b937b9445384b5a6fb42801dd49fcebd16ccf3
+assignment blob 21c871d05ad79e204fa51ac750f007dd3d992c0e
+issued plan blob d81a93c2c916db0bac729fcfd4dcca5c49a3bea4.
+Intermediate R9 verified at:
+90d9acbda92059212f0402abc4c675f06a60a320
+extraction blob 470f4bdf284469dcc839e80d839f1698c52087b3
+plan R15 blob f48d4ac3859fef9ed45e076bf5e2f211a6ba48b4.
+Final R10 and R16 plan published together; resulting commit/blob
+identities verified externally and reported through owner.
+
+Supplementary sources actually inspected, frozen ref as above unless
+specified; scoped context, not independent exhaustive extractions:
+
+- design/architecture.txt
+  blob 315bf5b4022f6a21974b5c7bfb938cee8164158e
+  Read, including 05.05; scope of state/continuity and no blind retry.
+- DA-19 actual indexed path in 13.01:
+  blob f63ca56c430815bb9e2cf0d50304df04091f4ded
+  Relevant 01-10 inspected: Job/attempt, OrchestrationUnit and state
+  transaction distinction, Job result only Succeeded, cancellation
+  request versus terminal outcome and actual stop, timeout distinct.
+  No DA-19 supersession or current implementation conclusion.
+- DA-20 actual indexed path in 13.01:
+  blob e09a686e78af201f4b1396f1beb6b9b42e679872
+  02 opening and 12-22 inspected for Application/ApplicationRun and
+  independent Job/identity/lifecycle/authority scope.
+- Revised vision: actual path recorded in 13.01; blob at assignment ref
+  168fc2a60eb87da8a5ec35979a4d3ca354deb5a8.
+  Relevant vision context, not an exhaustive fresh vision audit.
+- ai-workflow/mail/integration/inbox/
+  2026-11-27-application-execution-step-contract-analyzer-review.txt
+  blob 60944fc0953176e1b9a4a7beab6ca14a5fcc043d
+  2026-11-27-application-execution-step-contract-analyzer-review-r2.txt
+  blob fa37979699ac0525a990e821ac908f2cae3a9a44
+  Original and follow-up review requirements and readiness limits.
+  2026-11-27-ai-buddy-application-execution-review-disposition.txt
+  blob 824926899180bb482352783c8c7dc982332ae190
+  2026-11-27-ai-buddy-application-execution-review-r2-disposition.txt
+  blob 4382d419b7b7967b14da106ddbae4ad7e4b547dd
+  Both replies record acceptance of respective findings and
+  clarifications in revised checkpoint, not a current platform
+  implementation acceptance.
+- ai-workflow/knowledge/ai-buddy-platform-pressure-2026-11-27.txt
+  blob 0a21e3aa389f844f2443ec7cd45685b17b428afc
+  09,192-288: reported G8 cause, user observation and proposed
+  unrun reproducer; App guard workaround. No new test.
+- ai-workflow/knowledge/ai-buddy-g8-open-transaction-traceback.txt
+  blob 81d3ba9afc46c6be5679f473ae87f979bcc6b7b4
+  Opening traceback portion examined, source-reported user evidence.
+- design/working/application-execution-implementation-plan-01.txt
+  blob cf223e649f11a977d4ee6d989f2fde5e22dc37a5
+  192-289 inspected: lifecycle test proposals, migration gated by
+  independently accepted SHA, 5.02d-e outbox and debugger behavior.
+  Not execution instructions or proof adoption/test succeeded.
+
+DA-18 and G6/G1e pressure sources are cited in AEX; no independent
+full extraction of these, other primary checkpoints, implementation
+code, tests or present implementation support. Relevant vision/DA
+and supplementary review records only scoped inspection. Source
+reports remain Hf. No implementation or runtime tests performed.
+
+14.04. Historical acceptance and terminology register
+-----------------------------------------------------
+
+Owner decided inputs: AEX opening 36-44: step contract not timer API;
+Application-owned breakpoints now; one executor per executing
+ApplicationRun; future quiescence eligibility/importance direction;
+historical checkpoint/plan, review, branch process. AEX 1.02 and 9
+first-slice exclusions remain scope constraints, not permanent rejects.
+
+R1 12.01 admission, CI-132-136; R2 12.02 shutdown ownership,
+CI-166-168/174; R3 12.03 callbacks, CI-160-165; R4 12.04 unstarted
+shutdown cancellation/no automatic running cancellation/recreation,
+CI-143/155/159/164/166; R5 12.05 restricted inspection, CI-145-146;
+R6 12.06 validation/publication startup, CI-132/169-171; R7 12.07
+G8 and unexpected failures, CI-153-158. 12.08 accepted step/control/
+clock clarifications, CI-137-144/147-149/152. 12.09 adoption notes,
+CI-151/176/177, actual plan 5.02d-e clarified in 15.06.
+
+R8 15.01 fresh opportunity after cancelled step, CI-144/159;
+R9 15.02 clock notifications only re-evaluate due, CI-140/149;
+R10 15.03 publication vs eligibility, CI-160-165;
+R11 15.04 activation races/postpublication start failure,
+CI-169-171; R12 15.05 shared termination, CI-172-174.
+15.06 accepted binding clarifications: unsafe/partial acceptance,
+CI-156-158; host gate before drain, CI-168; exact scope CI-134-135;
+cancel by ID CI-143/164; inspection limits CI-145-146; G8 evidence
+CI-153-155; outbox/debugger durability CI-176-177.
+This acceptance is historical and scope-specific. Concrete API,
+lock, counter, queue, worker and callback mechanisms are historical
+realizations, not prescribed general architecture.
+
+17.01 Pack-file inspection describe-only/read-only shape OPEN,
+CI-146. 17.02 typed incomplete StopOutcome/exception-group proposal
+OPEN, CI-175. No new shared or provisional terminology proposed.
+PT-01 and PT-02 remain provisional per prior qualification. Use
+glossary R3 and the prior review mappings, including Q7 controlling
+M 135/144 over earlier 119 and 154 open inventory, rather than early
+unqualified H labels. Historical AEX names only:
+- Application identity != ApplicationRun identity != Job identity
+  != attempt/Invocation identity; identifier/reference not identity.
+- Executor owns admission/opportunity; worker actual execution;
+  lane, lock, transaction and provider resource ownership distinct.
+- Pending/terminal Job, authority disposition, actual exit,
+  eligibility and dispatch are different facts.
+- Phase and control flags not achieved cancellation/pause or
+  authoritative state. UNKNOWN quarantine is resource-specific.
+- StopOutcome incomplete/complete and termination states scoped
+  to source; waiter timeout, owner outcome and release independent.
+- Optional declaration selection not optional type; absence is not
+  failure. Acknowledgement is not authoritative domain confirmation.
+  Failed, cancelled, timeout and unresolved outcome distinct.
+No generalized Job, executor, clock, notification, termination,
+read-only classification or quarantine type established. AD1-AD7
+are issue labels, not glossary terms.
+
+14.05. Second-pass source coverage and disposition
+--------------------------------------------------
+
+Second reading verified the opening scope/status, each numbered
+heading and all subordinate headings against the pinned source.
+The map partitions every split line including separators and the
+terminal empty line; ranges include heading and adjacent blank lines.
+Main headings with no separate semantic prose are navigation only,
+mapped to their subordinate entries. No section 14 in AEX.
+
+  1- 46 | opening | Opening/status/provenance; CI-131/150/151/178; 13.01/14.03
+ 47- 49 | 1       | Scope navigation; CI-131/150
+ 50- 54 | 1.01    | CI-131/132/137/145/149/160/166
+ 55- 59 | 1.02    | CI-150/151; AD7
+ 60- 64 | 1.03    | CI-131
+ 65- 67 | 2       | Declaration/activation navigation; CI-132/133
+ 68- 72 | 2.01    | CI-132/133
+ 73- 78 | 2.02    | CI-132/169
+ 79- 83 | 2.03    | CI-133/174
+ 84- 86 | 3       | Admission navigation; CI-134-136
+ 87- 90 | 3.01    | CI-134/136
+ 91-100 | 3.02    | CI-134/135
+101-104 | 3.03    | CI-134/145
+105-107 | 4       | Executor navigation; CI-136-144
+108-117 | 4.01    | CI-131/136/137/141/142/143/166
+118-121 | 4.02    | CI-137
+122-125 | 4.03    | CI-138
+126-132 | 4.04    | CI-139
+133-139 | 4.04a   | CI-140
+140-145 | 4.05    | CI-141/158
+146-150 | 4.06    | CI-142
+151-160 | 4.07    | CI-143/144/159/164
+161-163 | 5       | Inspection navigation; CI-145/146
+164-171 | 5.01    | CI-145
+172-176 | 5.02    | CI-146
+177-180 | 5.03    | CI-146; AD3
+181-184 | 5.04    | CI-145/146
+185-187 | 6       | Step navigation; CI-147/148/152
+188-193 | 6.01    | CI-147
+194-201 | 6.02    | CI-148/140/149
+202-212 | 6.03    | CI-152/156/158/159
+213-215 | 7       | Shutdown navigation; CI-166-168
+216-221 | 7.01    | CI-166/164
+222-227 | 7.02    | CI-167
+228-233 | 7.03    | CI-167/172/174
+234-240 | 7.03a   | CI-168
+241-245 | 7.04    | CI-159
+246-248 | 8       | Failure containment navigation; CI-153-158
+249-258 | 8.01    | CI-153-155
+259-265 | 8.02    | CI-156/157
+266-274 | 8.03    | CI-158/152/155/156
+275-277 | 9       | Future navigation; CI-150/151
+278-281 | 9.01    | CI-150
+282-283 | 9.02    | CI-151/177
+284-284 | 9.03    | CI-150/146; AD3
+285-285 | 9.04    | CI-150
+286-288 | 9.05    | CI-150/136
+289-291 | 10      | Completion navigation; CI-160-165
+292-293 | 10.01   | CI-160/162
+294-306 | 10.02   | CI-160/161
+307-318 | 10.03   | CI-162/163
+319-321 | 10.04   | CI-165
+322-325 | 10.05   | CI-164
+326-329 | 10.06   | CI-165/178
+330-332 | 11      | Clock navigation; CI-149
+333-336 | 11.01   | CI-149
+337-339 | 11.02   | CI-149
+340-342 | 11.03   | CI-140/149/178
+343-346 | 11.04   | CI-149
+347-349 | 12      | Review navigation; CI-178; 14.04
+350-350 | 12.01   | R1 CI-132-136
+351-351 | 12.02   | R2 CI-166-168/174
+352-352 | 12.03   | R3 CI-160-165
+353-354 | 12.04   | R4 CI-143/155/159/164/166
+355-355 | 12.05   | R5 CI-145/146
+356-356 | 12.06   | R6 CI-132/169-171
+357-357 | 12.07   | R7 CI-153-158
+358-358 | 12.08   | Clarifications CI-137-144/147-149/152
+359-361 | 12.09   | Adoption CI-151/176/177; 14.04
+362-364 | 13      | Startup navigation; CI-169-171
+365-369 | 13.01   | CI-169
+370-377 | 13.02   | CI-170
+378-383 | 13.03   | CI-171/172/174
+384-388 | 13.04   | CI-169
+389-391 | 15      | Follow-up navigation; CI-178; 14.04
+392-392 | 15.01   | R8 CI-144/159
+393-393 | 15.02   | R9 CI-140/149
+394-394 | 15.03   | R10 CI-160-165
+395-396 | 15.04   | R11 CI-169-171
+397-397 | 15.05   | R12 CI-172-174
+398-403 | 15.06   | Clarifications CI-134/135/143/145/146/153-158/168/176/177
+404-406 | 16      | Termination navigation; CI-172-174
+407-411 | 16.01   | CI-172
+412-417 | 16.02   | CI-173
+418-422 | 16.03   | CI-174
+423-426 | 16.04   | CI-133/174
+427-429 | 17      | Open navigation; CI-146/175
+430-431 | 17.01   | CI-146; OPEN 17.01
+432-434 | 17.02   | CI-175; OPEN 17.02
+435-435 | end     | Terminal empty line; no semantic proposition
+
+Coverage audit: 435 of 435 split lines; 90 contiguous intervals,
+16 main headings and 72 subordinate heading occurrences.
+Includes 4.04a, 7.03a, missing section 14, all R1-R12 dispositions,
+clarifications, both open items and terminal empty line. Actual source
+headings and ranges mechanically compared to map; semantic coverage
+checked on second reading. No unaccounted primary source ranges.
+
+14.06. Investigator completion and handoff
+------------------------------------------
+
+Assignment 01.D investigator delivery complete in extraction R10.
+CI-131..178 (48 new), CI-001..130 unchanged, 178 stable findings total.
+Intermediate R9 preserved in Git and its body preserved here. Q1-Q7,
+C1-C5, X1-X8, PP-R04 OPEN and PT-01/02 provisional retained; AD1-AD7
+for independent coordinator review. No new architecture acceptance.
+Stage 01 remains partial. Next: coordinator independently reviews 01.D
+through the owner; investigator stops at that gate. No initiation of
+01.E, 01.F or Stage 02. No code, tests, glossary or review edits.
+
+END OF 01.D INVESTIGATOR SUBMISSION
