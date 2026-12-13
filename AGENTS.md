@@ -3,8 +3,9 @@
 ## Current development routing (independent of this source revision)
 
 `main` is the world-facing snapshot, not the default development branch.
-Use `integration` for ordinary authorized development. Do not implement on
-`main` merely because it is the GitHub default branch.
+You are not authorized to modify the `main` branch unless the user
+explicitly authorizes that operation.
+The default development branch is `integration`.
 The sole shared coordination authority is [Tertalis/AI-Workflow@integration](https://github.com/Tertalis/AI-Workflow/tree/integration/ai-workflow).
 Read its current index and protocol explicitly before acting; obey its current
 cutover status. Local historical coordination records and old freeze/routing
