@@ -1,6 +1,15 @@
 TERTALIS CONTRACT INVENTORY 01 - SCENARIO EXTRACTION
 ====================================================
 
+Revision: 18
+Status: PARTIAL - 02.C stress tasks and three lineages mapped.
+Independent extraction investigator; non-operative working evidence.
+Stage 01 closed; 02.B reviewed with BQ1-BQ7. No new design decision.
+Start and source register in section 44, continuation in 49.06.
+
+HISTORICAL R17 RECORD (02.C investigator progress)
+=================================================
+
 Revision: 17
 Status: PARTIAL - 02.C stress tasks and both ChatGPT lineages mapped.
 Independent extraction investigator; non-operative working evidence.
@@ -10087,3 +10096,357 @@ Read HS from line 1 and compare to actual OH1/OH2. Heading and
 second-pass semantic/reverse audit still pending. Highest CI-246.
 
 END OF SCENARIO EXTRACTION - R17 NS FIRST PASS COMPLETE
+
+
+49. HS - OPUS55HIGH STRESS EXTRACTION
+=====================================
+
+HS 1-3197 read at 44.02. Compared exact OH1/OH2 at the same frozen ref
+(blobs 2c3542bea231c14a4da013305d8366930e237b4b and
+66c2b880be9772d9bf2450eb20e98bf70ebf5851). Its verdicts are scoped to
+illustrative promises. Prior same-run lane and provider state survival
+assumptions are substantive dependencies.
+
+49.01. Baseline, clarifications and additions (HS 1-312)
+---------------------------------------------------------
+
+1-186 establishes EXP vs K, separate B-ACT/B-PACK/B-APP/B-HOST/
+B-PROV/B-COMM boundaries, prior mechanisms and known limits L1-L12.
+75-79 assumes committed values survive across named failures.
+This is a stipulated scope, never proof that every acceptance commit
+is durable. D1-D10 are reported earlier defects; reflect them at the
+actual distinct boundaries below.
+
+187-217 N17 changes OH1 301-350 (staged enqueue and FIFO) by
+putting consumption of the input entry in the final root commit.
+After intermediate checkpoints, an unconsumed entry may redeliver
+without undoing its prior accepted work. Resume from exact retained
+checkpoints and distinguish deliberate handler failure vs interrupted
+runtime. Ordinary exception does not automatically retry. HS 205
+is loose: DONE never licenses repeating the effect, use retained
+result; confirmed NOT_DONE may permit re-admission. OH1 367-390
+explicitly says endpoint enqueue does not persist or acknowledge;
+N17/A-19 adds durable before return, raises on failed storage.
+It requires reentrancy-safe actual storage/ingress in provider
+thread. CI-027/028/034/042/068/079/080/084/117/164.
+
+218-237 N18 per-Pack activation/recovery gate and N19 supervised
+incarnation notice. Preserve capability NotReady refinement at
+635-640. A pending queue does not prove that the target Pack is
+ready, nor does detected old incarnation invalidation prove
+physical stop. Silent remote restart not covered; dead handle
+observation can arrive late. CI-059/064/070/074/081/132/169-171/183.
+
+239-309 N20 per-kind capacity policies, N21 post-effect volatile
+diagnostics and admission pause, N22 late result discard and
+semantic failure without provider outcome. Exact count and range of
+drops need actual loss evidence; reserved capacity is still finite.
+N21 models a definite no-accept commit failure; a generic storage
+error need not imply this known disposition. A-19 durable queue,
+A-20 supervision, A-21 table keys, A-22 Map isolation are enabling
+assumptions. CI-048/059/073/078/080/084/128/157/207.
+
+49.02. Trade and game effects (HS 313-920)
+-------------------------------------------
+
+313-429 A1: enforce same-Run owner serialization, not third App
+mutator. Offer state already closes duplicate answer; S3 unresolved
+purchase predicate blocks same buyer/merchant/item while unresolved
+but cannot recognize an arbitrary repeated *settled* intent.
+Independent newly intended same-item work may also be blocked.
+Trace five observed, tavern removes two, dara gets three and
+refund6; cross-App remove between precheck/debit leaves zero and
+separate refund attempt. D10 refund-to-zero is not pre-entry
+rejection. CI-027/070/080/201/226/227/241.
+
+430-553 A2: three delivered, two stranded, tax quoted2/actual1
+paid1, refund5 of original 15 under HS fixture. Reconciliation
+write-off or known remaining restoration new authority and actual
+effects. Unlike AS/NS settlement predicate, OH2 1040-1064 and
+1140-1164 allow Quest to count known delivered quantities in
+NEEDS_ATTENTION; no credit for PaymentHeld/unestablished effect.
+Aggregate purse reconstruction at 494-502 is conditional:
+known initial exact state, complete effect window, exclusive
+recorded writers, no unaccounted concurrent debits or credits,
+one unresolved leg and matching target are all necessary for
+attribution. Source declares but does not enforce complete coverage.
+A manual paid/not-paid choice must be labelled decision if it
+settles risk without independently sufficient historical evidence.
+CI-028/032/068/078/080/082/112/227/243.
+
+554-629 A3: basic plan two recipe applications, first consumes
+2 of 3 then capacity rejects, full restore in worked branch.
+Only authoritative CraftCompleted gives skill; unperformed plan
+and partial actual consumption differ. OH1 681-701 provides
+checkpoint before call and known result afterwards. HS CraftPlan
+loops without clear stable plan-step-to-craft correlation if crash
+strikes after craft DONE before plan.done commit. on_activate
+recovers IN_PROGRESS but cannot alone avoid duplicate committed
+child. Count-based classification conditional on closed observation.
+CI-027/068/079/080/103/227/243.
+
+630-726 A4: N18 gates selected callers from seeing absence after
+restart but independent direct Map reads still observe it.
+All-location scan fixes previous two-cell blind spot but [src],
+[dst], [] alone do not prove this attempt's history or safe repair
+during concurrent mutation. Actual handle/effect basis and cooperating
+writers matter. OH1 1068-1097 verifies co-location/active party and
+does not require pending encounter. S3 admission adds that guard.
+Pair alone cannot distinguish stale raw introduction from legitimate
+newly pending same pair; it may consume the pending encounter.
+Third actor ignored only under declared domain pair-only policy.
+CI-027/033/034/043/064/070/201/230/241.
+
+727-828 A5: selected one-root turn includes damage, rules, next
+enqueue and eventual consumption via N17. Can redraw uncommitted
+unshown roll under HS policy, unlike NS strict marker hold. This
+is a fresh stochastic observation, with prior provider RNG already
+possibly advanced. Split turn reuses retained keyed draw; shown
+draw's key should require compatible exact bounds/basis (HS
+755-761 stores lo/hi but does not compare on reuse). Local receipt
+loss avoided only under actual root boundary; transport variant
+would need recognized key. Required Status can block full accepted
+turn, optional Quest gap cannot undo. Active recheck after question
+waiting, fixed initiative order. CI-027/068/079/080/103/112/115/
+232/233/243.
+
+829-920 A6: W1/W2 stale, W3 Quest cancellation and offers gain
+lifecycle feed and explicit guards, W4 document independent,
+W5 reward remains actual. RECONCILIATION may outlive closed game.
+Checks at actual entry needed even if feed late. Late old UnitBattle
+requires valid pending identity, guard's limits in A4. CI-033/045/
+047/065/073/075/078/113/166-168.
+
+49.03. Assistant and independent continuation (HS 921-1713)
+-----------------------------------------------------------
+
+921-1021 B1: SF,H,R,A vs H,R,A,SF and H preceding observed success
+but abort already too late. One voice across responses is new;
+record of active segments checks only recorded handles/state.
+Unknown physical speech cannot be inferred stopped from lifecycle
+or empty local voice list. Per-Run lane and commit order do not
+establish actual provider callback order under concurrent enqueues.
+Recall may continue in first order when T1 open; no universal
+supersession by unrelated input. CI-033/034/043/066/073/237/244.
+
+1022-1093 B2: durable listening desire, explicitly replaced
+native session, N19 and A-20 for detected provider restart.
+A-19 may preserve arrived prior session chunks for historic
+experience only; absent receiver cannot recover missed content.
+Gap's extent known only at observation boundary. Numeric speaker
+labels require re-association independent of old session.
+CI-035/036/041/045/064/074/081/082.
+
+1094-1169 B3: synchronous owner holds lane, avoids mid-unit adopted
+input; delayed model hypothetical uses exact retrieval observation
+and optional labeled cache. Empty search and hash/counted occurrence
+distinct from corpus absence and identity. New prompt digest
+invalidates decision; 1142-1149 redact after validation. Link to
+actual derived bytes is evidence, not proof policy approved the
+derived bytes/route unless composition covers redaction and
+any other transformations (BQ4). CI-033/093/097/103/224/225/245.
+
+1170-1223 B4: save admission checkpoint, successful independent
+save survives rejected activity, outcome unknown after runtime
+loss. Correction as new deliberate memory distinct from old fact.
+S2 Curator may fail with own cursor unchanged while source accepted.
+Notification or phrase distinct from save result. CI-043/068/073/
+080/112/113/115/233; PP-R04 open.
+
+1224-1310 B5: OH1 2072-2098 calls cancel then commits status,
+may re-arm when interrupted. New CANCEL_REQUESTED retained first.
+armEpoch and DUE_UNCERTAIN queue reconciliation yields late/missed
+policy vs provider fire proof. HS 1276 accepts mismatched epoch in
+DUE_UNCERTAIN; requires exact expected archived registration/recovery
+scope or an old event can count. FIFO can only order actually
+durably enqueued eligible events ahead of Reconcile; delayed or
+missing delivery not proof no provider alarm fired. CI-027/034/
+041/073/079/080/082/140/238.
+
+1311-1489 B6: partial closing delimiter dropped under this
+grammar (not AS/NS literal); final approval of open section,
+out-of-order short safe/late NSFW, two lane orders for SF/RW/V,
+caption publication after submission beyond sender cutoff,
+bounded candidate and classifier-unavailable, final late verdicts,
+new response, closed restoration. OH2 2341-2400 verifies 4000-char
+suffix fed with full-prefix digest. HS descriptions of exact
+approval and out-of-order safety do not fix policy coverage beyond
+window. OH2 2450-2488 says submit segment record before physical
+call, and abort inside transaction. A failure during recording or
+provider execution can leave actual output/stop without durable
+record; single lane only orders local entries and can't guarantee
+prompt control or exact audible exposure. HS 1383-1398
+400 tokens *8 bytes cannot certify a cap without actual provider
+byte/token bound and enforcement. Latencies illustrative. Retain
+finite cap, explicit gap/suppression and sink-specific boundaries.
+CI-034/048/062/073/097/107/128/240/244/245.
+
+1490-1597 C1: prior owner move completion lacks stale/dedup guard
+(OH1 2401-2437; OH2 game descriptors). New Chess direct stop and
+scope epoch, fixed Mine stop via model, statuses independent.
+Visible digest detects some change, does not certify hidden state
+or prevent movement between check and apply. Missing actual
+runtime scope refuses concurrent same Mine. CI-033/064/073/103/
+201/242.
+
+1598-1713 C2: ATTEMPTED checkpoint prevents replay of own MoveRun
+but may stall before any actual effect; separately retained
+provider save and transactional enqueue do not commit atomically.
+P3 at most first interpretation with valid basis; P3' new
+model run once from own retained pending intent, conditional on
+actual stale-fence and coverage. FIFO preceding Reconcile does
+not prove a result will never arrive. HS 1688-1690 unclassified
+session is not known terminal game result; 2988-2989 test's
+"only if terminal" needs unavailable external evidence in
+unknown case. Status not another move; exact adapter receipt
+counts are bounded observations, lower bound only if sound
+adapter accepted-move classification. CI-027/033/034/042/068/
+079/080/082/115/235.
+
+49.04. World, documents and resource sharing (HS 1714-2315)
+----------------------------------------------------------
+
+1714-1766 D1: existing owned deadline default; explicit GM
+close and actor view digest new. Closed Stay has separate
+provenance from late actual proposal; matching view digest
+attaches evidence, cannot verify what independent planner actually
+used without cooperation. CI-033/072/228/231/234/240.
+
+1767-1858 D2: whole pure resolution, storm blocks convoy while
+assassin clear case preserved. Caravan enters shared Map after
+visible way move. Rechecking actual membership and recording
+deviations/reconciling permitted actual state differs from
+rolling back. HS proposes encounters (way,ban) and (ban,cv)
+sharing bandits; actual pair guard serializes/rejects overlap
+and does not prove faithful joint resolution. Explain remaining
+obligation under actual domain rule. CI-068/103/228-231/
+239-241/243.
+
+1859-1927 D3: exact decision/epoch/offer basis, hours of paused
+sim time, provider cancel vs answer then authority decides
+applicability. Same logical decision can have new registration
+with confirmed compatible basis, changed scenario new decision.
+Lost old handle not proof child Request or answer absent.
+CI-033/041/072/100/149/201/228/231/238/240.
+
+1928-1984 D4: OH1 3124-3153 advances in one commit then begins
+next turn. New combined owned advance + T+1 intake avoids local
+gap under actual composed same scope. Here encounters end before
+advance (contrast AS/NS when chosen next-tick stage). Required
+storm effect before or due after per selected profile; optional
+observation/send failures separate. Map already physically
+applied, visibility to raw readers unaffected. CI-008/010/068/
+079/080/112/113/115/230/231/233/243.
+
+1985-2035 E1: release operation previously named, now exact
+new demand semantics; no provider Job stop, existing queued
+wake also needs receiver validity if guaranteed no later adoption.
+Success empty, error/attempt policy and lost result distinct.
+OH1 3587-3599 does reset and re-extract from lost handle as
+lower-risk new work; method/source and actual capacity/path still
+need cooperation; no claim old extraction ended. CI-045/073/082/
+128/224/246.
+
+2036-2105 E2: source metadata only where actual observed version
+changes, new binding/version/incarnation labels; compatible profile
+and mixed-result choice consumer-specific. Equal metadata misses
+revised source; HS default explicitly labels unverifiable rather
+than assert current. Exact old material and sent export remain
+prior evidence. CI-004/064/069/070/224/235/245/246.
+
+2106-2162 E3: pinned approved old results vs new s2, decline if
+exact content gone. Pin needs cooperative retained root, cannot
+reconstruct. Resend deliberately new only with approval and
+duplicate risk. S2 approval on shas plus selected metadata/policy
+requires actual payload/recipient coverage; coordinator BQ4
+continues. CI-028/032/078/080/112/120/176/240/245.
+
+2163-2214 F1: admission vs execution vs detached delivery.
+Source example withdraws the queued request, which is an owner
+cancellation and not merely canceled waiting. Driver return
+releases only where actual selected execution ended. Timeout
+SUSPECT holds, finite completions assumed for batch fairness.
+CI-048/073/092/128/137/157/166/167.
+
+2215-2263 F2: explicitly changes baseline from one to two slots
+(2217-2218), uniquely exercises two concurrent admitted unknown
+attempts. New epoch semantic caller failure/late discard does
+not stop old GPU work. Unreachable old provider violates old
+capacity if replacement uses same hardware concurrently.
+Supervisor needs actual stop/isolation before preserving bound.
+CI-030/032/033/064/069/081/127/128/157/159.
+
+2264-2315 F3: feature-level missing Privacy prevents Export;
+controlled reconfiguration stops dispatch, lets current unit
+finish, chooses observer coverage/retention/removal, new grants
+and identity; no automatic private-state or permit transfer.
+Optional subscriber removal can still affect that projection.
+CI-040/064/070/074/075/132/242/245.
+
+49.05. Cross-cutting cases, boundaries and tests (HS 2316-3197)
+--------------------------------------------------------------
+
+2316-2395 X1: N17 callback ingress durable before return unlike
+OH1; no run-lane lock, full-queue and storage fault still need
+actual nondeadlocking implementation. Required vs optional
+reserved/coalesced/fail producer/gap. Depth guard detects
+selected direct cycle, no general cross-resource deadlock solution.
+Failed handler does not undo prior external actions. CI-042/
+048/066/068/076/105/161-165.
+
+2396-2462 X2: native Speech* in table, callback registration
+packet, remote OCR start/ack/started/complete/accepted. Allows
+duplicate actual OCR on ACK loss under selected weak profile;
+count/claim and immutable basis assumptions still required,
+not at-most-once execution. Accept first compatible result only
+within actual slot/attempt scope. Lost Notification ack forbidden
+to trigger an automatic repeat. CI-024-031/041/061/064/067/080/
+128/196/241.
+
+2463-2502 X3: durable-before-entry failure, true debit then
+runtime-only outcome, Audio callback enqueue lost on disk failure.
+N21 pauses effectful kinds, may delay live urgent cleanup without
+a separate allowance; HS does not show AS/NS safety-cleanup
+exception. P-1 automatic redelivery on restored storage needs
+explicit distinction from N17 B-ACT handler-failure/no-retry;
+degraded pause alone cannot resume an effect after uncertain entry.
+CI-010/054/068/078/080/084/101/157/244.
+
+2503-2543 X4: Quest feed no Wallet authority; optional projection
+can lag/gap. Required tax draft rule does not see peers' terms,
+invalid missing jurisdiction blocks covered offer. Process
+separation helps only with actually restricted capabilities and
+channels. Native arguments discipline limits exposed data but
+not arbitrary language access. CI-067/088/109/113/145/146/226/240.
+
+2544-2758 FB-1..16 trace anchors, mapped to cases above:
+  2559-2584  FB1-2 payment, craft / A2-A3
+  2585-2625  FB3-5 movement, turn, closure / A4-A6
+  2626-2677  FB6-9 subscription, save, alarm, censorship / B2/B4-B6
+  2678-2712  FB10-12 continuation, question and visible Map / C2/D3/D2
+  2713-2758  FB13-16 document, export, Host and recording / E2/E3/F2/X3
+2760-2829 all 28 matrix cases, retain actual limits above.
+2833-2929 M1-M6 and allocation, mixed promise strength and creator
+responsibility; N17-N22 and A-19 remain proposed. CI-032/059/070/
+073/078/080/085/242.
+
+2931-3047 proposed tests 01-13, same case/CI sets:
+  2936-2974  A2, A6, A5, B5 (unknown debit, independent OCR, redraw)
+  2975-3015  B6, C2, D3, D1, E3 (sink, move, question, basis, pin)
+  3016-3047  F2, X3, F3, B3 (old reply, degraded, remove, guard)
+3049-3119 change inventory matched above, 3121-3148 identified
+alternatives only; no redesign guarantee inferred. 3150-3174 open
+Q1-Q9, especially durable scoped FIFO, safe retry declarations,
+remote fencing and per-storage-partition degradation. 3176-3197
+historical handoff and original verification limits.
+
+49.06. Continuation
+--------------------
+
+ST 1-559, AS 1-4005, NS 1-4147 and HS 1-3197 accounted for.
+11908/15743 split lines; XS 1-3835 remains at frozen ref, with
+ON1/ON2 evidence checks. Final two-direction audit pending.
+Highest CI-246; consider material queue consumption and per-Pack
+recovery admission semantics after XS comparison.
+
+END OF SCENARIO EXTRACTION - R18 HS FIRST PASS COMPLETE
