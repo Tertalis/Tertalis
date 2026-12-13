@@ -1,6 +1,14 @@
 TERTALIS CONTRACT INVENTORY 01 - CHECKPOINT EXTRACTION
 ======================================================
 
+Revision: 13. Coordinator repair of 01.F independent review R6.
+Stage 01 partial; all RF-001..007 addressed, independent re-review pending.
+CI-001..223 retained; no new CI ID. Glossary R3 unchanged. Plan R29.
+Read section 17 for controlling repair dispositions and provenance.
+Prior investigator/coordinator qualifications and open issues retained.
+No new architecture acceptance, Stage 01 closure or Stage 02.
+
+HISTORICAL REVISION 12 HEADER (original submission status):
 Revision: 12. 01.E investigator submission complete; review pending.
 Stage 01 partial. CI-001..223; 45 new BF findings, all 399 split source
 lines accounted for, second-pass audit complete in section 16.
@@ -1323,10 +1331,14 @@ independent runtime; exact common protocol and minimum internals open.
 
 CI-025 - COMMUNICATION ROLES AND AUTHORITY BOUNDARIES
 =====================================================
-Source: 40, 1072-1116; 42, 1176-1204; 96 item 49; 130, 4640-4650;
-144, 4949-4952. (130 range to be checked in complete pass.)
-Status/classification: H for distinctions and no universal message format;
-architectural boundary / constraints; optional mechanisms.
+Source: 40,1072-1116; 42,1176-1204; 96 items 47-49,3027-3029;
+130,4640-4650; 144,4949-4952. See RF-004, section 17.
+Status/classification: H for realization independence and distinct
+channel/carrier/codec roles; architectural boundary / constraints;
+optional mechanisms. No universal envelope, field set, role taxonomy
+or representation; transport-context and authority rules are Declared,
+Normative, Non-operative, Historical, Undecided as independently
+recorded decisions, within their stated historical scope.
 Meaning/roles: Messaging, channel surface, carrier and codec may be
 implemented together but mean different things. Flow defines roles such
 as Request, Accepted, Result, FlowError, intermediate items; no flat
@@ -1855,8 +1867,13 @@ schema, sentinel examples only; none generic mandate.
 CI-050 - Communication evidence and tracing boundary
 ----------------------------------------------------
 Source: 74-75, 2470-2547; 96 items 61,117-119,3041,3109-3111; 141,151.
-Status: H for tracing boundary and historical documentation direction;
-actual trace schema governed separately, not selected in 01.B.
+Status: H for transparent-retry visibility to tracing (96 item 61)
+and historical documentation direction (96 items 117-119). Use of the
+current tracing substrate, non-import of legacy taxonomies, and the
+communication/domain evidence boundary in 74 are Declared, Normative,
+Non-operative, Historical; Undecided as independently recorded
+acceptance of those specific rules. Actual trace schema governed
+separately, not selected in 01.B. See RF-004, section 17.
 Roles: communication implementation emits actual required evidence;
 domain retains its own evidence; trace does not redefine communication
 or replace domain truth. Transparent retry can be invisible in
@@ -2219,8 +2236,11 @@ one. Shared physical state/context does not merge semantic identity,
 effects, ACK evidence, authorization or completion. Invocation routed
 through S17 not automatically owned by S17. Scope: semantic lifetime
 independent of realization; reclaim connection only accounting for
-all surviving users, not one owner. No current machine/run/connection
-embedded in semantic identity or authority. Evidence/failure: terminate
+all surviving users, not one owner. Disposable realization must not
+be intrinsic semantic identity or authority (107,3961-3968). A
+relationship may legitimately have run-scoped identity/lifetime
+(109,4017-4018; 145,4970-4993); preserve its declared recognition scope.
+See RF-006, section 17. Evidence/failure: terminate
 one Flow without closing shared carrier needed by another; preserve
 identity/guarantees on replacement. No mandatory serialization for
 direct calls, no universal migration system. Dependencies CI-024-026,
@@ -3445,7 +3465,8 @@ requested architecture decisions by investigator:
 No independent alternative chosen by this investigator. No unresolved
 contradiction is hidden by a claimed new acceptance. Existing
 uncertainties, not-open distinctions and source precedence recorded
-in 09.03/09.04. Stage 02 consolidation/classification not begun.
+in 09.03/09.04. Stage 02 scenario extraction and Stage 03 consolidation
+not begun (historical handoff; corrected per RF-005).
 
 10.04. Verification, provenance and handoff
 -------------------------------------------
@@ -6204,8 +6225,10 @@ authority proofs.
 
 CI-135 - Nested capability calls inherit boundary, not new top-level Job
 ------------------------------------------------------------------------
-Source/status: AEX 3.02,91-99; 3.03,101-102; 15.06,398-401. A exact-scope
-clarification and R1; N historical scope carrier.
+Source/status: AEX 3.02,91-99; 3.03,101-102; 12.09,359;
+15.06,398-401. A exact-scope clarification and R1; N historical scope
+carrier. A scoped historical AI Buddy phase-reuse adoption (12.09;
+plan 5.02a and original disposition; section 17 RF-007).
 Meaning/classification: Scoped context/authority constraint and composition.
 Admitted Job's execution scope carries applicationRunId and jobId; ordinary
 ctx.capabilities.call and pipeline helpers remain within same boundary. A
@@ -6224,6 +6247,19 @@ wrong run, stale scope or independent nested Job -> refuse.
 CI-021/025/061/067/070/071/088/099/114/117/118; Q1/C1/C3. Open scope
 propagation across runtimes and ambiguity of source's pre-entry scope wording;
 don't make all native calls mediated.
+
+RF-007 scoped historical adoption supplement (see section 17):
+AI Buddy reuses existing phase functionality inside one admitted step
+Job, without independently nested Job or transaction authority.
+This constraint was explicitly accepted for that adoption, not for
+all Applications or nested arrangements. The plan's direct calls and
+one phase per step are selected realization details, not independently
+accepted universal semantics. Actual step/phase invocation does not
+establish state acceptance or permit an independent root write. A
+legitimately separately authorized nested transaction elsewhere is
+not prohibited. CI-151/176/177 and CI-099/112-118 retain their own
+scope. Exact original mail, plan provenance, evidence, obligations,
+limitations and open questions are in section 17.
 
 CI-136 - Submission eligibility and separate queued work identity
 -----------------------------------------------------------------
@@ -6549,8 +6585,10 @@ now Application-owned and later platform feedback, R1-R7 adoption notes and R3
 clarification to plan; Hf source-reported Buddy behavior.
 Meaning/classification: Historical responsibility and migration scope, possible
 intervention policy. Buddy's pause IDs/stale-pause handling inform future
-DA-18. Accepted adoption notes refer implementation plan section 4 and 5.02 d-e
-(outbox/debugger durability); not separate approval of every planned mechanism,
+DA-18. Accepted adoption notes in AEX 12.09 literally refer to plan section 4;
+the actual frozen adoption is section 5, including 5.02a phase reuse
+(CI-135/RF-007). AEX 15.06 separately clarifies 5.02d-e (outbox/debugger
+durability). See section 17; not approval of every planned mechanism,
 global breakpoint requirement or executing adoption in this investigation.
 Boundary pause in AEX not DA-18 intra-work pause or P D10 durable intervention.
 Roles, selection, capabilities, evidence, failure, composition and open
@@ -7367,7 +7405,8 @@ CI-143/155/159/164/166; R5 12.05 restricted inspection, CI-145-146;
 R6 12.06 validation/publication startup, CI-132/169-171; R7 12.07
 G8 and unexpected failures, CI-153-158. 12.08 accepted step/control/
 clock clarifications, CI-137-144/147-149/152. 12.09 adoption notes,
-CI-151/176/177, actual plan 5.02d-e clarified in 15.06.
+CI-135/151/176/177: literal plan section 4 pointer, actual frozen
+5.02a phase reuse (RF-007, section 17), 5.02d-e clarified in 15.06.
 
 R8 15.01 fresh opportunity after cancelled step, CI-144/159;
 R9 15.02 clock notifications only re-evaluate due, CI-140/149;
@@ -7484,7 +7523,7 @@ mapped to their subordinate entries. No section 14 in AEX.
 356-356 | 12.06   | R6 CI-132/169-171
 357-357 | 12.07   | R7 CI-153-158
 358-358 | 12.08   | Clarifications CI-137-144/147-149/152
-359-361 | 12.09   | Adoption CI-151/176/177; 14.04
+359-361 | 12.09   | Adoption CI-135/151/176/177; 14.04; RF-007
 362-364 | 13      | Startup navigation; CI-169-171
 365-369 | 13.01   | CI-169
 370-377 | 13.02   | CI-170
@@ -7631,8 +7670,9 @@ first-slice scope; Hf terminal control workable but uncomfortable.
 Meaning/classification: Scope/placement and participation contract: one
 already-running Application, local single-user loopback browser, live
 status/input/developer controls incl edits, breakpoints, inspection and
-interruption. Terminal remains additional independent frontend. Browser not
-Application logic execution host in this slice. No remote/LAN, multi-user auth,
+interruption. Terminal remains supported; browser is an additional
+frontend, not a replacement (RF-002). Browser not Application logic
+execution host in this slice. No remote/LAN, multi-user auth,
 pairing, WebSocket, toolchain/npm, offline/PWA or persistent browser storage
 except scoped 7.02 revision.
 Roles, selection, capabilities, evidence, failure, composition and open
@@ -7901,9 +7941,10 @@ other language/remote authoritative placement and material visibility.
 
 CI-192 - View lifecycle independent of Application continuity
 -------------------------------------------------------------
-Source/status: BF 1.03,64-65; 3.02,163; 8.01,316-317; 10.05,382-383. N explicit
-autonomous Buddy behavior and registry; A first-slice additional frontend
-direction. DA-22 04.03-27 and 12.01-17.
+Source/status: BF opening 19-24; 1.03,64-65; 3.02,163; 8.01,316-317;
+10.05,382-383. A agreed secondary-frontend direction (19-24); N
+terminal retention, autonomous Buddy behavior and registry as declared
+slice requirements. DA-22 04.03-27 and 12.01-17. See RF-001/002.
 Meaning/classification: Lifecycle/continuity contract, consumer-specific. Buddy
 runs autonomously without UI; tab open/close never changes App behavior (view
 binding/presentation itself changes, not domain execution). Terminal remains
@@ -8006,8 +8047,11 @@ and context binding, non-HTTP alternatives.
 
 CI-197 - Endpoint seam and protected data versus served code
 ------------------------------------------------------------
-Source/status: BF 4.02,203-220. I endpoint paths; N serving/credential
-boundary; A local posture per opening and 7.
+Source/status: BF 4.02,203-220; 1.01-02,55-62; 3.02,156-164;
+opening 43; 7.01-02,282-295. I endpoint paths; N local/loopback/Host
+and endpoint serving/credential constraints. A temporary credential
+and revised reload direction only, not acceptance of every access
+constraint. See RF-001, section 17.
 Meaning/classification: Interface/authorization conditions. GET bootstrap and
 declared Pack sources; POST one Invocation per request; long-lived stream per
 tab with tracks/run/after positions; explicit snapshot resync endpoint.
@@ -8298,8 +8342,10 @@ push timing and recovery.
 CI-210 - Local endpoint access posture versus domain authorization
 ------------------------------------------------------------------
 Source/status: BF 1.01-02,55-62; 3.02,156-164; 4.01-02,198-220;
-7.03-05,297-310. A local direction and scoped credential; N
-origin/Host/no-store/data separation.
+opening 43; 7.01-05,282-310. A temporary URL credential and revised
+reload direction, including recorded scoped deviation; N local/loopback,
+origin/Host/no-store/data separation and credential mechanism rules
+not separately accepted. See RF-001, section 17.
 Meaning: Loopback HTTP, exact origin allowlist, no-store (G-01 posture).
 Code/bootstrap no credential, Host-checked and loopback-only; data endpoints
 require credential. Transport context alone not identity/authorization. G-01
@@ -8558,15 +8604,21 @@ CI-222 - Later materialization report and first-slice expectations
 Source/status: BF 2.06,113-118; 3.03,166-172; 8.03-04,323-330; 9,336-352;
 supporting frozen implementation plan 7.01-04,313-371 and 8,374-396. Hf
 source-reported materialization/verification, not Observed; no supersession.
-Meaning: Plan header reports steps2-4 accepted at 3424d434; section 7 initial
-smoke without storage, independent Windows integration probes found
+Meaning: Plan header reports steps2-4 accepted at 3424d434. Plan 7.02
+reports Python 3.13 with 3.15 builtins shim, same 34 environment-caused
+failures before/after, 54 new passing tests, and initial browser smoke
+without storage, maxViews=3 and fourth refused. Plan 7.03 reports
+Windows Python 3.15 full suite green. Plan 7.04 independent Windows
+integration probes found
 snapshot/Emit recovery loss, unresolved pending actions on credential rotation,
 pending retention bound and oversize log snapshots; corrections/regressions and
 frozen cached Results reported. Expanded smoke five Views, sixth refused,
 same-port restart accepted action unknown, fresh link required; reported 1813
 tests passed. Not tests run here; initial smoke not proof 7.02 reload storage
-implemented. Actual reported cap differs from proposed 8. Section 8 reports AI
-Buddy adoption 82772a2, bridge thread calls loop Futures instead of direct
+implemented. Five/sixth smoke and initial maxViews=3 are reported
+tested configurations, not universal capacity or adoption of proposed 8
+(RF-003). Section 8 reports AI Buddy adoption of platform SHA 82772a2,
+bridge thread calls loop Futures instead of direct
 drain, 0.25s polling retained, extra loop flags track. App verification pending
 in plan header. Preserve differences without overwriting BF.
 Classification, roles, selection, capabilities, evidence, failure, composition
@@ -9122,3 +9174,168 @@ branch or adoption. Actual final Git identities verified and
 reported separately to avoid self-reference.
 
 END OF 01.E INVESTIGATOR SUBMISSION
+
+17. COORDINATOR REPAIR AFTER INDEPENDENT REVIEW 01.F
+====================================================
+
+Revision 13, 2026-12-13. Owner authorized the coordinator to assess and
+repair the seven RF issues after delivery of independent review R6. All
+seven accepted at their final scoped classification; required
+RF-001/004/007 and nonblocking RF-002/003/005/006 materialized. Independent
+reviewer has not verified these repairs. No Stage 01 closure, Stage 02,
+glossary revision or new architecture decision.
+
+Baseline: f6f2d3cb5d230a9a31706f6f3e16567a203b6d66, extraction R12 blob
+13339b7e92c48b741997a37a8fb441827e81feb9; independent review R6 blob
+65e1d9314c22a1c2e9f49d847a198669b59c5b39, especially 09.04 and 10; plan R28
+blob fc8ca663ea5813eefd5631a8f5b01ca2626d4175; glossary R3 blob
+21cf6977cb571a51db02b1eee0708a206061f57b. Prior four coordinator reviews R1
+and all assignments remain unchanged. R12 remains intact at the baseline
+Git ref; targeted corrections to entries and navigation in R13 are
+explicitly identified below. Earlier historical submission headers/handoff
+states remain historical. Frozen evidence ref
+7926b71eb8e729b013f9f1d500f980339351f2f0; all source paths below use that
+ref. No actual code/test/browser verification or independent re-extraction
+by coordinator.
+
+17.01. Accepted repair dispositions
+===================================
+
+RF-001 REQUIRED, final narrow scope CI-197/210. Directly checked BF opening
+19-49, 55-65,156-164,198-220,282-310. The broad secondary-UI agreement is
+evidenced at 19-24, and temporary URL credential/reload decisions at 43 and
+7.01-02. The local access and endpoint conditions are declared normative
+historical requirements (N), not separately established acceptance of each
+rule. Original R12 CI-197 'A local posture per opening and 7' and CI-210 'A
+local direction and scoped credential' were too broad. Status labels
+narrowed in place; no weakening of access constraints. CI-192 is supported
+with qualification (not a required defect in review R6); its A scope and N
+terminal retention made explicit for clarity. E5/16.04 remain effective;
+read those with this repair.
+
+RF-002 NONBLOCKING. BF 1.03,64-65: terminal remains supported, browser is
+additional, not replacement. CI-179 wording corrected; CI-192 retains
+App-specific autonomy. No domain semantics changed.
+
+RF-003 NONBLOCKING. BF implementation plan 7.02-04,339-371, blob
+38a6d268d7d6a63cd94ddc58f7616a615537b2cf: distinguish assistant workspace
+Python 3.13 shim and 34 preexisting environment failures from Windows
+Python 3.15 reports. Initial smoke maxViews=3 with fourth rejected, later
+five Views/sixth refusal; not actual universal cap. CI-222 now records
+these facts as Hf and identifies 82772a2 as platform SHA adopted into
+consumer projection. E6 applies. Source reports checked directly; no tests
+independently run or actual capacity measured.
+
+RF-004 REQUIRED, CI-025 and narrow CI-050 status. Directly checked
+M40,1072-1118; 42,1176-1206; 74,2473-2486; 96 items 47-49,3027-3029; item
+61,3041; items 117-119,3109-3111. CI-025 R12 'H for distinctions and no
+universal message format' overstates recorded acceptance. H retained for
+realization independence and separate channel/carrier/codec; particular
+message-format, role and context/authority rules remain declared normative
+historical, not separately accepted. CI-050 R12 'H for tracing boundary and
+historical documentation direction' narrowed: transparent retry visible to
+tracing and historical documentation direction remain H, current tracing
+substrate and specific taxonomy/evidence boundary declarations separate. No
+semantics weakened, no operative tracing specification changed. Use
+glossary R3 independent dimensions, 10.02 and Q7; these specific
+corrections control over any broader historical H reading.
+
+RF-005 NONBLOCKING. R12 line 3448 historical handoff conflated Stage 02
+with consolidation. Corrected to Stage 02 scenario extraction and Stage 03
+consolidation; plan sections 05-06 unchanged. No stage authorization
+implied.
+
+RF-006 NONBLOCKING. M107,3961-3968 forbids embedding disposable current
+realization in semantic identity/authority; M109,4017-4018 distinguishes
+run-scoped and longer-lived relationships; M145,4970-4993 scopes
+recognition and continuity. CI-064 clarified that legitimate run-bound
+relationship scope is not prohibited. No automatic transfer of authority,
+no migration mechanism or generic global identifier decision. Source
+wording and prior semantic distinctions remain.
+
+17.02. RF-007 required scoped adoption supplement
+=================================================
+
+Accepted. Independent review identified a specific accepted historical
+adoption constraint absent from the generic nested-call rule. Directly
+checked AEX 12.09,359 (literal pointer to plan section 4) and 15.06,398-401
+(later clarification of outbox/debugger, actual plan 5.02d-e); frozen
+application-execution-implementation-plan-01.txt, blob
+cf223e649f11a977d4ee6d989f2fde5e22dc37a5, 5.02a,249-252, adoption
+prerequisite 244-245. Actual adoption section 5, not section 4 (which
+concerns lifecycle/host integration). The original review proposal and
+disposition establish precise scope:
+
+  ai-workflow/mail/integration/inbox/
+    2026-11-27-application-execution-step-contract-analyzer-review.txt
+    blob 60944fc0953176e1b9a4a7beab6ca14a5fcc043d, lines 118-124
+    2026-11-27-ai-buddy-application-execution-review-disposition.txt
+    blob 824926899180bb482352783c8c7dc982332ae190, lines 36-39
+
+Original disposition explicitly accepts phase reuse inside one step Job
+without nested Job or independent transaction authority. Later 15.06
+clarification does not withdraw it. The literal stale primary pointer is
+preserved and annotated, not silently rewritten. No implied acceptance of
+the full implementation plan or all phase ordering.
+
+Effective addition to CI-135, with CI-151/176/177 and 14.04/14.05 coverage
+cross-links: historical AI Buddy phase reuse inside one admitted step Job.
+Classification: scoped authority/composition constraint, actual direct
+calls a selected realization. Status: Accepted, Declared, Normative,
+Non-operative for this investigation, Historical, only the stated adoption
+scope. Plan-only particulars such as one phase per call and exact order
+remain declared/proposed as appropriate, not universal guarantees. Actual
+implementation not established.
+
+Motivating case: reuse existing AI Buddy phase functions while the step is
+the admitted execution unit. Application selects domain work, executor
+controls admission, actual run/Job and transaction scope determine mutation
+authority. Conditions: selected adoption and independently accepted exact
+platform SHA prerequisite (separate gate). No implicit universal default.
+Obligation: reuse does not establish an independent nested Job, admission
+or transaction authority; ordinary call entry/return does not prove
+authoritative acceptance. The plan 5.02a describes one transaction per step
+as then per phase, not independent authority. Dependency on actual
+execution and transaction scope, CI-134/135/151/155-158/176/177,
+CI-099/112-118; C5/D1-D4. Evidence: recognized run/Job identity and actual
+scope, entry and relevant authority disposition from owners. Failure:
+unauthorized independent nested admission/authority violates selected
+scope; resolve actual acceptance and external duties without fabricated
+success, blanket rollback or blind replay. Placement: within existing
+admitted Job, no required additional coordinator/service or universal
+managed native-call mechanism. Open: other profiles, authorized nested
+transactions and their guarantees, actual runtime availability/adoption.
+Counterexample: a different arrangement that explicitly permits separately
+authorized nested transaction authority is not prohibited.
+
+Decision on finding allocation: extend existing CI-135 rather than add
+CI-224. The reviewer explicitly allowed either approach; the same
+underlying boundary/authority distinction is already represented by CI-135
+and the App-specific adoption is now identifiable within it. Keep 223
+stable IDs. The source-to-finding map for AEX 12.09,359-361 now explicitly
+includes CI-135 and RF-007. No duplicate consolidation or new contract
+taxonomy.
+
+17.03. Targeted independent re-review gate
+==========================================
+
+Review editor: coordinator under owner's repair authorization, not the
+independent reviewer. Re-review by original independent reviewer or another
+owner-designated independent reviewer is required. Compare R13 against
+exact R12 and review R6 at the baseline above. Verify all seven RF
+dispositions against the pinned source ranges and original disposition
+mail, the effective entry status and cross-links, explicit coverage of
+12.09, preserved earlier qualifications/open issues, stable IDs, scope and
+unchanged glossary/source/previous review identities. Check for any
+unintended semantic change outside the authorized repair ranges. If a
+repair remains inadequate, record precise remaining blocker rather than
+mark it complete. Publish a new revision of
+reviews/01F-independent-review.txt with targeted repair dispositions,
+retaining R6 in Git and its original review evidence. Only that review,
+scoped plan and board may be edited by reviewer; no extraction/glossary
+changes. Record actual repaired baseline ref/blob, source/entry checks and
+final recommendation. No exhaustive repeat of already completed 01.F
+required unless a new material issue warrants it. Coordinator/owner decides
+actual closure separately. No new architecture, tests or Stage 02.
+
+END OF COORDINATOR REPAIR REVISION
