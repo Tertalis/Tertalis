@@ -1,8 +1,8 @@
 TERTALIS CONTRACT INVENTORY 01 - INDEPENDENT REVIEW 02.F
 ========================================================
 
-Revision: 12
-Status: F3b complete; independent review in progress.
+Revision: 13
+Status: F3c complete; independent review in progress.
 Disposition: REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT
 Partial substantive review; not a Stage 02 closure.
 Role: independent reviewer, not investigator or design coordinator.
@@ -2525,3 +2525,179 @@ Next HS Opus55High/03-stress-analysis.txt
 342691ce8600e8134be629bc15f3c076ca8e8cfd line 1-3197,
 then XS 3835. Final C reverse audit and CQ1-7 pending.
 Stage 02 open; REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT.
+
+15. F3c. Opus55High stress analysis (HS)
+----------------------------------------
+Frozen HS blob 342691ce8600e8134be629bc15f3c076ca8e8cfd.
+Read all lines 1-3197, 165842 bytes; independent comparison
+with OH1/OH2 previously read and R40 49.01-49.05, 10248-10589.
+All 28 cases, 16 boundary records, 13 prospective tests, matrix,
+change inventory, alternatives and nine open questions covered.
+
+15.01. Baseline changes and actual distinctions
+HS 187-217 adds N17 final-commit queue consumption, runtime-loss
+redelivery despite accepted intermediate checkpoints, and distinct
+handler exception without default retry. A-19 is substantive:
+durable receiver endpoint enqueue before return, unlike OH1
+367-390. Receipt failure in provider thread and reentrant lock
+conditions matter. Committed survival at 75-79 is assumed, not
+evidence of actual SaveBundle durability. HS 205 loose DONE and
+NOT_DONE wording is qualified: use known result; do not repeat it.
+Q7 controls required durable admission, even possible pre-entry.
+HS 218-226 N18 independently gates target Pack recovery; 635-640
+extends queue eligibility to routed capability calls. Dependency
+order, exact binding and readiness disposition matter; raw Map
+route remains outside gate. N19 supervised detection not actual
+physical stop. N20 finite reserved capacity not assured ingress.
+N21 models definite failed commit; generic failure may be unknown.
+N22 late semantic discard not physical release. R40 preserves these.
+
+15.02. Independent case audit
+A1 313-429: offer state rejects duplicate answer, unresolved
+buyer/merchant/item guard not stable settled request recognition.
+Same-run lane excludes only mediated competing work in that lane.
+Five observed, two removed independently, three delivered/refund6.
+Refund after zero fulfillment not pre-entry rejection.
+A2 430-553: 3 delivered, 2 stranded, quoted tax2, actual1,
+refund5; known delivered quantity Quest predicate differs from
+AS/NS settled-only. Closed-world balance subtraction needs exact
+start/end, every effect, no overlapping unknown leg or unrecorded
+writer. Declared convention does not prove complete coverage.
+GM decision can settle risk, not invent payment evidence.
+A3 554-629: two recipe applications, first consumes2 of3, zero
+output, restore2; skill only actual completed craft. Plan.done
+commit separate from craft DONE leaves duplicate-child gap.
+PENDING classification from stack count conditional; Q7 remains.
+A4 630-726: scan all locations improves diagnosis, not exact
+effect receipt or CAS. [src]/[dst]/[] insufficient under shared
+writers. N18 protects dependent world.locate only; raw Map reader
+sees actual absent unit. Pending pair gate cannot identify old
+queued request versus new pending same pair. Third actor ignored
+only if declared pair-only rule. No retraction.
+A5 727-828: N17 coaccepts dequeue, local damage/rules and next
+enqueue only under actual root boundary. Fresh unshown lost draw
+allowed by HS local policy, unlike strict NS; not recovery of
+same draw. Split turn reuses retained exact draw; key reuse
+needs compatible bounds/basis (755-761 not checked). Required
+Status versus optional Quest. Incapacitated pending question
+guards actual next effect; fixed initiative not rebuilt.
+A6 829-920: lifecycle feed and gameId checks add Quest/Trade
+guards; accepted reward survives end. Reconciliation may outlive
+game. Feed delay requires actual entry checks; no global stop.
+R40 49.02 case qualifications supported.
+
+B1 921-1021: correlation SF/H/R/A; speech may complete before
+abort despite old record, one voice new, unrelated input need not
+supersede open turn. Local list empty does not prove physical
+silence. B2 1022-1093: logical listening survives, native
+session replaced. A-19 retained ended-session chunks historical
+only; no missed content or speaker identity across session.
+Silent provider restart not observed; old speech handle lost.
+B3 1094-1169: synchronous retrieval holds lane; asynchronous
+observation/cache proposed. Empty not corpus absence. Approval
+for immutable prepared digest and evidence of later redacted
+body do not alone prove policy coverage of final body/route.
+B4 1170-1223: actual save independently stands after rejection;
+unknown admitted save held; correction new fact. Curator cursor
+and save/notice separate. B5 1224-1310: cancel intent recorded
+before native canceller; missed policy uses Reconcile after
+surviving FIFO inputs. DUE_UNCERTAIN bypasses epoch mismatch
+(1276); only exact valid archived registration can count.
+No earlier queued event is not proof no provider alarm fired.
+B6 1311-1489: HS drops partial closing delimiter unlike AS/NS.
+OH2 classifier receives bounded suffix but claims prefix digest;
+HS has not repaired coverage. Local lane cutoff does not prove
+sink delivery timing, actual durable cutoff or abort completion.
+400*8B cap not certified by actual byte/token contract. Overflow,
+deadline, late verdict, closed restoration and unknown raw/audio
+evidence retained. One voice may still have unknown old physical
+operation. R40 49.03 already qualifies; no source claim promoted.
+
+C1 1490-1597: new Chess direct stop and epoch; fixed Mine stop
+via model; material digest does not prove hidden board equality.
+C2 1598-1713: ATTEMPTED checkpoint prevents replay of own
+MoveRun, can stall before actual entry. Opaque saved move and
+transactional enqueue not atomic; Reconcile after surviving queue
+does not establish delayed completion cannot arrive. New inference
+once under valid current basis/stale fence, not replayed old move.
+Unclassified session not known terminal game result; test 2988-89
+requires terminal evidence absent in unknown case. Adapter event
+count lower bound only if sound actual move classification.
+D1 1714-1766: prior deadline default, new GM close, basis digest
+not proof planner used view; no timer domain authority.
+D2 1767-1858: pure whole-turn plan, storm convoy stop; caravan
+enters after visible way move; deviations and actual recompute
+rather than rollback. Two proposed encounters share bandits;
+serialization/void does not prove faithful joint resolution.
+D3 1859-1927: same logical decision new epoch only if exact
+basis confirmed, new decision for changed view; lost handle
+not proof old answer absent; no lane held while waiting.
+D4 1928-1984: encounters ended before advance here, unlike AS/NS
+next-tick choices. Advance+next intake one owned acceptance;
+Map physically earlier. Required storm effect before or due
+after only by selected rule; optional observer independent.
+
+E1 1985-2035: released consumer need not stop running extraction;
+queued wake requires receiver applicability. Old unknown job may
+still occupy capacity; new read allowed only under actual policy.
+E2 2036-2105: metadata sha detects changed metadata only;
+extractor identity/compatibility declared, mixed policy separate.
+Unverifiable historical retained result not current proof.
+E3 2106-2162: pin exact approved content, abort on missing bytes;
+policy/recipient/actual payload coverage still required, error
+unknown delivery; explicit new resend risk not automatic recovery.
+F1 2163-2214: withdraw request vs detached result; not NS mere
+wait cancellation. SUSPECT holds physical claim; finite
+completions needed for batch fairness.
+F2 2215-2263: explicit two-slot variant, two admitted unknown
+attempts; unreachable old server may still compute. Epoch discard
+does not enforce capacity. Actual stop/isolation before new claim.
+F3 2264-2315: optional feature removal boundary and new identity,
+not live state transfer, independent projection coverage changes.
+R40 49.04 retains all these lineage-specific policies and limits.
+
+X1 2316-2395: A-19 durable ingress before return unlike OH1.
+Queue-only callback avoids inline domain reentry but storage,
+reserved capacity and provider dependency can still block.
+Depth guard not general deadlock solution. X2 2396-2462:
+native pointer confined to table; remote OCR ACK retry may
+produce two jobs; weak effect-free profile distinct from
+notification. Actual resource bound and attempt identity needed.
+X3 2463-2502: pre-entry record failure versus post-effect true
+in RAM; callback may be lost when enqueue fails. P-1 restart
+from scratch only when proven no admission/effect; distinguish
+N17 exception no-retry. No HS urgent live cleanup exception
+shown under N21 effectful pause, unlike AS/NS. Q7 remains.
+X4 2503-2543: observer no mutation or veto; required tax absence
+fail closed. Process boundary alone not all access control.
+FB-1..16 2544-2758, matrix 2760-2829, M1-M6 2833-2929,
+tests 2931-3047, changes 3049-3119, alternatives 3121-3148,
+Q1-Q9 3150-3174, handoff 3176-3197 all reviewed. No tests
+executed. R40 49.05 accurate subject to earlier qualifications.
+
+15.03. Candidate and CQ challenge
+CI-247 supported by actual proposed N17 187-217, A-19 285-288,
+split checkpoint draw 727-780, Reconcile 1598-1680 and 2934-65.
+Final consume boundary separate from accepted intermediate
+progress and provider effects; not implied by durable queue
+or coaccepted next intent. Actual safe re-admission remains
+profile-specific. CI-248 supported by N18 218-226 and actual
+NotReady counterexample 630-648: independent raw route can
+observe gap; readiness only protected route, exact required
+dependency and incarnation. Not generic Pack start or all
+readiness necessarily enforced. Both provisional until XS audit.
+CQ1 exact closed-world attribution conditions necessary; CQ2
+N17 final consumption/redelivery versus ordinary failure and
+Q7; CQ3 N18 actual capability gate and raw bypass; CQ4 actual
+durability scope, no HS implicit safety exception; CQ5 durable
+ingress may block despite no lane lock; CQ6 all local contrasts
+and implementation assumptions preserved; CQ7 full source read
+independent, not test execution. No new required SRF in HS scope.
+R40 already flags material source defects, not endorsements.
+
+15.04. Continuation
+F3c complete. Cumulative 21/63 sources, 56436/119795 lines,
+2915027 bytes, 23/30 provisional dispositions supported.
+Next XS Opus55NewExtra/03-stress-analysis.txt
+15c925c1df194d8bfdf5162729048a98c529eb09 lines 1-3835.
+Then F3 reverse audit and CQ1-7 dispositions. Stage 02 open.
