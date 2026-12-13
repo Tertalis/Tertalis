@@ -1,8 +1,8 @@
 TERTALIS CONTRACT INVENTORY 01 - INDEPENDENT REVIEW 02.F
 ========================================================
 
-Revision: 22
-Status: F5 E1/E2 complete; E3a complete; E3b-E5 and F6 pending.
+Revision: 23
+Status: F5 E1-E3 complete; E4/E5 and F6 pending.
 Disposition: REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT
 Partial substantive review; not a Stage 02 closure.
 Role: independent reviewer, not investigator or design coordinator.
@@ -4933,4 +4933,259 @@ Next unread EP modularity-synthesis-01/
 04-existing-platform-analysis.txt line 1,
 edce878726616755cc52fa2ca255b9500d1cb5ff; then CR/RQ/AC,
 E4/E5 and F6. Stage 02 remains open; no extraction changes.
+REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT.
+
+27. F5 E3b - historical platform, CC and conclusions
+-------------------------------------------------------
+
+27.01 Actual source coverage and provenance
+
+Frozen ref 7926b71eb8e729b013f9f1d500f980339351f2f0.
+Under design/working/modularity-synthesis-01/:
+ EP 04-existing-platform-analysis.txt
+ edce878726616755cc52fa2ca255b9500d1cb5ff,1776 lines
+ read 1-400,401-800,801-1200,1201-1600,1601-1776.
+ CR 05-contract-composition-review.txt
+ 66ccec41fa59440b9d14b6ad37cf6e0a7e8a0337,1677 lines
+ read 1-400,401-800,801-1200,1201-1677.
+ RQ 06-remaining-questions.txt
+ 92d0a47294712f36660f3d6093e21c47c5aaa0a5,882 lines
+ read 1-400,401-882.
+ AC 07-architectural-conclusions.txt
+ 36f348c7b75b0ea193b09b1e19e3c3fd62730927,1631 lines
+ read 1-400,401-800,801-1200,1201-1631.
+All four substantively read. R40 71.04-09 and 75.04-06
+reexamined, plus actual checkpoint R13 1357-1794 and
+scenario CI-247/251 definitions. Historical source checks
+below are additional bounded verification, not new frozen
+corpus files or runtime conformance.
+
+27.02 EP historical implementation and design scope
+
+1-343: retained latest values, not general revision history;
+ValueHandle resolves actual view, not exact historical pin.
+First-touch conflicts protect acceptance, not necessarily
+immutable multi-read snapshot. Equal content hash and
+dependency equality not identical semantic revision. Native
+input/return differs from queued deepcopy and frontend
+serialization. Committed RAM and durable generation are
+separate. Managed IO partial failure is actual designed
+behavior, not evidence of arbitrary transaction atomicity.
+Runtime Job admission, step directives, resource claims,
+fixed processing and synchronous observer are narrower than
+proposed stronger Flow, gate or durable successor semantics.
+Trace emission/retention distinct. R40 71.04 preserves this.
+344-815: SI01..23 existing/rearrange/add/ordinary crosswalk;
+actual authority, domain obligation, observed effect, selected
+retention, resource/worker and lifecycle semantics. Test
+names T are not inspected assertions S or historical R,
+let alone newly executed tests. No general missing subsystem
+inference from conditional stronger profile. Existing
+staging handles simple SC03 veto; no independent watch
+required absent actual independent evidence need.
+816-1318: historical DA/DD and MVS/Flow checkpoint evidence,
+not new operative doctrine. First-touch, exact accepted
+contribution and source observation; distinct local state
+authority and requested durability. readObservedBytes
+establishes exact returned bytes and observation, not future
+retention/current revision or immutable external snapshot.
+Actual Job callback after execution/outermost dispatch may
+run on runner thread; does not establish independent progress.
+Cancellation no-fail/idempotence contract not independent
+bounded control guarantee. App create/load saves before
+executor starts; restore queue is not established by that
+ordering. Shared service lease compatibility differs from
+physical claim. Invalid directive after commit preserves
+accepted change. Frontend bounded run-local pending/settled
+identity, eviction and duplicate response; same ID not
+checked for exact arguments, 202 inbox not action acceptance,
+unknown on runChanged. No durable I/D from these facts.
+Observation lifetime/read grant not control. Actual llama
+native task/slot identity and two idle samples in probe
+budget not general <=2s stop guarantee or all-provider
+physical fence. Tracing declared retention vs actual sink.
+1319-1776: exact registration publication and withdrawal,
+fresh context withdrawal not removal of selected existing
+CodeEntry registration, immutable freezer limited by type
+and scope, PackManager stub; selected legacy clauses.
+Actual TraceSink discards and terminal renderer is not
+durable history; absence of observed durable sink in
+subtree is not repository-wide negative proof. Historical
+test assertions scoped. Six disposition categories and
+R1..12 are evaluation not operative decisions.
+R40 71.04 adequately captures these source-local distinctions.
+Minor navigation label 71.02 inside 71.04 is not a changed
+semantic record. No required SRF.
+
+Fresh independent direct historical code checks at
+ec58afbe9068dc05ca1df03342c64bab80787cf4:
+ backend/application/applicationRuntime.py 1175-1304
+ 16fe49d078b49e9da62de06c1a5ca5bc23f64d6d:
+ exact admitted Job opens unit and IO, accepts memory,
+ marks authoritativeStateAccepted, then IO commit; failure
+ terminates Job. No SaveBundle save in shown body.
+ backend/tracing/destinations.py 1-120 (full returned)
+ 4da4b51adafc9e9f8ace93634cfffe1ac1149817:
+ shared destination owns synchronization; equivalent
+ definition idempotent; discard sink really discards.
+ first-party/llmDrivers/llamaCpp/requestEvidence.py 1-167
+ 1278832da6e838750367be9efcec12023a345a5b:
+ exact owner/thread/single claim, immutable serialized bytes,
+ transport-attempt is intention not send/receipt; consumption
+ explicitly unknown. Sink True is acknowledgement under
+ declared sink contract, not independent proof of actual
+ durable write. Final failure sticky at scope exit after
+ cleanup per contract, no scope grant to execute. The actual
+ adapter calls and physical stop remain distinct evidence.
+These match R40 71.04 and EP/CR. No fresh suite, crash test,
+native experiment, live implementation or general capability
+claim. CI-008..010/028/043/050/054/073/079/080/086/097/
+119..125/152..158/245 retain scope.
+
+27.03 CR comparative disposition
+
+1-192: frozen CC v3 is informed by the four early lineages,
+not a fifth independent vote. Revised objectives control;
+tracing, language-native material, continuous life and real
+provider diversity underdeveloped. Cooperative integrity
+rather than mandatory adversarial containment. Useful roles
+do not establish one API per role or new mandatory service.
+193-427: actual selected binding vs multi-contributor seam;
+scope of fail-open mutation, remote timeout and authority;
+durable vs root vs child acceptance; one-use assent separate
+from operation ID; actual due vs dispatch; accepted receipts
+and independent negative watch; admission marker vs actual
+entry and effect, surviving effect reconciliation. Narrow
+ordinary local transaction and receipt-derived Q viable.
+428-666: cancel targets, actual queued admission and old
+effect reconciliation, native scope/continuity, bounded
+callback/lock progress; exact material identity/availability
+and optional governed final envelope. Stream held vs optimistic,
+actual required verdict/public offset vs raw, independent
+urgent stop and physical channel, exact private completion
+not satisfied merely by gap. Actual resource topology and
+capacity, no universal provider/driver. R40 71.05 adequate.
+667-934: all six case families; consent, actual partial
+trade and fixed opaque effect, plain local stage/discard,
+actual context coverage and action truth, terminal Mine
+STATUS INFERENCE and false inferred move counts, actual
+NPC/GM BEFORE player, domain solver not proved by grouping,
+renewed interest race, actual resource scope. Source-local
+requirement gaps preserved, not reclassified as new CI.
+935-1235: primary corroborations of earlier final corrections
+and selected pseudocode counterexamples; no repaired source
+by later prose. Historical source pins verified as above.
+1236-1677: ordinary weather negative control, selected roles,
+narrow aggregate vs separate actual holds, Q derivation vs
+record vs durable communication, optional pipeline/PP-R04,
+prospective test discriminators and 12 open CC questions.
+J/R/C/O/W/U are historical candidate dispositions only.
+No mandatory global acceptance, replay or egress engine,
+no test success, no recommendation adopted. R40 maps
+these to earlier CI and CI-224..253 without overclaim.
+
+27.04 RQ and AC, including actual EQ2 scope
+
+RQ 1-46: equal fixture authority/provider/policy/failure,
+actual independent experimental oracle blind recovering
+owner, F/P/A/T burden, real measurements only, ordinary
+negative controls. S/D/V/E/U source-local classifications,
+not implemented features. Q01..13 as mapped by 71.06:
+ actual local writer/consent/acceptance; actual durable
+ store/visibility/receipt; independent Q/I/D; current state
+ vs authoritative history (WAL not H); opaque/keyed actual
+ effect/holds; real worker/terminal/control independence;
+ logical life/retirement/transfer; actual physical capacity;
+ material/native language; tracing and independent retained
+ disposition; selected facilities; optional finite replay;
+ adoption/placement at equal promise. 698-882 domain
+ choices U, P0..4 and prospective T01..21, dependencies
+ of evidence not runtime graph. No implementation authorized.
+
+AC 1-319: ER1..7 restate eight BL objectives, no new owner
+requirement; SF1..10 are conditional semantic results, not
+selected structure. Q/I/D actual SF3, retained arbitrary
+input not derivable from unrelated unchanged state; source
+owner owed handoff distinct. R1..9 recommendations native
+ordinary programs, maintained real acceptance/receipt/due
+not handwritten failure protocol, actual authority, logical
+continuous App, independent real control/ingress, actual
+resource ownership, natural material, reconstruction and
+cooperative autonomy. 751-869 P choices and serious rivals,
+independent axes and combinations not obligatory classes.
+870-1073 actual approval envelope and selected role,
+different D1/D2 purchase fixtures not ranking, actual
+legacy unsettled debit7/stranded2/tax1 due, no generalized
+claim of Quest policy. Scoped public cutoff and private
+completion limits, actual accepted save vs utterance,
+fresh status/game and world phase/actual Map, 203 demands
+over 100 compatible keys not physical attempt count.
+D7 vs D8 exact frozen approval vs latest at entry.
+1074-1240 actual common maintained responsibilities and
+four burden holders; optional vs rejected as compulsory,
+not deletion authority. 1241-1487 historical mechanisms
+disposition (13 areas), explicitly recommendations not
+operative changes. 1488-1631 R/P/Q and prospective order,
+no owner selection or implementation. R40 71.07 preserves
+these and existing historical evidence scope.
+
+EQ2 actual check (still provisional until E4/E5/F6):
+ RQ Q03 2.3 distinguishes Q accepted local state owes exact
+ discoverable successor, I receiver durably accepts arbitrary
+ ingress before domain decision even if submitting owner
+ disappears, D sender independently owes arbitrary handoff
+ until recognized acceptance or explicitly parked disposition.
+ AC SF3/4.3/4.4 repeat distinct guarantees, no compulsory
+ inbox or representation; Q may be exact derivation/record.
+ T05 discriminator described in RQ is independent retained
+ input, not just continuation. R40 71.08 and 75.04-05 claim
+ composed coverage. Verify actual definitions, not names:
+  CI-251 R40 13215 onward: exact coaccepted or recoverably
+  derivable required Q, actual eligible capacity, acceptance
+  and identity/basis, no physical execution implication.
+  CI-247 R40 11237 onward: recognized durable INPUT, queue
+  authority owns retained delivery/consumption, recognized
+  key and consumed/unconsumed status, actual store recovery
+  and intermediate progress. Distinct from Q derivation;
+  intermediate checkpoints not necessary to every retained
+  input case, but this record's scope is durable consumption
+  under selected profile. Actual arbitrary payload retained
+  as part of promised input, not reconstructed from unrelated
+  state. CI-247 alone does not establish arbitrary receiver
+  admission or all I promise; combine CI-028/030/045 with
+  actual retained input and required recovery.
+  CI-028 R13 1400 onward: Accepted target/domain continuing
+  responsibility, distinct ACK, actual domain work/result;
+  lost ACK sender uncertain even when receiver fact known.
+  CI-026/027 exact logical request distinct from equal payload
+  and actual attempt, no blind entry; CI-030 required data
+  not silently forgotten, actual scope/entitlement.
+  CI-042 R13 1721 onward: owner DURABLE owed delivery,
+  survives promised process/run/transport loss, sufficient
+  recipient recognition required before clearing, source
+  can continue independent work. D not derived Q and no
+  automatic domain completion.
+  CI-045 target independent domain lifetime beyond caller
+  and retained interest/recovery; no automatic inheritance.
+This combination addresses separate source/receiver duties
+under respective selected contracts, not same state machine.
+No additional CI shown necessary merely for labels Q/I/D.
+But test actual D2 CELL vs HISTORY and CE00/T05 input,
+admission, consume, sender disappearance and recognition
+expiry before final EQ2 disposition; do not conclude from
+synthesis alone. R40 75.04 reverse mappings explicitly
+preserve I/D/Q distinction. EQ2 remains open to final audit.
+
+27.05 Continuation and disposition
+
+E3 complete 6/6; F5 E1-E3 14/31,22462 lines.
+This increment 4 files,5966 lines; cumulative
+46/63 sources,113122/119795 lines. All 30 provisional
+candidate dispositions unchanged; no required SRF established.
+EQ1 evidence limits and earlier qualifications remain.
+Next unread alternatives/Architectural-Alternative-1/
+00-comparison-basis.txt line 1, blob
+59a561a2777f14abf496ebf4018239b0cbb857b3, then remaining
+E4 9 files, E5 8 files and F6 final two-way audit.
+Stage 02 open; no extraction/glossary changes.
 REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT.
