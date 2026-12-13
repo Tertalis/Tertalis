@@ -1,10 +1,10 @@
 TERTALIS CONTRACT INVENTORY 01 - INDEPENDENT REVIEW 02.F
 ========================================================
 
-Revision: 4
-Status: F0 complete; independent review in progress.
+Revision: 5
+Status: F1 complete; independent review in progress.
 Disposition: REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT
-This is not a substantive review, repair recommendation or Stage 02 closure.
+Partial substantive review; not a Stage 02 closure.
 Role: independent reviewer, not investigator or design coordinator.
 
 01. Scope and verified identities
@@ -235,3 +235,307 @@ Then four lineage submissions, CI-224..240 and S1-S7.
 Current source semantic review 0/63; independent CI dispositions 0/30.
 Current closure disposition REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT.
 Stage 02 remains open. No extraction, glossary, runtime or Stage 03.
+
+07. F1 - Original scenarios, independent substantive review
+---------------------------------------------------------
+
+Continuation authorized by owner. Both R4 publication heads unchanged:
+Tertalis ee4bec976a2181cf91c8505393a5a64de969eaab
+Workflow 68ad2fb9fed54c805d597ff917032bb013e5d3dd.
+No competing scoped publication visible. R4 start barrier stands.
+
+07.01. Actual source reading and comparison scope
+
+All five originals read continuously, at the frozen source ref.
+Paths relative to design/working/:
+CAT processing-orchestration-scenarios-01.txt
+ f31253e1157f599784ab14bac2913fa8b979d624, 1-359.
+ACT processing-orchestration-scenarios-01-ChatGPTActualHigh.txt
+ d94d57db8270c57651db57a186201e8eff8df30f, 1-2678.
+NEW processing-orchestration-scenarios-01-ChatGPTNewHigh.txt
+ f79661c31e4e58d901a6d4c6a3d022a7dfd2e069, 1-2368.
+OPH processing-orchestration-scenarios-01-Opus55High.txt
+ dfcaeaaa2b1906a7a321644327a557279890e96e, 1-2395.
+OPE processing-orchestration-scenarios-01-Opus55NewExtra.txt
+ d3ddd813cad7beb7da9b511610f3422d105afdc1, 1-3718.
+
+CAT, ACT and NEW 1-1000 read after R4 in preceding execution;
+NEW 1001-end, OPH and OPE read in this continuation. No source
+range skipped. Cumulative original-source reading 11518 split lines,
+594893 bytes. R40 547-760,1219-1273,1737-1804,2263-2322,
+2999-3067,3429-3791 reread for exact candidate and reverse-audit
+comparison; selected forward sections 1864-1941,1969-2108,
+2432-2530,2573-2631,2690-2777 reread. 02.A review R1 reread in full.
+Additional R13 actual records 2274-2444,3823-3988,4026-4096,
+4171-4210,8135-8157,8219-8340 read, supplementing R4 06.
+These are relevant CI-066..072,093..097,099/100,103,201,204..209
+and earlier R4 records. No assertion that all referenced CI have
+yet been independently checked in full.
+
+07.02. Forward audit - requirements and counterhistories
+
+CAT 64-102 / ACT 174-340 / NEW 86-258 / OPH 236-487 /
+OPE 515-868 (SC-01): a correct found hit and an exhaustive search
+are different promises. ACT empty E100 then E101 arrival shows that
+validating returned revisions alone is insufficient even with no
+returned items. NEW accepted source boundary vs derived watermark
+shows the same insufficiency with an individually correct positive
+hit. OPH distinguishes retraction/current permission from historic
+authorized snapshots; OPE distinguishes reusable cache computation
+from currently authorized result and staged-basis provenance.
+Combined retrieval is a genuine control, not a missing capability.
+Different source scores require compatible calibration; exact origin
+survives dedup. R40 CI-224/235/239, CI-093/094/096/103 and S2
+cover this without requiring a distinct search/index service.
+
+CAT 103-136 / ACT 341-486 / NEW 259-406 / OPH 488-672 /
+OPE 869-1154 (SC-02): two top-one queries can both select A,
+leaving one result after dedup although B is eligible. Shared
+exclusion changes the semantics of independent requests, not simply
+their scheduling. A valid response can be stale for its intended
+continuation. Selection, attachment, acceptance, rendering,
+submission, generation and actual use are not one fact; the owner
+chooses the exclusion boundary and preserves its required evidence.
+OPH/OPE in-generation tools add inputs after PREPARED; predicting
+a recall in advance is not equivalent to executing the requested
+recall. CI-225/237 with CI-024..045/093..097/103/115 distinguish
+these; no forced extra invocation or follow-up request.
+
+CAT 137-165 / ACT 487-625 / NEW 407-561 / OPH 673-812 /
+OPE 1155-1389 (SC-03): X staged and accepted into parent, sibling
+writes Y, root commits Y: both acceptance facts are true but X
+never became authoritative. Independent watcher must learn the
+specified fact, not root success as proxy. Verify-on-read rejects
+stale index hits, cannot recover omitted hits or retract an escaped
+effect. OPE T1 m42 tea abort / T2 m42 dogs illustrates escaping
+provisional identity; same-byte replacement also fails if intended
+identity is occurrence rather than exact material. Same-unit staging,
+accepted-change projection, independent precomputed cache and
+durable discard interest solve distinct conditions. CI-233/235/239
+plus CI-008..010/079/099/112/115/117 and S2/S3 retain these.
+
+CAT 166-195 / ACT 626-778 / NEW 562-745 / OPH 813-996 /
+OPE 1390-1756 (SC-04): proposing A or B grants neither authority
+nor performance. Carrying decision-time basis is not validating
+only the performing transaction's later first-touch bases.
+A current-state observation (door open) need not identify which
+attempt caused it. Approval may be single-use while a permitted
+retry remains the same performance. Local mutation/receipt and
+remote actual effects have different atomicity. Abandonment does
+not roll back earlier accepted thought steps; owner defines
+completion and waiting. CI-238 with CI-026..033/069/070/080/
+103/112/113/117, and R40 14.05/17.05 qualifications, covers
+the performer race, stale decision, unknown effect, approval and
+authorship. No default universal movea/intention engine.
+
+CAT 196-228 / ACT 779-945 / NEW 746-929 / OPH 997-1202 /
+OPE 1757-2070 (SC-05): quote, commitment without exclusive hold,
+reservation, consent, performance, settlement and receipt differ.
+Two buyers racing for last stock need integrity, not necessarily
+first-committer fairness. Partial batch may contain individually
+complete paid units; one leg of a coupled unit is not complete.
+Independent prepared participants cannot safely timeout-abort when
+the coordinator might already have committed; idempotent saga legs
+do not establish strict all-or-nothing visibility. Refusal/postpone,
+single actual authority, real escrow, prepared protocol and saga
+are genuine alternatives with different promises. Expiry clock and
+lazy invalidation differ from separately owed release/notification.
+Remote receipt after RAM acceptance but before durability may
+outlive the state. CI-226/227/238 with CI-009/010/027/028/070/
+072/080/112 and R40 14.06/17.06 retain these distinctions.
+No distributed transaction mandate or ban; same App not proof of
+same actual write authority.
+
+CAT 229-314 / ACT 946-1424 / NEW 930-1266 / OPH 1203-1582 /
+OPE 2071-2570 (SC-06): prior NPC/GM choices are stipulated, not
+just hidden payloads. Player planning concurrently with hidden
+NPCs may be another valid game, not this requirement. Empty-cell
+attack and emergent encounter require actual timing and targeting
+semantics, not a universal move-first law. Equal-time tie-breaks,
+crossing paths, negative/read predicates and transitive coupling
+cannot be recovered from final write sets alone. Independent group
+evaluation may merge and re-evaluate only still-provisional work;
+new derived events require termination/fallback. Sorting IDs or
+seeding RNG alone does not ensure same outcomes when group keys,
+rules, draws or basis change. A central reference solver can meet
+the example without parallelism or event engine. Provisional state
+can itself be retained as a domain fact about a draft, not official
+world. Whole-turn authority, accepted substeps and explicitly
+pending encounter at T+1 are different game contracts. Actor-scoped
+knowledge extends to UI, hooks, streams, metadata, trace, errors,
+debugging and intervention. Actual exposure is not reversible by
+discard. CI-228..234/240 and CI-066/067/072/099/100/103 retain
+these pressures, including no automatic replay of admitted effects.
+
+Cross-case audit:
+ACT 1425-2135: seven architecture alternatives and conditional
+mechanisms; distinguish order, data, authority, acceptance and
+execution relations, check/register race, cleanup outside ordinary
+vetoed work. ACT 2136-2678: historical comparisons, AT-C01..32,
+X1..5, open questions and rejected universal mechanisms.
+NEW 1267-1812: independent analytical graphs, material scope,
+notice A-D, failure matrix F0..F8 including uncertain admission;
+1813-2368: L/O/G/E alternatives, M1..9 open mechanisms, AT01..18.
+OPH 1583-1961: P1..8, G1..7; coaccepted projection/cursor only
+under actual scope, wake is hint not durable owed result.
+1962-2193 ALT-A..E, R1..6; 2194-2395 tests and rejected choices.
+OPE 2571-2850: cross-case D01..10 and negative controls;
+2851-3015 P-A/B/C, R1/R2/R3 and limitations of push/pull;
+3016-3243 ALT-0..6; 3244-3718 U1..11, X-T01..09, EX1..7,
+test proposals, open items and limitations. CAT 1-63,315-end
+contains inquiry method, common questions and hypothetical status.
+Source-local alternatives and tests are represented by R40 forward
+maps and 20.03-05 audit, not all separate new contract candidates.
+Tests are proposed, not executed; historical code readings and
+current runtime guarantees are distinct. No new architecture
+decision, mandatory API or empirical result inferred.
+
+07.03. Reverse audit - candidate dispositions for F1
+
+All dispositions below are provisional within F1; cross-source
+challenge and full final qualification reconciliation remain F6.
+Supported means evidence of a scoped semantic pressure, not adoption.
+
+CI-224 supported: negative dependency and actual searched coverage,
+not a new provider. CAT 64-135; NEW 192-208; 20.03/CI-224.
+CI-225 supported: consumption boundary chosen by domain, no proof
+of model use from submission. CAT 108-135; OPE 939-974;
+actual recall code below. Distinct from mere exact prompt.
+CI-226 supported: exact terms, consent and hold validity separated.
+OPH 1039-1054; OPE 1803-1830. No forced expiry Job.
+CI-227 supported: actual coupled legs, permitted partial terms,
+unknown receipt and compensation. ACT 779-945; NEW 746-929.
+CI-228 supported: ordered private planning is a case requirement,
+not merely hidden data. CAT 231-262; ACT 1005-1053.
+CI-229 supported: target meaning and consequence, not generic
+operation target. CAT 242-254; OPE 2269-2307.
+CI-230 supported: new dependencies from provisional effects;
+OPE 2310-2338; ACT 946-1424. No generic conflict oracle.
+CI-231 supported: time advance vs recovery and pending encounters,
+CAT 287-309; OPE 2371-2461. Conditional whole-turn scope.
+CI-232 supported: retained decisions or equivalent reproducible
+basis, not universal replay. OPH 1421-1438; OPE 2332-2338.
+CI-233 supported: X/Y counterhistory distinguishes contribution
+survival from enclosing acceptance. ACT 593-625; NEW 1496-1517.
+CI-234 supported: roster, individual slots, closure and amendment
+scope, ACT 2002-2026; OPE 2241-2267; not generic thread join.
+CI-235 supported: positive hit verification cannot establish
+complete projection. NEW 192-208,469-502; OPE 1277-1285.
+CI-236 supported as open domain semantics: recorded intended speech
+vs delivery and perception, NEW 676-711; ACT 1542-1570.
+CI-237 supported as conditional alternative: OPH 562-579 and
+OPE 976-1031; actual additional inputs and tool admission.
+CI-238 supported as selected one-shot authority: OPH 970-994,
+1748-1776; OPE 1565-1593. Not number of physical attempts.
+CI-239 supported: OPE 1233-1285; exact referent across discard,
+not necessarily universal unique ID. Historical allocator below.
+CI-240 supported: OPE 2142-2183, CAT 242-262; actual audience
+across mediated paths, not arbitrary-code security.
+
+Overlaps with earlier CI remain deliberately unmerged. Directly
+read R13 records listed in 07.01 and R4 06 substantiate relevant
+distinctions (especially 026/027/028,067/070/080,093/094/096/
+097/099/100/103,112/115,201/204..209). Existing exact context
+and acceptance qualifications are not displaced by these cases.
+Other referenced R13 dependencies remain subject to F2-F6.
+
+07.04. Independent qualification challenge, S1-S7
+
+S1 sustained. The catalog stipulates case behavior; diagrams and
+mechanisms are alternatives, some hypotheses explicitly rejected.
+ACT and OPH disclose prior work on related material. Agreement
+among authors is not independent empirical confirmation or owner
+acceptance. R40 status ledger preserves this distinction.
+S2 sustained. NEW coverage watermark plus ACT negative dependency
+and OPE escaped-ID counterhistory require distinct evidence.
+A collector cannot infer actual discard from an absent lineage
+without complete evidence in the stated failure model.
+S3 sustained. ACT 1909-1966, NEW 1493-1606, OPH 2161-2193,
+OPE 2851-3015 support genuinely different watcher and owner
+paths. Co-stage only if matching lifetime and success condition;
+a required source reaction is not an after-outcome observer.
+Neither universal pull nor universal push is established.
+PP-R04 remains OPEN; register/check race and independent interest
+are not solved by a new label or by simple staged mutation.
+S4 sustained after direct historical code inspection, below.
+First-touch validation exists; earlier decision basis need not be
+present in performing transaction. Idempotency alone cannot close
+a freshness gap outside the actual accepting authority.
+S5 sustained, with stronger direct evidence below. Actual code
+shows combined automatic retrieval and recall exclusion handling.
+Speech return does not prove human hearing. Counterfactual index
+alias is not an observed defect. No current conformance claim.
+S6 sustained. One-shot choice is not single attempt; content
+identity not semantic occurrence; same App not same audience.
+Q7 controls every admitted-unknown repeat claim. Independent
+permission to act is not conveyed by passive description.
+S7 procedural qualification sustained provisionally. Earlier
+materialization before complete start barrier is acknowledged,
+not an acceptable precedent. F1's independent source comparison
+identifies no material defect attributable to it. This is not
+a fresh exhaustive audit of the earlier publication history;
+append preservation and overall process fidelity remain F6.
+
+07.05. Historical evidence independently checked
+
+Tertalis/Tertalis at 5aef2c205876038622ed50973a98a2fd76918113:
+backend/values/committed.py
+blob b6ebaca49e19c5a8366fbacc393988cee8958002.
+420-462 validate captured bases before publishing any replacements
+under lock; 550-718 read, describe and mutation paths capture base,
+root commit checks it and child acceptance merges bases. Thus
+OPH P1 carried-basis extension is not proof absence of existing
+first-touch conflict checking. No demonstration of arbitrary
+predicate/phantom protection, complete isolation or external fence.
+
+Tertalis/Tertalis-AI-Buddy at
+9bfd07c4bc940fa78299211b344e1511306c7e08:
+first-party/applications/aiBuddy/pack/codeEntry.py
+blob 6b5d1829cd80d34719f795b97d4830bb26049abd.
+216-221 sequence allocation occurs in transaction; 790-844 combined
+experience/memory corpus, actual scoring and exclusions; 1470-1558
+prepareCycle actually invokes combined retrieval and records method,
+hits, recent IDs and recallOffered. 1751-1818 processInference
+uses combined material, computes exclusions and no-further/no-match/
+not-available, extends local shown list when results selected, stages
+memory and provenance. This supports historical selection-based
+bookkeeping, not evidence of actual provider exposure.
+first-party/applications/aiBuddy/host/buddyLoop.py
+blob 4bc51e7f1a4c632ece3ecdc12edb5490a41d9279, 631-658:
+speak then local watermark; separate acknowledgement; failed
+delivery retried, unacknowledged entry may be delivered again
+after restart. No proof of exact-once physical effect or perception.
+No code executed; no new runtime tests assigned or performed.
+
+07.06. Findings and precise continuation
+
+No required SRF repair established in F1. The source overstatements
+on default repeat of pure planning, missing conflict validation,
+universal pull sufficiency, escrow/idempotent atomicity, fixed
+timing, and absent-lineage discard are real review pressure but
+already constrained in effective R40 and S1-S7. Nonblocking
+clarification for later consolidation: make CI-225's criterion
+wording explicitly name selected/attached/accepted/rendered/
+submitted/generated/consumed alternatives rather than its awkward
+"Selection may be selected" sentence; R40 17.03/20.05 already
+preserve the distinction. Do not equate any of these with model
+internal use. No extraction edit warranted for wording alone.
+
+Unresolved design questions retained: exact query/coverage and
+retention, independent notice registration/receipt and PP-R04,
+effect authority and evidence, carried predicates, compensation,
+domain timing/solver and authority boundaries, optional tool
+exchange and audience mediation. Earlier open registers remain
+untouched; F6 must reconcile their complete scope. Historical
+inspection is bounded, no current source/implementation guarantee.
+
+F1 complete as a bounded substantive review. Source coverage
+5/63 (11518/119795 lines); candidate provisional dispositions
+17/30; S1-S7 evaluated in F1 scope. None final for closure.
+F2 next: group B, first common assignment/specification files
+in assignment order, then four core/extension lineages.
+Read actual source bodies, compare CI-241..246 and BQ1..BQ7,
+including source-local corrections, all required and negative
+cases. No semantic reading of B-E claimed yet.
+Current disposition REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT.
+Stage 02 open; no extraction/glossary changes or Stage 03.
