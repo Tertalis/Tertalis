@@ -1,5 +1,16 @@
 # AI agent entry point — Tertalis
 
+## Current development routing (independent of this source revision)
+
+`main` is the world-facing snapshot, not the default development branch.
+Use `integration` for ordinary authorized development. Do not implement on
+`main` merely because it is the GitHub default branch.
+The sole shared coordination authority is [Tertalis/AI-Workflow@integration](https://github.com/Tertalis/AI-Workflow/tree/integration/ai-workflow).
+Read its current index and protocol explicitly before acting; obey its current
+cutover status. Local historical coordination records and old freeze/routing
+instructions are not operational authority. The remaining setup and source
+instructions below describe this checkout, not the latest development revision.
+
 This file provides navigation, not a substitute for the repository's
 coordination protocol or the user's current instructions. Humans and AI
 use the same setup scripts, dependencies and verification procedures.
@@ -11,15 +22,14 @@ use the same setup scripts, dependencies and verification procedures.
 2. Read [SETUP.md](SETUP.md) to prepare the actual local environment.
 3. Read [design/index.txt](design/index.txt) for platform design orientation
    and the relevant area documents for the task.
-4. Read [ai-workflow/index.txt](ai-workflow/index.txt) from the canonical
-   coordination ref and [ai-workflow/coordination-protocol.txt](ai-workflow/coordination-protocol.txt).
+4. Read [ai-workflow/index.txt](https://github.com/Tertalis/AI-Workflow/blob/integration/ai-workflow/index.txt) from the canonical
+   coordination ref and [ai-workflow/coordination-protocol.txt](https://github.com/Tertalis/AI-Workflow/blob/integration/ai-workflow/coordination-protocol.txt).
 5. Follow the protocol's start/resume barrier: identify the workstream,
    working branch, STATE, HANDOFF, inbox, ownership and tested baseline.
 6. Check the currently authorized work and any migration/freeze instructions.
    Do not acquire ownership or change scope by inference.
 
-The coordination ref during the current migration is
-`actant-integration`; the user must explicitly authorize changing it.
+The canonical coordination ref is Tertalis/AI-Workflow `integration`.
 A working branch and the coordination ref are different concepts.
 Do not assume a new session retains past conversations.
 
