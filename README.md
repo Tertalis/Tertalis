@@ -91,14 +91,20 @@ README/SETUP instructions for its actual requirements.
 - [design/platform.txt](design/platform.txt): platform goals and boundaries.
 - [docs/CMR-04_CANONICAL_INDEX_TERTALIS_SPECIFICATION.txt](docs/CMR-04_CANONICAL_INDEX_TERTALIS_SPECIFICATION.txt):
   existing authoritative specification index.
-- [ai-workflow/index.txt](ai-workflow/index.txt): workstream coordination.
-- [ai-workflow/coordination-protocol.txt](ai-workflow/coordination-protocol.txt):
+- [Shared coordination index](https://github.com/Tertalis/AI-Workflow/blob/integration/ai-workflow/index.txt): workstream coordination.
+- [Shared coordination protocol](https://github.com/Tertalis/AI-Workflow/blob/integration/ai-workflow/coordination-protocol.txt):
   ownership, messages, start/resume and handoff rules.
 
 Development presently centers on Windows and repository-local embedded Python.
 The platform is evolving and changes may be breaking. A protected `main`
 branch is intended to present accepted repository work; that does not by
-itself mean a stable product release. The shared development and coordination branch is `integration`.
+itself mean a stable product release.
+
+The default development branch is `Tertalis/Tertalis@integration`.
+Shared AI-assisted development coordination is maintained separately in
+[Tertalis/AI-Workflow@integration](https://github.com/Tertalis/AI-Workflow/tree/integration/ai-workflow).
+The local `ai-workflow/` files are routing stubs, not operational records.
+Modification of `main` requires explicit user authorization.
 
 ## Future direction
 
