@@ -1,8 +1,8 @@
 TERTALIS CONTRACT INVENTORY 01 - INDEPENDENT REVIEW 02.F
 ========================================================
 
-Revision: 9
-Status: F2d complete; independent review in progress.
+Revision: 10
+Status: F2 complete; independent review in progress.
 Disposition: REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT
 Partial substantive review; not a Stage 02 closure.
 Role: independent reviewer, not investigator or design coordinator.
@@ -1718,3 +1718,365 @@ Opus55NewExtra/01-core-implementation.txt line 1, then ON2.
 After that complete B reverse/qualification audit before F3.
 17/30 aggregate provisional CI dispositions; no required SRF.
 Stage 02 incomplete; no extraction/glossary changes or Stage 03.
+
+12. F2e - NewExtra core/extension and cross-lineage audit
+=========================================================
+
+12.01. Independent reading and scope
+
+Read ON1 1-4043 and ON2 1-4883 continuously, including all code,
+assumptions, corrections, traces, role comparisons and open questions.
+Frozen ref 7926b71eb8e729b013f9f1d500f980339351f2f0:
+ON1 0f878ef3f7fcee5b78d59a57f2f22d78a73f9aa5
+ON2 d2029715130a6ab189d35974d4b07692bcacab2a
+8926 split lines, 459671 bytes. The entire B group is now
+substantively read: 12 files, 33010 split lines, 1688610 bytes.
+Combined A and B: 17/63 files, 44528 lines, 2283503 bytes.
+R40 7121-8140 and 8663-9170 reread, alongside the previously
+read common, lineage and cross-case sections 21-43. Rechecked
+02.B review R1 in full, including the actual limits of the
+coordinator's source comparisons. No code execution or tests.
+
+12.02. ON1 actual core versus extracted semantics
+
+1-591: M01-M20 and N1-N10 are source-local proposals or uses of
+historical facilities, not adopted contracts. N1 handle identity
+is only scoped within a Run. N2 transfers callback invocation
+into queued work with fresh context, no replay or acknowledgement.
+N3 immediate tail introduction differs from onAccept; the former
+survives failure of the introducing Job, the latter does not.
+N4 activity request does not confer scheduling authority.
+N5 452-521 explicitly distinguishes decision, pre-entry durable
+attempt, actual entry and result. A mark within the effect Job
+does not establish durable admission. Whole-save and Host ordering
+remain prerequisites; accepted pending work is not a durable wake.
+This is meaningful contrast to OH1 A06, not evidence that either
+commit arrangement is already supported. R40 36.01,38.01 and
+BQ2/3 correctly preserve it.
+
+592-1643: trade removes actual stock before debit, then partial
+delivery, compensation and seller credit. Issued quote and assent
+are not necessarily checked at actual purchase; buy=False, quantity,
+caller and recognition gaps persist. All-or-nothing not achieved
+by checking only initial stock removal. Ledger may be discarded
+after actual provider changes. Escrow owner makes some material
+attributable but no atomic transfer between owners or between
+providers; the gap between debit and escrow credit is still real.
+Durable variant needs actual save between steps. Craft and aid
+consume before all later outcomes known; restoring by looking up
+a kind in the now depleted bag is conditional on item information
+being retained. Map add-before-remove assumes transient duplicate
+membership legal; choosing the destination as the current location
+can conceal stale source membership. Immediate UnitBattle survives
+failed introducing Job. Battle handler chosen independently, fixed
+initial initiative, selected evade policy and no-kit spent turn,
+local staged HP and custody, separate actual aid and Wallet legs.
+Captive transfer and sale are not ordinary Inventory purchases.
+R40 36.02 and 40.02 preserve the limits; neither observed state
+nor isolated balances alone prove all unknown legs attributable.
+
+1644-2408: owner selects activity, per-session speaker not person,
+echo heuristic may misclassify, Experience write not atomic with
+request. Source-specific recall results and equal text occurrences
+not interchangeable; bounded recent window not complete coverage.
+Fixed renderer ignores additional named items. Run/attempt alone
+does not fence owner supersession; generated and process are in
+one Job. Staged save/speak after accepted processing does not
+establish final activity delivery or durable effect admission.
+Terminal callback orphan branch not fully shown; recorded intended
+speech is not known playback. Alarm absence after restart requires
+actual provider lifecycle, not local loss alone. Movea validates
+chosen intent before action; actual arm distinct from firing or
+spoken confirmation. R40 36.03 retains the relevant limitations.
+
+2409-2708: actual core closed kind/participant tables, input-stage
+missing kind, old profile registration, fixed rendering, ASR path
+not actually invoking recognizer. These are subsequently explicitly
+corrected, not successful core behavior. Declared shared profile
+does not prove generic game extension. Saved moves and requests
+co-accept only under the given storage assumption. No independently
+accepted GENERATED response is demonstrated. ON2 S1-C1..4 and
+R40 36.04/37.01 correctly distinguish these from the stated trace.
+C4 describes a deliberate closed policy rather than a code error.
+
+2709-3275: roster and actor observation scope, private inputs,
+late/default resolution, final flag semantics need actual check.
+R1 records decisions/draws and R2 performs separate Map effects;
+same final coordinate or sorted IDs does not establish exact
+effect history, conflict convergence or safe automatic replay.
+GM-before-movement and postmovement attacks/encounters produce
+the stipulated clear-weather outcome. Time advances with pending
+encounter (unlike OH1), next turn waits; pair matching not unique
+request identity. T+1 projection can precede later battle effects.
+R40 36.05 addresses publication, closure, actor validation and
+recovery. No generic re-run permission from desired state or
+empty volatile queue; inherited Q7 controls actual admitted work.
+
+3276-3608: existing public want/get late consumer, page-source
+fixed-content assumption, immutable successful result ID versus
+current fetch, no dedup or exact late notification replay. Retry
+once on failure is selected source policy, not provider guarantee;
+terminal failure does not retry merely for new consumer. Index
+counts callbacks not distinct pages, summary tolerates 5% gaps;
+translation treats whitespace empty by policy. Losing callback
+does not prove no result; pull only if retained. R40 36.06 and
+CI-246 distinguish public demand and actual execution trigger.
+
+3609-4043: same actual model resource across separate Applications,
+class capped by Host, waiting priority not running cancellation,
+K configured not observed. Reserved K-1 could exclude batch at K1.
+Sync call bypass expressly admitted. Inventory N1..10 and X-A1..7
+distinguishes Jobs, queues, subscriptions, callbacks, cancellation,
+awaiting and intentions; similar names do not prove equivalence.
+Q1..9 retained. R40 36.07-08 adequate.
+
+12.03. ON2 actual extension versus extracted semantics
+
+1-464: explicit S1-C1..4, public surface and actual execution
+opportunity. N11 proposed accepted outcome topic, per-topic and
+cross-topic sequence, bounded history and volatile delivery.
+No guarantee of underlying provider effect if producer Job fails.
+N12 owner-declared decision vocabulary, response combination,
+required/optional and grants; optional failure isolation needs
+actual nested discard; read-only and grant enforcement cooperative
+under G4. Separate prior baseline and new proposals in R40 37.01.
+
+465-1307: actual modifier resolution from unchanged base, sum
+then clamp, conflicting bounds fallback (not a universal law).
+Frozen initiative differs from current values. N12 after stage
+calls and applies responses sequentially; later response can
+observe staged HP; commutativity not established by registry.
+Drunkenness after actual remove1 plus accepted receipt and wake,
+bleed/cure/turn scope, adrenaline HP range and exhaustion denial.
+Poison deliberately follows accepted world advance: UnitBattle
+can start before tick, published observation can lag. Required
+in-turn effect needs changed owner contract, not observer alone.
+Fail-open permits skipped effects; removal/reinstall orphan policy
+is explicit. No proof of complete catch-up before later effects
+from truncated feed or pending work alone. R40 37.02,40.08 retain
+timing, actual authority and effect/turn coherence qualifications.
+
+1308-2065: new outcome publications, not present in core. Quest
+uses global commit sequence for deadline, not wall time or actual
+provider effect time; per-topic gaps alone cannot order all
+relevant topics after missed/reordered deliveries. Current party
+lookup not event-time affiliation. Capture/craft/delivery evidence
+must match objective and actual owner. Under-count of escaped
+provider effects is distinct from proof of no effect. Tax exact
+ON2 1630-1857 confirms agreement on issued terms and v2 routes,
+partial delivered basis in intent, known refund failure and
+actual settlement gap. due stays at old amount on failed refund:
+seller and tax receive amount for more goods than delivered.
+Do not confuse actual withheld funds, legally due tax, amount
+remitted, and outstanding refund. Required charge provider counted
+answered even if malformed/empty; old purchase route guard and
+actual buyer consent checks incomplete. R40 37.03,38.01,40.08,
+43 preserve the problem, not an accepted solution. Skill opens
+recipe contribution and learns actual output quantity, optional
+observer cannot veto craft; built-in @1 maintained.
+
+2066-2709: time slot chosen and filled are separate, preparation
+time not entry. New profile and actual renderer amendments, route
+approval by validator for exact prompt+options digest and attempt.
+Owner revision/revalidation, required absence blocks guarded route,
+but bypass and unknown identity from Memory text remain. N15
+driver invocation evidence not server use; dropped feed events
+not proof of no submission. onPrepared overwrites earlier onCall
+and missing prepared evidence cannot prove different submission.
+Curator completes on accepted processing decision before required
+speech could succeed; acceptable only for a scope not requiring
+that delivery. No automatic repeat of unknown save. R40 37.04,
+41.06 preserve these distinctions; do not broaden to full DLP or
+universal speech acceptance.
+
+2710-3322: streaming not supplied, new driver route/grammar,
+coalesced wakes not byte bound, no replay. Private and public
+material, split delimiters, candidate offsets and terminal error
+distinct. Sticky censorship intended, active abort, pending
+segments suppressed, later response independent. Actual immediate
+provider start/display/abort can outlive discarded gate record.
+In-flight handle/dispatch/receiver fencing not demonstrated.
+Missing moderator and failure handling not established by blocked
+flag alone: maybeCheck ignores blocked and lacks actual retry bound
+or timeout. Last 1500 characters classified, whole prefix approved;
+missing exact coverage and malformed verdict startswith parsing.
+Even held delivery cannot claim all released text was classified
+if a window skips an unapproved range. Local gate may be bypassed
+without actual authority; guard chosen for infer@1 may not cover
+stream route. R40 37.05/41.05 specifically qualifies these claims.
+No perfect detector, zero exposure guarantee or playback extent
+from successful speech operation.
+
+3323-3712: actual owner extension changes required; explicit
+declared kind/class/declarer and own queued withdrawal proposed.
+Stop vs admitted call distinguished, but stop/resume before old
+response returns can clear new pending and act on new game without
+generation/aid check. Derived Mine outcomes depend on actual
+correlation, unchanged storage and wording; not native accepted
+fact and may duplicate. Chess own publication remains conditional
+on shared acceptance. R40 37.06 preserves these exact limits.
+
+3713-4040: advertised resolver for new kinds is not working rule
+seam; Weather alone inert. New explicit movement and annotation
+points, deny/max cost/group hold, actual weather basis recorded.
+Absent required rule not checked, cost applied regardless of
+mpLimited, actual charge/decrement not shown. First deny reason
+depends on order even if allow/deny commutes. Visible-cell filter
+not semantic proof of no hidden info in notes. Sample rain/storm
+and clear assassin case preserve intent versus actual encounter.
+R40 37.07/41.04 retain all material limitations.
+
+4041-4318: Entity reuse public want/get but new trigger, old
+derived results need read contracts. Fixed docId not proof of
+immutable actual source without ASM-E1. Started flag can strand
+consumer with lost notifications. Export freezes text values;
+package digest only ordered text hashes, not keys/kind/basis,
+recipient or final rendered bytes. Same digest cannot guarantee
+same intended export or actual policy scope. Approval and send
+separate Jobs; actual notification failure not non-delivery.
+R40 37.08/41.06 explicitly distinguishes frozen material and
+complete approval coverage; no automatic resend or universal
+privacy requirement outside selected export.
+
+4319-4883: Host policy counts actual admissions, unlike chooser
+counter in OH2. Aging condition affects next available slot,
+not time bound for occupied slot. Metadata feed bounded/dropped;
+usage arithmetic conditional on coverage and matched transitions,
+lost not resource cleanup. Observer absence independent of work.
+N11..18 and P1..6 status proposed, role separation and burden
+comparison preserved, no universal outcome publishing mandate.
+S2-L1..18 and Q10..20 not silently resolved. R40 37.09-10,
+38.01-02 adequate.
+
+12.04. Cross-lineage reverse dispositions, CI-241 through 246
+
+The following six candidates are supported as provisional,
+source-derived records, not adopted contracts. The complete B
+comparison does not imply correctness of each proposed solution.
+R40 25.01-05,29.01,41.02-07 are the operative candidate bodies
+and reverse completion. CI-241/242 actual earlier authority,
+binding and selection records examined in earlier increments
+(e.g. CI-018..023,037..045,088..092,160..165); related-ID
+families remain navigational where not independently compared
+in their entirety. Later F6 checks cross-group interactions.
+
+241 LIVE OBJECTS: PK 333-422 contrasts mutable live Map with
+read-only Inventory observations; AC1 628-713, NC1 629-695,
+OH1 921-1052 and ON1 1057-1177 show materially different
+mutation and queue arrangements. ON1 N1 scoped identity does
+not supply restart rebind. Actual observable contract is the
+obligation, not universal proxy or pointer representation.
+Authority, actual mutation, result, failure and unknown/partial
+consequences scoped correctly in 41.02. Supported.
+
+242 EXTENSION BOUNDARY: A0 71-178 and K2 21-72/519-551
+require honest actual baseline; AC1 renderer declaration gap,
+NC1 literal routes, OH1 static descriptors and ON1 S1-C1..4
+different impediments. A new Weather rule, Curator, gate or
+late demand may require a deliberate owner's change even if
+public registration exists. Compare AC2/NC2 broker access and
+ON2 183-313/4041-4108: grant, demand, activation, host command
+and actual invocation separate. E0-3 alternatives not a universal
+extensibility requirement. 41.03 sufficiently scopes. Supported.
+
+243 EFFECTIVE PROPERTY: K2 73-135/413-453, all four effect
+and weather pairs. AC max-cost and explicit barrier, NC
+additive-cost and shared draft, OH and ON actual timing gaps,
+ON sum/clamp/conflicting bounds fallback and deliberately
+lagged poison. No universal algebra or implied same-root
+authority. Need actual consumption and clock occurrence, frozen
+decision basis versus current effective reads, valid participation
+and actual cost/damage. Failure may leave external effect or
+earlier accepted part. 41.04 sufficient. Supported.
+
+244 RESPONSE RESTRICTION: K2 281-368, AC2 2210-2250,
+NC2 1490-1525, OH2 2136-2678, ON2 2713-3322. A scoped
+censorship condition must control future public release, not
+erase exposure, cancel private generation or automatically
+suppress unrelated responses. Held vs optimistic policies
+are different actual promises. Separate condition/decision,
+dispatch, actual start, abort and physical outcome; provider
+and receiver capacity/fences matter. R40 41.05 retains timing
+and failure limitations. Supported.
+
+245 ACTUAL APPROVAL BASIS: K2 454-488 plus all four guarded
+prompt/output cases. OH2 2341-2400 and ON2 3027-3074 suffix
+window cannot justify cumulative prefix coverage. ON2 4176-4253
+digest of text hashes versus AC/NC actual composite binding.
+Valid narrower evidence/composition could suffice if justified
+under actual selected policy; no universal reclassification
+or cryptographic representation. Check actual material,
+recipient/route, options and policy as required; not proof of
+server receipt, model perception or physical delivery. R40
+41.06 and BQ4 correct claims rather than reject all reuse.
+Supported.
+
+246 LATE AUTHORIZED NEED: PK 510-539 and K2 454-488;
+AC1 2608-2721 closed initial needs vs AC2 new seam; NC1
+2661-2776 actual need; OH1 3277-3641 require/read/retry; ON1
+3276-3608 want/get, ON2 4044-4145 adds trigger. Public
+compatible demand is not observer grant, unconditional access
+or automatic producer retry. Closed initial roster can remain
+closed while new compatible need admitted separately. Shared
+producer lifetime not each consumer's cancellation. Retained
+exact basis, result and attachment race essential. 41.07
+preserves alternatives and limits. Supported.
+
+12.05. BQ dispositions after independent review of all four pairs
+
+BQ1 supported: exact supplied contracts and current source
+baseline preserved, no hidden new APIs or Stage 2 retroactivity.
+BQ2 supported: actual Map immediate tail versus OH1 staged and
+ON1 now/onAccept explicitly distinct. FIFO start not proof of
+prior effect completion, discard behavior matters.
+BQ3 supported: compare all four actual effects/time/settlement
+cases, notably ON2 refund failure and lagged poison; durable
+intent is not required durable attempt, Q5/Q7 remain. The ON2
+Curator's accepted decision may not meet required speech scope.
+BQ4 supported: actual prefix coverage, policy and rendered
+payload binding, classifier availability, actual release/entry
+race and post-start abort; no inference of physical stop from
+verdict. OH2/ON2 exact suffix counterexamples verified.
+BQ5 supported: actual AC/NC/OH/ON different demand routes and
+retention/retry policies, no universal late attach or execution
+opportunity. BQ6 supported: accepted topic is not all actual
+effects, feed position not complete relevant coverage, selected
+resource count not physical capacity/cleanup. PP-R04 open.
+BQ7 supported: R40 43 controls corrected tax anchors; all four
+actual ranges independently read and checked (AC2 1112-1270,
+NC2 624-720, OH2 1270-1412, ON2 1630-1857). NC2 old 754-899
+not tax evidence. No new semantic allocation from correction.
+Coordinator's bounded independent method is not mistaken for
+full source reading; this review now supplies the B full read.
+Earlier Q/C/D/E/S and RF qualifications remain applicable;
+not a new Stage 01 assessment.
+
+12.06. Additional nonblocking illustration issue
+
+ON1 09.06 R2 (source 3001-3140) uses locationContaining to
+choose one source and skips ensureMoved if src == dst. If the
+interrupted add-before-remove mutation leaves two memberships,
+a destination-valued observation can skip removal of the old
+membership. R40 36.02 explicitly identifies this case, and
+CI-241/227 with prior authority/recovery records retain it.
+No required repair. Likewise ON2 07.11 promises only one retry
+but maybeCheck does not read blocked; already caught in 37.05.
+No additional finding needed to restate source defects. The
+review does not endorse all successful traces.
+
+12.07. F2 completion and continuation
+
+F2 complete as independent evidence review of all twelve B
+sources, six candidate records and BQ1-7. Combined with F1,
+23/30 provisional dispositions supported. No required SRF
+repair identified to date; nonblocking demonstration and
+wording issues recorded in R5-R10. This is not a closure
+recommendation. F3 next: group C common 04-stress-tasks.txt
+line 1, then four stress analyses in lineage order, all
+28 cases per lineage and CQ1-7, CI-247..251. Review every
+actual source and challenge inherited qualifications. Remaining
+F4-F6 not completed. Preserve M153/154, X/AD/BF/AEX questions,
+PT01/02 provisional and PP-R04 OPEN. In particular reserve the
+EQ2 Q/I/D challenge for actual stress/synthesis evidence,
+not a new CI on the strength of labels alone.
+Stage 02 open; REVIEW INCOMPLETE / EVIDENCE INSUFFICIENT.
