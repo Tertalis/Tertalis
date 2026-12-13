@@ -1,6 +1,15 @@
 TERTALIS CONTRACT INVENTORY 01 - SCENARIO EXTRACTION
 ====================================================
 
+Revision: 8
+Status: PARTIAL - 02.B common sources and AC pair; six remain.
+Independent extraction investigator; non-operative working evidence.
+Stage 01 closed; 02.A reviewed with S1-S7. No new design decision.
+Start barrier complete; current continuation section 29.03.
+
+HISTORICAL R7 RECORD (first substantive 02.B increment)
+=======================================================
+
 Revision: 7
 Status: PARTIAL - 02.B common source pass; eight submissions remain.
 Independent extraction investigator; non-operative working evidence.
@@ -4662,3 +4671,607 @@ No implementation/testing, no new architecture decisions, no
 delivery, not at this intermediate checkpoint.
 
 END OF SCENARIO EXTRACTION - R7 INTERMEDIATE
+
+27. CHATGPTACTUALHIGH CORE (AC1) - ACTUAL BASELINE
+=================================================
+
+Source AC1 frozen blob a2c6aa7ce3ced63e71506ea0c7ab2017a5e9f478,
+3394 split lines, complete read. AC1 author reports input ref
+0b0ef18cf191f11188723aef4a62ee807f41d5b2; earlier analysis ref
+49c1996dbd46aada2f29e1bb1ea4c284aeafba52. These historical reports
+are not independently verified implementation evidence. All [D],
+[C], [P], [X], [?] are the author's pseudocode/conditional/proposed/
+unsupported/open classifications, not actual test results. Header
+says fourteen supplied Packs; PK enumerates thirteen examples.
+
+27.01. Shared substrate and actual limits (1-302)
+--------------------------------------------------
+
+41-67 O1-O8 preserve passive call versus execution request, owner
+progression versus admission, outcome-specific connections, queue
+and roster conditions, durable work/compact acceptance, pure
+candidate plus basis, independent effect admission/reconciliation,
+grant and cleanup. 68-98 notation and historical design references.
+99-149 proposed P1: activation and explicit selected targets/grants,
+compatible contracts, local object or provider-instance/App-scoped
+opaque handle with allowed operations; no durable identity assumed.
+Map ObjectKey association is session-conditional, not supplied
+Unit.id. 150-234 P2: Call/invoke/submit/post/onTerminal, commitOwn
+limited to owning state; bind/dispatch validates sender/schema/
+owner and enters fresh owning context. Callback trampoline retains
+endpoint and allowed payload, posts later even for inline callback;
+no reuse of stale context or sync wait; provider-dependent late
+registration/polling, not durable callback. Owner lane not held
+through arbitrary long operation or transaction. 235-276 recordedCall:
+operationId, attempt, known result reused, admitted without known
+result -> attention, durable admission before effect in stronger
+profile, explicit weaker live profile possible; compensation is
+another effect, not rollback or automatically safe retry.
+277-302 P3 actual queue binding: Qgame FIFO tail, possible strict
+completion policy with independent input callback; Qassist separate
+priority, Host resource queue separate. Observing shadow queue is
+not introduction to actual Map queue.
+Maps CI-020..028,033..034,059,061,066..070,073,076,080,092,103,
+105,114,131..137,155..165,241..242. No generic event bus.
+
+27.02. Core A: trade, craft, battle (303-1125)
+---------------------------------------------
+
+306-339 GameDomain/Merchant/Craft/Movement/Battle, separate grants,
+chosen existing owner IDs/map units, no invented Pack creation APIs.
+340-420 GameDomain exposes character.view immutable base projection,
+character.applyBattleDelta with expected revision and HP delta,
+party.forUnit/members/captureAfterBattle/transferCaptive,
+Game.EndOfGame and game.status. Character inventory/wallet via
+owner key; HP determines active/incapacitated/dead. Association
+uses session ObjectKey. No effective-stat provider or broad HP
+authority; base stats initially 0..20.
+421-584 Merchant offer/buy/buyCaptive. Private prices, stock and
+offers; quote not reservation. Buyer accepts partial; check price
+and buyer; withdraw maximum, remove actual, add actual, return
+undelivered, refund and credit seller as separate recorded legs.
+Receipt records actual counts and effects; failed return/refund/
+credit unsettled, unknown freezes. Five beers at 3, four linen at
+2; partial example remove3/deliver2/return1/refund9/credit6.
+Insufficient withdraw false differs from unknown. X-A1 no atomic
+cross-store exchange; new work record not proof all retries consume
+one offer. 585-627 Craft public craft.make only, original recipe
+private and hardcoded two linen -> one aid; known partial consume
+compensate, failed addition unsettled, repeat with remaining linen;
+X-A2 no atomic provider move. 628-713 Movement actual live collection
+remove/add, locate/expected origin and destination checks, no
+atomic movement or guaranteed restore. Selected Map UnitBattle
+binding uses actual tail, harmless work ahead, revalidate presence
+on dispatch; no supplied durable request identity. X-A3.
+714-765 Battle exposes start/step/answer/status/finished. Direct
+base speed grouping then fixed tie/order; GameDomain owns HP.
+766-878 private legalChoices and applyAction, Request token/generation
+and actual callback, NPC or player, same-side attack legal, aid
+active target heal4 cap20, evade expires on next actor turn start.
+Invalid choice reasks without taking turn, known valid no-effect
+takes turn, unknown -> attention. Lack of answer not sufficient
+proof of consent (source wording at 878 ambiguous). 879-961 damage
+bonus (d+1)//2, tie miss, strict speed/blocking roll comparison,
+evade reflection floor half and remainder, failure half received;
+aid actually consumed before accepted HP, possible unsettled heal
+conflict. Optional actionKey recognition explicitly proposed, not
+implemented by this baseline. 962-1054 terminal player death calls
+EndOfGame; recovery of incapacitated to HP1, transfer losing
+captives, dead excluded, draw/early-end rules. Owner finalization
+recognition and battle.finished to selected encounter endpoint,
+not a public arbitrary observer. Captive sale transfers character,
+not item, via independent Wallet legs. 1055-1102 trace fixed speed
+tie A/B, damage/evade/reflection, aid, terminal capture; explicitly
+chosen NPC example not universal policy. 1103-1125 assessment.
+Maps CI-011..021,026..028,033,066,068..071,080,103,112..118,
+156,226..229,232..234,238,241..243. Baseline has no status-effect,
+receipt-observer, fee or recipe-extension seam.
+
+27.03. Core B: assistant, memory, audio, time (1126-1739)
+--------------------------------------------------------
+
+1129-1167 App selects contributor list, save.memory grant only
+AssistantActions, say.loud only AudioBridge. PromptRequest includes
+workId/gen/mode/topic/currentInputRefs/workingInfo/materialKinds;
+Contribution kind/material/provenance/coverage/trust. Renderer scope,
+quoting not proof model ignores embedded instructions.
+1168-1211 ASR session and who, unknown identity, timestamp source
+interval or wall basis explicit; Experience record, empty ignored,
+strict failed record attention, unsubscribe locally.
+1212-1311 ExperienceContext recent6 plus search by immutable id,
+exclude current; Memory strings no source IDs, duplicates possible;
+ClockContext UTC wallTime, hardcoded renderer fields, optional
+unavailable versus empty, lag not proof no record, fresh basis.
+1312-1387 owner epoch/work generation, pending user/other/game,
+one outstanding inference; recognized other speaker interruption
+conditional, supersede not provider cancel. Build exact fresh prompt,
+submit token, stale/failed/unknown outcome distinct.
+1388-1490 parse typed JSON recall/remember/say/think/choose; validate
+all proposed actions before effects, save UTC date and metadata
+action key not dedup, successful void immediate; processed not
+speech completion. Bounded fresh continuation.
+1491-1554 actual say.loud handle sid, late onFinish, abort request
+and actual reason, experience of intended text, played prefix
+unknown, old terminal cannot clear new speech; callback failure
+does not undo speech fact; speaker number not echo discrimination.
+1555-1605 alarm opaque cancel, generation check, intended reminder
+versus registered alarm, no restart recovery promised.
+1606-1652 E101/I1/I2/save/S1/ASR interruption trace, no matches,
+alarm and cancellation. 1653-1723 Movea candidate descriptors,
+one selected/revalidated work generation, actual action outcome;
+speech terminal needed if completion contract includes speech.
+requestInference relies on later explicit C mode binding, not
+provider capability. 1724-1739 assessment.
+Maps CI-025..028,033,037..039,043..048,059,061..062,067,070,
+073,080,088..097,101..103,105..109,112..118,123,136,149,
+160..165,224..225,233,235..236,238..240,242,245.
+No streaming, required final prompt guard, actual-entry observer,
+or general domain-activity-completion publication in AC1.
+
+27.04. Core C: supplied Minesweeper (1740-2015)
+-----------------------------------------------
+
+1743-1759 fixed supplied behavior not assumed concrete API.
+1760-1821 ActivityType key/requester/contributors/response consumer/
+convention/priority/required kinds/renderer; ActivityRequest
+scope token and correlation. Owner registers selected mode,
+authenticates requester, owns priority, renders selected contribution
+and routes to exact response consumer, no text guessing.
+1822-1919 symbolic supplied game command/prompt/response/queue
+sink; adapter conditional on real participation/typed continuation
+binding P3/P4; no hidden board access or invented public move.
+Next move versus status must be distinguishable; ordinary status
+parser not move consumer. 1920-1943 one game scope/gen, user >
+ordinary > elective FIFO, no preemption. 1944-1995 two moves,
+unrelated question, stop/status/resume; invalid output no move,
+no atomic move+continuation guarantee. 1996-2015 assessment.
+Maps CI-026,033..039,066,070,087..093,103,108..118,131..137,
+233,238,242. Actual activity registry is a reusable baseline seam;
+not general access to all accepted game outcomes.
+
+27.05. Core D: world turns (2016-2580)
+--------------------------------------
+
+2019-2054 central pure resolver: GM closure phase0, simultaneous
+candidate movement phase1, coordinate attack phase2, trade phase3;
+pending encounter may advance T+1, next turn waits. 2055-2119
+immutable projected observations and typed Plan/Move/Stay/AttackCell/
+TradeIfApproached/WorldEvent; full world restricted, not sandbox.
+2120-2230 independent bandit, government linked convoy, merchant
+condition not purchase, assassin coordinate, async companion LLM,
+GM, patrol, human Request; actor grants and selected bindings.
+2231-2304 selected roster/authenticated slots, required all NPC
+before player, failure attention not automatic stay; late plans
+rejected after closed basis. 2305-2410 pure resolver from one basis,
+linked group denial, recompute occupancy then attack/trade/encounter;
+unsupported nonempty damage mapping and joint battle beyond pairs;
+group dependencies can emerge, not only predeclared links.
+2411-2522 actual Map mutation immediate; compare observed basis not
+CAS, restrict competing writes/readers conditionally; partial world
+attention leaves old time with changed map. GM state separate,
+trade opportunity and actual Unit.battle queue introduction, pending
+pair correlation only under one pending same pair; no durable
+identity, next turn after encounter disposition. 2523-2561 T42->43
+trace P0/P2 to P1, attack P0 misses, convoy stays with bridge
+closed, patrol/companion, failure ABA/partial. 2562-2580 assessment.
+Maps CI-033..034,066..071,092,103,114..118,149,156,228..234,
+240..243. No independent movement-rule registry or point/type
+properties in actual baseline; pure resolver has fixed rules.
+
+27.06. Core E: document batch (2581-2917)
+-----------------------------------------
+
+2584-2607 PageKey batch/document/page not revision; stable source
+assumed. 2608-2653 PageNeed/PageOutcome/BatchSpec, hardcoded
+Index/Translation/Summary begin, closed initial union; future
+late need mentioned not implemented. 2654-2721 broker one
+extractionId per key, live Job and onTerminal, committed available
+or unavailable slot, fan-out authorized need, copy or retained
+immutable reference. readOutcome only authorized existing need;
+post failure query if retained, new generation/reextract with
+source basis not universal replay.
+2722-2752 index token result/coverage, empty distinct unavailable;
+2753-2797 selected translation, empty -> empty without model,
+each actual own result. 2798-2871 summary all keys required,
+ordered exact extraction basis, chunk/merge configured budget,
+no exact fit or lossless assurance. 2872-2901 example 100 not203
+extractions, selected 2/7/100; failed13 leaves index99 and required
+summary incomplete. 2902-2917 assessment.
+Maps CI-037..039,045,051..055,059,093..095,103,115,119..125,
+234..235,239,242,245..246. Existing broker is useful, but new
+consumer cannot attach by installing a Pack alone.
+
+27.07. Core F: Host resource (2918-3118)
+----------------------------------------
+
+2921-2937 P5 shared Host gateway; Apps/run/owners separate,
+all relevant calls bound to same admission. 2938-2957 same submit,
+Host-approved interactive/batch not self-granted priority.
+2958-3053 authenticate scope, pendingByApp, one inFlight, max3
+consecutive interactive while batch pending and round robin
+within class; short lock and actual attempt, driver unchanged,
+return to original owner. Physical cleanup unknown -> conservative
+hold; no exclusivity if bypass. 3054-3079 atomic pending cancel
+versus admission, supersession/timeout not provider abort, retained
+old outcome scope. 3080-3104 D1 running, A1 ahead of pending D2/D3
+only; stop pending versus admitted; no retroactive displacement.
+3105-3118 assessment. Maps CI-026..028,033..034,064,067,073..078,
+092,105,126..129,131,136..137,155..165,242.
+Actual core gateway already supplies fixed preferred pending
+selection; independent replacement strategy/usage observer absent.
+
+27.08. Core cross-assessment and source status (3119-3394)
+----------------------------------------------------------
+
+3119-3326 author compares seven queue/collection types, P1-P5
+new proposed support versus original O concepts, explicit X limits,
+creator burden and no universal graph. Cases and prospective
+tests not execution. 3327-3394 author verification/handoff report,
+no new adoption. Maps CI-059,070,085,129,242 and preceding maps.
+All ranges above are inclusive; header/blank/separator lines
+contextual. AC1 actual declarations remain the baseline for AC2.
+
+
+28. CHATGPTACTUALHIGH EXTENSIONS (AC2) - BASELINE COMPARISON
+===========================================================
+
+AC2 frozen blob 93ef4a0419a0a529ba27320dec589a8b903708db,
+3933 split lines, complete read. Author reports input ref
+9762072ffd70d06e570fcb911cd96321ba6997e6 and exact AC1 blob.
+No independent implementation or historical test verification.
+E0..E3 as section 21.03; combinations allowed. New pseudocode
+does not retrospectively enlarge AC1 or supplied PK contracts.
+
+28.01. Common extension method and receipt pattern (1-208)
+-----------------------------------------------------------
+
+1-44 source header/basis. 45-124 O/P reuse, no global bus;
+leg notation delayed, not eager (clarifies AC1 expression).
+125-192 RP newly proposed source receipt pattern: source commits
+own accepted fact and identified receipt, optional allowed
+projection posted outside boundary, consumer own progress+seen
+atomically, scoped read/readAfter with retention and high-watermark
+register/scan catch-up. No atomic post or durable callback assumed;
+actual parent authority must be established if applicable. This is
+E2 for source changes, E1 for observer selection, not existing
+generic publication. 193-208 required versus optional and removal
+with unresolved obligations. Maps CI-037..039,076,112..118,
+119..125,160..165,233,235,242,246; PP-R04 stays open.
+
+28.02. Status effects and world tick (209-824)
+----------------------------------------------
+
+Baseline obstruction AC1 340-420,714-961,962-1054: view is base,
+Battle directly reads stats and private legalChoices/applyAction;
+applyBattleDelta HP only, finished selected endpoint not postturn.
+AC2 212-252 E0 effects state/UI/consumable can exist independently
+but cannot affect unchanged Battle. E3 full unchanged integration.
+253-328 chosen additive sum then clamp0..20, unique modifier IDs,
+denials union intersect baseline legality; invalid/unknown not
+taken, known legal miss taken, refresh duration not stack. Cure
+before post-turn, bleed before terminal; own-turn reflection
+incapacitation still takes tick. Poison accepted world advance.
+329-388 actual beer remove1 receipt; selected required effect
+application, pending obligation holds scheduling, no item rollback;
+without policy ordinary beer consumption.
+389-447 E2 new character.applyEffectDelta cause/scope/rev, compatible
+same-key result recognition, GameDomain atomically commits HP+receipt,
+not effects duration; AC1 optional actionKey is not baseline.
+448-599 E2 five Battle changes: evaluate scoped snapshot, initiative
+resolve once, legalChoices/action recheck, effective damage/evade,
+finishTakenAction cure/tick before next/terminal; no cross-Pack
+atomicity. 600-655 effect turn key and instance IDs pin tick;
+no new tick on retry, actual cure receipt before bleed/decrement.
+656-719 E2 TurnOwner accepted WorldAdvance then required effects
+phase, hold next turn and existing queued battle dispatch, no
+overtake/rollback time; outside battle poison, death game-end check.
+720-786 trace beer, B/N1/C/D/A fixed order, B aid A then own bleed,
+N1 adrenaline, A evade, N2 exhaustion rejects attack, self aid
+cures, reflection/expiry no reorder, poison. 787-824 removal:
+no policy -> base; active obligations settle or migrate; alternate
+Character resolver still requires Battle and lifecycle boundary.
+E1 selection of new policy after E2; no need for universal hook.
+Maps CI-011..021,033,066,070,080,103,112..118,149,156,231..233,
+238,242..243. Evidence is pseudocode not timing/durability proof.
+
+28.03. Quest, tax and skill (825-1409)
+--------------------------------------
+
+828-856 Quest E0 own cooperating purchase calls only; AC1 421-627,
+962-1054 has no arbitrary accepted receipt history/publication.
+HP or generic Job success not capture proof. 857-932 E2 RP at
+Merchant PurchaseSettled (actual delivered, refund and credit
+settled), CraftAccepted actual production, GameDomain CaptureAccepted
+actual HP/membership transfer. Not mere battle.finished.
+933-978 E2 world.time and Delivery.give, actual quantity/deadline
+strict <, no intervening domain time assumed, partial world attention
+not acceptance; remote receiver basis could differ.
+979-1098 Quest source cursor/matching, progress+seen and reward
+obligation, separate narrow reward authority/Wallet effect; catch-up
+cursor after progress, trace 2+3 beers,2 crafts, capture, T12<13.
+No replay of missed historical receipts without retention.
+1099-1111 removal independent, unresolved reward not erased.
+1112-1270 Tax E0 calculation alone no effect; AC1 merchant.offer/buy
+does not disclose fee terms or credit treasury. E2 OfferV2 exact fee
+formula disclosed before ack, city policy revision/requote, v1 taxed
+rejected/untaxed preserved. Actual qty*agreed price ceil10%; gross
+withdraw then undelivered refund, seller and treasury credits
+distinct; tax collected iff actual credit known. Trace 17 withdrawn,
+2 delivered base6 tax1 refund10, no rejected order debit. Unknown/
+failed credit unsettled; no fabricated atomic payment. 
+1271-1374 Skill E0 own-call counter only; AC1 hardcoded private
+recipe. E2 descriptor/version/availability, craft.listRecipes and
+craft.make resolve selected provider at actual admission; five
+points unlock one-linen recipe, old two-linen retained. Actual
+removal and production required, absence only efficient unavailable.
+1375-1409 combined same accepted craft receipt feeds Quest and
+Skill independently; one observer failure not source rollback,
+removal independence. E1 select new collaborators after E2.
+Maps CI-026..028,033,037..039,066,068..071,076,080,103,
+112..118,149,156,226..227,231,233,235,238,242..243.
+Exact quote disclosure/assent/actual settlement scopes extend
+CI-226/227 evidence; no separate universal fee mechanism inferred.
+
+28.04. Clock, confidential context, curator, evidence (1410-1862)
+-----------------------------------------------------------------
+
+1413-1427 AC1 1129-1311,1760-1821 selected contribution and
+mode registry, hardcoded renderer names; no guard or completion
+publication. 1428-1490 Clock E0 compatible contributor returning
+wallTime; E1 named assistant.context.clock through selected
+renderer/adapter where actual P4 selection allows; fresh per
+continuation, prep time not admission time, missing policy scoped.
+1491-1583 Confidential E0 own contribution filtering, narrower
+selected renderer if all relevant paths actually controlled;
+E2 final guard exact material, policy, gen, provider binding,
+known forbidden fragments or Experience IDs, omit unknown Memory/
+recall under source-dependent policy, no omniscient detector.
+1584-1660 E2 buildFresh and actual gateway check, no bypass,
+policy/binding revision revalidate, stale reject/rebuild; local
+unrestricted mode different. 1661-1761 Curator E0 explicit own
+authorized call but AC1 processed before speech; E2 ActivityAccepted
+actual validated conclusion and selected required effects (example
+requires successful provider speech, not hearing), optional
+receipt after acceptance, new narrow save grant, unknown no retry,
+failed save not unaccept activity.
+1762-1830 PromptEvidence E0 own prepared/logical request material;
+E2 actual adapter entry instrumentation and audience projection,
+E3 physical send evidence under minimal driver. Prepared/requested/
+admitted/DriverEntry/returned/providerSubmitted/providerAccepted
+distinct. 1831-1862 combined semantic ordering, not registration
+order; guard before submit, entry observer optional, curator after
+acceptance. Maps CI-059,067,070,080,088..097,101..103,109,112..118,
+224..225,233,236..240,242,245. No automatic retrospective proof.
+
+28.05. Streaming and moderation (1863-2524)
+-------------------------------------------
+
+1866-1909 actual AC1 1312-1387,1388-1554 and PK69-159 terminal
+llm.infer and one say.loud, no append/played prefix, JSON action
+convention. E0 completed response classify then speak conditional
+classifier, E3 live streaming from unchanged provider. E1 new
+mode selection only with compatible provider; E2 actual support.
+1910-1979 proposed llm.stream.begin fragments/terminal/gaps,
+separate capacity for classifier or hold; sole output authority,
+no raw UI/trace bypass. 1980-2028 ResponseKey App/work/gen/logical/
+attempt, offsets and CheckBasis exact prefix/policy; hold until
+approved incremental prefix, not full final context, latter
+incompatible with early speech. Any NSFW latches response closed,
+error fail closed, suffix not approved by earlier prefix.
+2029-2135 parser longest suffix matching delimiter prefix; outside
+private, inside exact candidate offsets, split tag, stream end
+literal partial closing, selected nonnested grammar; gaps/dedup,
+complete raw conditional, bounded buffers. 2136-2180 first
+phrase/16 chars/250ms illustrative checks over accumulated exact
+prefix; no supplied subsecond timing guarantee; bounded concurrency/
+coalescing, classifier context limit needs fallback. Verdict basis
+not latest text; latch independent of verdict order.
+2181-2371 Gate candidateText.accept/verdict/releaseApproved/
+pumpSpeech/speechTerminal/closePublic/abortByUser; approved UI and
+speech ranges can differ, latch before abort known handle. Stage1
+post not urgent delivery; race if say.loud starts before handle
+returns. Proposed P6 bounded urgent dispatch/coordinated start
+or fail closed, not proof actual support. UI actual publication
+recheck, previously played/displayed not reversible. Crash leaves
+live handle unknown. Code matchesKnownCheck early invalid return
+does not itself demonstrate required fail-closed active invalid
+path; preserve prose requirement and demand actual realization.
+NSFW/error path relies on matching check identity/policy validation.
+2372-2422 tagged mode no duplicate terminal JSON say, private raw
+and intended material exact only if full provider, public outcomes
+allowed/released/suppressed/unknown. 2423-2476 split opening, K1
+approved S1 early, K2 S2 queued, K3 NSFW abort S1, S2 not spoken
+though UI may already release, later safe no reopen; private
+inference success/public censored. Computed offset not hand label.
+2477-2506 all SFW final unchecked suffix checked, failure withheld,
+provider success not hearing. 2507-2524 cost/new P6 and provider.
+Maps CI-033..039,048,059,062,067,070,073,080,093..097,103,
+106..107,109,112..115,123,176,236..237,240,242,244..245.
+Do not collapse held/queued/exposed/aborted or guarantee that
+gate code establishes zero-latency close. No PP-R04 resolution.
+
+28.06. Chess and statistics (2525-2804)
+----------------------------------------
+
+2528-2657 AC1 1760-1943 P4 real E1 activity registry: Chess
+new creator independent scope/board/response, e2e4, accepted moves.
+Own generation can reject late result E0 but wastes queued work;
+requestOwnerScopeStop not existing public method, E2 invalidateScope
+convenience. 2658-2707 command conflict M contains versus Chess
+exact, E2 owner clarification/routing or explicit single-command
+policy; user priority, stop Chess not Minesweeper.
+2708-2750 statistics E0 correlated nonterminal continuation only
+if real binding, initial command also next move, terminal missing;
+tags or generic Job cannot prove accepted move. E3 complete fixed
+Minesweeper stats, hypothetical E2 receipt interface not performed.
+2751-2804 typed adapter game/session/event kind, Chess success and
+terminal/status/stop distinct, M partial unknown; observer independent.
+Maps CI-026,033..039,066,070,087..093,103,108..118,131..137,
+233,235,238,242. No common Game superclass or private board read.
+
+28.07. Weather and independent world rules (2805-3012)
+-------------------------------------------------------
+
+2808-2830 AC1 2305-2410 closed resolver, E0 weather observations/
+planner use possible; E2 game-owned unit type/points/time basis.
+Weather provider weather.at not authority for movement. 2831-2897
+selected denial union and max cost floor (not additive stats),
+geometry/GM hard deny, movement points scoped, observed at T
+not immutable revision, optional revalidation; planner visibility
+and external weather recipient restrict hidden coordinates.
+2898-2961 E2 resolver preobserves unique destinations, evaluates
+policy, rejects insufficient, convoy then occupancy from actual
+candidate accepted moves, points versus immediate Map no atomic;
+failure attention. 2962-3012 clear original trace; rain player2
+vs bandit1 stays, storm patrol denies, isolated supply clear,
+changed encounter, poison once. Absent required weather not
+automatically clear, provider alone not selected rule.
+Maps CI-011..021,033,066,070,103,112..118,149,228..234,240..243.
+E1 selection after new domain seam; provider observation != decision.
+
+28.08. Entity, privacy and export (3013-3318)
+---------------------------------------------
+
+3016-3040 AC1 2608-2721 hardcoded closed need set; E0 existing
+permitted consumer shares exact retained material only, index
+tokens not text, no automatic new consumer. 3041-3109 E2 selected
+consumer loop/addNeed serialized with pageDone, terminal retained
+or waiting/starting/running/new/unavailable, exact basis and grant.
+Failure distinct from removed; explicit reextract new identity/
+batch if original basis unavailable. E1 later configuration once
+implemented; CI-246. 3110-3152 Entity dates/names candidates with
+offsets and extractionId, empty distinct unavailable, no truth
+claim/reextract merely because new consumer.
+3153-3205 ResultRef exact output, frozen bundle copy own identity
+not authority over producer, required privacy actual candidate
+message/material/policy/recipient; original page approval not
+derived result approval. 3206-3318 Export actual user authorization
+and policy recheck, frozen not rerendered, durable admission before
+Notification if promised; error may deliver; denied T2+N2 not
+index failure, revised selection new approval, retention absence
+reported, selected route not global anti-bypass guarantee.
+Maps CI-037..039,045,051..055,059,067,070,080,093,097,103,
+112..118,119..125,234..235,239..240,242,245..246.
+
+28.09. Host policy and usage (3319-3515)
+----------------------------------------
+
+3322-3337 AC1 2938-3053 already meets fixed pending preference,
+E0 configuration, no plugin selection/observer. 3338-3411 E2
+selected Host policy metadata only, actual App identity, class
+hint not self-authorized; validate pending membership/free grant/
+fairness atomically with pending cancel; snapshot/revalidate if
+not pure bounded under lock; optional default, finite calls
+conditional no hard wait. 3412-3481 E2 UsageNotice accepted/
+notadmitted/attemptadmitted/DriverReturned/OutcomeUnknown,
+independent counters, unknown not duplicate count, no tokens/GPU
+cost guarantee, no raw content; retained query new. 3482-3515
+trace D1 etc, offline observer incomplete coverage not execution
+failure. E1 operator selection after new seam.
+Maps CI-026..028,033..034,037..039,064,067,073..078,092,105,
+126..129,131,136..137,155..165,235,240,242.
+
+28.10. Cross findings, tests and open issues (3516-3933)
+--------------------------------------------------------
+
+3519-3557 unchanged feasibility matrix narrow. 3558-3591 nine
+roles distinct. 3592-3650 R1 RP, R2 domain calculations, R3
+required completion, R4 exact guard, R5 registration/late need,
+R6 stream/P6, R7 Host policy/metadata. These local identifiers
+are not inventory or review revisions. 3651-3677 failure and
+scope, 3678-3722 creator burden, 3723-3752 limitations.
+3753-3933 tests A EXT01-12, B01-11, C01-02, D01-03,
+E01-04,F01-03 and U-S2a-h map corresponding 28.02-09,
+not executed. Historical author verification and handoff only.
+Maps CI-059,070,085,129,242 and preceding maps.
+No lineage proposal adopted; no runtime validation performed.
+
+
+29. AC PAIR REVERSE MAP AND CONTINUATION
+========================================
+
+29.01. Candidate addition CI-246
+---------------------------------
+
+CI-246 - Late attachment of an authorized need to shared work
+-------------------------------------------------------------
+
+Meaning: a new selected consumer may need existing in-progress or
+settled work/material without repeating that work. Joining the
+delivery obligation and reading the already-settled result are
+different admissible paths; a race between registration and
+completion must not lose the selected required result.
+Classification: conditional cooperation/need registration,
+material availability and outcome delivery; overlap CI-037..039,
+045,076,112..118,119..125,162,234..235,239,242. Distinct from
+initial roster closure or index search coverage: an authorized
+need is admitted AFTER initial work selection/closure and can
+attach without reopening earlier consumer acceptance or pretending
+that removed material is present. Provenance AC1 2608-2721,
+AC2 125-192 (receipt catch-up contrast),3016-3109,3110-3152;
+K2 454-488, PK510-539. Domain broker/source controls selected
+need, grant and exact available result basis; new consumer states
+subset and required evidence; prior consumers remain independent.
+No global default; only selected declared late-attachment contract.
+For a terminal slot deliver/read exact retained authorized result
+or explicitly report unavailable/removed/unknown. For in-progress
+slot join actual future delivery; ensure registration and completion
+coordinate or reconcile by query. Do not start new extraction for
+same exact available result simply because consumer new. New
+generation/reextract separately authorized, source identity/basis
+may change. Failure/empty/removed distinct, no mandatory successful
+fallback. Necessary capabilities live source/slot identity,
+retention or supported recovery, scope/authorization, actual
+registration/closure disposition and race-safe delivery or query.
+Evidence admitted need, exact slot/extraction ID, actual completion,
+material availability, authorized delivery/catch-up; no inference
+from consumer installation or an index token count. Counterexample
+closed broker AC1 readOutcome only preauthorized need: new consumer
+requires explicit E2, absent contract no attachment guarantee.
+Open: late obligation admission, retention duration, required
+consumer failure, synchronization/reconciliation and replay
+contract. Placement ordinary broker/source or reusable facility,
+not mandatory universal subscription. Provisional candidate only.
+
+29.02. Reverse anchors and qualifications
+------------------------------------------
+
+CI-241 AC1 99-149,628-713,2411-2522; AC2 2898-2961.
+CI-242 AC1 99-234,714-961,1760-1919,2608-2721,2958-3053,
+3119-3326; AC2 212-252,828-856,1112-1270,1271-1374,
+1413-1660,1661-1830,1866-1979,2528-2750,2808-2830,
+3016-3109,3322-3481,3519-3752.
+CI-243 AC1 340-420,714-961; AC2 253-328,389-655,720-824,
+2831-2961 (contrasting composition). CI-244 AC1 1312-1387,
+1491-1554; AC2 1866-2524. CI-245 AC1 1212-1387,2584-2607,
+2798-2871; AC2 1491-1660,1762-1830,1980-2028,2136-2371,
+3153-3318. CI-246 anchors in 29.01. Existing CI mappings per
+27/28, not new decisions. All effective prior qualification
+references remain in R6/R7 and review; no substitution.
+TI-02B-06 local: late need versus initial closed roster, exact
+slot versus extraction generation; CI-246. No glossary revision.
+AC1/2 source-local O/P/R/RP names not accepted platform concepts.
+Preserve caveats: proposals may need actual support; typed receipt
+not automatic source authority; gate latch not physical abort;
+observer coverage not complete source proof; provider entry not
+physical submission; world time not atomic with external effects.
+Original status limitations preserved even where new pseudocode
+uses conveniences. No source contradiction silently resolved.
+
+29.03. Coverage and next action
+---------------------------------
+
+R8 intermediate. AC1 1-3394 and AC2 1-3933 complete first-pass
+reading and case mapping, with contiguous ranges in 27-28
+(including source headers and contextual blank/separator lines).
+All common sources plus AC pair = 9165/33010 split lines,
+six of twelve documents. Highest candidate CI-246. Final audit
+not yet performed. Next NC1 frozen 1-3620, then NC2 1-3006;
+OH1 1-4157/OH2 1-4136; ON1 1-4043/ON2 1-4883.
+Remaining 23845 split lines. Read all, compare each actual
+core against paired extension and retain competing proposals.
+Then two-direction audit, all prior qualifications, delivery
+verification and only then coordinator review. No review gate
+reached; no 02.C, Stage 03, implementation or tests.
+
+END OF SCENARIO EXTRACTION - R8 INTERMEDIATE
