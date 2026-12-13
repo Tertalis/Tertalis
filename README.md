@@ -37,12 +37,11 @@ your configured package index. The repository includes the supported embedded
 Python archives; the default is Python 3.15.0b4, with an explicit Python
 3.14.6 fallback.
 
-The repository is currently hosted under its former GitHub name while the
-Tertalis migration is in progress. To inspect the current development branch:
+To inspect the current Tertalis development branch:
 
 ```powershell
-git clone --branch actant-integration https://github.com/EnterTheNameHere/Turnix.git
-cd Turnix
+git clone --branch integration https://github.com/Tertalis/Tertalis.git
+cd Tertalis
 .\setup.bat
 ```
 
@@ -92,15 +91,20 @@ README/SETUP instructions for its actual requirements.
 - [design/platform.txt](design/platform.txt): platform goals and boundaries.
 - [docs/CMR-04_CANONICAL_INDEX_TERTALIS_SPECIFICATION.txt](docs/CMR-04_CANONICAL_INDEX_TERTALIS_SPECIFICATION.txt):
   existing authoritative specification index.
-- [ai-workflow/index.txt](ai-workflow/index.txt): workstream coordination.
-- [ai-workflow/coordination-protocol.txt](ai-workflow/coordination-protocol.txt):
+- [Shared coordination index](https://github.com/Tertalis/AI-Workflow/blob/integration/ai-workflow/index.txt): workstream coordination.
+- [Shared coordination protocol](https://github.com/Tertalis/AI-Workflow/blob/integration/ai-workflow/coordination-protocol.txt):
   ownership, messages, start/resume and handoff rules.
 
 Development presently centers on Windows and repository-local embedded Python.
 The platform is evolving and changes may be breaking. A protected `main`
 branch is intended to present accepted repository work; that does not by
-itself mean a stable product release. At the time of this document, the
-Tertalis migration is still being completed on `actant-integration`.
+itself mean a stable product release.
+
+The default development branch is `Tertalis/Tertalis@integration`.
+Shared AI-assisted development coordination is maintained separately in
+[Tertalis/AI-Workflow@integration](https://github.com/Tertalis/AI-Workflow/tree/integration/ai-workflow).
+The local `ai-workflow/` files are routing stubs, not operational records.
+Modification of `main` requires explicit user authorization.
 
 ## Future direction
 
