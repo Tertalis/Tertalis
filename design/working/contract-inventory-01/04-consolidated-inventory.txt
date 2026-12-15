@@ -1,10 +1,10 @@
 TERTALIS CONTRACT INVENTORY 01 - CONSOLIDATED INVENTORY
 =======================================================
 
-Revision: 11
+Revision: 12
 Status: C0-C1 COMPLETE - C2 PARTIAL.
-Working investigation, non-operative. CO-001..063 allocated.
-130/253 CI dispositions; no equivalence merger or new decision.
+Working investigation, non-operative. CO-001..076 allocated.
+178/253 CI dispositions; no equivalence merger or new decision.
 Assignment 03.A R1, issued plan R105, glossary R3.
 Independent consolidation investigator designated by owner.
 Stages 01 and 02 remain closed; 03.B not issued.
@@ -99,9 +99,9 @@ C0 complete on actual effective inventory and qualification reading.
 Historical extraction submission headers do not govern current closure.
 Plan R105 section 10.70 and final review disposition control.
 
-NEXT: verify both heads, then C2 continued at CI-131.
-C1 map in section 10; C2 records and dispositions in sections 11-14.
-C2-C4 incomplete; 130/253 source dispositions, CO-001..063.
+NEXT: verify both heads, then C2 continued at CI-179.
+C1 map in section 10; C2 records and dispositions in sections 11-15.
+C2-C4 incomplete; 178/253 source dispositions, CO-001..076.
 No change to original evidence, glossary, assignments, reviews,
 operative design, source, tests or deferred intake. No Stage 04.
 
@@ -3237,4 +3237,559 @@ job admission/entry, fresh opportunity, host shutdown and retained
 ownership. C3 and C4 remain pending. No review gate yet.
 No adoption, 03.B, Stage 04 or runtime tests.
 
-END OF REVISION 11
+15. C2 CONTINUATION: APPLICATION EXECUTION (R12)
+===================================================
+
+R11 and plan R116 verified on both integration branches. Full AEX
+effective definitions read during C0; this continuation retrieved
+all source/status openings and boundary locations and compared
+frozen AEX 68-124,249-327,365-434, plus R7 actual ranges.
+Exact original fields and source/status axes incorporated per 11.01.
+R1..12 and adoption decisions stay in their historical scopes,
+including RF-007; no new execution architecture accepted.
+First-slice exclusions and open registers remain explicit.
+
+15.01. Consolidated records
+
+CO-064 - Application choice and opt-in execution
+================================================
+Navigation: N02 N08 N10 N11 N16 N18.
+  CI-131 subclaim (retained distinct; R13 6143-6162):
+    Application chooses domain work from committed state; platform
+    determines opportunity/admission and shutdown. Logical continuous
+    existence not continuous compute or universal Flow.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-132 subclaim (retained distinct; R13 6164-6184):
+    Historical manifest opt-in only appPack; validate step exists, belongs
+    to declaring AppPack CodeEntry, invocable as Job before executor
+    creation. Reject unknown keys.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-133 subclaim (retained distinct; R13 6186-6203):
+    Without opt-in no executor; caller-driven runJob/invokeCapability
+    unchanged. Shared termination can have empty executor stage; ordinary
+    native calls not forced into managed Job.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-150 subclaim (retained distinct; R13 6557-6579):
+    First-slice exclusions preserve future work: off-lane waits, durable
+    queue, Flow routing, cross-App arbitration, quiescence eligibility,
+    platform debugger and retries; not implemented. Importance/config
+    selection and resource release separate.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Application domain authority, selected opted-in profile, host
+    validation; no global scheduler.
+  Evidence/failure/recovery:
+    Non-opt-in is not idle executor; incompatible declaration fails
+    activation, not first step. Historical slice not universal.
+  Relationships/dependencies:
+    CO-035/038/047/054; CI-134-140/169/174/178/219/242.
+  Alternatives/open:
+    Future profile/eligibility, authority placement and resource policy.
+
+CO-065 - Scoped admission, nested boundary and queued identity
+==============================================================
+Navigation: N03 N04 N06 N07 N08 N09 N10 N11 N14 N18.
+  CI-134 subclaim (retained distinct; R13 6205-6224):
+    Only selected opted-in run executor admits top-level Jobs; external
+    runJob/invoke refused except mediated inspection. Refusal starts
+    nothing and need not create Job.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-135 subclaim (retained distinct; R13 6226-6262):
+    Within admitted Job, capability calls and helpers share run/job scope;
+    separate nested top-level Job refused. Exact scope not thread
+    identity/bare flag; RF-007 historical Buddy phase-reuse adoption
+    specifically retained.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-136 subclaim (retained distinct; R13 6264-6284):
+    Accepted submission separate Pending Job/handle; first-slice
+    own-AppPack restriction not permanent. Queueing not entry;
+    pre-admission refusal vs accepted queued cancellation distinct.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-164 subclaim (retained distinct; R13 6887-6905):
+    Atomic Pending start vs cancellation handoff; cancelled before start no
+    start; if start wins apply running request rules. Started state not
+    proof provider/capability physically entered.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Executor owns admission; scope identity and actual lifecycle checks
+    govern; lifecycle/cleanup authority distinct.
+  Evidence/failure/recovery:
+    Queue accepted not performed. Rejected request no terminal obligation;
+    accepted Pending cancelled receives terminal. tryStart atomic under Job
+    lock in selected realization, not universal primitive.
+  Relationships/dependencies:
+    CO-014/015/033/035/036/042/044/054/058/059;
+    CI-143/144/155/160-163/169/199-203/249.
+  Alternatives/open:
+    Scope carriers, future submission sources, admission/entry evidence,
+    scheduler placement.
+
+CO-066 - Boundary order, opportunities and wake races
+=====================================================
+Navigation: N03 N06 N07 N08 N10 N13.
+  CI-137 subclaim (retained distinct; R13 6286-6305):
+    Oldest submitted Job FIFO first at selection boundary, then pending/due
+    step. Not preemption, fairness, latency bound or cross-App order.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-138 subclaim (retained distinct; R13 6307-6327):
+    Coalesce step opportunities, never distinct submitted Jobs merely by
+    opportunity state. Executed input generates opportunity regardless of
+    outcome, cancelled before start does not.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-139 subclaim (retained distinct; R13 6329-6348):
+    Wake/resume/executed input generation recorded under lock; idle/at
+    allowed only if no intervening wake since step admission; protect
+    check/register-wait race. Coalesce without losing applicable
+    opportunity.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-140 subclaim (retained distinct; R13 6350-6367):
+    Clock generation change re-evaluates due predicate only; idle remains
+    idle, at waits if not due, past at immediate. Clock notification not
+    step opportunity by itself.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-147 subclaim (retained distinct; R13 6496-6514):
+    Reason priority start,event,due,wake,resume,continue is descriptive
+    selected payload, not complete causal history, work identity or
+    mandate. App chooses from committed state.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Executor applies selected boundary order and predicates; Application
+    chooses work. Opportunity distinct from input queue.
+  Evidence/failure/recovery:
+    Endless submitted input may starve steps. A wake while step running
+    cannot vanish when it returns idle; clock advance before due does not
+    force work.
+  Relationships/dependencies:
+    CO-019/021/026/033/036/038/039/049; CI-141/144/148/149/201/220.
+  Alternatives/open:
+    Wake implementation and exact opportunity semantics, fairness if
+    selected, clocks and queue durability.
+
+CO-067 - Actual phase, cancellation and fresh opportunity
+=========================================================
+Navigation: N04 N08 N09 N10 N14.
+  CI-141 subclaim (retained distinct; R13 6369-6388):
+    Pause/stop requests distinct from actual phase. Pause while running
+    means running with flag; next-boundary admission control, not immediate
+    preemption or in-Job pause.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-143 subclaim (retained distinct; R13 6410-6429):
+    Cancel by handle or scoped Job ID; queued cancelled, running receives
+    cancellation request. Snapshot ID not handle; bool not proof cessation.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-144 subclaim (retained distinct; R13 6431-6451):
+    Cancelled step not fault; exactly one fresh opportunity unless
+    paused/stopping/unsafe, submitted-first still applies. New opportunity
+    not same cancelled Job or automatic retry; App selects from committed
+    state.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Actual work owner controls cessation; executor boundary admission,
+    requests and observed phase. Supported cancellation and pending handoff
+    separately selected.
+  Evidence/failure/recovery:
+    Pause request cannot be reported paused while Job runs; cancel accepted
+    not stopped/effects undone. Fresh selection must not automatically
+    reenter uncertain admitted execution (Q7).
+  Relationships/dependencies:
+    CO-015/033/039/040/042/044/051/054; CI-136/152/155/159/164/166/219/249.
+  Alternatives/open:
+    Scope of cancellation, stop/phase evidence and later safe-point
+    mechanisms; no universal preemption.
+
+CO-068 - Coherent snapshots, mediated inspection and trust
+==========================================================
+Navigation: N02 N06 N08 N09 N10 N11 N14 N15.
+  CI-142 subclaim (retained distinct; R13 6390-6408):
+    Coherent executor snapshot of scoped phase/requests/current
+    Job/queue/time/fault/admission; IDs, not handles. Captured state not
+    present authority or physical provider occupancy.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-145 subclaim (retained distinct; R13 6453-6472):
+    Opted-in host inspection mediated by restricted context: managed memory
+    load/describe, no open transaction, read-only IO; no
+    LLM/process/registration. Nested calls inherit restrictions; forbidden
+    facade action raises without managed mutation.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-146 subclaim (retained distinct; R13 6474-6494):
+    Trusted in-process code may mutate private objects, no arbitrary
+    purity/isolation guarantee. Inspection waits for lane; refuse
+    stopping/teardown/unsafe. Pack-file describe-only access proposal
+    AEX17.01 open.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Executor/inspection authority, restricted managed surfaces and
+    lifetime. Snapshot vs action-time check; lane serialization not
+    responsiveness.
+  Evidence/failure/recovery:
+    Coherent captured view may stale before cancel. No general security
+    claim; unavailable inspection not proof no data.
+  Relationships/dependencies:
+    CO-002/005/032/033/035/036/037/039/055;
+    CI-151/157-158/177/196/210/219/241.
+  Alternatives/open:
+    Inspection facade/Pack-file access, snapshot schema and wait policy.
+
+CO-069 - Bounded step, directives and clock domains
+===================================================
+Navigation: N02 N03 N06 N08 N09 N10 N13 N14.
+  CI-148 subclaim (retained distinct; R13 6516-6534):
+    One bounded work unit, exactly one next now/at/idle directive under
+    selected profile. Directive governs opportunity, not domain success or
+    authority. No fixed max unit duration.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-149 subclaim (retained distinct; R13 6536-6555):
+    Clock aware datetime local offset plus monotonic seconds, ISO at
+    payload boundary; naive rejected in historical design. Monotonic
+    waits/wall reconciliation at most 60s internal policy, not expiry or
+    App polling. ManualClock mechanism prospective.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-152 subclaim (retained distinct; R13 6622-6643):
+    Execution result, authority disposition and directive validity
+    independent. Failed resolved before acceptance recoverable fault;
+    accepted state with invalid directive remains accepted, pause fault.
+    Partial/unresolved or missing terminal unsafe; cancellation not fault.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Application chooses work/directive; executor selects based on state,
+    clocks and wake/control gates.
+  Evidence/failure/recovery:
+    Past at due immediately; wrong directive after accepted Job not
+    rollback. Terminal failure not proof nothing committed. Distinct
+    wall/monotonic and simulated/domain clocks.
+  Relationships/dependencies:
+    CO-006/007/019/038/039/043/051; CI-139/140/144/147/156/158/231/243.
+  Alternatives/open:
+    Clock representation, step boundary, timing guarantees and recovery.
+
+CO-070 - App debugger and historical defect/test evidence
+=========================================================
+Navigation: N03 N05 N06 N08 N09 N13 N14 N16 N18.
+  CI-151 subclaim (retained distinct; R13 6581-6603):
+    App-owned breakpoints now; future platform feedback. Accepted adoption
+    notes refer to plan section 4 but actual frozen adoption section 5 incl
+    5.02a phase reuse and 5.02d-e. Historical Buddy examples not general
+    migration mandate.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-153 subclaim (historical/documentary evidence, retained; R13 6645-6666):
+    G8 source-reported nested cleanup defect: invalidated facade abort
+    fails/suppressed, child blocks parent abort, original ValueError only
+    surviving cause, no terminal Job. Fix-first direction not verified
+    implementation.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-177 subclaim (retained distinct; R13 7158-7178):
+    Buddy debugger physically saved but run-scoped semantic state; pause
+    IDs include run, new run ignores/replaces old state, launcher policy
+    enables breakpoints. Not general persistence rule.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-178 subclaim (historical/documentary evidence, retained; R13 7180-7200):
+    AEX review R1-R12 record scoped semantic revisions, not current runtime
+    correctness or blanket acceptance. G8 and lock/clock test guidance not
+    executed results.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Owner selects App debugger policy and historical adoption;
+    runtime/architecture owners verify implementation separately. Physical
+    persistence not applicability.
+  Evidence/failure/recovery:
+    Stale pause ID cannot continue current run. Same-thread lock test not
+    release evidence. Source-reported bug not proof current code broken or
+    fixed.
+  Relationships/dependencies:
+    CO-027/033/046/053/055; CI-135/154/165/219/222/245; RF-007.
+  Alternatives/open:
+    Actual migration/verification, future platform breakpoints, G8 test
+    evidence; no code/test changes.
+
+CO-071 - Nested cleanup, terminal disposition and authority
+===========================================================
+Navigation: N03 N04 N06 N08 N09 N10 N13 N14 N16 N17.
+  CI-154 subclaim (retained distinct; R13 6668-6690):
+    Abort still-open children innermost-first any depth using internal
+    authority-bearing handles despite invalidated facade; skip resolved.
+    Preserve primary exception and every actual cleanup error. No reversal
+    of independent actual effects.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-155 subclaim (retained distinct; R13 6692-6710):
+    Admitted Job owed terminal disposition; accepted queued cancelled
+    terminal observable; refusal before admission no Job. Missing terminal
+    after execution raises unsafe violation, not invented disposition.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-156 subclaim (retained distinct; R13 6712-6732):
+    Every terminal Job reports authority resolved (nothing committed or
+    fully accepted) vs unresolved (cleanup failed/partial acceptance).
+    Memory commit accepted plus IO failure example, resolve relevant
+    scopes; failed Job not proof no accepted change.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-157 subclaim (retained distinct; R13 6734-6753):
+    Preserve existing resource quarantine (historical UNKNOWN example)
+    despite terminal/fault/termination; known partial effects and
+    unresolved claims separate.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-158 subclaim (retained distinct; R13 6755-6776):
+    Terminal Job with resolved authority recoverable fault in error
+    context; unresolved/partial/no terminal unsafe, preserve evidence and
+    cancel unstarted queue observably, refuse
+    submit/wake/inspection/invocation; resume cannot clear, terminate only.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-159 subclaim (retained distinct; R13 6778-6798):
+    Recoverable fault resume permits next selection not retry
+    authorization; later run does not repeat interrupted Job automatically,
+    committed state guides work. New authorized attempt distinct and prior
+    effects unresolved.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Transaction/resource authority and executor establish terminal,
+    authority and cleanup facts independently. Hard cleanup responsibility
+    persists; unsafe gate no silent worker death.
+  Evidence/failure/recovery:
+    Terminal not resolved authority; partial acceptance retained, no
+    invented success or blanket rollback. Cancel queue observable;
+    quarantine not released merely terminal. New selection not repeat of
+    prior unknown attempt.
+  Relationships/dependencies:
+    CO-002/006/007/015/028/030/037/039/041/042/043/044/051/057;
+    CI-160/166-175/249/250.
+  Alternatives/open:
+    Authority disposition/error shape, recovery/release evidence,
+    independent external effect handling.
+
+CO-072 - Publication, eligibility and per-registration dispatch
+===============================================================
+Navigation: N03 N04 N06 N07 N08 N10 N11 N14.
+  CI-160 subclaim (retained distinct; R13 6800-6817):
+    Publish terminal under Job lock and wake waiters at publication. Wait
+    timeout not cancel or execution/release proof.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-161 subclaim (retained distinct; R13 6819-6840):
+    Execution-owned Job eligibility only after owning execution leaves
+    every lane, lock, decorated boundary and clears scope (outermost
+    normal/exceptional exit after terminal); standalone non-owned eligible
+    at publication. Dispatch later.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-162 subclaim (retained distinct; R13 6842-6865):
+    Eligible terminal registration dispatch at once except enclosing
+    execution boundary; between publication/eligibility queue; Pending
+    cancellation dispatch after lock release. Inside boundary defer to
+    outermost exit; shutdown dispatch after own lock.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-163 subclaim (retained distinct; R13 6867-6885):
+    Exactly once dispatch per registration, callback failure
+    isolated/traced no Job mutation or blocking others. Not durable
+    delivery, callback success, exactly-once effect, dedup identical
+    callables or guaranteed inter-registration order.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-165 subclaim (retained distinct; R13 6907-6926):
+    Callback may submit/wake, must not synchronously wait for work needing
+    same executor; release test another thread acquires lane during
+    callback, not reentrant same-thread. Test requirement not result.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Job owner publishes outcome, owning execution controls eligibility,
+    dispatcher owns actual per-registration delivery. No semantic merge of
+    publication, eligibility, execution and observer success.
+  Evidence/failure/recovery:
+    Wait may return before lane release. Registration after terminal before
+    eligibility not synchronously run; callback failure cannot alter
+    terminal outcome. Actual admission still gated.
+  Relationships/dependencies:
+    CO-016/020/022/024/035/036/039/041/043/051/058;
+    CI-155/164/166/176/218/246.
+  Alternatives/open:
+    Dispatch realization, persistence/lifetime if selected, ordering and
+    registration failure scope.
+
+CO-073 - Executor stop, host gate and retained ownership
+========================================================
+Navigation: N05 N07 N08 N09 N10 N14.
+  CI-166 subclaim (retained distinct; R13 6928-6946):
+    Stop atomically closes admission and observably cancels queued
+    unstarted Jobs; no running cancellation request by stop itself. Wait
+    bounded for terminal AND worker exit outside lanes/locks.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-167 subclaim (retained distinct; R13 6948-6967):
+    Incomplete stop retains live registered run, Packs/resources/shared
+    services; named running Job, host reports incomplete. Explicit cancel
+    and retry allowed; 30s default wait not expiry/cessation.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-168 subclaim (retained distinct; R13 6969-6987):
+    Host under host lane closes initialization/registration before snapshot
+    runs, releases lane before executor stop. No concurrent registration
+    after snapshot; incomplete remains registered and retryable.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Host and executor control admission/stop; actual resource owners retain
+    duties until complete and cleanup safe. Bounded wait not lifecycle
+    deadline.
+  Evidence/failure/recovery:
+    Closed gate/cancelled queue not stopped running Job. Terminal
+    publication not worker exit. Timeout not permission unload or free
+    shared resource.
+  Relationships/dependencies:
+    CO-023/025/033/035/039/040/041/042; CI-169-175/192/220/249.
+  Alternatives/open:
+    Stop policy/outcome representation, ownership and retained shared
+    services, timing and force policy.
+
+CO-074 - Activation barrier and startup failure
+===============================================
+Navigation: N08 N09 N10 N14 N18.
+  CI-169 subclaim (retained distinct; R13 6989-7009):
+    Inactive executor created after validation, no admission/start until
+    run fully published after onApplicationRun, lifecycle attempt, host
+    registration and lane exit; standalone activate after lifecycle
+    returns.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-170 subclaim (retained distinct; R13 7011-7028):
+    Serialize executor transitions; never hold executor lock while waiting
+    worker, worker not need while Job running. Stop/close winning after
+    publication precludes later activation; activate stopping/stopped
+    no-op.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-171 subclaim (retained distinct; R13 7030-7049):
+    Before publication initialization cleanup and never worker start; after
+    publication worker-start failure uses published-run shared termination
+    subject complete-stop gate, not pending initialization cleanup.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Lifecycle/host and executor ownership determine actual publication and
+    start eligibility. No worker start merely from created or published
+    executor.
+  Evidence/failure/recovery:
+    Close before activate cannot be followed by worker start; publication
+    not proof successful start. Postpublication failure must not
+    unbind/free while still owned.
+  Relationships/dependencies:
+    CO-025/035/039/041/042/043; CI-132/134/155/166-168/172-175/184/194/249.
+  Alternatives/open:
+    API/phase, concurrent ownership protocol and failure handling.
+
+CO-075 - Shared termination, cleanup owner and eligibility
+==========================================================
+Navigation: N08 N09 N10 N14 N16 N18.
+  CI-172 subclaim (retained distinct; R13 7051-7069):
+    Historical single terminate path for runtime/host stop-close,
+    standalone teardown and postpublication startup failure; entry point
+    must not bypass gates or duplicate cleanup.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-173 subclaim (retained distinct; R13 7071-7092):
+    Exactly one cleanup owner; concurrent callers await owner's outcome
+    bounded by own timeout; terminated returns same outcome, incomplete
+    permits later owner retry. Waiter timeout not transfer of ownership or
+    invented shared result.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-174 subclaim (retained distinct; R13 7094-7113):
+    Close/stop executor first; incomplete no destructive
+    cleanup/unregistration. Complete permits existing preflight/cleanup;
+    eligibility not proof actual cleanup done. No-executor path empty stage
+    preserves behavior.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-175 subclaim (retained distinct; R13 7115-7132):
+    Host-facing StopOutcome/incomplete representation remains OPEN
+    AEX17.02; typed exception group proposal not selected. Preserve
+    semantics regardless of representation; incomplete wait not necessarily
+    domain failure.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Actual lifecycle/resource authority and cleanup owner, admission closed
+    before drain. Handoff only allowed on established incomplete outcome,
+    not arbitrary waiter timeout.
+  Evidence/failure/recovery:
+    Terminal Job and stop gate not complete termination; no unload/LLM
+    release/unregister until eligible. Duplicate callers not duplicate
+    cleanup; preserve quarantine/duties.
+  Relationships/dependencies:
+    CO-022/023/025/033/039/040/041/043; CI-157/166-171/192/220/249/252.
+  Alternatives/open:
+    Exact timeout/force policy, incomplete outcome representation and
+    retry, shared termination placement.
+
+CO-076 - App outbox delivery versus acknowledgement
+===================================================
+Navigation: N04 N06 N07 N08 N12 N14 N16.
+  CI-176 subclaim (retained distinct; R13 7134-7156):
+    Historical Buddy adoption clarification: host-thread delivery after
+    inspection signal from Job completion; separate acknowledgement Job.
+    One in-flight delivery and highest delivered awaiting ACK, delivered
+    but unacknowledged redeliver under selected arrangement. Not generic
+    exactly-once effect.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Application owns delivery/ack meaning, host actual presentation and
+    executor ACK Job; actual observation vs accepted recognition distinct.
+  Evidence/failure/recovery:
+    Completion notification is not outbox delivered; delivery not durable
+    ACK. Restart redelivery may repeat observed output; retain duty until
+    applicable confirmation.
+  Relationships/dependencies:
+    CO-016/023/024/025/041/043/058/059; CI-160-163/200/204-207/244/246/251.
+  Alternatives/open:
+    Actual outbox scope/horizon, evidence of delivery, dedup/recognition
+    and presentation; plan implementation not verified.
+
+15.02. Exact forward dispositions for this increment
+
+Each CI maps to the individually labeled subclaim in the indicated CO;
+reverse mapping is the explicit subclaim list. Retained distinct except
+CI-153 and CI-178 documentary evidence. Mixed claims keep original
+status and scope; no new admission, lifecycle or debugger adoption.
+
+  CI-131 -> CO-064 / CI-131 subclaim; R13 6143-6162
+  CI-132 -> CO-064 / CI-132 subclaim; R13 6164-6184
+  CI-133 -> CO-064 / CI-133 subclaim; R13 6186-6203
+  CI-134 -> CO-065 / CI-134 subclaim; R13 6205-6224
+  CI-135 -> CO-065 / CI-135 subclaim; R13 6226-6262
+  CI-136 -> CO-065 / CI-136 subclaim; R13 6264-6284
+  CI-137 -> CO-066 / CI-137 subclaim; R13 6286-6305
+  CI-138 -> CO-066 / CI-138 subclaim; R13 6307-6327
+  CI-139 -> CO-066 / CI-139 subclaim; R13 6329-6348
+  CI-140 -> CO-066 / CI-140 subclaim; R13 6350-6367
+  CI-141 -> CO-067 / CI-141 subclaim; R13 6369-6388
+  CI-142 -> CO-068 / CI-142 subclaim; R13 6390-6408
+  CI-143 -> CO-067 / CI-143 subclaim; R13 6410-6429
+  CI-144 -> CO-067 / CI-144 subclaim; R13 6431-6451
+  CI-145 -> CO-068 / CI-145 subclaim; R13 6453-6472
+  CI-146 -> CO-068 / CI-146 subclaim; R13 6474-6494
+  CI-147 -> CO-066 / CI-147 subclaim; R13 6496-6514
+  CI-148 -> CO-069 / CI-148 subclaim; R13 6516-6534
+  CI-149 -> CO-069 / CI-149 subclaim; R13 6536-6555
+  CI-150 -> CO-064 / CI-150 subclaim; R13 6557-6579
+  CI-151 -> CO-070 / CI-151 subclaim; R13 6581-6603
+  CI-152 -> CO-069 / CI-152 subclaim; R13 6622-6643
+  CI-153 -> CO-070 / CI-153 subclaim; R13 6645-6666
+  CI-154 -> CO-071 / CI-154 subclaim; R13 6668-6690
+  CI-155 -> CO-071 / CI-155 subclaim; R13 6692-6710
+  CI-156 -> CO-071 / CI-156 subclaim; R13 6712-6732
+  CI-157 -> CO-071 / CI-157 subclaim; R13 6734-6753
+  CI-158 -> CO-071 / CI-158 subclaim; R13 6755-6776
+  CI-159 -> CO-071 / CI-159 subclaim; R13 6778-6798
+  CI-160 -> CO-072 / CI-160 subclaim; R13 6800-6817
+  CI-161 -> CO-072 / CI-161 subclaim; R13 6819-6840
+  CI-162 -> CO-072 / CI-162 subclaim; R13 6842-6865
+  CI-163 -> CO-072 / CI-163 subclaim; R13 6867-6885
+  CI-164 -> CO-065 / CI-164 subclaim; R13 6887-6905
+  CI-165 -> CO-072 / CI-165 subclaim; R13 6907-6926
+  CI-166 -> CO-073 / CI-166 subclaim; R13 6928-6946
+  CI-167 -> CO-073 / CI-167 subclaim; R13 6948-6967
+  CI-168 -> CO-073 / CI-168 subclaim; R13 6969-6987
+  CI-169 -> CO-074 / CI-169 subclaim; R13 6989-7009
+  CI-170 -> CO-074 / CI-170 subclaim; R13 7011-7028
+  CI-171 -> CO-074 / CI-171 subclaim; R13 7030-7049
+  CI-172 -> CO-075 / CI-172 subclaim; R13 7051-7069
+  CI-173 -> CO-075 / CI-173 subclaim; R13 7071-7092
+  CI-174 -> CO-075 / CI-174 subclaim; R13 7094-7113
+  CI-175 -> CO-075 / CI-175 subclaim; R13 7115-7132
+  CI-176 -> CO-076 / CI-176 subclaim; R13 7134-7156
+  CI-177 -> CO-070 / CI-177 subclaim; R13 7158-7178
+  CI-178 -> CO-070 / CI-178 subclaim; R13 7180-7200
+
+15.03. Continuation
+
+C2 PARTIAL. CO-001..076 allocated; CI-001..178 mapped (178/253).
+75 remaining; next CI-179..223 BF and CI-224..253 scenarios.
+Compare frontend identity/representation/authorization, latest-state
+vs bounded tail, queued recognition and real admission, lifecycle.
+C3 and C4 remain pending. No review gate yet.
+No adoption, 03.B, Stage 04 or runtime tests.
+
+END OF REVISION 12
