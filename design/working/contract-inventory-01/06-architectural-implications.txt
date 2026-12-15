@@ -1,8 +1,8 @@
 TERTALIS CONTRACT INVENTORY 01 - ARCHITECTURAL IMPLICATIONS
 ===========================================================
 
-Revision: 7
-Status: A2 COMPLETE - AI-001..018 derived; A3 next.
+Revision: 8
+Status: A3 COMPLETE - integrated placement and tests; A4 next.
 Independent investigator, owner-designated 05.A; non-operative.
 No operative architecture selected.
 
@@ -1634,5 +1634,525 @@ All 18 derived comparisons materialized, A2 COMPLETE as
 investigator pass, not Stage 05 closure. NEXT A3 integrated
 placement/dependency audit, concrete prospective test oracles,
 open question decisions and A4 full coverage/counterexample audit.
+
+09. A3: COMBINED RESPONSIBILITIES, PLACEMENT AND DEPENDENCIES
+============================================================
+
+09.01. Comparison basis and minimal internals
+---------------------------------------------
+
+The 18 records are investigation identifiers, not proposed
+subsystems or a contract taxonomy. Their necessity is conditional
+on the selected promise and actual boundary, except constraints
+intrinsic to any such promise (e.g. actual evidence cannot be
+conjured, mandatory incompatibility cannot count as success).
+Owner vision is a separate direction: local-first, MemoryValue
+System fundamental, continuous independent Apps, diverse language
+usage, sufficient Tracing, cooperation and creator ease. Do not
+derive a new internal component solely from these objectives.
+Use F/P/A/T ledger from earlier synthesis: feature author,
+provider author, App assembler, Tertalis/support implementer.
+Compare all effort, including provider adoption, grants,
+lifetime/authority, recovery and testing, not call-site alone.
+The following are rival placements, not a division of labor
+adopted by the investigator.
+
+Actual boundary             Counterexample to unilateral removal
+--------------------------  ------------------------------------
+Load/activate/bind/withdraw  Manifest declares foreign format but
+of platform-managed Packs   loader executes all as Python.
+Runtime owner must support   A Pack can supply adapter but actual
+actual binding/format,       loader must select/execute it; passive
+publication and close.       metadata doesn't do so (001/006/016).
+Top-level runtime admission A direct runJob/invokeCapability path
+where opted in. Runtime     bypasses external observer; same App
+owner exposes actual gate.  private loop alone not equivalent (017).
+Runtime-owned lane and      Executor publishes terminal while
+eligibility/release. Owner  still holds lane; handler cannot infer
+must evidence actual gate.  eligibility from wait return (008/012).
+Host/shared-service lifetime Running Job still needs Packs/resources
+and resource claims. Actual while stop timeout reported. External
+owner gates actual cleanup. cleanup cannot certify worker exit (013).
+Managed store acceptance     Two ordinary writes by different actual
+and material dependencies.  owners are not joint acceptance; passive
+Real accepting authority    later hook cannot coaccept Q (002/003/005).
+must check/include all.
+Actual Tertalis I/O, Flow,   Native carrier ACK cannot establish
+admission and recognition   durable Flow admission, actual effect
+for covered boundaries.      or cleanup. M138 duty remains (004/006).
+Actual platform-owned        Trace subscriber not on actual adapter
+significant trace boundary. path misses attempt/binding; after the
+Runtime/adapter must supply fact cannot infer absent provider fact
+scoped evidence.            (018).
+Managed external entry or    Sender closes g1; target admits/enters
+effect gate. Actual target  late. Need provider cooperation; internal
+must offer selected fence.  platform wrapper cannot compel it (011).
+
+These are semantic loci of cooperation, NOT a proof all their
+implementations must be in internals. If a normal Pack is actually
+the loader/acceptor/owner/adapter with required access and
+responsibility, a supported assembly can realize the promise
+there. If an external provider owns the locus, requiring that
+responsibility of internals instead is insufficient. Conversely
+ordinary private native work need not cross these gates unless
+within specifically selected mediated scopes. Minimal meaningful
+internal responsibilities cannot be less than the actual platform
+operations which must cooperate to expose their promised
+semantics; exact extent of internal APIs and implementation
+requires follow-up comparison against actual boundaries. No new
+universal interception, semantic execution interpreter or code
+sandbox. MVS managed local memory is fundamental direction,
+not proof all material/authority is MVS. PackManager/activation
+and lifetime direction likewise separate from selecting a
+particular representation or scheduler. Core-only solutions
+can fail just as easily as disconnected Packs if real external
+authority, storage or capacity missing.
+
+Candidate maintained (first-party) reusable support at selected
+scopes: compatibility/binding adapters, MVS and durable
+acceptance/receipt/due/ingress support on real store, Flow
+recognition and reconciliation, material/retention helpers,
+bounded endpoint/dispatch and independent control, scoped
+observation, resource coordination and lifecycle. Compare with
+native explicit procedures or narrower helpers at same promises;
+ordinary owner can fulfill own local functions. Domain/common
+library Pack can own results broker, release policy/gate when
+it actually controls release, contribution enumeration, history,
+optional replay, frontend host/kit, exact source support, or
+retention policy. Third-party compatible implementations may
+replace such facilities; no need to support every profile.
+An independently authored helper cannot magically enlist an
+opaque writer, arbitrary admission, foreign object or provider
+clock. Conversely platform-owned gate does not select domain
+law. Core semantics, implementation physical packaging, actual
+authority and who maintains support are distinct axes.
+
+Domain/Application responsibilities: interpret intent, domain
+authorization/grants, policy and actual applicable law, required
+contributors, actual meaning of accepted facts, due derivation,
+world/actor/turn/privacy/terms, material and retention selection,
+scope and handling of allowed failure. Some state can be
+authoritatively owned by provider beyond Tertalis. Reusable
+support must not infer exact domain failure, re-run an unknown
+effect or invent law. If every feature author repeats real
+failure handling for managed promises, creator ease pressure
+favors shared maintained support; if ordinary native path
+requires unrelated durable/graph machinery, negative control
+fails. Both are candidate design pressures, not measurements.
+Reduced implementations: Python native direct call; JS Character
+adapter with actual semantic fields/meaning and representation
+conversion only at boundary; watch-like runtime with narrower
+selected remote operations/retention and independent host;
+external game engine owning world state; multi-App shared real
+provider. Unavailable capability truthful, optional compatibility
+separately selectable. No universal marshalling or wire format,
+same code on all deployments, or mandatory advanced runtime.
+
+09.02. Dependencies, conflicts and actual comparison axes
+--------------------------------------------------------
+
+- 001/002/006 underpin all cross-boundary claims: agreement on
+  scope/identity, actual material and grants, lifetime recognition.
+  An agreed representation or reference does not prove access,
+  durability or matching authority. Exact native representation
+  can avoid copying with lease/ownership; foreign conversion only
+  as needed. Reduced runtime can reject stronger capability.
+- 003 + 005: Q coacceptance needs actual accepting authority,
+  or precise derivable successor from exact accepted basis;
+  I retained predecision ingress and D independent handoff
+  do not follow from Q. A replay journal cannot repair missing
+  acceptance; a queue cannot create coherent business visibility.
+  Different Q/I/D scopes may compose; silently substituting
+  delayed passive hook or deriving arbitrary X fails.
+- 004 + 006 + 010 + 013/014: admitted opaque effect uncertainty
+  may remain across failure; durable admission without outcome
+  cannot be treated as never entered. Continuing M138 duty after
+  caller error, actual claim and reconciliation separate from
+  active polling/indefinite result history. Retention and
+  compaction must preserve the evidence required by still-owed
+  obligations. Unknown release blocks conflicting new claims,
+  not all unrelated independent work; allowed report/settled
+  relationship can end without success of original effect.
+- 003/007/008/015: real required Tax before acceptance vs
+  independent Quest actual accepted fact; new required participant
+  changes availability and possibly consent. Veto scoped staged
+  work, no rollback of unrelated escaped effect. Exact X survival
+  may require W independent lifetime; root accepted Y not X.
+  Domain rule changes actual acceptance, not generalized observer.
+  A legacy provider without actual seam cannot meet stronger
+  selection; compatible version/new contract or refusal.
+- 009/010/011: actual assembled, submitted, accepted/injected,
+  shown and released material differ. Hash-only mandatory and
+  exact resume/pin of same material not jointly satisfiable when
+  same-scope retention necessary. X4 and PP-R04 remain OPEN.
+  Do not assume precedence or weaken mandatory guarantee under
+  M130. Scope-separated actual source may offer exact recovery;
+  cryptographic label/name alone can't. Faster optimistic release
+  conflicts with preapproval/no-escape promise; later cancellation
+  cannot undo physical delivery. Opaque effect reentry not made
+  safe by replay or repeated provider option.
+- 011/012/013/017: actual urgent control cannot require unavailable
+  ordinary lane/store/capacity; a foreign callback blocking on
+  full queue can cycle despite no inline domain code. Reservation
+  only helps if actual independent ingress/return path exists.
+  If durable terminal promise and actual noncyclic durability
+  impossible, refusal/different selection, not volatile substitute.
+  Mutation authority granularity separate from worker scheduling
+  and resource capacity, e.g. off-lane wait releases lane not
+  processor. Stronger admission, physical entry and cessation
+  fences consume distinct actual authority; don't equate them.
+- 013/014/010: capacity for retained shared demand must include
+  actual late needs and old attempt disposition, retention and
+  resource release. n2 accepted while a1 cancelling retains its
+  own duty; do not make replacement on unknown effect/occupancy.
+  Lease expiry and irrevocable settlement may be incompatible.
+  Provider-owned resource arbitration and broker consumer policy
+  may be separate, must coordinate real claims and grants.
+- 006/016/017/018: actual new AppRun invalidates client projection
+  and run-scoped debugger, host cache loss alone not new App.
+  Access proof not mutation authority, removal not rotation.
+  View independent positions, bounded tail/cache not durable
+  authoritative history; actual retained terminal cannot be
+  coalesced as superset state. Inspection/trace not fresh state,
+  publication not readiness, stop not cleanup. Stronger
+  recognition/protection/remote expectations require additional
+  actual support.
+- 018 cross-cutting: exact reconstruction only to stated scope
+  and retention; operational evidence can also serve tracing,
+  but no trace label guarantees authoritative acceptance or
+  physical effect, no missing trace as proof of absence.
+  Trace accesses need appropriate audience/grant; privacy vs
+  tracing and retention must be resolved at actual scope.
+
+Rival architecture families from earlier synthesis (narrow owner
+programs with maintained helpers, cooperation islands/facets,
+domain histories/cells, optional recorded procedures) are useful
+comparators. At equal L/Q/I/D/W/H and actual capability, their
+representation, authority boundaries and adoption cost may
+differ; no one earns necessity simply by expressing all cases
+in pseudocode. History vs snapshots and storage durability vs
+worker count are independent axes. A comparison that adds an
+extra GPU, provider feature, full durable store, stronger grant,
+or changes acceptance horizon does not establish architectural
+advantage at equal promise. No source supports automatic
+universal deadlock-free, exactly-once effect, portability,
+distributable atomicity, instantaneous cancellation or
+historical recoverability for arbitrary code.
+
+10. A3: PROSPECTIVE VALIDATION PRESSURES
+=======================================
+
+All tests below are prospective discriminators, not executable
+test specifications or reports. Prior AT00-03/T01-T21 read in
+03; reuse IDs and oracle distinctions. Fix declared actual
+authority, compatibility, scope, failure horizon and capacities
+before comparing. Map AI and CPF corrections. Each test includes
+positive/adverse trace and required oracle; no count as success
+from mocked hook names. For all, compare native/maintained or
+managed implementations only at same relevant promises; a weaker
+explicit profile is separate. No runtime tests, prototypes or
+benchmarks executed. Cost/benefits require measurements.
+The T links in sections 05-08 indicate related pressure, not a
+claim each T is a full oracle for every associated obligation.
+
+T01 [001/002/018/017] ordinary native negative control:
+Independent Weather and movement-cost libraries return ordinary
+value/error; native borrowed material vs copied/foreign boundary.
+Assembler selects compatible mandatory terms; incompatible version
+refuses, optional missing fine. No persistence/queue/replay
+obligation when pure ordinary call. Oracle actual equivalent result,
+binding, representation/lifetime and absence of compulsory advanced
+mechanics; measure setup, latency, copying and all F/P/A/T burden.
+
+T02 [003/004/005/007/013, CPF-007] actual coherent L/Q:
+Two buyers stock5, third actual tavern removes2, capacity/balance
+change before acceptance. Required Tax 10% rounded up on delivered
+2 at 3 -> total7, seller6 treasury1, single-use consent/receipt
+and exact required successor coaccepted, or reject per policy.
+Crash before commit vs after before reply/wake, conflicting same
+id and different id same consent. Quest independently delayed.
+Oracle fresh actual durable readback and independent reader of all
+legs at selected L/Q, no invented refund/overcollection. Separate
+CAT debit17/remove3/deliver2/return1/refund10 eventual settlement
+with failed refund actual debt10, seller/treasury actual credits
+or Unknown; NOT L. Check actual owners incl third writer, recognized
+outcome and continuing Q7 duty, not API names.
+
+T03 [001/003/007/015] independent two-App participation:
+Independent Tax/Quest, Skill/craft, status/action owners, same
+published compatible seams. Four linen -> two kits; skill unlock
+only after eligible accepted craft; actual beer consumption and
+fixed initial effective initiative, Poison only world tick.
+Missing required contributor blocks, optional absent valid;
+stale stock, failed output, actual Dice accepted before crash.
+Bounty needs target missing from legacy ActionRule -> cannot
+express without changed seam. Oracle actual accepted stock/craft/
+effect and applicability across both Apps; no replay accepted
+draw, no imaginary compatibility. Measure provider/assembly edits.
+
+T04 [003/004/005] exact Q successor:
+Accepted board B and defeated/changed basis; choose explicit
+coaccepted due or deterministic derivation from exact B with
+version and eligibility, actual acceptance and discovery owner.
+Crash after accept before wake, partial corrupt commit, duplicate
+wake, changed B/revision; oracle independently recover owed
+exact next activity and distinguish not accepted, due still
+unserved and consumed, no arbitrary external X inferred.
+Weaker computation-only case no Q; compare real store boundaries.
+
+T05 [004/005/016/017] I and arbitrary D:
+Independent receiver accepts input I before decision; sender
+owes arbitrary X to recipient with actual authority/recognition.
+Crash between ingress/decision, after send before ack, caller
+exit; duplicate exact and conflicting payload, expiry.
+Oracle actual retained ingress, independently owed delivery,
+recipient recognition and absence of false accepted mutation.
+Ordinary volatile intake and derivable Q negative controls,
+outbox explicitly at-least-once not Q7 exception.
+
+T06 [004/006/010/013] opaque effect and recognition:
+Durably admit, crash possibly before entry or after external
+effect before postrecord; provider actual receipt/no record/
+unavailable, carrier error; caller leaves (CPF-001). Oracle
+actual observed facts/unknown (no blind reentry), continuing
+Tertalis reconciliation/cleanup with real owner, release proof
+not manufactured. Known effect vs acknowledged send vs result.
+Compare native and mediated orchestration equal actual H.
+
+T07 [003/004/011/013] independent settlement:
+Two keys one consent, request hold then lost grant/release
+before late grant, expiry vs irrevocable confirm. Ledger release
+by requested key fences grant, actual allocator recognizes old
+key within H, late reply reconciliation. Holder removal cannot
+erase duty. Oracle actual ledger balance/reservation and negative
+fence; unresolved if unreachable. Timed and nonexpiring compare
+same settlement window; local coherent L separate.
+
+T08 [007/008/010/017] local veto vs W:
+Root child X, sibling replaces Y then accept Y, local veto
+no observer control; independent W registers before/after exact
+X disposition, abort erases staged root, W restarts. Required Tax
+not later Quest; required handler missing. Oracle actual X/Y
+accepted facts and independent W recognition, allowed cleanup
+failure separate; actual local terminal dispatch timing if AEX
+selected. Compare pull retained exact vs notice incl race/H;
+PP-R04 still open.
+
+T09 [002/009/010/011] exact retrieval and final approval:
+Source grants query/results; exact material and provenance,
+renderer and confidential validation against final submission;
+provider transforms/truncates/injects; query returns ID with
+missing exact material, changed basis, hash-only/pin conflict,
+required reviewer unavailable. Oracle actual provider input/use
+where provider can evidence, attempted vs prepared vs submitted,
+decline unsupported stronger privacy/evidence; no leaking source
+content. Require actual material not search hit or invented
+exact restoration.
+
+T10 [009/011/012/013, CPF-002] live speech:
+Split tags across chunks, two required applicable verdicts,
+raw/public mapping, release approved prefix, private exact
+completion; suffix-only or conflicting/missing verdict, blocked
+normal path and actual urgent stop, late safe verdict.
+Oracle actual target gate cutoff and actual displayed/played/
+suppressed/Unknown, no new release after actual fence, independent
+private path/capacity. Compare prevention vs optimistic as
+distinct policies; no perfect classifier or claimed recall.
+Measure independent actual stop/latency/throughput and residual.
+
+T11 [008/012/017, CPF-002/003] reentrant ingress:
+Provider calls endpoint before registration returns and waits,
+caller holds lane; fill ordinary queue, drainer needs lane.
+Compare reserved actual terminal bytes/recognition retrieval at
+same H; blocked store, duplicates, actual return without waiting
+for handler, separate urgent gate. Oracle wait graph/progress
+and terminal obligations recognized not silently dropped, no
+unsupported admission. Local AEX already-eligible dispatch at
+once except outermost deferral separately verified, no general
+deadlock freedom.
+
+T12 [001/002/009/010] real language/material boundaries:
+Native Character/material borrowed buffer and actual Python/JS
+or second-process compatible interaction; foreign Speech handle
+incarnation mapping, independent grant. Delayed/lost/duplicate
+carrier, changed alias after approval, inaccessible retained exact
+material, version mismatch. Oracle actual bytes/meaning/lifetime,
+no persisted pointer or ACK admission inference; reduced watch
+and external engine can refuse unsupported strong profile.
+Measure actual copies/adaptation, not universal serialization.
+
+T13 [004/006/008/012/017] continuing Apps:
+Logical S17 across quiescent vs unexpected unavailable, interrupted
+termination, listener-specific delivery and shared carrier; due
+clock/wake races; actual publish -> activate vs close before
+start; run cleanup amid running Job. Oracle identity/readiness
+and independent actual obligations, owed results, actual release,
+not duplicate J42. New S18 distinct; idle not deletion.
+Ordinary unopted-in App separately valid.
+
+T14 [003/007/015] world phase/actual resolution:
+NPC/GM plans then player, hidden P0 attack and P1 encounter,
+new coupled actors; missing/late/duplicate, human wait/crash,
+Map rejects move, stale answer, required time effect. Oracle
+actual selected policy/visibility/world facts; T remains paused
+under strict L until coherent acceptance, separate CAT partial
+fixture or pending encounter policy. Other Apps progress as
+promised. Not a general resolver test; actual law chosen.
+
+T15 [002/010/013/014/011, CPF-004] shared material:
+I/T/S authorized page needs, late Entity exact page2 and valid
+empty page5; race terminal/registration, collected material,
+n1 withdraws and accepted n2 during a1 cancel. Old a1 late
+after a2, crash durable vs volatile, changed D8/source, privacy
+approval mismatch export. Oracle actual n2 owed disposition/
+recognition, exact extraction identity/grant and actual claims;
+no deletion after cancellation, no blind replacement, no stale
+approval. Compare native broker vs results Pack same H.
+
+T16 [004/006/011/013/017] actual capacity:
+Two Apps compete same nonpreemptible actual slot with third
+independent capacity; old p7 lost/unknown, p8 incompatible model
+and late p7 completion. Select example admission fairness at
+actual opportunities; actual resource provider/host gates.
+Oracle occupancy/release/control disposition, unrelated actual
+progress if promised; no oversubscription or priority implies
+completion. Separate synthesis/playback and provider topologies.
+Measure actual capacity, fairness, tail latency, reclamation.
+
+T17 [004/008/009/016/018] reconstruction:
+Accepted purchase, rejected candidate, external Unknown and
+late release; drop trace sink before/after effect and expire
+trace/receipt/material independently. Oracle fresh actual
+authority with allowed retention and observer's declared scope:
+trace gaps not negative effect, actual acceptance survives
+diagnostic loss; required missing durable evidence blocks new
+effect. BF host-cache loss vs new run/client gap, credential
+client removal vs host rotation, source of cached snapshot.
+No diagnostic access to unauthorized private material.
+
+T18 [004/005/006/009/010] optional recorded procedure:
+Exact retained source -> nondeterministic review -> O publish
+then K; crash each await and effect before stamp, change
+version/arguments/order and shorter prefix, missing retention.
+Oracle actual recorded substituted inputs/results and complete
+prefix, no repeat unknown O effect, authorized new operation
+only. Compare explicit owner at same failure H. Idle continuous
+App not forced into replay; no historical conflation.
+
+T19 [002/004/010/014/018] history:
+Old rev47 exact basis and current100, retained receipt/owed
+delivery, outstanding claim, compact and change reducer/provider.
+Oracle actual old meaning/material, no resurrected consent/
+lost obligations, current query separately; absence beyond H
+truthful not historical nonoccurrence. Compare snapshots+
+retained facts vs history/cell at exact H, not storage technology.
+Measure bytes/write, rebuild/catchup/migration.
+
+T20 [003/011/012/013/015/017] scheduling vs mutation:
+Same L store, independent unrelated owner; slow review/human
+wait, saturated ingress/blocked store; independent urgent release,
+overlapping actual changes. Compare same authority with different
+worker placement; oracle actual coherent acceptance, no cyclic
+wait or false availability, actual independent progress only at
+declared resources/failure scope. No measurement yet.
+
+T21 [all, particularly 001/003/005/007/012/017] placement:
+Two independent creators build ordinary N and durable reminder/
+game, add inter-App I/D, W, broker/entry as selected; add Stock/
+Status/Clock/Entity with existing compatible seam then new
+requirement not in vocabulary; reconfigure provider with real
+obligations. Compare narrow owner + maintained helpers, general
+facet, history and cell with same actual Host/adapters/resources.
+Oracle actual accepted/disposition/recovery and feature authority,
+ordinary native burden, F/P/A/T edits/adoption/latency/bytes/
+failure protocols, not API pseudocode or composite score.
+Shared support must really own advertised work; domain logic
+may differ. No selection from evidence before actual experiment.
+
+11. A3: REMAINING QUESTIONS AND DECISION CLASSES
+================================================
+
+Earlier RQ 2.1-2.12 remain OPEN (S semantic, D owner design
+choice, V actual validation/capability, E experiment/measurement,
+U explicit use/domain choice). Below is ordering advice, not
+assignment or closing earlier questions. Specific owner choices
+can be made before experiments only as target promises, not
+proof that current platform implements them.
+
+Q01 authority scope/participation [D,V,E]: choose what coherent
+  L cases and contributor seams deserve maintained support;
+  define actual independent writer participation and revalidation.
+  Compare owner narrow store vs facet/history/cell, T02/03/20/21.
+Q02 actual durable acceptance/recognition [D,V,E]: define failure
+  boundary/scope, evidence and allowed partial visibility; inspect
+  actual MVS/SaveBundle/authority before selecting backend.
+  T02/04/05/06 real commit/crash and recognition.
+Q03 Q vs I/D [D,V,E]: select profiles and exact acceptance/due
+  basis vs retained ingress/independent arbitrary owed handoff;
+  no general obligation to store arbitrary input; T04/05/21.
+Q04 history/current accepted facts [D,V,E]: choose historical H
+  and old meaning/query/access independent of storage format;
+  actual compaction and migration T19, cost measurement.
+Q05 effect entry/recovery/settlement [S,D,V]: specify actual
+  provider capability terms and effective fences, known negatives,
+  H and safe reasonable action; M138/M149/Q7 non-negotiable
+  within scope, no blind entry. T06/07/11/16; actual providers.
+Q06 mutation/worker/control [D,V,E]: choose responsiveness promise,
+  separate actual lane/authority/resource; noncyclic durable
+  ingress and terminal capacity, independent urgent path.
+  Actual provider/adapter/locks T10/11/20.
+Q07 continuous App/relationship/lifecycle [D,V]: choose restore/
+  readiness, host/run/relationship/owner identities, termination,
+  duty migration and recognition horizons, actual continuing
+  authority and teardown; T13/16/18; no automatic S18.
+Q08 capacity/providers [D,V,E,U]: characterize actual topology,
+  entry/stop/allocation/grants; choose arbitration/lease/fairness,
+  same actual resource T16. No measured provider capability here.
+Q09 language/material [D,V,E]: choose compatible term selection,
+  portable vs native object lifetimes, exact grants/freshness,
+  supported foreign profiles, actual conversion and representation
+  costs T01/09/12/15; watch may have narrower contract.
+Q10 tracing/disposition [D,V,E]: reconstruct actual selected
+  history with evidence/retention, PP-R04 independent W expression,
+  delivery/negative race, no arbitrary writes; actual trace
+  vs operational truth T08/17/19. Security scope not enlarged.
+Q11 selected facilities [D,V,E,U]: compare owner vs reusable
+  release, results, participation, phase, frontend and independent
+  observation; chosen domain policies and actual providers
+  precede equal-promise placement T03/09/10/14/15/21.
+Q12 optional replay [D,V,E]: choose where explicit recorded
+  procedure worthwhile, full prefix/divergence/material and
+  authorization proof, never force ordinary or opaque effects;
+  T18/19/21 measurable burden.
+
+Additional explicit inherited controls kept open:
+- X4 exact resume/raw partial/live fragment/hash-only/pin scope;
+  actual mandatory compatibility and lower bounds before
+  representation. PP-R04 exact disposition race and independence,
+  not generic watcher. These require semantic/owner decisions
+  then actual verification, not foreclosure by a named facility.
+- BF10.04 Stop and BF11.04 actual drain, access/run/cache scope,
+  nonmutation expectation acceptance and version/asset contract.
+  BF11.03 cached push already historically decided; not reopened
+  as if undecided. CPF-005/006/008 limits maintained.
+- Domain law (roster/visibility/resolve/modify/expiry/time/rounding,
+  coherent vs eventual trade) remains owner/application-specific.
+  Tax/Quest exact settlement eligibility and source ON2 discrepancy;
+  no universal policy. Actual provider/adapter, independent
+  authored Pack, weak vs strong compatibility require validation.
+- M130 mandatory terms, M138 continuing duty, M135/M149/M153B,
+  Q7 required-admission uncertainty controls cannot be silently
+  relaxed; future spec must explicitly retain them where applicable.
+  No decision about complete architecture or compulsory primitive.
+- Verification follow-up: actual source implementation seam
+  investigation vs provider characterization vs future prototype
+  vs measured creator burden. None executed; existing source
+  reports no substitute. Owner decides desired profiles and
+  comparison priority before implementation design.
+
+A3 COMPLETE as investigation pass. No tests run or operative
+selection. NEXT A4 structural and semantic counterexample audit,
+check exact CI allocations, qualification/repair/open preservation,
+and produce completion recommendation for review, not closure.
 
 END OF ARCHITECTURAL IMPLICATIONS
