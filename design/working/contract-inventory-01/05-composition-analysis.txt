@@ -1,10 +1,11 @@
 TERTALIS CONTRACT INVENTORY 01 - COMPOSITION ANALYSIS
 ====================================================
 
-Revision: 10
-Status: 04.A INVESTIGATOR SUBMITTED - A0..A4 COMPLETE.
+Revision: 11
+Status: COORDINATOR REPAIRS COMPLETE - TARGETED RE-REVIEW PENDING.
 Working investigation, non-operative. Assignment 04.A R1.
-Independent investigator designated by owner; not design coordinator.
+R1-R10 independent investigator; R11 bounded coordinator repairs.
+Owner authorized all eight CPF corrections. See section 13.
 Stages 01-03 closed; Stage 04 open. CA-001..017 allocated.
 
 01. START BASELINE AND ROUTING
@@ -1550,8 +1551,11 @@ Adverse:
      On outermost exit, release and clearance establish eligibility;
      dispatch each actual registration once, at or after eligibility,
      subject to enclosing-boundary deferral. Standalone Job can
-     be eligible at publication. Registration in another admitted
-     Job defers until its boundary exits; cancellation of Pending
+     be eligible at publication. Registration on an eligible terminal
+     Job dispatches at once, unless an enclosing execution boundary
+     requires deferral to its outermost exit. Registration between
+     publication and eligibility queues for eligibility. Cancellation of
+     Pending
      dispatches after lock release. Callback exception isolated,
      other registrations continue, J unchanged. This meets scoped
      historical local dispatch, not durable W, actual callback
@@ -1882,9 +1886,12 @@ Trace B (conflicting independently selected requirements):
     reconstructable within H without violating the prohibition,
     the contracts may coexist. This requires actual scope and
     retrieval capability; references do not guarantee availability.
-  - Otherwise refuse the combination or explicitly renegotiate
-    recovery/retention with competent owners. Do not silently drop
-    resume lower bound, or infer universal erasure from hash-only.
+  - Otherwise refuse incompatible mandatory terms. Renegotiation
+    under M130 must not weaken any mandatory guarantee. A distinct
+    optional/new authorized profile is a changed promise, not
+    satisfaction of the original or release of surviving duties.
+    Do not silently drop resume lower bound or infer universal erasure
+    from hash-only.
     The source does not settle precedence, composite embedding,
     raw partial survival vs live fragments, or pin/hash-only.
   - A partially persisted unowned object after failed creation is
@@ -2460,10 +2467,12 @@ Trace B (two View requests, conflicting expectation):
      not nonentry. Repeated different payload with same key is
      not safe retry under selected compatible-recognition rule.
      Actual accepted/effect state independent of client receipt.
-  5. Host/process restart or actual run change: prior-run IDs
-     unknown under BF, pending display invalidated, not proof
-     old operation stopped or absent. Host generation vs AppRun
-     equivalence open. If stronger retained I selected, volatile
+  5. BF5.03: prior-run IDs unknown after host/process restart.
+     Recognition-cache loss can leave old outcomes unknown even if
+     the same AppRun survives. BF6.04: actual new run id invalidates
+     all client positions and pending Invocations. Restart does not
+     necessarily change AppRun identity. Neither event proves old work
+     stopped or absent, nor authorizes retry. If stronger I selected, volatile
      bounded inbox alone cannot satisfy it: accept only after
      viable actual durable ingress/evidence, or explicitly
      refuse/weaken; never claim same promise. Delivery/outcome
@@ -2496,9 +2505,10 @@ Trace D (credential rejection vs lifecycle):
   Scoped BF launch fragment, not HTTP request-line credential;
   protected requests Bearer. Tab sessionStorage temporary
   reload exception; remove stored proof when host rejects.
-  Rejection does NOT cause host rotation (CRF-005): a restart
-  may have rotated it; host generation and client removal
-  independent. Fresh proof permits scoped access, not domain
+  No rejection-triggered host rotation rule is established
+  (CRF-005): restart rotation is an example cause of rejection.
+  Host generation and client removal are separate; future rotation
+  policy not selected. Fresh proof permits scoped access, not domain
   permission, same View or recovery of old outcomes. Invalidation
   not physical erasure; same-origin script/session restore
   risks remain. No remote/LAN/multi-user or general security
@@ -2717,6 +2727,10 @@ contract taxonomy, total order, formal language or API.
     preserve actual evidence and continuing duties. Voluntary
     weaker selection needs all competent authority/participants
     as applicable, not one party's unilateral reinterpretation.
+    Under historical M130, incompatible mandatory terms require
+    refusal; negotiation cannot weaken mandatory guarantees. A new
+    optional or otherwise separately authorized profile is a changed
+    promise, not satisfaction or cancellation of the old duties.
 
 (3) Evidence can be shared, obligations remain scoped
     (CA-004/005/006/007/008/012/014/016/017).
@@ -2917,7 +2931,8 @@ All constituent CI allocations, exact full fields/status/scope
 in 05 and R18 11.01 remain controlling. A case tests relevant
 composition, not every possible CI pair or all mechanisms.
 CA- prefix applies to all case numbers on each row.
-Final 100 D, 3 R, 4 S; 107 total.
+R10 submitted 100 D, 3 R, 4 S; R11 repaired coverage below:
+101 D, 2 R, 4 S; 107 total. See 13.06; pending targeted review.
 
 CO-001 D CA-001/003
   Managed identity vs native private value; escaping scope.
@@ -2969,8 +2984,9 @@ CO-024 D CA-017
   Occurrence vs authority; relationship-driven invocation.
 CO-025 D CA-013/014
   Detached work/interest, shared layer and ownership lifetime.
-CO-026 D CA-006/013/016
-  Admission/retention bounds vs actual payload and capacity.
+CO-026 D CA-006/007/013/016; 13.02
+  Admission/retention bounds vs actual payload and capacity;
+  full data channel vs owed terminal and promised control.
 CO-027 S CA-005/017
   CI-050 trace retry evidence; CI-060 documentary discipline.
 CO-028 R CA-010/014
@@ -2995,14 +3011,15 @@ CO-037 D CA-004/005
   Independent actual effect survives abort; recovery scope.
 CO-038 D CA-005/010/014
   Restore knowledge, reconcile contradiction vs asymmetry.
-CO-039 D CA-002/005/006
-  Selected contract vs evidence for subsequent progression.
+CO-039 D CA-002/005/006/010; 13.05
+  Selected contract vs progression evidence; M130 mandatory terms.
 CO-040 D CA-011/013/014
   Time anchors, owner control and actual resource state.
 CO-041 D CA-013/014
   Unavailability vs quiescence, bilateral close, listener duties.
-CO-042 R CA-005/011/012/014
-  Scoped failure, cleanup authority and safe continuation.
+CO-042 D CA-005/011/012/014; 13.01
+  Scoped caller error vs continuing Tertalis responsibility, actual
+  cleanup authority, safe containment and shared/reassigned claim.
 CO-043 D CA-004/005
   Domain confirmation distinct from communication receipt.
 CO-044 D CA-005/017
@@ -3061,8 +3078,9 @@ CO-070 S CA-014/016/017
   Debugger scope direct; G8/adoption/tests supporting only.
 CO-071 D CA-004/005/011/014
   Nested cleanup, terminal vs actual partial acceptance.
-CO-072 D CA-007/017
-  Publication, eligibility, dispatch and actual reaction.
+CO-072 D CA-007/017; 13.02
+  Publication, eligibility, immediate eligible registration, actual
+  reaction; foreign callback wait graph is separate.
 CO-073 D CA-011/014
   Admission close, queued cancel, incomplete retains ownership.
 CO-074 D CA-014
@@ -3097,8 +3115,9 @@ CO-088 S CA-003/016/017
   Reported implementation/adoption vs support; open BF.
 CO-089 D CA-008
   Valid hits vs coverage, actual use vs selected material.
-CO-090 D CA-004/012
-  Actual exchange and bilateral terms, not one universal unit.
+CO-090 D CA-004/012; 13.04
+  Actual exchange and frozen mandatory charge terms, actual quantity,
+  separate refund/credit settlement; not one universal unit.
 CO-091 D CA-007/015
   Roster/readiness, private audience across mediated paths.
 CO-092 D CA-015
@@ -3117,14 +3136,16 @@ CO-098 D CA-003/013/015
   Independent extension requires actual compatible seam.
 CO-099 D CA-009/011
   Actual approval envelope, sticky release vs target/physical.
-CO-100 D CA-013
-  Late authorized need and shared-work settlement.
+CO-100 D CA-013; 13.03
+  Late authorized need during old cancellation, restore, old attempt
+  and actual claim, retained compatible material and delivery.
 CO-101 D CA-006/010
   Retained input with surviving intermediate checkpoint.
 CO-102 D CA-011/014
   Actual protected readiness, closure vs target admission/entry.
-CO-103 D CA-004
-  Native aggregate vs restricted coherent multi-owner acceptance.
+CO-103 D CA-004; 13.04
+  Native aggregate vs scoped coherent required Tax participation,
+  actual third writer, common acceptance and receipt/due.
 CO-104 D CA-004/006
   Exact co-accepted successor Q; capacity and basis.
 CO-105 D CA-012
@@ -3141,12 +3162,12 @@ run-scoped debugger/inspection distinctions, but G8/history
 and review/test reports are not observed execution; CO-088
 includes interface/open scope and historical reported delivery.
 No current-code proof could be produced by those documents.
-The R rows are scoped to one-way communication and failure,
-relationship evidence/retention and cleanup/safe continuation;
-CA-017/010/014 and CA-005/011/012/014 explicitly distinguish
-those obligations. Their original full semantics remain
-incorporated; no unexplored composition pressure identified
-requiring another standalone case at this assignment boundary.
+The remaining R rows (CO-017/028) are scoped to one-way
+communication and relationship evidence/retention, CA-017/010/014.
+CO-042 is now direct via 13.01. Independent R9 identified further
+material pressures despite R10's original coverage claim. Section
+13 supplies bounded repairs, not a proof of exhaustive composition.
+All original full semantics remain incorporated.
 
 12.02. Counterexample challenge and limiting assumptions
 
@@ -3311,7 +3332,7 @@ Source-status and limitations:
    reinterpretation of glossary or owner decision made.
    No undisclosed source changes or competing work observed.
 
-12.04. Completion and handoff
+12.04. Historical R10 completion and handoff (superseded by 13)
 
 A0, A1, A2, A3, A4 complete in investigator scope. Concrete
 source-grounded comparative traces CA-001..017, global
@@ -3338,4 +3359,379 @@ Stage 04 remains OPEN. 04.A investigator submission complete
 pending coordinator review and separately assigned 04.B
 independent review. Await owner direction.
 
-END OF REVISION 10
+13. COORDINATOR REPAIRS AND TARGETED COMPARATIVE SUPPLEMENTS
+============================================================
+
+R11, 2026-12-15. Owner authorized all eight CPF repairs after
+coordinator assessment of independent review R9.
+R10 at 58c2960306939f252cb0035d676c1b8f3055e050
+blob 495b9ca5cbc287557520fcc9171c3b71e1ca6618; review R9
+7096cfcb66a5ae9a4d87d99dae8c4e3b9e4653e7.
+Plan R158 6d17fc06cb1d5b0892cfc44dcf5d34c196b2610f
+Canonical pre-repair 21589f3b9ea67b6261eaea675dc88b1059940432
+R1-R10 investigator work remains in Git. These additions are
+coordinator-derived comparisons, not further independent review.
+Source-status convention 06 applies: derived, illustrative where
+stipulated, undecided, non-operative. Existing historical rules
+retain their source scope. No new CA ID, CI, CO, glossary decision
+or architecture. Supplements extend named cases; section 12.01
+coverage updated; section 12.04 is historical. No universal claims
+of support, liveness, measurement or runtime conformance.
+
+13.01. CA-005/011/012/014 supplement: caller error and continuing duty
+---------------------------------------------------------------------
+
+CPF-001 REQUIRED. CO-042 CI-077/078 R13 2549-2603, M138
+4766-4782, M153B (153 supersession), Q4/Q7, M135/149.
+Select the historical Flow scope: a caller-facing guarantee and
+Tertalis responsibility for unfinished orchestration/recovery/
+reconciliation/cleanup/release. Scope is not every ordinary native
+call. Actual Wallet owns debit, provider owns work/claim, resource
+authority owns release, Tertalis coordinates the remaining duty;
+caller/creator can assist without assuming that responsibility.
+
+  1. Caller A sends I17 under required durable admission, admitted
+     before actual entry. Carrier loss and incomplete evidence:
+     debit outcome Unknown, claim p7 may still be occupied.
+     A receives caller-visible FlowError and leaves. The scoped
+     caller-facing guarantee can end; M138 HARD rule continues:
+     that error NEVER ends Tertalis responsibility for unfinished
+     orchestration, recovery, reconciliation, cleanup and release.
+     Neither error nor lost listener establishes physical stop.
+  2. Compare another invocation: authentic receiver domain error
+     returned under agreed outcome contract may establish scoped
+     completion and receipt, not successful debit. A carrier error
+     alone need not establish recognition. Preserve distinct facts
+     and continuing obligations in each trace. Escalation or trace
+     completion is not settlement. Q7 prevents automatic reentry
+     of uncertain required-admitted I17 even possible pre-entry.
+  3. Tertalis coordinates reasonable best effort with actual Wallet
+     and resource authorities; query or request cancellation only
+     as safe, authorized and contracted. Cancel ACK not cessation;
+     a later actual receipt may establish debit, not p7 release.
+     No automatic stop of independently continuing work on caller
+     departure. If actual authority unavailable, retain/report
+     unresolved duty and uncertainty under selected survival scope;
+     no invented cleanup success or unconditional active polling.
+  4. p7 is established released, p8 assigned to a different owner;
+     late p7 cleanup cannot release p8. A Transport still used by
+     other Flows cannot close just because A's Flow failed. Confirm
+     actual claim identity, scope, known completion and current
+     authority; repeated cleanup effects forbidden unless explicitly
+     safe under actual recognition and authority. If prior evidence
+     insufficient, park/reconcile rather than free by resemblance.
+  5. Variant A: owner-native reconciliation procedures coordinated
+     by Tertalis and actual provider authorities. Variant B: selected
+     reusable mediated support coordinates identical queries and
+     scoped cleanup. Hold caller guarantee, continuing Tertalis
+     responsibility, failure/survival horizon, authorization and
+     actual claim/outcome evidence constant. Either may meet same
+     promise if actual capabilities established. Merely instructing
+     the domain to clean up and forgetting the duty is not equal.
+
+Finding: scope failure and remaining responsibility compose without
+one canceling the other. Duties survive escalation; success of every
+reconciliation, perpetual history, particular storage, polling or
+cleanup engine not established. Open allocation of concrete procedures,
+horizon, responsible authority cooperation and error presentation.
+
+13.02. CA-007/013/017 supplement: foreign callback, capacity and timing
+----------------------------------------------------------------------
+
+CPF-002 REQUIRED; CPF-003 NONBLOCKING. CO-026/072 and relevant
+CO-036/041/058/055/099; CQ5, HS2320-2359 and AT02 T11 49-75.
+Historical AEX10.02-03, CI-161/162/163, distinct from foreign
+provider promise. Fix selected provider synchronous onFinish before
+registration returns, provider waits for endpoint return; App chooses
+N admitted obligations with owed terminal delivery, actual bounded
+capacity, specified retention/failure horizon, and separately promised
+urgent control. Not every callback or observer has these guarantees.
+Provider owns actual timing/effect, endpoint owns ingress disposition,
+handler/owner owns fresh admission and acceptance, allocator owns
+capacity. A slow observer has no authority over provider completion.
+
+  1. Caller holds write lane L during registration. P invokes
+     endpoint C before returning and waits. C enters domain code
+     and waits for L. Caller -> P -> C -> L held by caller is a
+     cycle. A depth guard may detect a specific reentrant chain,
+     not arbitrary lock or resource cycles.
+  2. Replace inline work with enqueue. Ordinary channel full;
+     C waits for room. Drainer cannot run until caller returns.
+     Caller -> P -> C -> room -> drainer -> L is still a cycle.
+     No domain code inline is insufficient to prove safety.
+  3. Compare return-first endpoint with actual reserved capacity
+     for the selected terminal obligations (N slots if one terminal
+     per obligation and bounded payload; account for duplicates and
+     actual bytes), or provider-retained exact terminal recognition
+     with an available authorized retrieval path satisfying the
+     same delivery/horizon/timing conditions. Admission only when
+     actual capacity or equivalent recovery sufficient. Without it
+     refuse/defer as allowed before accepting the promise. Reserve
+     does not by itself prove progress: verify enqueue/return path
+     independent of L, blocked storage and caller-held resources.
+     If durable ingress required, actual noncyclic durability must
+     be possible; volatile queue is not an equal alternative.
+  4. Synchronous callback arrives before registration returns:
+     preserve actual binding/attempt/terminal (or recognized exact
+     retained terminal), return without waiting for domain handler.
+     After caller releases applicable scope, actual handler admits
+     under fresh authorized scope, validates and accepts/rejects.
+     Foreign late/duplicate delivery correlated; no duplicate
+     accepted effect or arbitrary callback authority. Terminal
+     delivery evidence distinct from callback return, handler
+     success or provider effect. If P already effected something
+     then fails, handler abort cannot undo that independent effect.
+  5. Fill ordinary data channel while slow observer waits. Owed
+     terminal cannot silently drop or coalesce; actual reserve/
+     retained query remains viable or obligation violated. A lossy
+     observation with selected gap/coalesce policy may drop data
+     truthfully; not same terminal promise. Separately promised
+     urgent control must have a real independent path even when
+     ordinary data/store path blocks. Without actual capacity/
+     authority it is unsupported, not guaranteed by priority label.
+  6. Native endpoint and domain-owned handler, or reusable bounded
+     support, compare at identical callback timing, capacity,
+     actual wait graph, authority, requiredness, failure and delivery
+     scope. Both must demonstrate actual no-cycle at selected
+     boundaries; no assertion of global deadlock freedom, fair
+     scheduling or universal durable callback. A provider with
+     incompatible synchronous waiting may require different actual
+     contract or refusal. No general trampoline mechanism selected.
+
+AEX independent precision (CPF-003): register on an eligible terminal
+Job -> dispatch at once, except enclosing-boundary outermost-exit
+deferral. Register between publication and eligibility -> queued for
+eligibility. Pending cancel dispatch after lock release, subject to
+same applicable deferral. Per-registration once is local dispatch,
+not callback effect, terminal retention or the foreign guarantee.
+CA-007 step 7 corrected. Arbitrarily delayed queued dispatch is not
+equivalent to selected immediate eligible timing.
+
+T10 related selected scope (AT02 15-49): preserve actual raw/public
+coordinate mapping and reviewed material/context, not raw offset
+as approved public prefix or suffix-only last4000 verdict as whole
+prefix approval. Two required reviewers need actual applicable
+findings; one missing/conflicting verdict cannot silently count safe.
+If urgent stop promised independent of ordinary blocked storage or
+data lane, actual target/control path required; private spool may
+need supported backpressure or explicit gap under its selected
+retention promise. Censorship does not license private loss, nor
+guarantee complete private raw material without capacity. Separate
+actual fence, residual emission/occupancy and new response identity;
+no release after actual fence, no perfect classifier or measured
+playback claim. These are bounded CA-009 evidence/capacity qualifiers,
+not a new universal stream policy or executed T10/T11.
+
+13.03. CA-013 supplement: new demand during cancellation
+--------------------------------------------------------
+
+CPF-004 REQUIRED. CO-100 CI-246, KQ5, R18 4655ff, R40 70.06/
+74.06; frozen XP3793-3880 and AT02 T15 160-190. AC2 late grant
+is not itself the cancel-race guarantee. Select compatible exact
+page/extraction basis and authorized late-attachment profile with
+owed disposition, recognition H and specified crash survival.
+Consumer owns demand, broker actual accepted need/delivery, producer
+actual attempt/effect, resource authority owns claim. Stop policy
+and retention independently selected. Volatile profile compared
+separately, not automatically durable.
+
+  1. n1 is last need for X, attempt a1 owns claim p1. n1 withdraws;
+     broker requests cancellation under chosen while-wanted rule.
+     Actual stop not established. n2 arrives with compatible basis
+     and grant before a1 terminal; broker accepts n2 and establishes
+     owed delivery/disposition independently of old stop request.
+     A refused or unaccepted n2 does not create that obligation.
+  2. Adverse XP trace: want appends n2 to producing entry;
+     cancelled onProduced deletes it without notice. Even correct
+     key/basis and successful registration lose n2. That violates
+     selected accepted-demand guarantee, not a current runtime bug.
+  3. If a1 actually returns a compatible usable result, and reuse
+     allowed with actual retained material/identity and grant,
+     deliver/read exact X to n2; cancellation request does not
+     negate real compatible result. Empty successful X distinct
+     from failure or removed material. Need actual n2 recognition,
+     not just prior n1 or terminal notice. Settle p1 separately.
+  4. If a1 known stopped and no usable result, replacement a2
+     requires actual authorized new attempt, compatible source/
+     profile and available claim p2; n2 remains owed while pending.
+     Do not treat cancellation as automatic permission to repeat
+     an opaque admitted effect. Known allowed failure/unavailable
+     disposition may settle n2 only under actual selected policy.
+     If a1 occupancy Unknown, hold/reconcile without incompatible
+     replacement; no guarantee of progress while provider absent.
+  5. Crash during accepted n2 / cancel pending: in selected durable
+     survival profile restore actual n2, a1 disposition, exact basis,
+     claim/recognition and owed delivery. Missing volatile wake
+     not settlement; missing required n2 within H is violation.
+     In an expressly volatile profile, no cross-crash survival
+     implied; compare only the same selected horizon. Restore
+     does not create actual stop or automatic new admission.
+  6. After authorized a2 starts, late a1 callback still evidences
+     a1 actual result/stop/effect, not a2. Correlate attempt and
+     claim identity; never delete n2, overwrite a2 material or
+     release p2 by old a1 callback. Actual p1 cleanup responsibility
+     remains until disposition. D8 same document ID/count is not
+     proof D7 source match; new basis/reextract separately selected,
+     not transfer of old approval or automatic replacement.
+
+Equivalent native broker and selected reusable facility need same
+accepted-demand survival, result identity, actual occupancy, grants,
+retention, timing and recognition; same algorithm over distinct
+representations may qualify, not ordinary volatile broker vs durable
+broker by name. No fixed retry, exactly-once OCR, mandatory success,
+automatic persistence or universal shared broker. AQ2 now explicitly
+compared; independent verification pending.
+
+13.04. CA-004/012/015 supplement: required Tax and accepted-fact observer
+----------------------------------------------------------------------
+
+CPF-007 REQUIRED. CO-090/103, related CO-058/093/094/096/098/104;
+CI-226/227/238/242/250/251, BQ3/BQ7/CQ6. Frozen NC2 624-720,
+AC2 1112-1270, ON2 1727-1788 and 323-397, AT01 T02 27-53.
+Source proposals and prospective tests, not runtime evidence.
+Tax author offers actual law calculation/terms; merchant/App selects
+required Tax and applicable law, buyer authorizes exact terms, actual
+Inventory/Wallet/treasury owners control mutation, acceptance authority
+owns coherent selected unit. Quest chooses authorized accepted fact
+and its own progress; does not participate in mandatory pricing
+unless a different role actually established.
+
+  1. Taxed merchant offers five units at 3 credits, 10 percent
+     rounded up, goods15 + fee2 = maximum17. Freeze exact policy,
+     basis, rounding, beneficiary, cap, quantity and partial rule
+     before buyer consent. Tax cannot make itself mandatory by
+     installation or post-purchase subscription. Old untaxed
+     consent not authority for extra withdrawal. Missing required
+     fee evaluation blocks affected trade, not tax-free fallback;
+     explicitly untaxed merchant under permitted law negative
+     control. Version/change of merchant interface may be needed;
+     unchanged legacy provider cannot be assumed compatible.
+  2. Two buyers see stock5; third writer removes2 before actual
+     acceptance; buyer capacity or funds may change before
+     acceptance. For selected coherent L/Q fixture, check actual
+     common authority and exact live basis/consent. If permitted
+     partial and actual accepted delivery2, goods6 + fee1 = total7;
+     otherwise reject stale/insufficient terms with no accepted
+     mutation. In native aggregate vs independently authored scoped
+     Tax/Inventory/Wallet evaluators, compare same L/Q: actual
+     goods/funds/fee/one-use consent/receipt and exact required
+     successor co-accepted, durable publication under specified
+     crash model. Actual third writer participates in same checked
+     authority; no ambient Tax Wallet mutation or store-by-name
+     atomicity. Crash before commit vs after commit before reply/
+     wake: no false acceptance, exact recognized outcome and due
+     survives only if actual promised durable basis established.
+     Same command incompatible payload conflicts; new command same
+     one-use consent cannot claim twice. Unknown commit no blind
+     reentry. Scope includes all actual required legs; no observed
+     partial accepted state under L.
+  3. Separate CAT opaque immediate-ops fixture with allowed
+     eventual settlement is NOT same L. Actual debit17, remove3,
+     deliver2, return1. Actual delivered liability goods6, fee1,
+     refund due10. Correct known credits/refund -> buyer net7,
+     seller+6, treasury+1; no claim that withdrawal alone is tax
+     collection/remittance. If refund known rejected, debit17
+     and actual delivered2 remain facts, refund debt10 outstanding.
+     Actual seller and treasury credits independently established
+     (or due/Unknown if failed/unknown). Do not label fully settled
+     or adjust correct tax/goods liability to old gross amount.
+     Unknown leg holds/reconciles; authorized new leg only for
+     actual established permissible unresolved obligation, never
+     repeat unknown effect automatically. Return of unsold stock
+     also may fail, a distinct obligation. Fee evaluation unavailable
+     after actual delivery does not undo delivery/debit; preserve
+     unsettled state, or calculate from actual agreed pure terms
+     when capability exists. No general requirement for distributed
+     transaction, escrow or external compensation success.
+  4. ON2 1727-1788 counterexample: failed refund leaves old due
+     and seller/charge credits use that basis, despite stated
+     delivered-tax rule. Report actual overcollection/discrepancy
+     separately; old due does not become correct liability.
+     Do not erase historical source defect or infer code executed.
+     Explicit independent fee/credit/refund facts needed even if
+     a generic transaction API reports success/failure.
+  5. Quest optional observer sees a selected accepted eligible
+     delivery or, under different chosen law, fully settled purchase
+     (NC2/AC2 examples count settled). If refund fails, settled-only
+     Quest cannot count; delivery-based Quest may count actual two
+     eligible units if its own policy authorizes it. Offer, stale
+     intent, arbitrary credit and failed call are not eligible fact
+     by themselves. Delayed Quest receipt does not veto already
+     accepted trade or substitute required Tax. Exact accepted
+     receipt could establish both purchase fact and selected due/
+     observer evidence only if authority, scope and horizon suffice.
+     If time eligibility depends on another topic, reconcile relevant
+     earlier events with actual retained coverage before expiry
+     decision; per-topic cursor or publication order alone is not
+     physical event time. Inclusive tick vs strict-before depends
+     on actual selected law. Missing coverage remains unknown, not
+     invented failure/success; no universal cross-topic feed.
+
+Compare native aggregate and restricted participants at actual equal
+L/Q; opaque settlement different promise, not failure of ordinary
+weaker interface. Required participant changes consent/validation and
+availability; optional accepted-fact observer independent. No generic
+Tax API, Quest law, transaction mechanism or actor policy adopted.
+
+13.05. Source-scope and negotiation corrections
+------------------------------------------------
+
+CPF-005 REQUIRED: CA-016 B5 split BF5.03 recognition loss after
+restart/cache loss and BF6.04 actual new run id invalidation.
+CI-203/208 controlling (CO-083 and related track scope); CI-212/213
+adjacent; E2, RF-001. Same-run loss can require resync/reconciliation
+according to actual evidence, not automatically new run identity.
+No prior work cessation, absent outcome or retry inferred.
+CPF-006 REQUIRED: CA-016 D now no rejection-triggered host rotation
+rule established. BF7.02/03, CI-213, CRF-005/E5: remove stored client
+credential on rejection; restart rotation example cause. No future
+rotation prohibition or selected policy. Closed inventory intact.
+CPF-008 NONBLOCKING: CA-010 B and 11.02(2) corrected M130
+4639ff, CI-070/CO-039, Q1/KQ2. Incompatible mandatory terms
+REFUSE; negotiation may succeed only without weakening any mandatory
+guarantee within the historical scope. A different optional/new
+authorized promise is not compatible satisfaction of the old; do
+not erase continuing duties or confer permission by contract.
+No universal immutability or precedence selected.
+
+13.06. Coverage and counterexample repair audit
+------------------------------------------------
+
+R11 retains original A1 107 CO rows and 253 exact CI allocations.
+No CA-018 or arbitrary extra case quota; 17 original case IDs with
+four direct supplements and narrow wording corrections. Current
+12.01 coverage 101 D, 2 R (CO-017/028), 4 S (CO-027/046/070/088).
+CO-042 changed R to D by 13.01. CO-026/072 and related CO-036/041/
+058/055/099 use 13.02; CO-100 and related CO-025/040/041/045/063
+use 13.03; CO-090/103 and linked CO-058/093/094/096/098/104 use
+13.04. CO-083/080/082/084 and CO-039 precision in 13.05.
+Original A1 map is historical navigation, not current disposition.
+R10 final audit's claim of no unexplored material pressure superseded
+by actual CPF findings; no claim of exhaustive semantic completeness.
+
+Counterexamples checked in new traces: error followed by caller
+departure and reassigned claim; synchronous callback waits for lane
+or full queue, even with no inline handler; capacity for terminal
+vs lossy data and promised independent control; renewed n2 during a1
+cancel, restore and stale a1 callback; old untaxed consent, third
+writer, actual partial quantity and failed refund/credit; optional
+Quest cannot satisfy required Tax. Explicit BF scope and local
+immediate eligibility, M130 refusal. R10 original source identities,
+59 qualifications, seven RF, six CRF, KQ1-KQ7, NB-01, Q/I/D,
+PP-R04, X4, M153/154 and all open questions preserved.
+No claim of additional runtime observations, measurements or tests.
+Independent R9 unchanged and challengeable. See coordinator review
+R1 for actual source-check scope and disposition of all eight CPF.
+
+13.07. Current handoff
+-----------------------
+
+R11 repair publication submitted; not independent verification.
+Stage 04 OPEN pending targeted re-review of all eight CPF and related
+coverage, evidence, assumptions and exact diff. No new semantic
+adoption, formalism, architecture or glossary decision. Stage 05 not
+initiated. No implementation/test/deferred intake or original source
+changes. Await owner-designated independent reviewer and separate
+closure decision.
+
+END OF REVISION 11
