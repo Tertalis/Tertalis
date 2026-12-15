@@ -1,8 +1,8 @@
 TERTALIS CONTRACT INVENTORY 01 - CONSOLIDATED INVENTORY
 =======================================================
 
-Revision: 16
-Status: C0-C4 COMPLETE - SUBMITTED FOR COORDINATOR REVIEW.
+Revision: 17
+Status: COORDINATOR REPAIRS COMPLETE - TARGETED RE-REVIEW PENDING.
 Working investigation, non-operative. CO-001..107 allocated.
 253/253 CI dispositions; no equivalence merger or new decision.
 Assignment 03.A R1, issued plan R105, glossary R3.
@@ -566,7 +566,7 @@ Actual read ranges (not mere retrieval):
    eff2ed6ac5574d9e9bec4cfc5c6bad714e259cc5
    1-100, 4724-4760, 4945-5008.
  P processing-pipeline-checkpoint-01.txt
-   74f631a20f7bc81e6fbf17aedca5288fbebcef65
+   74e631a20f7bc81e6fbf17aedca5288fbebcef65
    735-805.
  AEX application-execution-checkpoint-01.txt
    40e6a40586c4ae3727bc6b2121561fd820ee1c4d
@@ -1151,9 +1151,9 @@ Navigation: N03 N05 N08 N17.
   CI-010 subclaim (retained distinct; R13 474-505):
     Durability relative to actual promised failure boundary; accepted
     state, persisted stage, current availability and residency distinct.
-    Required durable admission before effect; available result retention
-    failure does not always forbid forwarding if both resolved and outgoing
-    contracts permit.
+    Where durable callback admission is required, establish it before
+    execution begins; available result retention failure does not always
+    forbid forwarding if both resolved and outgoing contracts permit.
     Provenance/status: M 11,96.12,143,149,153F; H scoped invariant, later
     controlling qualification.
   Scope/selection/authority:
@@ -1161,8 +1161,9 @@ Navigation: N03 N05 N08 N17.
     promise. In-process RAM cannot survive own process termination;
     alternate surviving backing may suffice. Default profiles open.
   Evidence/failure/recovery:
-    No durable admission means no effectful entry under that promise;
-    observed volatile result can coexist with retention violation. Do not
+    If required durable callback admission is unavailable, the relevant
+    execution must not begin; observed volatile result can coexist with
+    retention violation. Do not
     waive required durable authority or no-send-if-not-durable.
   Relationships/dependencies:
     CO-002/006/015/016; CI-054/068/079/080/084/098/099/247/251 compare
@@ -2940,8 +2941,10 @@ Navigation: N03 N08 N09 N11 N14.
     or surviving duties.
     Provenance/status: exact original R13 Source and Status fields.
   CI-111 subclaim (retained distinct; R13 4452-4485):
-    Separate candidate rejection proposed; if selected, rejected result
-    cannot reach action while other run work may continue.
+    Separate candidate rejection proposed; if selected, remove rejected
+    result from further processing, with no attributable authoritative
+    domain mutation; other run work may continue. Isolated reversible
+    staging before rejection is not categorically prohibited.
     Parse/validate/accept/act/finalize default illustrative, not mandated C
     phases.
     Provenance/status: exact original R13 Source and Status fields.
@@ -2950,9 +2953,11 @@ Navigation: N03 N08 N09 N11 N14.
     scope differs. Owner gets actual outcome; no implicit next-run schedule
     or effect undo.
   Evidence/failure/recovery:
-    Rejected candidate must not act in selected arrangement; whole-run veto
-    is not single item filter. Actual earlier externally performed effect
-    retained/reconciled despite abort.
+    No further processing of rejected candidate and no attributable
+    authoritative domain mutation in selected arrangement; isolated staging
+    requires actual safe discard. Whole-run veto is not single item filter.
+    Actual earlier externally performed effect retained/reconciled despite
+    abort; rejection does not undo that effect.
   Relationships/dependencies:
     CO-006/037/039/041/042/049/052; CI-112/113/115/154-156/233/244 compare.
   Alternatives/open:
@@ -3106,7 +3111,9 @@ Navigation: N02 N05 N06 N08 N12 N15 N18.
     D07 resume material lower bound at open PREPARED/GENERATED (exact
     query/accepted refs/raw response) until selected
     completion/supersede/abandon; SaveBundle and historical reachability
-    scoped. Completion moves payload only when no remaining need; PP-R02
+    scoped. Under historical D07, at COMPLETED resume material moves to
+    payload. Independent retention/recovery obligations may still require
+    preservation; completion does not establish their settlement. PP-R02
     authority separate.
     Provenance/status: exact original R13 Source and Status fields.
   CI-122 subclaim (retained distinct; R13 5015-5060):
@@ -3435,7 +3442,7 @@ CO-069 - Bounded step, directives and clock domains
 ===================================================
 Navigation: N02 N03 N06 N08 N09 N10 N13 N14.
   CI-148 subclaim (retained distinct; R13 6516-6534):
-    One bounded work unit, exactly one next now/at/idle directive under
+    At most one bounded work unit, exactly one next now/at/idle directive under
     selected profile. Directive governs opportunity, not domain success or
     authority. No fixed max unit duration.
     Provenance/status: exact original R13 Source/status and fields.
@@ -3566,7 +3573,8 @@ Navigation: N03 N04 N06 N07 N08 N10 N11 N14.
     Execution-owned Job eligibility only after owning execution leaves
     every lane, lock, decorated boundary and clears scope (outermost
     normal/exceptional exit after terminal); standalone non-owned eligible
-    at publication. Dispatch later.
+    at publication. Dispatch at or after eligibility, subject to applicable
+    enclosing-boundary deferral (CI-162).
     Provenance/status: exact original R13 Source/status and fields.
   CI-162 subclaim (retained distinct; R13 6842-6865):
     Eligible terminal registration dispatch at once except enclosing
@@ -4042,8 +4050,10 @@ Navigation: N01 N05 N09 N10 N11 N15 N16 N18.
     persistent browser storage.
     Provenance/status: exact original R13 Source/status and fields.
   CI-213 subclaim (retained distinct; R13 8408-8426):
-    Historical 256-bit per-run credential generation/constant-time
-    comparison, rotation on rejection/restart. Same credential may serve
+    Historical 256-bit per-run host credential generation/constant-time
+    comparison. Client removes stored credential on host rejection;
+    restart-related rotation is an example cause of rejection, not a
+    rejection-triggered host rotation rule. Same credential may serve
     several Views; no per-View identity, rotation schedule or reconnect
     entitlement.
     Provenance/status: exact original R13 Source/status and fields.
@@ -6704,4 +6714,58 @@ No initiation of 03.B or Stage 04, no architecture acceptance,
 glossary/original evidence/operative design/runtime/test edits.
 Verify platform publication before separate canonical projection.
 
-END OF REVISION 16
+20. COORDINATOR REPAIR LEDGER (R17)
+==================================
+
+Owner agreed to the coordinator assessment on 2026-12-15.
+R16 remains pinned at 01900d8234ae2d9b2c4ed51a6e43bff5f94907f4, blob
+9bac7fb9aad90e0d62d55bbe7c3cb971d536d314.
+Section 19.05 is historical submission. Independent 03.B R13 completed
+R0-R6 and recommended repair before closure. Coordinator accepts all six
+CRF dispositions. See reviews/03B-coordinator-review.txt R1 and
+independent R13 16.06. Only the bounded repairs below are made.
+
+CRF-001 NONBLOCKING, accepted: CO-007 CI-010 and evidence field.
+M149 5077-5082; CI-080/084, CO-044, Q5/Q7: required durable
+callback admission gates beginning relevant execution, not just
+effectful entry. No expansion of applicability.
+
+CRF-002 REQUIRED, accepted: CO-062 CI-121, R13 4963-5013, frozen
+P6.16 578-583. Historical D07 resume material moves to payload at
+COMPLETED. Independent retention/recovery obligations may remain;
+classification is not lifetime settlement. PP-R02, C4 and X4
+remain controlling. No new precedence, release policy or root.
+
+CRF-003 NONBLOCKING, accepted: CO-057 CI-111 and evidence field;
+P439-444, R13 4452-4485. Remove rejected candidate from further
+processing; no attributable authoritative domain mutation. Safe
+isolated reversible staging before rejection is not categorically
+barred. No mandated phase order or reversal of actual effect.
+
+CRF-004 NONBLOCKING, accepted: CO-069 CI-148 at most one bounded
+work unit, exactly one directive (AEX194-200, R13 6516-6534).
+CO-072 CI-161 dispatch at or after eligibility subject to CI-162
+deferral (AEX294-317, R13 6819-6865). No mandatory timing gap.
+
+CRF-005 REQUIRED, accepted: CO-082 CI-213; BF7.02 293-294 and
+7.03 297-298, R13 8408-8426, E2/E5/RF-001. Distinguish per-run
+generation, client removal on host rejection and restart rotation
+as example cause of rejection. No host rotation-on-rejection rule.
+CI-213 original phrase "Rejection/restart rotation" is ambiguous;
+for this consolidation interpret under actual BF source and the
+above controlling interpretation, not a new host policy.
+CI-212 and E2 preserve View, host and actual run lifetimes.
+Closed original R13 is preserved, not silently amended.
+
+CRF-006 NONBLOCKING, accepted: 10.02 frozen P blob corrected to
+74e631a20f7bc81e6fbf17aedca5288fbebcef65, verified against actual
+frozen source. No source or anchor substitution.
+
+All 253 original CI and 107 CO identifiers and primary/reverse
+ranges, dispositions and navigation preserved; no new entry,
+semantic merge, glossary amendment or architecture adoption.
+R16 historical content preserved except explicit repairs and
+current header. Stage 03 remains open until independent targeted
+re-review and separate owner/coordinator closure. No Stage 04.
+
+END OF REVISION 17
