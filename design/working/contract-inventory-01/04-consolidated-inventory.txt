@@ -1,10 +1,10 @@
 TERTALIS CONTRACT INVENTORY 01 - CONSOLIDATED INVENTORY
 =======================================================
 
-Revision: 12
+Revision: 13
 Status: C0-C1 COMPLETE - C2 PARTIAL.
-Working investigation, non-operative. CO-001..076 allocated.
-178/253 CI dispositions; no equivalence merger or new decision.
+Working investigation, non-operative. CO-001..088 allocated.
+223/253 CI dispositions; no equivalence merger or new decision.
 Assignment 03.A R1, issued plan R105, glossary R3.
 Independent consolidation investigator designated by owner.
 Stages 01 and 02 remain closed; 03.B not issued.
@@ -99,9 +99,9 @@ C0 complete on actual effective inventory and qualification reading.
 Historical extraction submission headers do not govern current closure.
 Plan R105 section 10.70 and final review disposition control.
 
-NEXT: verify both heads, then C2 continued at CI-179.
-C1 map in section 10; C2 records and dispositions in sections 11-15.
-C2-C4 incomplete; 178/253 source dispositions, CO-001..076.
+NEXT: verify both heads, then C2 continued at CI-224.
+C1 map in section 10; C2 records and dispositions in sections 11-16.
+C2-C4 incomplete; 223/253 source dispositions, CO-001..088.
 No change to original evidence, glossary, assignments, reviews,
 operative design, source, tests or deferred intake. No Stage 04.
 
@@ -3792,4 +3792,546 @@ vs bounded tail, queued recognition and real admission, lifecycle.
 C3 and C4 remain pending. No review gate yet.
 No adoption, 03.B, Stage 04 or runtime tests.
 
-END OF REVISION 12
+16. C2 CONTINUATION: FRONTEND AND OBSERVATION (R13)
+=====================================================
+
+R12 and plan R117 verified on both integration branches. Full BF
+effective definitions read during C0; this continuation retrieved
+all source/status openings and boundary locations and compared
+frozen BF 55-138,156-192,228-310,316-330,374-398, with R7 anchors.
+Exact original fields and source/status axes incorporated per 11.01.
+RF-001/002, E1-E6 and BF1-BF8 retain historical scope; no new
+access, execution, frontend or architecture decision.
+
+16.01. Consolidated records
+
+CO-077 - Selected frontend and packaging semantics
+==================================================
+Navigation: N02 N11 N15 N16 N18.
+  CI-179 subclaim (retained distinct; R13 7665-7686):
+    Additional local single-user loopback frontend for one running App, not
+    replacement for terminal (RF-002), no browser domain execution host.
+    Historical selected arrangement not all future frontends.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-180 subclaim (retained distinct; R13 7688-7706):
+    Frontend property of CodeEntry, two historical Pack kinds
+    appPack/modPack, no separate View kind. Browser-only normal Pack or
+    mixed AppPack; View runtime identity distinct.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-181 subclaim (retained distinct; R13 7708-7730):
+    Format and contract version part of CodeEntry identity
+    (python-source@1, js-module-source@1); role main/library not. Format
+    selects adapter, defaults Python/main. Historical scope only.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-182 subclaim (retained distinct; R13 7732-7754):
+    At most one main per format; Python main at Pack load, browser main at
+    View bootstrap, library explicitly loaded. Library-only valid, Python
+    library refused until loader actually supported.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-183 subclaim (historical/documentary evidence, retained; R13 7756-7776):
+    Historical de124f3 loader report (all entries treated as Python) is
+    capability gap, not observed current implementation; planned loader
+    must honor selected format.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-189 subclaim (retained distinct; R13 7880-7897):
+    Historical Dv3 last numbered generation and semver direction, not
+    actual release/compatibility promise. Format contract version vs Pack
+    semver, modPack rename and resolution remain open.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Creator/Pack manifest selects role/format; actual loader and adapter
+    capability determine support. Activation/loading semantics distinct
+    from semantic View identity and version compatibility.
+  Evidence/failure/recovery:
+    Declaration cannot make unsupported library execute; reject not
+    silently ignore. Pack kind/role not View or source material.
+    Source-reported facts not current verification.
+  Relationships/dependencies:
+    CO-004/008/009/012/032/047/064; CI-184-188/190/221-223/242.
+  Alternatives/open:
+    Version/upgrade semantics, role and format capabilities, static assets
+    and future frontend arrangements.
+
+CO-078 - Bootstrap, module address and asset realization
+========================================================
+Navigation: N01 N02 N11 N15 N16 N18.
+  CI-184 subclaim (retained distinct; R13 7778-7796):
+    Historical browser main exports mount(element, session); generic
+    bootstrap host-owned, App supplies domain UI. Python never executes
+    browser main; kit session object not persistent semantic identity.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-185 subclaim (retained distinct; R13 7798-7819):
+    Stable URLs address declared browser source paths for relative imports;
+    every imported module declared in selected host arrangement. Path not
+    logical ID or exact material proof. Bootstrap/code endpoints distinct
+    from protected data.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-186 subclaim (retained distinct; R13 7821-7835):
+    Non-code assets deferred; CSS text via JS module/constructed stylesheet
+    in first slice. Not permanent asset prohibition or universal executable
+    style requirement.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Host serves declared material, main/library creator binds actual
+    module, browser renders. Reference resolution, material access,
+    bootstrap and runtime execution separate.
+  Evidence/failure/recovery:
+    Address may resolve different bytes; declared path not exact historical
+    material/authority. Missing undeclared dependency fails selected
+    loading, not proof wrong semantic identity. Asset workaround does not
+    decide future asset contract.
+  Relationships/dependencies:
+    CO-001/003/004/012/033/077; CI-187/188/190/197/223/239/242/245.
+  Alternatives/open:
+    Module addressing/content version, source loading, non-code asset
+    support; no universal loader.
+
+CO-079 - Replaceable host/library and provisional interfaces
+============================================================
+Navigation: N02 N04 N07 N08 N10 N11 N15 N16 N18.
+  CI-187 subclaim (retained distinct; R13 7837-7856):
+    First-party browser-library-only normal Pack; boundedJSON, endpoint
+    validation, stream/invocation client and track/resync helpers.
+    Replaceable direction accepted; helper design-level contract vs
+    implementation detail OPEN. Reported helper limit and Experiment Runner
+    reuse not runtime verification.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-188 subclaim (retained distinct; R13 7858-7878):
+    Replaceable Python frontend host Pack supplies loopback access, per-run
+    credential, declared source serving, invocation intake, Emit streaming
+    and View registry. Domain meaning not host authority; actual equivalent
+    capabilities required.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-194 subclaim (retained distinct; R13 7988-8008):
+    Provisional channel/connection names and live channel reference.
+    Channel declares/sets/appends tracks, takes and resolves accepted
+    requests; launch URL for display only. Holding channel/reference not
+    permission or stable semantic session.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Host and library supply capabilities, App owns domain semantics, actual
+    compatibility with selected interfaces required; no compulsory
+    independent service or named universal Flow relation.
+  Evidence/failure/recovery:
+    Replacing host/helper needs same applicable guarantees not same class.
+    Thread-safe channel not admission or domain commit; launch credential
+    not generalized authority.
+  Relationships/dependencies:
+    CO-004/012/013/032/035/036/038/077/078; CI-193/196/200/209/223/242.
+  Alternatives/open:
+    Final interface names and Flow relation, helper contract, channel
+    reference semantics, replaceability mechanism.
+
+CO-080 - View identity, observation and independent lifetime
+============================================================
+Navigation: N01 N06 N07 N08 N09 N12 N15.
+  CI-190 subclaim (retained distinct; R13 7899-7918):
+    BF each tab own View/live session/run binding, not App/Run, user, Pack,
+    CodeEntry, connection, Invocation, track or necessarily persistent
+    Subscription. Legacy DA-22 multiple clients per View under policy; BF
+    narrower, no supersession.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-191 subclaim (retained distinct; R13 7920-7940):
+    Browser projection/local input/drafts/selection permitted, no
+    authoritative domain state; Python authority selected slice, not all
+    languages. JS sandbox environment not Tertalis grant.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-192 subclaim (retained distinct; R13 7942-7962):
+    Additional frontend; Buddy autonomous without UI, opening/closing tab
+    not domain work change (local binding/presentation changes). Registry
+    heartbeat/connect/disconnect not full termination or timeout guarantee.
+    RF-001/002 scope.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Application owns domain state, View own presentation/local state and
+    relationship lifecycle. Actual run binding and credential separate from
+    semantic identity. Consumer-specific scope.
+  Evidence/failure/recovery:
+    Closing tab not cancel Job/App. Two tabs share credential but not View
+    identity; current projection not root authority. No forced persistent
+    Subscription or universal UI dependence.
+  Relationships/dependencies:
+    CO-001/002/020/023/025/033/035/036/077/079;
+    CI-196/208/210/213/217/241/244.
+  Alternatives/open:
+    View identity/binding/liveness, reconnect policy and registry,
+    multi-client variant and lifecycle.
+
+CO-081 - Thread boundary, intake and actual domain acceptance
+=============================================================
+Navigation: N01 N02 N03 N04 N06 N07 N08 N10 N11 N12 N13 N14 N15 N17 N18.
+  CI-193 subclaim (retained distinct; R13 7964-7986):
+    HTTP threads never call runtime; bounded thread-safe inbox accepted
+    Invocations and bounded track buffers. App loop drains and executes
+    Jobs on run lane. Future platform drain owner OPEN; seam not generic
+    queue requirement.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-195 subclaim (retained distinct; R13 8010-8027):
+    Host validates structure and carries expectations; App authority
+    decides conflict/domain effect. First accepted means actual domain
+    acceptance, not first HTTP receipt; exact atomicity/nonmutating meaning
+    not settled.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-199 subclaim (retained distinct; R13 8094-8111):
+    Client stable Invocation ID, target, args, optional expectations. ID
+    designates logical request within recognition scope, not
+    Job/transport/payload; namespace and compatibility check unresolved.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-200 subclaim (retained distinct; R13 8113-8133):
+    POST Accepted means queued in inbox, FlowError intake rejection. Later
+    correlated Result/FlowError Emit. Intake not queued Job creation,
+    actual admission/entry, domain acceptance, terminal outcome or client
+    observation.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-201 subclaim (retained distinct; R13 8135-8155):
+    Optional expectation stale conflict under domain arbiter; first
+    accepted wins scoped rule, later refresh. Source does not lock
+    validate/commit atomicity or nonmutating acceptance meaning.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-217 subclaim (retained distinct; R13 8495-8513):
+    Independent Views never coordinate correctness; Python arbiter under
+    expectations. Multiple tabs direction accepted; actual conflicting
+    domain acceptance, not global first-arrival guarantee.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Host intake/validation owner, App domain authority and actual executor
+    separate; apply preconditions at responsible action boundary. Browser
+    request not inherited permission.
+  Evidence/failure/recovery:
+    Valid credential/JSON/queued request cannot establish actual admission,
+    effect or acceptance. Two tabs edit stale pause: domain decides
+    conflict, not receipt timestamp. Rejection not domain failure; exact
+    Result scope retained.
+  Relationships/dependencies:
+    CO-002/006/014/015/016/019/035/036/038/042/064/065/066/067/072;
+    CI-202/203/210/219/225/229/238/250.
+  Alternatives/open:
+    Drain owner, actual conflict atomicity and ID binding, expectation
+    validation, selected recovery/authorization.
+
+CO-082 - Transport, protected access and scoped credential deviation
+====================================================================
+Navigation: N01 N05 N09 N10 N11 N15 N16 N18.
+  CI-196 subclaim (retained distinct; R13 8029-8046):
+    HTTP carrier, JSON representation, Invocation/Emit roles distinct;
+    connection/tab/header context not identity or authority beyond
+    credential check. Stable Invocation independent of POST.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-197 subclaim (retained distinct; R13 8048-8070):
+    Bootstrap/declared source GET, Invocation POST, long-lived stream,
+    snapshot seam illustrative paths. Data credential required,
+    code/bootstrap exempt and loopback/Host checked; RF-001 distinguishes
+    accepted credential choice from normative endpoint rules.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-210 subclaim (retained distinct; R13 8342-8363):
+    Historical G-01 loopback, Host/origin/no-store posture and scoped
+    credential access distinct from domain authorization. Only temporary
+    URL/reload/deviation accepted, other access rules declared (RF-001). No
+    multi-user/security guarantee.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-211 subclaim (retained distinct; R13 8365-8383):
+    Launch fragment not request line; bootstrap clears fragment then Bearer
+    for protected requests. Every-request wording qualified by explicit
+    uncredentialed code/bootstrap. Browser properties source-reported.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-212 subclaim (retained distinct; R13 8385-8406):
+    Temporary revised reload: per-tab sessionStorage survives reload,
+    removed on rejection, no localStorage/cookies. Duplicated tab copies
+    credential per source, not same View. Scoped exception not general
+    persistent browser storage.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-213 subclaim (retained distinct; R13 8408-8426):
+    Historical 256-bit per-run credential generation/constant-time
+    comparison, rotation on rejection/restart. Same credential may serve
+    several Views; no per-View identity, rotation schedule or reconnect
+    entitlement.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-214 subclaim (retained distinct; R13 8428-8447):
+    Explicit frontend-host-only relaxation of G-01 no URL credentials for
+    launch fragment; server request-line rejection unchanged. Residual
+    history/session restore, screen share and same-origin script access;
+    revisit non-loopback, not verified isolation.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Actual endpoint/access authority vs domain permission and View
+    identity; selected local posture and trust assumptions. No credential
+    propagation as grant of arbitrary execution.
+  Evidence/failure/recovery:
+    A valid bearer token not authorization for stale command or accepted
+    state. Fragment not server request credential, but may be
+    retained/leaked in other contexts; no-store not blanket secrecy.
+    Duplicate tab not identity merge.
+  Relationships/dependencies:
+    CO-004/012/013/027/033/035/036/068/079/080/081; CI-215/216/219/223/240.
+  Alternatives/open:
+    Exact endpoints and access capability, expiry/rotation,
+    multi-user/non-loopback intentionally excluded; preserve historical
+    exception and residual risk.
+
+CO-083 - Recent recognition and restart uncertainty
+===================================================
+Navigation: N01 N03 N04 N05 N06 N07 N08 N09 N13 N14 N15 N17.
+  CI-202 subclaim (retained distinct; R13 8157-8178):
+    BF recent IDs per run return original Accepted/outcome without requeue.
+    Not effect idempotence; BF missing compatible
+    target/args/expectation/terms check, Q1 requires same ID plus
+    compatible terms in historical M scope. Preserve tension, no silent
+    fix.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-203 subclaim (retained distinct; R13 8180-8200):
+    Host/process restart prior IDs unknown; client shows unknown rather
+    than retry silently. Host-only restart vs actual ApplicationRun change
+    mapping open. Unknown not failure/nonentry/cancel; local recent cache
+    not durable admission evidence.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-208 subclaim (retained distinct; R13 8301-8319):
+    New run invalidates client positions and pending Invocations, not
+    underlying effects or owed cleanup. Different run gap/resync;
+    recognition and physical scope mapping open.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Actual recognition owner and lifetime, browser observation state and
+    executor/authority evidence distinct. No automatic reentry under Q7;
+    actual retained effects may survive frontend/host loss.
+  Evidence/failure/recovery:
+    Same ID with incompatible terms is conflict under applicable rule; do
+    not pretend BF implemented comparison. Prior outcome unavailable not
+    proof never ran. Invalidated client pending state not cancellation.
+  Relationships/dependencies:
+    CO-014/015/018/019/020/033/037/042/044/045/065/080/081;
+    CI-204-207/239/247/253.
+  Alternatives/open:
+    Recognition horizon, actual host/run incarnation, compatible reuse,
+    durable evidence and reconciliation.
+
+CO-084 - Framing and per-track observation order
+================================================
+Navigation: N05 N06 N07 N11 N12 N13 N14 N15.
+  CI-198 subclaim (retained distinct; R13 8072-8092):
+    Historical text/event-stream via fetch/ReadableStream vs EventSource;
+    source browser limitation not independently verified. Each event
+    track/position/kind/payload; multiple per-track positions matching run.
+    One stream per tab.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-204 subclaim (retained distinct; R13 8219-8236):
+    Track named ordered Emit sequence monotonically increasing positions
+    within run with snapshot provider, browser Subscription target. Track
+    not listener Subscription, View, connection or Job; position not domain
+    revision, time or necessarily contiguous integer.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-218 subclaim (retained distinct; R13 8515-8535):
+    Buddy state/log track mapping and consumer panels illustrative
+    domain-specific: status/lifecycle, breakpoints/record views/game state
+    vs conversation/diagnostics/inference logs. Inference reset per
+    inference not universal identity reset.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Source/domain defines meaning and track scopes, client receives/applies
+    positions under selected contract. Transport framing not semantic
+    delivery guarantee.
+  Evidence/failure/recovery:
+    Multiple independent tracks can share stream without shared order. No
+    proof all required history from monotonic positions. Consumer panel
+    mapping not required other Apps.
+  Relationships/dependencies:
+    CO-019/021/024/026/034/052/079/083; CI-205-209/215/216/219/235/237/244.
+  Alternatives/open:
+    Position encoding, framing, mapping, per-track ordering/gap and
+    recovery contract.
+
+CO-085 - Latest-state, bounded tail and gap recovery
+====================================================
+Navigation: N05 N06 N07 N08 N13 N15 N16 N18.
+  CI-205 subclaim (retained distinct; R13 8238-8258):
+    State track latest-value snapshot 'authoritative' in source: cached
+    replacement baseline under selected observation contract, not
+    automatically current authoritative domain revision/root
+    commit/freshness/history.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-206 subclaim (retained distinct; R13 8260-8278):
+    Append log bounded-tail snapshot, not complete history; inference
+    content reset per inference positions monotonic within run,
+    reset/position relation unspecified. Exact fragments/timing vs retained
+    tail vs domain state distinct.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-207 subclaim (retained distinct; R13 8280-8299):
+    Position older than buffer/different run -> gap marker, fetch snapshot
+    and continue from its position; no fabricated continuity. M requires
+    sufficient subsumption coverage to avoid double application. BF
+    capture/install and concurrent updates not specified; E4 preserve
+    uncertainty.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-209 subclaim (retained distinct; R13 8321-8340):
+    BF11.03 explicitly decided cached snapshots from loop-owner pushed
+    latest state and bounded tail, never runtime callback. Cache
+    freshness/coherence with accepted revision not specified; no fresh
+    domain read promised.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Loop owner pushes, host caches, client installs appropriate baseline
+    under actual observation/coverage semantics. State vs log recovery
+    independent, atomicity not assumed.
+  Evidence/failure/recovery:
+    Snapshot may restore current projection while lost log history remains
+    missing. Do not equate complete-looking payload with covered history or
+    successful authoritative read. Gap not permanent domain failure.
+  Relationships/dependencies:
+    CO-002/005/019/021/023/034/037/045/081/083/084; CI-224/235/241/245/247.
+  Alternatives/open:
+    Exact coverage/position, atomic installation and updates during resync,
+    retention/horizon and cache freshness; BF11.03 decided, not reopened.
+
+CO-086 - Bounds, view capacity and unsupported assumptions
+==========================================================
+Navigation: N05 N07 N10 N15 N16 N18.
+  CI-215 subclaim (retained distinct; R13 8449-8471):
+    Bound request body, per-track buffers, per-View pending requests, event
+    payloads, inbox/cache. Excess FlowError or gap; no silent discard
+    accepted work or owed units. Count/byte/capacity vs recognition/horizon
+    distinct; reported helper limit not universal.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-216 subclaim (retained distinct; R13 8473-8493):
+    Source reports HTTP/1.1 about six connections/host, five streams plus
+    POST; proposed cap 8 not eight usable tabs guarantee. Host rejects
+    excess Views, future sharing/HTTP2/WebSocket options not selected.
+    Dated source claim not independently verified.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Actual host and carrier limits, track and pending obligations, creator
+    profile/capacity. No inferred fairness, admission/acceptance or
+    capacity reservation from cap.
+  Evidence/failure/recovery:
+    View limit not physical carrier slots; bounded queue does not mean
+    accepted work processed or discarded safely. Gap/resync only for
+    selected recoverable observation contract.
+  Relationships/dependencies:
+    CO-017/021/023/026/032/063/066/081/084/085; CI-251.
+  Alternatives/open:
+    Exact bounds, capacity policy/limits, alternate transports and required
+    evidence; no universal count.
+
+CO-087 - Domain commands, breakpoint expectations and Stop ambiguity
+====================================================================
+Navigation: N02 N06 N09 N10 N11 N13 N14 N15 N16.
+  CI-219 subclaim (retained distinct; R13 8537-8555):
+    Historical Buddy driver/debug command mapping, pause ID expectation for
+    edit/continue. Domain owns validation/control; prior run scoped pause
+    state cannot authorize current action. No inherited host
+    mutation/effect authority.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-220 subclaim (retained distinct; R13 8557-8576):
+    Stop semantics OPEN consumer backlog: alias interrupt, retain partial
+    output, skip step, continue without pausing alternatives. Request,
+    actual provider cessation, Job/run outcome, retained partial,
+    bookkeeping and fresh opportunity distinct. No chosen equivalence.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Application/driver selects command and controls actual work. Browser
+    presents requests, not authority to assume cancellation or effect.
+    Preserve AEX scoped debugger and P attempt rules.
+  Evidence/failure/recovery:
+    Stale pause rejects; visible Stop button not proof actual cessation,
+    retained response or later step. No automatic repeat if unknown
+    admitted attempt.
+  Relationships/dependencies:
+    CO-039/041/042/044/053/055/067/068/069/070/071/081/083; CI-244/249.
+  Alternatives/open:
+    Consumer Stop decision, partial retention, action scope/expectations
+    and actual provider support.
+
+CO-088 - Historical delivery evidence and unresolved frontend interfaces
+========================================================================
+Navigation: N02 N06 N11 N15 N16 N18.
+  CI-221 subclaim (historical/documentary evidence, retained; R13 8578-8600):
+    Historical implementation sequence and tests for manifest/load, kit,
+    host, consumer and multi-tab/restart; allowed needed changes in
+    historical activity, not present authorization or proof tests run.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-222 subclaim (historical/documentary evidence, retained; R13 8602-8633):
+    Later materialization report from pinned plan (3424d434 etc), Python
+    3.13 shim/34 failures/54 passing new tests, Windows 3.15 reports and
+    maxViews=3 smoke as source-reported, not independently observed. No
+    inferred supersession or all bounds verified.
+    Provenance/status: exact original R13 Source/status and fields.
+  CI-223 subclaim (open register, retained; R13 8635-8652):
+    BF11.01/02/04/05/06 and 10.04 OPEN: names/Flow relation, helper
+    contract, drain owner, format semver vs Pack, static assets, Stop.
+    BF11.03 explicitly decided cached snapshots; does not resolve other
+    PP/AEX open issues.
+    Provenance/status: exact original R13 Source/status and fields.
+  Scope/selection/authority:
+    Historical design/review scope, actual runtime evidence must be
+    separately established. Documentary/open register not operative
+    contract; new adoption owner-gated.
+  Evidence/failure/recovery:
+    Report of passing tests not current verification, maxViews=3 test not
+    proposed cap 8 decision. Open-heading BF11.03 not actually open.
+  Relationships/dependencies:
+    CO-027/046/047/064/070/077/078/079/080/085/086/087; RF-001/002;
+    BF1-BF8.
+  Alternatives/open:
+    Exact open issues retained for C3; no runtime tests, new
+    design/implementation or adoption.
+
+16.02. Exact forward dispositions for this increment
+
+Each CI maps to the individually labeled subclaim in the indicated CO;
+reverse mapping is the explicit subclaim list. Retained distinct except
+CI-183/221/222 retained documentary evidence and CI-223 open register.
+All mixed claims retain original scope/status. No new adoption.
+
+  CI-179 -> CO-077 / CI-179 subclaim; R13 7665-7686
+  CI-180 -> CO-077 / CI-180 subclaim; R13 7688-7706
+  CI-181 -> CO-077 / CI-181 subclaim; R13 7708-7730
+  CI-182 -> CO-077 / CI-182 subclaim; R13 7732-7754
+  CI-183 -> CO-077 / CI-183 subclaim; R13 7756-7776
+  CI-184 -> CO-078 / CI-184 subclaim; R13 7778-7796
+  CI-185 -> CO-078 / CI-185 subclaim; R13 7798-7819
+  CI-186 -> CO-078 / CI-186 subclaim; R13 7821-7835
+  CI-187 -> CO-079 / CI-187 subclaim; R13 7837-7856
+  CI-188 -> CO-079 / CI-188 subclaim; R13 7858-7878
+  CI-189 -> CO-077 / CI-189 subclaim; R13 7880-7897
+  CI-190 -> CO-080 / CI-190 subclaim; R13 7899-7918
+  CI-191 -> CO-080 / CI-191 subclaim; R13 7920-7940
+  CI-192 -> CO-080 / CI-192 subclaim; R13 7942-7962
+  CI-193 -> CO-081 / CI-193 subclaim; R13 7964-7986
+  CI-194 -> CO-079 / CI-194 subclaim; R13 7988-8008
+  CI-195 -> CO-081 / CI-195 subclaim; R13 8010-8027
+  CI-196 -> CO-082 / CI-196 subclaim; R13 8029-8046
+  CI-197 -> CO-082 / CI-197 subclaim; R13 8048-8070
+  CI-198 -> CO-084 / CI-198 subclaim; R13 8072-8092
+  CI-199 -> CO-081 / CI-199 subclaim; R13 8094-8111
+  CI-200 -> CO-081 / CI-200 subclaim; R13 8113-8133
+  CI-201 -> CO-081 / CI-201 subclaim; R13 8135-8155
+  CI-202 -> CO-083 / CI-202 subclaim; R13 8157-8178
+  CI-203 -> CO-083 / CI-203 subclaim; R13 8180-8200
+  CI-204 -> CO-084 / CI-204 subclaim; R13 8219-8236
+  CI-205 -> CO-085 / CI-205 subclaim; R13 8238-8258
+  CI-206 -> CO-085 / CI-206 subclaim; R13 8260-8278
+  CI-207 -> CO-085 / CI-207 subclaim; R13 8280-8299
+  CI-208 -> CO-083 / CI-208 subclaim; R13 8301-8319
+  CI-209 -> CO-085 / CI-209 subclaim; R13 8321-8340
+  CI-210 -> CO-082 / CI-210 subclaim; R13 8342-8363
+  CI-211 -> CO-082 / CI-211 subclaim; R13 8365-8383
+  CI-212 -> CO-082 / CI-212 subclaim; R13 8385-8406
+  CI-213 -> CO-082 / CI-213 subclaim; R13 8408-8426
+  CI-214 -> CO-082 / CI-214 subclaim; R13 8428-8447
+  CI-215 -> CO-086 / CI-215 subclaim; R13 8449-8471
+  CI-216 -> CO-086 / CI-216 subclaim; R13 8473-8493
+  CI-217 -> CO-081 / CI-217 subclaim; R13 8495-8513
+  CI-218 -> CO-084 / CI-218 subclaim; R13 8515-8535
+  CI-219 -> CO-087 / CI-219 subclaim; R13 8537-8555
+  CI-220 -> CO-087 / CI-220 subclaim; R13 8557-8576
+  CI-221 -> CO-088 / CI-221 subclaim; R13 8578-8600
+  CI-222 -> CO-088 / CI-222 subclaim; R13 8602-8633
+  CI-223 -> CO-088 / CI-223 subclaim; R13 8635-8652
+
+16.03. Continuation
+
+C2 PARTIAL. CO-001..088 allocated; CI-001..223 mapped (223/253).
+30 remaining scenario findings; explicit general I ingress needed
+beyond narrow CI-247, and Q/I/D separate. Reconcile cross-corpus
+comparisons and CI-237 actual exchange anchors before C3/C4.
+No adoption, review gate, 03.B, Stage 04 or runtime tests.
+
+END OF REVISION 13
