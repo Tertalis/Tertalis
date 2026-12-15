@@ -1,11 +1,11 @@
 TERTALIS CONTRACT INVENTORY 01 - COMPOSITION ANALYSIS
 ====================================================
 
-Revision: 3
-Status: A0-A1 COMPLETE - A2 COMPARATIVE TRACES NEXT.
+Revision: 4
+Status: A2 PARTIAL - CA-001..003 MATERIALIZED.
 Working investigation, non-operative. Assignment 04.A R1.
 Independent investigator designated by owner; not design coordinator.
-Stages 01-03 closed; Stage 04 open. No CA identifiers allocated.
+Stages 01-03 closed; Stage 04 open. CA-001..003 allocated.
 
 01. START BASELINE AND ROUTING
 ==============================
@@ -787,4 +787,291 @@ Cross-links may expand or split after counterexamples.
 A1 map COMPLETE; A2 next. No final findings, mechanism, taxonomy,
 new glossary, operative rule or closure. No change to prior evidence.
 
-END OF REVISION 3
+06. A2 FIRST COMPARISONS: REFERENCE, SELECTION, EXTENSION (R4)
+===============================================================
+
+R3 verified platform 83230cb52c6485249db9eaaf249dbffd266ff242
+Canonical e8ec0f2db00596de4ccbb2e2ce7d7487c0f399cc
+A1 map precedes case allocation. CA identifiers denote comparisons,
+not contracts. All cases below are investigator-derived hypothetical
+traces, not observed runtime. Where explicitly stipulated source
+examples are used, they remain normative only within that scenario.
+Historical H and Declared source rules have their scoped R3 axes;
+new conclusions Derived/Descriptive, Undecided, Non-operative,
+Current investigation; alternative arrangements Illustrative/Open.
+No status promotion by compatibility. This convention applies to
+subsequent cases unless an explicit different status is specified.
+
+Actual original CI reading:
+ R13 198-472 (CI-001..009),507-903 (CI-011..023; initial tool
+ output truncated around 016/017, recovered 631-724),1309-1355
+ (CI-024/025),2015-2063 (CI-057..059).
+ R40 2999-3030 (CI-239),4619-4693 (CI-241/242).
+ R13 and R40 are the exact blobs in section 01, ref 621ad6dd...
+ R18 11.01 and RF-004, Q3, S2/S5, BQ1, EQ3/EQ6, KQ1/2/6 apply.
+Actual primary reads at frozen ref 7926b71... (all under
+ design/working/; not current implementation evidence):
+ M: memory-value-system-flow-checkpoint-11.txt, verified blob in 01.
+  184-321,362-388,479-689,691-786,787-844,846-1026,
+  1031-1204,2891-2947.
+ OPE: processing-orchestration-scenarios-01-Opus55NewExtra.txt
+  d3ddd813cad7beb7da9b511610f3422d105afdc1,1233-1285.
+ PK: modularity-exploration-02/01-existing-packs.txt
+  c5d93077293a1af413d3ac419015dc065b4438e4,333-383.
+ K2: modularity-exploration-02/03-extension-tasks.txt
+  4ff745dd746999a7c33eb2032bfb591160d70bc2,
+  73-135,413-453,519-551.
+Additional related CO scope remains pending direct reads in later
+cases, not treated as fulfilled merely by cross-reference.
+
+CA-001. Exact old material and current authority are independent
+-----------------------------------------------------------------
+
+Pressure P01; CO-001..005,009,097 (CI-001..007/013/014/024/025/
+239). M184-321,362-388,582-689,1031-1204; OPE1233-1285.
+Hold constant: reader R requests exact value V at revision r1,
+under a defined authority scope, with material access and a
+retention horizon H sufficient for this request. A separate caller
+C requests current accepted value, in its applicable read context.
+Provider P owns the accepted revision relation, storage S offers
+material; adapter A offers semantic-preserving mapping. Neither
+storage nor adapter may change which revision P accepts. Author of
+native private code has not selected managed semantics by using a
+variable of the same type. Selection by R does not oblige P to
+retain r1 unless that retention promise actually exists.
+
+Success trace (same exact-material promise):
+  1. P accepts r1 -> value 20; S retains material m1. R obtains
+     exact revision descriptor and independently retained r1 binding.
+  2. P accepts r2 -> value 30. R uses local cached m1. A verifies
+     descriptor and identity, reconstructs semantic 20. The exact
+     r1 request is satisfied; r1 is not thereby current.
+  3. Alternative: remote retrieval of m1 via original provider
+     protocol, mapping to same semantic type. With same binding,
+     availability, failure scope and precision, R observes same
+     guarantee. No universal envelope, cache, proxy or Chunk.
+  4. C resolves actual visible authority r2 and obtains m2, whether
+     through native read or mediated read. The authoritative read
+     is satisfied only by correct scope/visibility evidence and m2.
+     If P now accepts r3 before read, the selected read-time
+     semantics matter; no unstated linearizability requirement.
+
+Adverse trace:
+  5. C receives m1 attached to message. Exact reconstruction of 20
+     succeeds; current-read promise fails if actual required basis
+     is r2. Transport receipt and valid bytes are no authority.
+     Query P for applicable revision or report inability. If P is
+     unavailable, currentness Unknown, not known false or Missing.
+  6. S loses m1 inside selected H. An r1 identifier/hash alone
+     proves at most binding, not recoverability. Exact material
+     access is violated if promised survival applies; current-read
+     may still be satisfied using m2. Outside H, truthfully
+     unavailable is permitted under the weaker promise.
+  7. A maps an exact large integer to an inexact native number.
+     A may still support a bounded-range profile, but cannot meet
+     exact type/precision selected here. An explicit restricted
+     type domain changes applicability, not merely implementation.
+  8. OPE T1 allocates m42 for tea, exports index hint, aborts; T2
+     allocates m42 for dogs, accepts. A bare ID lookup now returns
+     valid dogs material but wrong occurrence. Independent index
+     consumer must retain producing identity/binding, or verify
+     against correct authority. Two equal contents at different
+     occurrences still require occurrence binding if that is the
+     selected promise; content verification alone is insufficient.
+     No externally escaping identity in an isolated discarded
+     local calculation is a negative control: no such obligation.
+
+Composition result: exact revision access, currentness, selected
+history, identity and available representation are independent
+conditions that may reinforce one another. Adding currentness to
+an exact old revision demand is jointly impossible when r1 != r2,
+unless the actual read scope or temporal premise changes. An
+alternative allowing either current or exact-old is a different
+promise, not a way of satisfying both. Replicating material changes
+dependencies and availability only to the extent actual capabilities
+change. Compatible local and remote realizations can share the
+same proof of exact value, but not infer authority from a digest.
+A selected current-read provider may offer no historical read and
+vice versa; these capabilities are not ordered by one strength
+score. Open: reference vocabulary PT-01/02, freshness scope,
+retention guarantees, exact type domains, trust of mapping and
+actual authority transfer. No global unique ID or universal store.
+
+CA-002. Implicit selection, explicit narrowing and owner conflicts
+-------------------------------------------------------------------
+
+Pressure P01; CO-008..013/031/032/039 (CI-011..023/057/059;
+CI-070 reserved for P04). M479-689,691-844,846-1026,2891-2947.
+Hold constant: an App declares selected optional nullable semantic
+value T with default 20 and named compatible constraint C; reader
+expects exact distinction between concrete, fallback, Missing and
+Error. Provider owns value/behavior; App selects applicable
+definition and versioned default profile; independent constraint
+author defines admissible domain/parameters. Adapter owes actual
+representation/conformance for chosen meaning, not authoring policy.
+
+Success:
+  1. Resolve sparse declaration with actual applicable version v1;
+     all required facets known. No concrete value; default 20
+     valid under T/C. Reader sees resolved 20, no new authority.
+  2. Authoritative owner explicitly sets concrete null (permitted
+     by T and the selected C). Now null wins over fallback. Remove
+     override under selected ConfigValue semantics restores default.
+     SaveCurrentResolvedValue intentionally commits explicit 20.
+     Same read value at different steps, different authoritative
+     facts and later fallback behavior.
+  3. Equivalent realization: ordinary native functions preserve
+     absent vs null and use v1, or portable binding maps both
+     distinctly. Resolving on demand and a materialized exact
+     resolved definition meet same promise if version/bindings,
+     outcome and evidence coincide. Neither requires a universal
+     type object or managed invocation for private arithmetic.
+  4. An independent usage constraint narrows allowed non-null
+     values to 0..10. If actual applicable default remains 20,
+     reader cannot legitimately return 20 as valid. Reject
+     incompatible binding or obtain explicit compatible default
+     selection, not implicit precedence. The usage restriction
+     narrows permitted input and adds validation duty; it does not
+     increase all provider guarantees or grant new mutation rights.
+
+Adverse:
+  5. Restore old save under v2 by silently taking changed profile
+     default. Same sparse declaration, different effective promise;
+     violates selected reproducibility. Use v1 or explicit authorized
+     migration (not automatic approval by provider).
+  6. Reduced adapter conflates null and absence; a provider outage
+     appears as null. It cannot satisfy the full T promise. It
+     may support a specifically narrower representation only if
+     required consumer meanings do not include lost distinction.
+     Reject unsupported arrangement before claiming acceptance.
+  7. Independently authored caller requires pre-dispatch matching
+     of op/arguments; provider supports permissive dynamic dispatch
+     and fallback. If caller's selected restriction applies, an
+     unadvertised call must not be sent through as though matched.
+     A caller which accepts dynamic dispatch may ask provider to
+     interpret unknown op; actual compatible behavior and output
+     must still be established. Provider may reject; unrelated
+     operation fallback not valid. Strict return conformance is
+     independent of strict pre-dispatch matching.
+  8. Advertised operation supported in metadata but absent in
+     loaded provider. No result or entitlement follows. Required
+     capability unavailable/unsupported must be truthful; do not
+     fabricate Missing or valid successful result. A transport
+     connection cannot change state or behavior authority.
+
+Composition result: for same semantic value and compatible
+predicates, conjunction narrows admissible domain (M29-31); under
+the assumption they are pure predicates on the same value it is
+commutative/associative as set intersection. This does NOT establish
+commutativity of resolution, validation actions, default precedence,
+binding or independently authored effectful policy. Null handling,
+validation and caller dispatch policies may impose independent
+conditions; an intrinsic type cannot be widened by usage constraint.
+Conflict can exist before any actual operation (contradictory
+declarations) or at capability resolution, and differs from breach
+of an established obligation after a valid accepted operation.
+Open: exact precedence, negotiable caller/provider choices, when
+binding resolved, defaults/version/migration authority, user
+override vs independently required owner rule, validation placement.
+No solver, universal contract representation or priority hierarchy.
+
+CA-003. Independent extensions and native vs mediated live behavior
+--------------------------------------------------------------------
+
+Pressure P02; CO-004/011..013/032/097/098; CI-006/019..025/059/
+241/242. PK333-383; K2 73-135,413-453,519-551. R40 CI-241/242.
+Same selected baseline: Map creator supplies live mutable membership
+collections, immutable x/y, deferred UnitBattle tail introduction.
+No atomic move, CAS, reserve or cancellation supplied. Game owner
+selects a compatible independently authored Battle implementation;
+Map does not own combat. Weather creator offers coordinate/time
+observation; movement-rule creator separately offers rain/storm
+policy. Neither has ambient Map mutation or world-clock authority.
+
+Success:
+  1. Unit U in location A. Authorized caller removes U from A's
+     live collection, then inserts U into B's. Native list-like
+     operation affecting provider membership is valid under baseline.
+     A cross-runtime handle or mediated add/remove actually causing
+     the same changes, with same permitted observations and errors,
+     is an equal-promise realization. Local copied list is not.
+     Two separate edits allow intermediate absence; no atomic move.
+  2. Caller invokes U.battle(V) while work W already queued. Map
+     introduces UnitBattle at tail; caller has no future battle
+     result yet. Independently supplied Battle handler uses units
+     as agreed when selected after W under ordinary queue rules.
+     Map promise satisfied by actual introduction/order, not combat
+     success or retained occupancy. A synchronous attack changes
+     the supplied semantics even if final HP happens to match.
+  3. Game's movement evaluator queries weather(B,t) and checks
+     selected rule at actual execution basis. Storm forbids move;
+     U remains A. Rain costs two points for subject units, with
+     actual sufficient points and authority. If optional weather
+     provider absent and no rule selected, ordinary Map behavior
+     is legitimate. If rule is mandatory but no actual observation
+     available, cannot claim compliant movement.
+  4. Status contributor changes effective defence/speed after
+     actual beer consumption, not request. At initiative selection
+     Battle reads actual effective speed; preserves frozen order.
+     Later actions use current effective stats at relevant boundary.
+     A native Battle author exposing exactly these calls can be
+     equivalent to registered mediated contributions at same selected
+     guarantees, including optional absence and actual errors.
+
+Countertraces and authority:
+  5. Adapter returns detached list. Caller edits it; provider
+     membership still A. Violates live contract, despite same
+     type/name and no transport error. A read-only snapshot
+     alternative is legitimate only when no live-mutation promise
+     selected or an explicit interface change agreed; not equivalent.
+  6. Weather provider installed, but existing Map edits bypass
+     rule evaluator. Actual Map author never promised all edits
+     validated by weather. Thus unsupported composition for strong
+     all-movement rule; not defective ordinary Map contract.
+     Game can restrict all relevant writers to selected evaluator
+     (actual coverage required), negotiate changed Map behavior,
+     or decline stronger scope. A wrapper on only one route cannot
+     prove global guarantee. No automatic transfer of write authority
+     from provider installation or generic registration.
+  7. Battle provides no effective-stat seam. New effect contributor
+     registers with a general registry, but actual Battle reads
+     base stats. Its promised extension cannot be met by existing
+     path. Explicit change to Battle contract/code, compatible
+     integration, or unsupported case. Do not claim new seam
+     retroactively. A legitimately closed Battle is not a breach
+     merely because it cannot anticipate all third parties.
+  8. Two-step move interrupted after removal. Baseline permits
+     partial membership effect; no promised coherent acceptance.
+     Adding atomic move requires actual Map-owner guarantees, not
+     changing caller syntax or putting writes in unrelated store.
+     CA-004 will compare this stronger promise, not count wrapper
+     as same constrained solution.
+
+Composition result: independent new author can exploit an actual
+compatible seam, not invent one. Registration is discovery not
+behavior, compatibility, conformance or interoperability evidence.
+Independent domain rules may be optional or mandatory by owner
+selection; mandatory rule must have actual coverage and authority.
+At equal promise compare both authors' maintained code, actual
+dependencies, failure handling and validation; no claim that a
+particular native or mediated arrangement is less costly without
+evidence. K2 is stipulated exercise, not executed tests. No general
+interception, mandatory live references, domain-specific platform
+rules or public-extension taxonomy. Open: provider replacement,
+binding/lifecycle, rule applicability/precedence, closed vs
+deliberately public seam, actual reduced adapter capabilities.
+CA-015 will examine domain-time and combined effects more closely.
+
+06.04. Continuation
+
+Three substantive cases allocated; P01 core and P02 partial.
+CA-001..003 are not full CO coverage dispositions; exact related
+scope pending in later cases, notably frontend packaging, lifecycle,
+Q/I/D, admission and authority. Next CA-004 coherent acceptance
+and independently effective operations; actual CI-008/009/010/
+068/079/227/250 and primary root/commerce/authority passages;
+then CA-005 durable admission/unknown and CA-006 Q/I/D.
+P03-P15 remain to investigate. No architecture decision, 04.B,
+Stage 05 or closed evidence edit.
+
+END OF REVISION 4
