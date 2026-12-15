@@ -1,11 +1,11 @@
 TERTALIS CONTRACT INVENTORY 01 - COMPOSITION ANALYSIS
 ====================================================
 
-Revision: 6
-Status: A2 PARTIAL - CA-001..009 MATERIALIZED.
+Revision: 7
+Status: A2 PARTIAL - CA-001..012 MATERIALIZED.
 Working investigation, non-operative. Assignment 04.A R1.
 Independent investigator designated by owner; not design coordinator.
-Stages 01-03 closed; Stage 04 open. CA-001..009 allocated.
+Stages 01-03 closed; Stage 04 open. CA-001..012 allocated.
 
 01. START BASELINE AND ROUTING
 ==============================
@@ -1816,4 +1816,272 @@ world and domain composition; CA-016 frontend. Revisit all map
 entries and exact constituent scope before final A3/A4. No
 claim final coverage, PP-R04 solution or architecture.
 
-END OF REVISION 6
+09. A2 COMPARISONS CONTINUED: RETENTION, CONTROL AND SETTLEMENT
+================================================================
+
+09.01. CA-010. RETAINED MATERIAL, CLASS CHANGE AND REPLAY (P09)
+
+Question: when may independent recovery, retention, privacy and
+collection guarantees coexist? Hold exact material, authority,
+recovery horizon and failure model fixed before comparing forms.
+
+Source scope: CI-004/007/051..059/084/097..107/119..125/239/253;
+R18 corresponding CO scopes. M 2548-2836; P 568-627,712-716;
+XF 137-195,2093-2100; AT01 250-303 (T17-19). X4, Q5/Q7,
+CRF-002 apply. Historical D07 is selected in that source, not a
+general mandatory classification. XF replay is experimental.
+
+Participants: run owner selects restart-safe boundaries; material
+provider supplies identity, dependencies, availability and actual
+durability; App/hook selects allowed retention; independent audit
+owner may pin; collector decides actual reachability; trace owner
+retains observation under separate policy. No one gains authority
+to change all other contracts by naming a class.
+
+Trace A (same H and exact restart promise):
+  1. PREPARED retains exact query Q and accepted item references
+     with sufficient dependency closure. Storage proves applicable
+     durability before authoritative publication. A digest h(Q)
+     alone cannot reconstruct Q.
+  2. Run reaches GENERATED; raw response R must remain reachable
+     for resume; a transformed/censored view is different material.
+     A separate observer retains its own live fragments only if
+     required by its selected contract.
+  3. COMPLETED moves the historical resume class to payload.
+     This transition is not conditional on settling an independent
+     pending observer/effect or audit duty. The latter can retain
+     needed material via its own legitimate root. Conversely,
+     COMPLETED does not create unlimited history or all fragments.
+  4. Payload budget exceeded; collector considers removing Q/R.
+     Audit still needs Q, and another revision shares a dependency.
+     Those obligations prevent collecting shared required material
+     even if the run's ordinary payload is collectible. Trace
+     reference itself is not a D07 retention root.
+  5. On expiry/release of all actual roots, collection permitted;
+     semantic removal precedes physical collection. A trace can
+     identify known removal, not reconstruct bytes. Unsupported
+     reachability is not evidence that no root exists.
+
+Compare direct retained immutable object, a reconstructable
+descriptor/dependency closure, and separate copies. Equal promise
+only if exact material, actual recovery, access and H preserved;
+dedup changes resource use, not authority. If owner chooses no
+historical retrieval, digest record alone can be sufficient for
+correlation, but not equivalent at the stronger H. Historic source
+D07 store-once choice does not prove a universal Chunk necessity.
+
+Trace B (conflicting independently selected requirements):
+  - A hook prohibits content retention (hash-only) for material S.
+    A run asks for restart-safe exact Q containing S, and an audit
+    asks to pin Q. If all apply to the same bytes and scope, and
+    reconstruction necessarily retains S, there is no joint
+    satisfaction. Pin cannot conjure missing bytes; encryption,
+    another name or an uninspected alternate root is not resolution.
+  - If policy permits separately scoped material (e.g. actual
+    lawful external source, no local content copy) and Q is exactly
+    reconstructable within H without violating the prohibition,
+    the contracts may coexist. This requires actual scope and
+    retrieval capability; references do not guarantee availability.
+  - Otherwise refuse the combination or explicitly renegotiate
+    recovery/retention with competent owners. Do not silently drop
+    resume lower bound, or infer universal erasure from hash-only.
+    The source does not settle precedence, composite embedding,
+    raw partial survival vs live fragments, or pin/hash-only.
+  - A partially persisted unowned object after failed creation is
+    not a published revision. Recreate only under actual authorized
+    operation; never publish from orphan resemblance. Uncertain
+    collection is conservatively non-deletion. This asymmetry
+    protects different promises, not perpetual storage.
+
+Trace C (interrupted procedure):
+  Same goal: restore accepted basis and exact retained inputs,
+  continue only authorized work, never repeat unknown physical
+  effect, preserve recognized outcomes and required history H.
+  Explicit owner state/checkpoint can restore the next obligation
+  without reexecuting prefix code. Optional replay can reexecute
+  compatible computation and substitute actual retained mediated
+  inputs/results, checking exact version/basis/order/arguments and
+  complete consumed prefix, including shorter/divergent paths.
+  If opaque effect admitted then crash, both approaches must park
+  unknown or reconcile; recorded intent alone cannot supply result.
+  XF C1-4: local device output is an effect too; device output
+  before watermark commit gives a duplicate window. Journal cannot
+  make remote save conditional on later root acceptance. Staged
+  post-acceptance release with actual durability/recognition is a
+  rival, not a mandatory feature of every ordinary call.
+  If code/args change, missing retained basis or shorter replay
+  invalidates the selected replay claim; explicit authorized new
+  operation/migration differs from restoration. Q7 still applies.
+
+T19 comparator: rev47 query while current rev100 uses accepted old
+meaning/material, not new reducer interpretation. History can be
+retained facts/snapshots or reconstructable event history; a WAL
+or current-state snapshot does not necessarily meet H. Compaction
+must preserve outstanding duties and applicable recognition, not
+just current state. Cost/representation comparisons remain
+unmeasured. D07 class vs independent duty, historical vs replay
+scope and chosen retention are separate; X4/PP-R04 remain open.
+
+09.02. CA-011. OWNER CLOSURE, TARGET ADMISSION AND CESSATION (P10)
+
+Source: CI-072/073/103..106/141..144/164/166..168/172..175/249;
+AEX 128-158,216-239; AF 1287-1304; NF 1862-1929; R40 63.06
+controlling. M104 time conditions and Q7; prior CA-005/009.
+
+Actors: game owner G closes generation g1; dispatcher D holds
+intent; provider P owns its actual admission/entry; executor E owns
+its queue; resource owner R proves physical release. Caller may
+request cancellation but not manufacture target disposition.
+
+Trace A (stale adoption only):
+  1. G produces g1, D sends inference; G closes g1 and advances g2.
+  2. P accepts the earlier g1 request after that closure. G rejects
+     late result against its current basis. No stale board mutation.
+  3. P still spent work and may retain resource or an effect.
+     Stale-result suppression satisfies adoption only; neither
+     no-admission nor no-entry nor stopped-by-time is established.
+     Treat old actual outcome/effect as relevant to reconciliation,
+     not as an authorized g2 result.
+
+Trace B (no new admission after effective target cutoff):
+  G requests target fence; P acknowledges only after actual gate
+  for g1 effective. D's old request cannot newly admit after that
+  point. Previously admitted work may physically enter later:
+  admission cutoff alone does NOT promise no new physical entry.
+  To hold stronger no-entry promise, P must also fence the actual
+  entry boundary including earlier admitted-but-not-entered work.
+  Local shared gate and cooperative remote target can be compared
+  at equal cutoff, race and failure model; remote sender timestamp
+  alone is insufficient. If P cannot offer actual entry fencing,
+  report incompatibility, or explicitly select weaker adoption/
+  admission profile. No global immediate revocation is inferred.
+  Even actual entry fencing is not cessation of running work.
+
+Trace C (local lifecycle and timeout):
+  E serializes Pending start vs cancellation. If cancel wins no
+  Job start; if start wins cancellation is a running request.
+  tryStart is not proof actual capability/provider entry. AEX
+  cancelled step creates fresh opportunity if eligible, not a retry.
+  Stop closes admission and observably cancels unstarted queue,
+  does not automatically request running cancellation; wait for
+  terminal Job AND worker exit. Timeout reports incomplete, keeps
+  run registered, Packs loaded and required resources owned.
+  Separate caller can request actual running cancellation. Even
+  cancellation accepted is not physical stop, nor undo of prior
+  external effect. An actual complete stop enables preflight and
+  cleanup, does not certify cleanup or physical release.
+  Host closes new init/registration before snapshot; incomplete
+  runs retain relevant shared services. Concurrent termination
+  requests share exclusive owner; caller timeout is not ownership
+  transfer. Non-opted-in run has empty executor step, still gated
+  termination path. Exact incomplete reporting representation open.
+
+Timing: compare timeout as trigger for query/reconcile/other
+selected action, deadline as scoped guarantee, and stop request
+as independent authority action. Progress can reset inactivity
+timeout if agreed, not automatically extend absolute deadline.
+Wall/active/runtime/domain time and durable anchors differ.
+An urgent authorized control path may be usable despite inability
+to establish new durable action; actual independence and capability
+must be demonstrated, not promised by priority alone.
+
+Finding: owner closure, target admission fence, actual entry fence,
+cessation and cleanup are separately composable obligations.
+Stronger cutoff consumes authority/capability at different boundary,
+not just stricter time label. Prior acceptance/effects survive;
+scope and actual stop proof, cutoff horizon, expiry/ack,
+reconfiguration, remote provider capability and cleanup remain
+open. R40 63.06 limits source shorthand for no-new-entry.
+
+09.03. CA-012. ONE-USE CONSENT, RESERVATION AND SETTLEMENT (P12)
+
+Source: CI-226/227/238/249/250/252 and CA-004/005; OPH 872-883,
+956-994; HF 305-355,1290-1387; NF 1862-1929. Proposed provider
+profiles, not observed implementation. DQ5/EQ5/Q7 apply.
+
+Hold one agreed exchange, terms, exact key scope and horizon H
+fixed; distinguish promise of eventual coherent settlement from
+single-unit atomic external visibility. Buyer authorizes once,
+performer requests execution, actual ledger owns allocation/fence/
+release/receipt, settlement holder tracks all requested keys and
+continues until disposition or authorized transfer.
+
+Trace A: two commands K1/K2 present same approved single-use
+consent C. Per-key dedup does not stop both different commands.
+Actual authority must arbitrate C once under selected consumption
+rule. Local owner may couple claim, accepted mutation and receipt
+in one coherent unit. Across opaque effect boundary, claim or
+admission does not prove performance; unknown outcome cannot
+return C to fresh pending. A revised choice before claim follows
+actual authority; after admission, cancellation/reconciliation
+rather than pretend withdrawal erased effect. Repeated-use policy
+is a different promise; equal request payload alone not consent.
+
+Trace B (hold leak counterexample from HF):
+  1. Holder requests k. Ledger grants stock, response delayed/lost.
+  2. Holder abandons and only releases known acknowledged holds.
+     k remains allocated; eventual release not guaranteed.
+  3. Alternatively abandon wins before delayed k grant arrives.
+     If no provider-side fence, later grant can leak despite
+     holder no longer expecting response. Local generation close
+     and timeout are not evidence of release or no grant.
+  4. Corrected proposal: release every requested key under actual
+     provider guarantee. Serialize grant and release-by-key in
+     that ledger's scope: release first establishes a negative
+     fence, later compatible grant prohibited; grant first then
+     release disposes actual allocation. Retain recognition of
+     negative fence within H, including old delayed requests.
+  5. Late effectful grant reply may report grant BEFORE release;
+     route to responsible reconciliation rather than merely drop
+     as stale. Actual receipt/release disposition is decisive;
+     arrival order does not prove fresh grant. Unreachable ledger
+     leaves unknown/pending, not proof of no allocation.
+
+Compare same eventual disposition using fenced nonexpiring hold
+or timed lease with actual compatible confirm/release window and
+settlement protocol. Lease expiry during irrevocable settlement
+can break the exchange guarantee. No universal expiry/no-expiry
+decision. Deleting a key journal at expiry with no compatible
+epoch/recognition rule can reopen old requests; no fresh retry
+permission from absent receipt. Holder removal cannot destroy
+obligation: settle, transfer to an authorized surviving owner or
+retain unresolved. HF's mandatory handler is a proposal, not
+adopted. A quote alone offers information, not actual hold.
+A local coherent exchange without reservation is a negative
+control, not an inferior implementation; if compare atomic
+visibility, separate eventual settlement is a different promise.
+
+Result: consent, actual allocation, release fence, recognized
+outcome, continued duty and atomic visibility require different
+evidence. Adding holder abandonment to a legacy reservation
+without provider cooperation may be unsatisfiable at requested
+guarantee. An implementation can combine actual authority and
+recognition within one boundary; no mandatory escrow or 2PC.
+Open: lifetime, settlement/expiry race, negative retention,
+migration, holder loss, actual provider capability and liveness.
+
+09.04. Actual additional reading and continuation
+
+R13 ranges 1895-2013,2032-2063,2419-2463,4171-4346,4859-5210,
+6369-6451,6887-6905,6928-6987,7044-7132. R40 ranges 2290-2325,
+12620-12702,13999-14038,14662-14756. Frozen direct reads:
+M 2548-2836; P 568-627,712-716; AEX 128-158,216-239;
+XF 137-195,2093-2100; AT01 250-303; AF 1287-1304;
+NF 1862-1929; HF 305-355,1290-1387; OPH 872-883,956-994.
+M/P/AEX/OPH/AT01 pinned as earlier sections; frozen ref
+7926b71eb8e729b013f9f1d500f980339351f2f0.
+Under design/working/modularity-exploration-02/results/:
+XF Opus55NewExtra/05-final-assessment.txt
+  86a05297ca6d91e030668a767b3bd1eef822608c
+AF ChatGPTActualHigh/05-final-assessment.txt
+  115870ef10c17fdb651b4ae5175cc1590d6df43a
+NF ChatGPTNewHigh/05-final-assessment.txt
+  c8e05bf364f30125a87e7a8ff9900a1e79bc9c54
+HF Opus55High/05-final-assessment.txt
+  5e3cdf698d07c416f53fa36e0c7a1d126711d9df
+Cases are comparative derived traces, not executed tests.
+A2 remains partial. Next CA-013 resources/late demand, CA-014
+continuity, CA-015 domain rules, CA-016 frontend, then A3/A4
+and explicit final coverage. Do not infer stage completion.
+
+END OF REVISION 7
