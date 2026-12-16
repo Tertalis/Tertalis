@@ -1,9 +1,9 @@
 TERTALIS CONTRACT INVENTORY 01 - ARCHITECTURAL IMPLICATIONS
 ===========================================================
 
-Revision: 10
-Status: 05.B REPAIRS MATERIALIZED; targeted independent re-review pending.
-Stage 05 OPEN. R1-R9 investigator; R10 bounded coordinator repair.
+Revision: 11
+Status: Stage 05 CLOSED; Contract Inventory 01 COMPLETE.
+R1-R9 investigator; R10 bounded coordinator repair; R11 closure only.
 Non-operative.
 No operative architecture selected.
 
@@ -854,7 +854,8 @@ CI-247 narrower queue input plus separately accepted intermediate
 checkpoint: recover the same still-unconsumed input and exact accepted
 intermediate progress, complete only the required remainder; do not
 recompute accepted work or reauthorize consumed input. Not general
-arbitrary ingress before any decision. See 13.02. Do not broaden to every Job or input event.
+arbitrary ingress before any decision. See 13.02. Do not broaden to
+every Job or input event.
 Retained input does not authorize reentry of uncertain required-
 admitted effect (AI-004). A selected at-least-once App outbox is
 logical redelivery scope, not automatic physical re-execution.
@@ -1530,7 +1531,8 @@ behavior (negative control). Admission Pending vs actual start;
 FIFO submitted before eligible step, no preemption/fairness bound
 implied. Coalesce step opportunities not input Jobs; submitted
 execution any terminal outcome creates opportunity; cancelled
-before start not. Cancelled step creates one fresh opportunity unless paused, stopping
+before start not. Cancelled step creates one fresh opportunity unless
+paused, stopping
 or unsafe, with submitted work first; not repeat of an unknown Job.
 See 13.04. Wake race between step chooses
 idle and registers wait must be resolved by actual generation/
@@ -2578,7 +2580,8 @@ without original source edit. E can contribute before behavior
 (e.g. transform authorized heal input 10 to 5), after behavior
 (e.g. independently record the actual accepted receipt), or both.
 After behavior cannot rewrite the already accepted HP by changing
-a result; independent post-work has its own selected disposition. For supported calls actually
+a result; independent post-work has its own selected disposition.
+For supported calls actually
 redirected through E, E requests permitted +5 at the actual HP
 owner; B obtains +10 via unchanged binding. A wrapper that
 merely halves the returned display after underlying +10 fails.
@@ -2765,5 +2768,39 @@ result. Check actual passages and structural preservation in
 targeted independent re-review, including all seven repairs,
 IQ1 and regressions. Independent recommendation and separate
 owner closure decision outstanding. Stage 05 remains OPEN.
+
+14. CLOSURE RECORD (R11)
+========================
+
+Owner authorized Stage 05 and overall Contract Inventory 01
+closure on 2026-12-16. Coordinator accepts the independent targeted
+re-review R1 and its recommendation. Reviewed semantic baseline:
+R10 b2f63e6454d296ea6ff9d0d68a613f6591e38944.
+Pre-closure platform 3856eb9dda4c860bce92ed1f1ac1ed3b75627d51
+Pre-closure canonical aa55b1e7728062bb2e1d51b960aed98c634e050e
+Independent targeted re-review:
+  reviews/05B-targeted-re-review.txt R1
+  e3f799a8bdbe13553827e9c3a6a5948a5163101f
+
+IPF-003 required comparative repair satisfied; IPF-001/002/004/
+005/006/007 nonblocking repairs satisfied. No additional required
+repair or material regression. R11 closes the stage and wraps
+R10 physical lines 857, 1533 and 2581 (nonsemantic housekeeping).
+No semantic edits; R10 remains the exact independently reviewed
+baseline. Earlier handoffs remain historical, including 12.04/13.08.
+18 AI, 107 CO, 17 CA and 253 original CI allocations, 21 test
+IDs, 101 D / 2 R / 4 S, 59 qualifications, RF/CRF, KQ/AQ,
+CPF, IQ1-IQ7, NB-01 and all inherited and open controls retained.
+
+Stage 05 is closed as a documentary investigation: evidence-linked
+implications, comparative alternatives and remaining design
+questions satisfy the approved plan. The previous stages 00-04
+remain complete/closed. No further stage in this investigation
+is authorized or required. Contract Inventory 01 is COMPLETE.
+Closure does not adopt operative terms, resolve open choices,
+choose architecture, demonstrate runtime support or execute tests.
+The existing principal design investigation remains open; next
+direction is a separate owner decision. See plan R187 section
+10.152 for final coordinator disposition and handoff.
 
 END OF ARCHITECTURAL IMPLICATIONS
