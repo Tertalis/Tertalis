@@ -1,9 +1,10 @@
 TERTALIS CONTRACT INVENTORY 01 - ARCHITECTURAL IMPLICATIONS
 ===========================================================
 
-Revision: 9
-Status: 05.A DELIVERED FOR COORDINATOR ASSESSMENT; Stage 05 OPEN.
-Independent investigator, owner-designated 05.A; non-operative.
+Revision: 10
+Status: 05.B REPAIRS MATERIALIZED; targeted independent re-review pending.
+Stage 05 OPEN. R1-R9 investigator; R10 bounded coordinator repair.
+Non-operative.
 No operative architecture selected.
 
 01. ISSUANCE, AUTHORITY AND VERIFIED BASELINE
@@ -174,7 +175,10 @@ Existing source statuses, not these local labels, control applicability.
 
 AI identifiers are stable navigation for material comparisons. Neither
 their number nor separation dictates subsystems or contract families.
-A1 chooses pressures, not final results. The exact unchanged CI
+A1 chooses pressures, not final results. Its CO->AI and CO->CA links
+are curated many-to-many applicability, not a Cartesian product; a
+CA reverse link need not list every AI shared with a CO. See 13.06.
+The exact unchanged CI
 allocations are incorporated by R18 11.01-17.02 and reverse ledger
 19.01, and R12 05 A1 original map. R18 body includes each pinned
 original definition by reference, not a merger. R12 12.01 and 13.06
@@ -403,7 +407,8 @@ AT T01/T12/T21 prospective; AC R1/R7 recommendations not adopted.
 Participants: independent interface author owns offered meaning,
 implementation author actual behavior/capability, assembler actual
 binding and required roles, consumer applicable requested terms;
-a state/resource authority retains action-time grants. Any of these
+a state/resource authority retains action-time grants. See 13.01
+for concrete Pack vs independent interface selection. Any of these
 may be same person but cannot substitute one role's evidence for
 another. Selected effect may require actual runtime state later.
 
@@ -846,9 +851,10 @@ local immediate callback with only volatile reference may satisfy
 weaker live handoff, not D across selected process loss. Durable
 local admission/consumption/commit/physical entry distinct.
 CI-247 narrower queue input plus separately accepted intermediate
-checkpoint: recovered consumed input and exact intermediate progress
-can avoid recomputing accepted work; not general arbitrary ingress
-before any decision. Do not broaden to every Job or input event.
+checkpoint: recover the same still-unconsumed input and exact accepted
+intermediate progress, complete only the required remainder; do not
+recompute accepted work or reauthorize consumed input. Not general
+arbitrary ingress before any decision. See 13.02. Do not broaden to every Job or input event.
 Retained input does not authorize reentry of uncertain required-
 admitted effect (AI-004). A selected at-least-once App outbox is
 logical redelivery scope, not automatic physical re-execution.
@@ -997,6 +1003,7 @@ participants, optional independent observer, accepted vs staged
 facts; verify complete accepted predicate, not hook count.
 Open PP-R04, condition composition/selection, ordering authority,
 failure and independent extension migration; cost unmeasured.
+See 13.03 for actual modification without a deliberate provider seam.
 
 06.03. AI-008 - disposition must match the independent reliance
 ----------------------------------------------------------------
@@ -1523,8 +1530,9 @@ behavior (negative control). Admission Pending vs actual start;
 FIFO submitted before eligible step, no preemption/fairness bound
 implied. Coalesce step opportunities not input Jobs; submitted
 execution any terminal outcome creates opportunity; cancelled
-before start not. Cancelled step one fresh eligible opportunity,
-not repeat original unknown Job. Wake race between step chooses
+before start not. Cancelled step creates one fresh opportunity unless paused, stopping
+or unsafe, with submitted work first; not repeat of an unknown Job.
+See 13.04. Wake race between step chooses
 idle and registers wait must be resolved by actual generation/
 equivalent rule; clock generation only re-evaluate due, idle
 stays idle. Domain step reads accepted state, reason descriptive.
@@ -1656,7 +1664,8 @@ provider author, App assembler, Tertalis/support implementer.
 Compare all effort, including provider adoption, grants,
 lifetime/authority, recovery and testing, not call-site alone.
 The following are rival placements, not a division of labor
-adopted by the investigator.
+adopted by the investigator. See 13.03 and 13.07 for actual
+unanticipated modification, future distribution and bootstrap pressure.
 
 Actual boundary             Counterexample to unilateral removal
 --------------------------  ------------------------------------
@@ -1864,6 +1873,7 @@ refuses, optional missing fine. No persistence/queue/replay
 obligation when pure ordinary call. Oracle actual equivalent result,
 binding, representation/lifetime and absence of compulsory advanced
 mechanics; measure setup, latency, copying and all F/P/A/T burden.
+13.03 also compares this unchanged path with actual modification.
 
 T02 [003/004/005/007/013, CPF-007] actual coherent L/Q:
 Two buyers stock5, third actual tavern removes2, capacity/balance
@@ -1900,6 +1910,8 @@ wake, changed B/revision; oracle independently recover owed
 exact next activity and distinguish not accepted, due still
 unserved and consumed, no arbitrary external X inferred.
 Weaker computation-only case no Q; compare real store boundaries.
+Extend the oracle to CI-247 retained unconsumed entry and accepted
+intermediate draw (13.02).
 
 T05 [004/005/016/017] I and arbitrary D:
 Independent receiver accepts input I before decision; sender
@@ -1909,7 +1921,8 @@ exit; duplicate exact and conflicting payload, expiry.
 Oracle actual retained ingress, independently owed delivery,
 recipient recognition and absence of false accepted mutation.
 Ordinary volatile intake and derivable Q negative controls,
-outbox explicitly at-least-once not Q7 exception.
+outbox explicitly at-least-once not Q7 exception. Include the distinct
+CI-247 retained input/intermediate-progress oracle (13.02).
 
 T06 [004/006/010/013] opaque effect and recognition:
 Durably admit, crash possibly before entry or after external
@@ -1981,6 +1994,8 @@ material, version mismatch. Oracle actual bytes/meaning/lifetime,
 no persisted pointer or ACK admission inference; reduced watch
 and external engine can refuse unsupported strong profile.
 Measure actual copies/adaptation, not universal serialization.
+Compare concrete vs interface bindings, actual native interception,
+remote relocation and executable bootstrap (13.01/03/07).
 
 T13 [004/006/008/012/017] continuing Apps:
 Logical S17 across quiescent vs unexpected unavailable, interrupted
@@ -1989,7 +2004,9 @@ clock/wake races; actual publish -> activate vs close before
 start; run cleanup amid running Job. Oracle identity/readiness
 and independent actual obligations, owed results, actual release,
 not duplicate J42. New S18 distinct; idle not deletion.
-Ordinary unopted-in App separately valid.
+Ordinary unopted-in App separately valid. Compare desired occurrence/
+generation with physical timer and overdue law; cancelled step races,
+ASR gap and registration identity, actual state and obligations (13.04/05).
 
 T14 [003/007/015] world phase/actual resolution:
 NPC/GM plans then player, hidden P0 attack and P1 encounter,
@@ -2029,7 +2046,9 @@ trace gaps not negative effect, actual acceptance survives
 diagnostic loss; required missing durable evidence blocks new
 effect. BF host-cache loss vs new run/client gap, credential
 client removal vs host rotation, source of cached snapshot.
-No diagnostic access to unauthorized private material.
+No diagnostic access to unauthorized private material. Check actual
+binding/modified behavior, decision, grant, caller scope, active old
+binding and removal, not trace-shaped truth (13.01/03/07).
 
 T18 [004/005/006/009/010] optional recorded procedure:
 Exact retained source -> nondeterministic review -> O publish
@@ -2068,11 +2087,17 @@ Oracle actual accepted/disposition/recovery and feature authority,
 ordinary native burden, F/P/A/T edits/adoption/latency/bytes/
 failure protocols, not API pseudocode or composite score.
 Shared support must really own advertised work; domain logic
-may differ. No selection from evidence before actual experiment.
+may differ. Include actual modification and removal without a deliberate
+seam, concrete vs interface selection, distribution and executable
+bootstrap, at equivalent promises (13.01/03/07). No selection from
+evidence before actual experiment.
 
 11. A3: REMAINING QUESTIONS AND DECISION CLASSES
 ================================================
 
+Local Q01-Q13 below are section 11 decision IDs, not earlier RQ
+2.1-2.13 and not historical 01.B Q7 (recognition/reentry control).
+Use explicit source qualifier for ambiguous Q references. See 13.06.
 Earlier RQ 2.1-2.13 remain OPEN (S semantic, D owner design
 choice, V actual validation/capability, E experiment/measurement,
 U explicit use/domain choice). Below is ordering advice, not
@@ -2392,7 +2417,7 @@ BF10.04/11.01/02/04/05/06, PP-R04, PT/TI, RQ Q01-Q13,
 CF R1-R12, CC and lineage registers remain effective within their
 own scopes (03,11). No need to decide all concurrently.
 
-12.04. Investigator final disposition and review handoff
+12.04. Investigator final disposition and review handoff (R9 historical)
 --------------------------------------------------------
 A0 COMPLETE (R2); A1 COMPLETE (R3); A2 COMPLETE (R7);
 A3 COMPLETE (R8); A4 COMPLETE (R9). All 18 implication
@@ -2440,5 +2465,305 @@ board projection; final actual HEADs and blob IDs reported in
 conversation after independent fetch verification, not guessed
 self-referential commit IDs here.
 
+
+
+13. COORDINATOR REPAIRS AND BOUNDED SUPPLEMENT (R10)
+==================================================
+
+Owner agreed 2026-12-16 to all seven IPF findings in independent
+05.B R13; only IPF-003 is closure-blocking in that review. The
+following supplements and precisions are non-operative. Earlier
+investigator disposition and evidence are retained as history.
+Reviewed R9: 9de760f0e8d0436951ed27e217927dc7c4c10a46.
+Independent R13: af7d9bb4518b4d7ad2d7c14a49f89cb5c5f76be0.
+See 05B-coordinator-review.txt and 05B-targeted-re-review.txt.
+All traces below are stipulated comparison fixtures, not observed
+implementation behavior or performed tests.
+
+13.01. IPF-001 - two different selection relations (AI-001)
+-----------------------------------------------------------
+
+Vision 05.01-03 (413-525), CO-004/098, CI-011-023,
+CA-003 and AI-001. Concrete dependency: consumer A asks directly
+for named author/Pack within a version constraint. The resolver
+selects a concrete release and actual activation/instance; e.g.
+A's Magicka dependency ^1.5.0 resolves 1.5.7. A native call can
+use its already established direct binding without a general
+contract object. Separately, an independent nonexecutable
+interface definition C describes compatible terms, potentially
+itself versioned. Consumer B requests C rather than Magicka;
+Magicka may implement C and D, another producer may implement
+C. An assembler may choose Magicka for A and another compatible
+producer for B, or share actual implementation where authorized.
+Per-consumer choice is a candidate, not required resolver policy.
+A label C on the manifest is not evidence that B used that
+producer, nor that C and D grant each other's powers.
+
+Hold actual heal behavior, failure, state authority and lifetime
+constant when comparing direct dependency with interface binding.
+Check the requested constraint or C version against the actual
+selected release, instance, bound operation and applicable terms.
+An interface provider that offers readable HP but no authorized
+heal fails mandatory heal; do not silently substitute weaker
+terms. Changing B's binding to a new producer need not affect A.
+Already accepted work/due responsibility on the old binding does
+not migrate or vanish by renaming the alias. T01/T12/T17/T21:
+observe actual caller, producer, grants, result and recovery of
+owed work, not declaration alone. Compare F/P/A/T edits for
+consumer/definition authorship, provider conformity, assembly
+choices, and actual resolver/adapter support. No compelled
+interface artifact for direct ordinary native use.
+
+13.02. IPF-002 - CI-247 intermediate progress, not consumed entry
+----------------------------------------------------------------
+
+R40 CI-247 11237-11299; R12 CA-006 1375-1386. Accepted attack
+input remains unconsumed/due after an accepted intermediate dice
+checkpoint; crash before damage/final consume. Recover that exact
+input and accepted draw, not a previously consumed entry. Recovery
+must not redetermine the accepted draw; only the selected remainder
+may run, with actual authority and recognition. If no draw was
+accepted or exposed, the selected law may authorize a fresh draw;
+if admission/effect is uncertain, apply historical Q7 and actual
+recognition rather than infer safe retry. After accepted final
+damage and consume, duplicate input is not fresh authorization.
+Compare retained entry plus owner-owned checkpoint with actual
+coaccepted history/derived progress, at equal survival and
+recognition. T04/T05: crash between acceptance of draw and damage,
+read actual unconsumed entry and progress and eventual consumption,
+then duplicate after final acceptance. Assert actual HP/damage
+and no reroll of accepted progress. No implied durable admission
+before every decision, general I, or blanket replay.
+
+13.03. IPF-003 - modification without an anticipated seam (IQ1)
+---------------------------------------------------------------
+
+Direct vision 06.01-03 (526-608), 05.01-03; AI-001/007/015/018,
+CO-004/098, CI-024/242, CA-003. The vision positively proposes
+a modification facility resembling modding, with independent
+extension work/state/seams; it does not decree one universal
+interceptor or make every implementation modifiable. Deliberate
+published seams in AI-007 are not a complete comparison of this
+pressure. Compare these actual arrangements, not just names.
+
+Fixture: independent author ships Magicka 1.5.7, whose heal
+perform applies an authorized HP change of 10 for given input,
+without a deliberate modifier seam. Extension E wants healing
+halved to 5 in App A, for an explicitly selected changed rule;
+App B sharing the code retains 10. Assembler chooses E and the
+scope; only actual HP authority may grant mutation. Original
+author owns base behavior; E owns its modifier and separately
+authored work/state, including any public extension E exposes.
+The actual adapter/runtime controls binding/activation; neither
+E's metadata nor an assembler choice alone controls HP. Target
+constraint tertalis/spells/magicka@^1.5.0/heal/perform differs
+from resolved tertalis/spells/magicka@1.5.7/heal/perform,
+from loaded code/content identity, activated instance and each
+actual invocation. Pin exact resolved code/content for comparison;
+the version string alone neither identifies changed loaded code nor
+proves which binding each caller actually invokes.
+
+N: unchanged ordinary call -> actual authorized HP +10 in A
+and B; no compulsory mod metadata or mediation. Useful negative
+control, not satisfaction of the changed rule.
+A: provider deliberately publishes a modifier hook and cooperates
+with effect authority. A's call reaches hook and applies +5, B
++10. Same selected behavior and scope if actual participation
+works, but original author had to anticipate/provide a seam;
+does not satisfy the unanticipated-source premise. A hook after
+an irrevocable +10 cannot claim coherent +5 unless actual
+authorized correction is a separately selected rule.
+B: language-native wrapper, binding replacement or interception
+without original source edit. E can contribute before behavior
+(e.g. transform authorized heal input 10 to 5), after behavior
+(e.g. independently record the actual accepted receipt), or both.
+After behavior cannot rewrite the already accepted HP by changing
+a result; independent post-work has its own selected disposition. For supported calls actually
+redirected through E, E requests permitted +5 at the actual HP
+owner; B obtains +10 via unchanged binding. A wrapper that
+merely halves the returned display after underlying +10 fails.
+Replacement of an export does not reach A's already captured
+function reference by declaration. An inlined/native call,
+inaccessible compiled target, foreign adapter or remote service
+without supported actual interception may remain unchanged.
+A local wrapper cannot edit remote execution or enlarge a grant;
+it may use a supported remote operation if that realizes exact
+selected behavior. A shared module-wide replacement reaching B
+violates the selected A scope; a narrower actual scope needs
+a different explicitly selected promise or refusal. .NET
+interception and dynamic binding techniques are language-specific
+candidates, not evidence that they work across these boundaries.
+C: select a compatible substitute implementation via actual
+Pack/interface binding. It must own or reach the authorized HP
+operation and realize +5 in A while B remains +10. Rebinding
+all intended callers can satisfy the selected behavior without
+original source edit; it is substitution, not proof of actual
+interception of original code, captured bindings or internal
+calls. Mandatory original concrete dependency may preclude it.
+
+Compare A/B/C at equal changed domain rule, caller coverage,
+authority, failure/lifetime and actual observable results. A
+changes the original-author premise; C does not demonstrate
+wrapping; B has actual language/adapter and binding limits.
+Only an explicitly authorized change of the domain promise makes
++5 compatible with a base +10 promise; claiming both identical
+semantics and changed healing is incoherent. A mere observation
+or optional added independent work may instead preserve +10.
+
+Competing E and F: F adds 3; halve then add gives 8, add then
+halve is 6.5 before any chosen rounding. No universal order,
+rounding or precedence follows. Actual selected order, required
+vs optional modifier and conflict/failure disposition must be
+established at the boundary that applies HP. If a required
+participant cannot run, neither unmodified +10 nor partial
+composition counts as full selected success; apply selected
+refusal/Unknown law if effect already uncertain. Independently
+authored E may retain its own counters, due work and extension
+points; it cannot coaccept HP and its own unrelated state by
+metadata, nor borrow HP grant for its own effects. Distinguish
+coherent required participation from later independent work
+with an actual disposition and surviving duty (AI-003/004/007).
+
+Removal/reconfiguration: optional E can be omitted for future
+calls under an authorized rule change if actual binding changes;
+A's already active invocation may finish under its old approved
+terms, or require actual safe quiescence/reconciliation under
+selected lifetime. Do not equate remove/disable with cancellation,
+cessation, safe release or erased accepted responsibility. Future
+A/B calls, stale captured paths, old invocation, lost result and
+independent E obligations need actual identity and recognition.
+Required E absence is incompatibility until changed authorization.
+Hot removal is a candidate capability, not a universal requirement.
+
+Prospective extensions of T01/T12/T17/T21: run N and A/B/C
+with actual independently authored provider, E and assembler in
+two Apps; assert HP authority's accepted +5/+10 and result, not
+advertised hook or returned text. Probe native captured alias,
+inline/foreign/remote unsupported target, B shared binding,
+mandatory missing E, competing order, own-state failure, old
+active invocation and removal. Observe actual caller coverage,
+resolved target and version, grants, chosen order, actual effect,
+receipt/Unknown and retained responsibility; diagnostic gaps do
+not invent behavior or deny accepted effect. Unsupported cases
+must truthfully decline/narrow the claimed support. Compare F
+(feature code and E's state), P (original author seams or
+compatibility edits), A (assembly scope, grants/order/withdrawal),
+T (real adapters, interception support, tracing and failure
+handling), actual language limitations, latency and resource
+cost. N remains a valid ordinary path. No execution, hostility
+protection guarantee, universal patchability or selected
+modification mechanism follows.
+
+13.04. IPF-004 - exact cancelled-step opportunity (AI-017)
+---------------------------------------------------------
+
+Frozen AEX4.02-07 (117-158), AI-017, T13. A cancelled
+actual ExecutorStep creates one fresh opportunity unless paused,
+stopping or unsafe; submitted work first. This is eligibility to
+read accepted state and choose work, not retrying the cancelled
+Job. A submitted execution terminal outcome creates opportunity;
+queued submission cancelled before actual start does not.
+Clock changes only re-evaluate due, not create idle opportunity.
+T13 compare actual opt-in admission and native/maintained loop
+under same selected scope: cancel running step while running
+normally, with submitted J pending (J first); repeat with pause,
+stop or unsafe condition (no eligible fresh step); cancel J
+before start (no opportunity from J); clock change while idle
+(does not create opportunity). Assert actual admission/step
+identity, eligibility and disposition, not wake count or inferred
+retry. Preserve wake race and terminal/cleanup controls.
+
+13.05. IPF-005 - desired occurrence vs physical wake (T13)
+---------------------------------------------------------
+
+Historical AT02 T13 100-122, AI-006/017. For selected durable
+reminder Q/H, actual accepted desired occurrence r17/generation
+g1 and due time are distinct from a process-local timer handle.
+Rearm/cancel near due establishes g2 or cancelled state at actual
+owner; stale g1 callback cannot authorize fresh r17 consumption.
+Crash after accepted due before wake: recover exact occurrence/
+generation, determine overdue disposition by selected law (fire
+once when eligible, skip or reschedule only when authorized).
+Crash after acceptance of consumption before acknowledgement:
+recognize exact disposition, not duplicate effect. Compare
+owner-state scan vs supported maintained timer path at equal
+accepted state, lifetime and Q/H; a volatile handle alone cannot
+satisfy selected durable occurrence. Record actual acceptance,
+identity, cancellation, delivery and owed work, not timer return.
+ASR registration after reconnect has fresh identity; gap or unknown
+speaker must not become continuous old registration/speaker0.
+Assert actual listener-specific delivery and recognized loss,
+not universal durable ASR intake or guaranteed numeric wake time.
+Retain existing T13 S17/S18, cleanup and shared carrier oracles,
+ordinary idle control and actual capacity limitations.
+
+13.06. IPF-006 - navigation and historic source labels
+-----------------------------------------------------
+
+A1 links represent direct curated applicability, not transitive
+closure: CO-004 may motivate AI-001/002/007 and link CA-001/003/
+016/017 while CA-001's own AI links omit AI-007. This is not
+missing coverage merely because both share a CO. Exact original
+CI tuples and curated CO/CA/AI links unchanged. Local 11 Q01-Q13
+are decision IDs, earlier RQ 2.1-2.13 remain open, historical
+01.B Q7 governs admitted/uncertain effect recognition/reentry.
+Do not collapse these into one register; older scoped references
+retain their original meaning. No reclassification.
+
+13.07. IPF-007 - positive distribution and bootstrap pressure
+-------------------------------------------------------------
+
+Vision 08.03, 05.01-03, 06.01-03; AI-001/006/009/013/017,
+09.01, T12/T17/T21. The vision favors reasonably natural future
+distribution, not merely permission for it: e.g. remote human
+takes over an AI player's slot, game engine/database/provider
+on separate host. Compare local selected player/provider with
+actual relocated implementation over a supported bridge or host
+Pack, or native host support, at equal selected player identity,
+action meaning, grants, accepted authoritative state and failure/
+recognition horizon. The local MVS remains local where selected;
+remote execution need not itself adopt a full Tertalis Host.
+Remote slot handoff must preserve actual role and authorized
+action, not just relabel UI; transport loss after effect needs
+actual recipient recognition and surviving duty. Changed latency,
+material availability and carrier failure may require authorized
+profile changes, not silent weakening. F/P/A/T compare actual
+feature edits, provider/bridge adaptation, binding/configuration
+and support for authority, lifetime and disconnection. Native
+cooperation and supported relocation are candidates, not current
+network implementation requirements.
+
+Executable bootstrap: provider adapter Pack cannot be the sole
+means to load itself while not yet loaded. Compare internal
+adapter, adapter supplied by Pack loaded via already supported
+native mechanism, and compatible separate-host provider reached
+through actually available native/bridge facilities. Hold selected
+activation, withdrawal, actual release/instance and applicable
+scope constant. Actual available bootstrap executes/loads the
+adapter; manifest claiming format support without that path
+fails. If a host loses adapter/provider with outstanding work,
+recognize actual state and surviving duty; do not infer
+cessation from removal. T12/T17/T21 observe executable initial
+activation, actual remote/native call, grant and retained material/
+recognition, relocation/rebind and withdrawal with owed result;
+compare F/P/A/T bootstrap/adoption, calls, latency/failure and
+cleanup. No recursive self-loading manifest, universal bridge,
+or selected distributed architecture.
+
+13.08. Current handoff and bounded audit
+----------------------------------------
+
+R10 retains all 18 implication IDs, 107 CO and 17 CA and
+original 253 CI allocations through unchanged R18/R12; no
+map-row/tuple edits, new test IDs, or source evidence revisions.
+Retain 101 D/2 R/4 S, 59 qualifications, seven RF, six CRF,
+KQ1-KQ7/AQ1-AQ7, eight CPF, IQ1-IQ7, NB-01 (63 Stage 02
+files, 120795 split lines, 6448564 bytes; E3 8656, E 31135),
+M153/154, Q/I/D/W, PP-R04, X4, AD/BF and all open controls.
+No new broad extraction, runtime experiment or validation
+result. Check actual passages and structural preservation in
+targeted independent re-review, including all seven repairs,
+IQ1 and regressions. Independent recommendation and separate
+owner closure decision outstanding. Stage 05 remains OPEN.
 
 END OF ARCHITECTURAL IMPLICATIONS
